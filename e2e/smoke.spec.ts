@@ -361,7 +361,7 @@ test("全部故事頁第一屏是最新一集，品牌大圖在列表之後、�
     const main = page.locator("main");
     const watch = main.getByText("立即看故事", { exact: true });
     const filter = main.getByRole("heading", { name: "找故事" });
-    const brand = main.getByRole("img", { name: /陪孩子，成長的路上/ });
+    const brand = main.getByRole("img", { name: /日間遊樂園的黏土車車/ });
     const footer = page.locator("footer").last();
 
     // 「立即看故事」在第一屏，不用先捲過品牌大圖

@@ -7,7 +7,7 @@
  *   npm run generate:coloring-cover
  *
  * 審圖通過後才覆蓋正式封面：
- *   npm run generate:coloring-cover -- --approve [--run <run-id>]
+ *   npm run generate:coloring-cover -- --approve --run <run-id>
  *
  * 紅線：未經人工審稿不得上線；CI 不放 OPENAI_API_KEY。
  */
@@ -16,7 +16,6 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   writeFileSync,
 } from "node:fs";
@@ -38,7 +37,8 @@ const COVER_RAW_FILE = "cover.raw.png";
 const COVER_FILE = "cover.webp";
 const CONTACT_FILE = "contact-sheet.jpg";
 const API_SIZE = "1536x1024";
-const MAX_API_CALLS = 4;
+/** 1 張封面；逾時才允許同一張再試 1 次。不是 2 張。 */
+const MAX_API_CALLS = 2;
 
 const REFERENCE_PATHS = [
   join(PUBLIC_DIR, "characters/小紅賽車.jpg"),
@@ -48,8 +48,10 @@ const REFERENCE_PATHS = [
 const COVER_PROMPT = [
   CLAY_STYLE_PREFIX,
   "Use the provided reference images only for on-model vehicle identity, proportions, faces, and silhouettes; do not copy their background or palette.",
-  "Centered huge open children's coloring book as the hero object (black line art pages with partial crayon coloring and color dots — clearly readable as \"colorable\"). Two clay vehicles beside the book holding crayons: red race car 小紅賽車 and green dinosaur car 恐龍車多多.",
+  "Centered huge open children's coloring book. The left page is still blank line art with a clear empty paper area; the right page is partly colored, and a crayon lies on the page with its tip touching a fresh stroke, so a toddler can see this is a coloring game without anyone holding the crayon. A row of twelve small color dots sits along the bottom of the pages.",
+  "Two clay vehicles beside the book, with no arms, no hands, no legs and no feet: red race car 小紅賽車 and green dinosaur car 恐龍車多多. The red car is solid red, no racing stripe, no number on the hood, blue headlights, blue tires with white hubcaps, a closed smile, and exactly one number 2 in a white circle on the side door.",
   "Subjects fully inside a central 16:9 safe frame (leave soft margins top/bottom for 16:9 crop of 4:3 art).",
+  "Both vehicles are completely inside the frame, every wheel and the whole body visible, with clear space between each car and the left and right edges; neither car is cut off by the image border. Make the book a little smaller if needed so both cars fit.",
   "PASTEL candy-match world: soft pink/peach/mint pastel glow, cotton candy clouds, white/cream ground, distant pale clay ferris wheel. Explicitly NO royal-blue flat wall, NO high-saturation photo look.",
   "Dinosaur car: closed friendly smile mouth; NO toothbrush, NO teeth close-up, NO candy props around him.",
   "Hosts Bonbon/Mami NOT in frame. No text/letters/numbers/logos/watermarks.",
@@ -99,25 +101,6 @@ function validateRunId(runId: string): string {
 
 function runDirFor(runId: string): string {
   return join(STAGING_ROOT, validateRunId(runId));
-}
-
-function latestRunId(): string {
-  if (!existsSync(STAGING_ROOT)) {
-    throw new Error(`找不到 staging：${displayPath(STAGING_ROOT)}；請先執行生成。`);
-  }
-  const runs = readdirSync(STAGING_ROOT, { withFileTypes: true })
-    .filter(
-      (entry) =>
-        entry.isDirectory() &&
-        existsSync(join(STAGING_ROOT, entry.name, "manifest.json")),
-    )
-    .map((entry) => entry.name)
-    .sort();
-  const latest = runs[runs.length - 1];
-  if (!latest) {
-    throw new Error("staging 內沒有可 approve 的 run；請先執行生成。");
-  }
-  return latest;
 }
 
 function isCoverManifest(value: unknown): value is CoverManifest {
@@ -184,7 +167,7 @@ async function generateRawCover(): Promise<Buffer> {
   requireApiKey();
 
   const { default: OpenAI, toFile } = await import("openai");
-  const client = new OpenAI();
+  const client = new OpenAI({ maxRetries: 0 });
   const files = await Promise.all(
     REFERENCE_PATHS.map((filePath, index) =>
       toFile(readFileSync(filePath), `ref${index}.jpg`, {
@@ -193,17 +176,28 @@ async function generateRawCover(): Promise<Buffer> {
     ),
   );
 
-  const response = await client.images.edit({
-    model: getImageModel(),
-    image: files,
-    prompt: COVER_PROMPT,
-    size: API_SIZE,
-  });
-  const base64 = response.data?.[0]?.b64_json;
-  if (!base64) {
-    throw new Error("圖像模型未回傳影像");
+  const editOnce = async () => {
+    const response = await client.images.edit({
+      model: getImageModel(),
+      image: files,
+      prompt: COVER_PROMPT,
+      size: API_SIZE,
+    });
+    const base64 = response.data?.[0]?.b64_json;
+    if (!base64) throw new Error("圖像模型未回傳影像");
+    return Buffer.from(base64, "base64");
+  };
+  try {
+    return await editOnce();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const timedOut =
+      (error instanceof Error && error.name === "APIConnectionTimeoutError") ||
+      /timed? ?out/i.test(message);
+    if (!timedOut) throw error;
+    console.warn("封面逾時，同一張再試 1 次（前一次可能已計費）");
+    return editOnce();
   }
-  return Buffer.from(base64, "base64");
 }
 
 async function writeComparison(
@@ -256,6 +250,45 @@ async function writeComparison(
   return comparisonPath;
 }
 
+/** 3:2 原圖保留全寬，上下延伸邊緣補成 4:3；置中裁切會切掉左右兩側的車。 */
+async function toFinalCover(rawCover: Buffer): Promise<Buffer> {
+  const width = 1448;
+  const height = 1086;
+  const scaled = await sharp(rawCover).resize({ width }).png().toBuffer();
+  const scaledHeight = (await sharp(scaled).metadata()).height ?? height;
+  const padding = Math.max(0, height - scaledHeight);
+  const top = Math.floor(padding / 2);
+  const finalCover = await sharp(scaled)
+    .extend({ top, bottom: padding - top, extendWith: "copy" })
+    .webp({ quality: 82 })
+    .toBuffer();
+  const meta = await sharp(finalCover).metadata();
+  if (meta.width !== width || meta.height !== height) {
+    throw new Error(`封面尺寸 ${meta.width}×${meta.height}，應為 ${width}×${height}`);
+  }
+  return finalCover;
+}
+
+async function runRefinish(runId: string): Promise<void> {
+  const manifest = readManifest(runId);
+  const runDir = runDirFor(runId);
+  const rawPath = join(runDir, manifest.rawFile);
+  if (!existsSync(rawPath)) throw new Error(`找不到原始影像：${displayPath(rawPath)}`);
+  const finalCover = await toFinalCover(readFileSync(rawPath));
+  writeFileSync(join(runDir, COVER_FILE), finalCover);
+  const comparisonPath = await writeComparison(runDir, finalCover);
+  const next: CoverManifest = {
+    ...manifest,
+    coverFile: COVER_FILE,
+    comparisonFile: comparisonPath ? CONTACT_FILE : null,
+    sha256: sha256(finalCover),
+  };
+  writeFileSync(join(runDir, "manifest.json"), `${JSON.stringify(next, null, 2)}\n`, "utf8");
+  console.log(`✓ 重新後製（未呼叫 API）：${displayPath(join(runDir, COVER_FILE))}`);
+  console.log(`  sha256：${next.sha256}`);
+  console.log(`\n請人工審圖；通過後執行：npm run generate:coloring-cover -- --approve --run ${runId}`);
+}
+
 async function runGenerate(): Promise<void> {
   verifyReferenceImages();
 
@@ -269,10 +302,7 @@ async function runGenerate(): Promise<void> {
     `→ images.edit（${API_SIZE}，API 呼叫 ${apiCalls}/${MAX_API_CALLS}）…`,
   );
   const rawCover = await generateRawCover();
-  const finalCover = await sharp(rawCover)
-    .resize(1448, 1086, { fit: "cover" })
-    .webp({ quality: 82 })
-    .toBuffer();
+  const finalCover = await toFinalCover(rawCover);
 
   const rawPath = join(runDir, COVER_RAW_FILE);
   const coverPath = join(runDir, COVER_FILE);
@@ -346,9 +376,10 @@ function printUsage(): void {
   console.log(`用法：
   npm run generate:coloring-cover -- --dry-run
   npm run generate:coloring-cover
-  npm run generate:coloring-cover -- --approve [--run <run-id>]
+  npm run generate:coloring-cover -- --approve --run <run-id>
+  npm run generate:coloring-cover -- --refinish --run <run-id>   # 只用既有原始影像重新後製，不呼叫 API
 
-流程：dry-run 預覽 → 生圖至 public/.games-staging/<run-id>/ → 人工審圖 → --approve。
+流程：dry-run 預覽 → 生圖至 public/.games-staging/<run-id>/ → 人工審圖 → 帶著該次 run-id --approve。
 `);
 }
 
@@ -361,16 +392,23 @@ async function main(): Promise<void> {
 
   const isDryRun = args.includes("--dry-run");
   const isApprove = args.includes("--approve");
-  if (isDryRun && isApprove) {
-    throw new Error("--dry-run 與 --approve 不可同時使用。");
+  const isRefinish = args.includes("--refinish");
+  if ([isDryRun, isApprove, isRefinish].filter(Boolean).length > 1) {
+    throw new Error("--dry-run、--approve、--refinish 只能擇一。");
   }
 
   const runId = parseRunId(args);
-  if (runId && !isApprove) {
-    throw new Error("--run 僅能搭配 --approve 使用。");
+  if (runId && !isApprove && !isRefinish) {
+    throw new Error("--run 僅能搭配 --approve 或 --refinish 使用。");
+  }
+  if (isRefinish) {
+    if (!runId) throw new Error("--refinish 必須帶 --run <run-id>。");
+    await runRefinish(runId);
+    return;
   }
   if (isApprove) {
-    const selectedRunId = runId ?? latestRunId();
+    if (!runId) throw new Error("--approve 必須帶這次印出的 --run <run-id>，不能默認最新一批。");
+    const selectedRunId = runId;
     const manifest = readManifest(selectedRunId);
     const runDir = runDirFor(selectedRunId);
     const stagingCover = join(runDir, manifest.coverFile);

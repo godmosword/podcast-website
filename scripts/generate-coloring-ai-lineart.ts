@@ -2,20 +2,20 @@
 /**
  * Phase 2：用 OpenAI images.edit 從既有彩圖重生「兒童著色本」乾淨線稿。
  *
- * 生成（寫入 staging，不碰 public/coloring/）：
- *   npm run generate:coloring-ai-lineart -- --only <id[,id]>   # 指定頁
- *   npm run generate:coloring-ai-lineart -- --all              # 全部頁
+ * 生成（只寫入 staging，不碰 public/coloring/）：
+ *   npm run generate:coloring-ai-lineart -- --dry-run --only <id[,id]>
+ *   npm run generate:coloring-ai-lineart -- --only <id[,id]>
+ *   npm run generate:coloring-ai-lineart -- --all
  *
- * 人工審 contact-sheet.jpg 後逐頁上線（會重跑 gate＋構圖相似度，未過拒絕覆蓋）：
- *   npm run generate:coloring-ai-lineart -- --approve <id[,id]> [--run <run-id>]
+ * 人工審 contact-sheet.jpg 後才上線。必須帶該次 --run，頁面 id 只能是著色頁清單裡的 id：
+ *   npm run generate:coloring-ai-lineart -- --approve <id[,id]> --run <run-id>
  *
  * gate 常數調整後對既有 staging 免 API 重跑 gate＋重建 contact sheet：
  *   npm run generate:coloring-ai-lineart -- --regate [--run <run-id>]
  *
  * Prompt 依 kind 分流（character／scene），見 scripts/lib/coloring-ai-prompts.ts。
  * 紅線：AI 圖未經人工審不得上線；CI 不放 OPENAI_API_KEY，僅本機執行。
- * 成本硬閘：每頁最多 MAX_ATTEMPTS_PER_PAGE 次、單次執行最多 MAX_API_CALLS 次 API。
- * 本腳本不會自動連抽；重產須使用者明確指定 id。
+ * 成本硬閘：每頁只呼叫 1 次。品質未過就停整批，不再呼叫下一頁。--dry-run 不呼叫 API。
  */
 import { createHash } from "node:crypto";
 import {
@@ -26,7 +26,7 @@ import {
   readdirSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { basename, join, resolve, sep } from "node:path";
 import sharp from "sharp";
 import { COLORING_PAGES, type ColoringPage } from "../data/coloring-pages";
 import { ROOT } from "./lib/transcribe-core";
@@ -43,7 +43,7 @@ import {
 
 const PUBLIC_DIR = join(ROOT, "public");
 const STAGING_ROOT = join(PUBLIC_DIR, ".coloring-staging");
-const MAX_ATTEMPTS_PER_PAGE = 2;
+const MAX_ATTEMPTS_PER_PAGE = 1;
 const MAX_API_CALLS = 16;
 
 type ManifestEntry = {
@@ -80,10 +80,135 @@ function sha256(buf: Buffer): string {
   return createHash("sha256").update(buf).digest("hex");
 }
 
+export function validateRunId(runId: string): string {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(runId)) {
+    throw new Error(`run-id 格式無效：${runId}`);
+  }
+  return runId;
+}
+
+/** run 目錄必須落在 staging 底下；run-id 本身也不准含路徑。 */
+export function runDirFor(runId: string): string {
+  const dir = resolve(STAGING_ROOT, validateRunId(runId));
+  const root = resolve(STAGING_ROOT);
+  if (dir !== root && !dir.startsWith(root + sep)) {
+    throw new Error(`run 目錄超出 staging：${runId}`);
+  }
+  return dir;
+}
+
+/** 只接受單一檔名。絕對路徑與 `..` 在進 join 之前就拒絕。 */
+export function containedFile(rootDir: string, name: string): string {
+  const base = basename(name);
+  if (base !== name || base === "" || base === "." || base === "..") {
+    throw new Error(`檔名不可含路徑：${name}`);
+  }
+  const file = resolve(rootDir, base);
+  const root = resolve(rootDir);
+  if (!file.startsWith(root + sep)) throw new Error(`檔案超出目錄：${name}`);
+  return file;
+}
+
+export function pageById(id: string): ColoringPage {
+  const page = COLORING_PAGES.find((item) => item.id === id);
+  if (!page) throw new Error(`未知的著色頁：${id}`);
+  return page;
+}
+
+function publicFile(rel: string): string {
+  if (rel.startsWith("/") || rel.split(/[\\/]/).includes("..")) {
+    throw new Error(`來源路徑超出 public：${rel}`);
+  }
+  const file = resolve(PUBLIC_DIR, rel);
+  const root = resolve(PUBLIC_DIR);
+  if (!file.startsWith(root + sep)) throw new Error(`來源路徑超出 public：${rel}`);
+  return file;
+}
+
+type LineartArgs = {
+  mode: "generate" | "dry-run" | "approve" | "regate";
+  ids: string[];
+  run: string | null;
+};
+
+export function parseLineartArgs(argv: readonly string[]): LineartArgs {
+  const flagsWithValue = new Set(["--only", "--approve", "--run"]);
+  const flagsBoolean = new Set(["--dry-run", "--all", "--regate"]);
+  const seen = new Map<string, string | true>();
+  for (let i = 0; i < argv.length; i += 1) {
+    const flag = argv[i]!;
+    if (seen.has(flag)) throw new Error(`旗標重複：${flag}`);
+    if (flagsBoolean.has(flag)) {
+      seen.set(flag, true);
+      continue;
+    }
+    if (flagsWithValue.has(flag)) {
+      const value = argv[++i]?.trim();
+      if (!value || value.startsWith("-")) throw new Error(`${flag} 後面要接值`);
+      seen.set(flag, value);
+      continue;
+    }
+    throw new Error(`不認得的參數：${flag}`);
+  }
+
+  const modes = ["--dry-run", "--regate", "--approve"].filter((flag) => seen.has(flag));
+  if (modes.length > 1) throw new Error(`${modes.join(" 與 ")} 不能一起用`);
+  if (seen.has("--all") && seen.has("--only")) throw new Error("--all 與 --only 不能一起用");
+  if (seen.has("--approve") && (seen.has("--only") || seen.has("--all"))) {
+    throw new Error("--approve 不要再帶 --only 或 --all");
+  }
+  if (seen.has("--regate") && (seen.has("--only") || seen.has("--all"))) {
+    throw new Error("--regate 不要再帶 --only 或 --all");
+  }
+  if (seen.has("--run") && !seen.has("--approve") && !seen.has("--regate")) {
+    throw new Error("--run 只能跟 --approve 或 --regate 一起用");
+  }
+
+  const listed = (flag: string): string[] => {
+    const value = seen.get(flag);
+    if (typeof value !== "string") return [];
+    return value.split(",").map((id) => id.trim()).filter(Boolean);
+  };
+  const knownIds = (ids: readonly string[]): string[] => {
+    const unknown = ids.filter((id) => !COLORING_PAGES.some((page) => page.id === id));
+    if (ids.length === 0 || unknown.length > 0) {
+      throw new Error(`未知的著色頁：${unknown.join(", ") || "（空白）"}`);
+    }
+    return [...ids];
+  };
+
+  if (seen.has("--regate")) {
+    const run = seen.get("--run");
+    return {
+      mode: "regate",
+      ids: [],
+      run: typeof run === "string" ? validateRunId(run) : null,
+    };
+  }
+  if (seen.has("--approve")) {
+    const run = seen.get("--run");
+    if (typeof run !== "string") {
+      throw new Error("--approve 必須帶 --run <run-id>，不能默認最新一批。");
+    }
+    return { mode: "approve", ids: knownIds(listed("--approve")), run: validateRunId(run) };
+  }
+  const ids = seen.has("--all") ? COLORING_PAGES.map((page) => page.id) : listed("--only");
+  if (ids.length === 0) {
+    throw new Error(
+      "用法：--dry-run --only <id> 或 --all；生圖用 --only／--all；上線用 --approve <id> --run <run-id>",
+    );
+  }
+  return {
+    mode: seen.has("--dry-run") ? "dry-run" : "generate",
+    ids: knownIds(ids),
+    run: null,
+  };
+}
+
 async function generateRawLineArt(page: ColoringPage): Promise<Buffer> {
   requireKey();
   const { default: OpenAI, toFile } = await import("openai");
-  const client = new OpenAI();
+  const client = new OpenAI({ maxRetries: 0 });
 
   const refFsPaths = [
     join(PUBLIC_DIR, page.sourcePath),
@@ -125,10 +250,11 @@ async function buildContactSheet(runDir: string, entries: ManifestEntry[]): Prom
   for (let r = 0; r < entries.length; r += 1) {
     const entry = entries[r]!;
     const top = r * (thumb + label) + label;
+    const page = pageById(entry.id);
     const sources = [
-      join(PUBLIC_DIR, entry.sourcePath),
-      join(PUBLIC_DIR, `coloring/${entry.id}/line.png`),
-      join(runDir, entry.lineFile),
+      publicFile(page.sourcePath),
+      join(PUBLIC_DIR, "coloring", page.id, "line.png"),
+      containedFile(runDir, entry.lineFile),
     ];
     for (let c = 0; c < sources.length; c += 1) {
       if (!existsSync(sources[c]!)) continue;
@@ -158,16 +284,22 @@ async function buildContactSheet(runDir: string, entries: ManifestEntry[]): Prom
 function latestRunId(): string {
   if (!existsSync(STAGING_ROOT)) throw new Error(`無 staging：${STAGING_ROOT}`);
   const runs = readdirSync(STAGING_ROOT)
-    .filter((d) => existsSync(join(STAGING_ROOT, d, "manifest.json")))
+    .filter((name) => {
+      try {
+        return existsSync(join(runDirFor(name), "manifest.json"));
+      } catch {
+        return false;
+      }
+    })
     .sort();
   const last = runs[runs.length - 1];
   if (!last) throw new Error("staging 內沒有任何 run（先跑生成）");
-  return last;
+  return validateRunId(last);
 }
 
 function readManifest(runId: string): Manifest {
   return JSON.parse(
-    readFileSync(join(STAGING_ROOT, runId, "manifest.json"), "utf8"),
+    readFileSync(join(runDirFor(runId), "manifest.json"), "utf8"),
   ) as Manifest;
 }
 
@@ -175,11 +307,12 @@ async function runGenerate(ids: readonly string[]): Promise<void> {
   const pages = COLORING_PAGES.filter((p) => ids.includes(p.id));
   if (pages.length === 0) throw new Error("--only 未匹配任何頁");
 
-  const runId = new Date().toISOString().replace(/[:.]/g, "-");
-  const runDir = join(STAGING_ROOT, runId);
+  const runId = validateRunId(new Date().toISOString().replace(/[:.]/g, "-"));
+  const runDir = runDirFor(runId);
   mkdirSync(runDir, { recursive: true });
 
   let apiCalls = 0;
+  let halt = false;
   const entries: ManifestEntry[] = [];
 
   for (const page of pages) {
@@ -191,6 +324,7 @@ async function runGenerate(ids: readonly string[]): Promise<void> {
     while (attempts < MAX_ATTEMPTS_PER_PAGE) {
       if (apiCalls >= MAX_API_CALLS) {
         console.error(`✗ 成本硬閘：已達 ${MAX_API_CALLS} 次 API 呼叫，停止`);
+        halt = true;
         break;
       }
       attempts += 1;
@@ -198,7 +332,7 @@ async function runGenerate(ids: readonly string[]): Promise<void> {
       console.log(`→ ${page.id} images.edit（第 ${attempts} 次）…`);
       raw = await generateRawLineArt(page);
       line = await postprocessAiLineArt(raw);
-      const sourceFs = join(PUBLIC_DIR, page.sourcePath);
+      const sourceFs = publicFile(page.sourcePath);
       const referenceBuffer = existsSync(sourceFs) ? readFileSync(sourceFs) : undefined;
       gate = await evaluateLineArtGate(line, page.kind, { referenceBuffer });
       const scoreNote =
@@ -210,10 +344,10 @@ async function runGenerate(ids: readonly string[]): Promise<void> {
           (gate.ok ? "" : `\n  - ${gate.problems.join("\n  - ")}`) +
           (gate.warnings.length ? `\n  ! ${gate.warnings.join("\n  ! ")}` : ""),
       );
-      if (gate.ok) break;
+      break;
     }
 
-    if (!raw || !line || !gate) break;
+    if (halt || !raw || !line || !gate) break;
     const rawFile = `${page.id}.raw.png`;
     const lineFile = `${page.id}.line.png`;
     writeFileSync(join(runDir, rawFile), raw);
@@ -233,6 +367,10 @@ async function runGenerate(ids: readonly string[]): Promise<void> {
       },
       attempts,
     });
+    if (!gate.ok) {
+      console.error(`✗ ${page.id} 品質未過，停止。不自動重抽，也不再呼叫下一頁。`);
+      break;
+    }
   }
 
   const manifest: Manifest = {
@@ -256,15 +394,16 @@ async function runGenerate(ids: readonly string[]): Promise<void> {
 
 /** gate 常數調整後：對既有 staging 重算 gate、覆寫 manifest、重建 contact sheet（不呼叫 API）。 */
 async function runRegate(runIdArg: string | null): Promise<void> {
-  const runId = runIdArg ?? latestRunId();
-  const runDir = join(STAGING_ROOT, runId);
+  const runId = runIdArg ? validateRunId(runIdArg) : latestRunId();
+  const runDir = runDirFor(runId);
   const manifest = readManifest(runId);
 
   for (const entry of manifest.entries) {
-    const buf = readFileSync(join(runDir, entry.lineFile));
-    const sourceFs = join(PUBLIC_DIR, entry.sourcePath);
+    const page = pageById(entry.id);
+    const buf = readFileSync(containedFile(runDir, entry.lineFile));
+    const sourceFs = publicFile(page.sourcePath);
     const referenceBuffer = existsSync(sourceFs) ? readFileSync(sourceFs) : undefined;
-    const gate = await evaluateLineArtGate(buf, entry.kind, { referenceBuffer });
+    const gate = await evaluateLineArtGate(buf, page.kind, { referenceBuffer });
     entry.gate = {
       ok: gate.ok,
       problems: gate.problems,
@@ -285,81 +424,72 @@ async function runRegate(runIdArg: string | null): Promise<void> {
   console.log(`✓ regate 完成：${runDir.replace(`${ROOT}/`, "")}`);
 }
 
-async function runApprove(ids: readonly string[], runIdArg: string | null): Promise<void> {
-  const runId = runIdArg ?? latestRunId();
-  const runDir = join(STAGING_ROOT, runId);
+async function runApprove(ids: readonly string[], runIdArg: string): Promise<void> {
+  const runId = validateRunId(runIdArg);
+  const runDir = runDirFor(runId);
   const manifest = readManifest(runId);
+  const staged: { id: string; linePath: string; dest: string; note: string }[] = [];
 
-  let ok = true;
   for (const id of ids) {
-    const entry = manifest.entries.find((e) => e.id === id);
-    if (!entry) {
-      console.error(`✗ ${id}: 不在 run ${runId} 的 manifest`);
-      ok = false;
-      continue;
-    }
-    const linePath = join(runDir, entry.lineFile);
+    const page = pageById(id);
+    const entry = manifest.entries.find((item) => item.id === page.id);
+    if (!entry) throw new Error(`${page.id}: 不在 run ${runId} 的 manifest`);
+    const linePath = containedFile(runDir, entry.lineFile);
     const buf = readFileSync(linePath);
     if (sha256(buf) !== entry.sha256) {
-      console.error(`✗ ${id}: staging 檔已變動（sha256 不符），拒絕上線`);
-      ok = false;
-      continue;
+      throw new Error(`${page.id}: staging 檔已變動（sha256 不符），拒絕上線`);
     }
-    const sourceFs = join(PUBLIC_DIR, entry.sourcePath);
+    const sourceFs = publicFile(page.sourcePath);
     const referenceBuffer = existsSync(sourceFs) ? readFileSync(sourceFs) : undefined;
-    const gate = await evaluateLineArtGate(buf, entry.kind, { referenceBuffer });
-    if (!gate.ok) {
-      console.error(`✗ ${id}: approve 前 gate 未過：${gate.problems.join("; ")}`);
-      ok = false;
-      continue;
-    }
-    if (gate.warnings.length) {
-      console.warn(`! ${id}: ${gate.warnings.join("; ")}`);
-    }
-    const dest = join(PUBLIC_DIR, `coloring/${id}/line.png`);
-    mkdirSync(join(PUBLIC_DIR, `coloring/${id}`), { recursive: true });
-    copyFileSync(linePath, dest);
+    const gate = await evaluateLineArtGate(buf, page.kind, { referenceBuffer });
+    if (!gate.ok) throw new Error(`${page.id}: approve 前 gate 未過：${gate.problems.join("; ")}`);
+    if (gate.warnings.length) console.warn(`! ${page.id}: ${gate.warnings.join("; ")}`);
+    const dest = containedFile(join(PUBLIC_DIR, "coloring", page.id), "line.png");
     const scoreNote =
-      gate.compositionScore === undefined
-        ? ""
-        : ` composition=${gate.compositionScore.toFixed(3)}`;
-    console.log(
-      `✓ ${id} → ${dest.replace(`${ROOT}/`, "")}（${formatLineArtQuality(gate.quality)}${scoreNote}）`,
-    );
+      gate.compositionScore === undefined ? "" : ` composition=${gate.compositionScore.toFixed(3)}`;
+    staged.push({
+      id: page.id,
+      linePath,
+      dest,
+      note: `${formatLineArtQuality(gate.quality)}${scoreNote}`,
+    });
   }
-  if (!ok) process.exit(1);
+
+  for (const item of staged) {
+    mkdirSync(join(PUBLIC_DIR, "coloring", item.id), { recursive: true });
+    copyFileSync(item.linePath, item.dest);
+    console.log(`✓ ${item.id} → ${item.dest.replace(`${ROOT}/`, "")}（${item.note}）`);
+  }
   console.log(`\n${formatColoringReviewChecklist()}`);
 }
 
-function parseList(argv: readonly string[], flag: string): string[] {
-  const i = argv.indexOf(flag);
-  if (i === -1 || !argv[i + 1]) return [];
-  return argv[i + 1]!.split(",").filter(Boolean);
+function printDryRun(ids: readonly string[]): void {
+  console.log("dry-run：不會呼叫 images.edit");
+  for (const id of ids) console.log(`- ${id}`);
+  console.log(`共 ${ids.length} 頁`);
 }
 
 async function main(): Promise<void> {
-  const argv = process.argv.slice(2);
-  if (argv.includes("--regate")) {
-    const runArg = parseList(argv, "--run");
-    await runRegate(runArg[0] ?? null);
+  const args = parseLineartArgs(process.argv.slice(2));
+  if (args.mode === "dry-run") {
+    printDryRun(args.ids);
     return;
   }
-  const approveIds = parseList(argv, "--approve");
-  if (approveIds.length > 0) {
-    const runArg = parseList(argv, "--run");
-    await runApprove(approveIds, runArg[0] ?? null);
+  if (args.mode === "regate") {
+    await runRegate(args.run);
     return;
   }
-
-  const only = parseList(argv, "--only");
-  const ids = argv.includes("--all") ? COLORING_PAGES.map((p) => p.id) : only;
-  if (ids.length === 0) {
-    throw new Error("用法：--only <id[,id]> 或 --all；上線用 --approve <id[,id]>");
+  if (args.mode === "approve") {
+    await runApprove(args.ids, args.run!);
+    return;
   }
-  await runGenerate(ids);
+  await runGenerate(args.ids);
 }
 
-main().catch((err) => {
-  console.error(`✗ ${err instanceof Error ? err.message : err}`);
-  process.exit(1);
-});
+const invoked = process.argv[1] ?? "";
+if (invoked.endsWith("generate-coloring-ai-lineart.ts")) {
+  main().catch((err) => {
+    console.error(`✗ ${err instanceof Error ? err.message : err}`);
+    process.exit(1);
+  });
+}

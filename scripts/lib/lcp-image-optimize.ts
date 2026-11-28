@@ -56,6 +56,27 @@ export async function writeModernSiblings(jpgPath: string): Promise<void> {
   );
 }
 
+/** 同尺寸覆寫 JPG 時，尺寸檢查會把舊的 WebP／AVIF 留著。--force 要重壓。 */
+export function siblingNeedsRewrite(sizeOk: boolean, force: boolean): boolean {
+  return force || !sizeOk;
+}
+
+/** 手機版 AVIF：寬度上限，高度跟來源比例。 */
+export async function writeWidthLimitedAvif(
+  jpgPath: string,
+  outPath: string,
+  maxWidth: number,
+): Promise<void> {
+  const meta = await sharp(jpgPath).metadata();
+  const width = Math.min(maxWidth, meta.width ?? maxWidth);
+  await sharp(jpgPath)
+    .resize({ width, withoutEnlargement: true })
+    .avif({ quality: LCP_AVIF_QUALITY, effort: 4 })
+    .toFile(outPath);
+  const out = await sharp(outPath).metadata();
+  console.log(`✓ ${outPath.replace(/^.*\/public\//, "public/")} ${out.width}×${out.height} AVIF`);
+}
+
 function listStoryIllustrationJpgTargets(publicDir: string): string[] {
   const storiesDir = join(publicDir, "stories");
   if (!existsSync(storiesDir)) return [];
@@ -92,11 +113,13 @@ export function listLcpJpgTargets(publicDir: string): string[] {
         .map((name) => join(landingDir, name))
     : [];
 
-  const hero = join(publicDir, "hero-home.jpg");
+  const heroes = ["hero-home.jpg", "hero-home-v2.jpg"]
+    .map((name) => join(publicDir, name))
+    .filter((path) => existsSync(path));
   const feedbackHero = join(publicDir, "feedback", "hero.jpg");
   return [
     ...landing,
-    ...(existsSync(hero) ? [hero] : []),
+    ...heroes,
     ...(existsSync(feedbackHero) ? [feedbackHero] : []),
     ...listStoryIllustrationJpgTargets(publicDir),
   ].sort();

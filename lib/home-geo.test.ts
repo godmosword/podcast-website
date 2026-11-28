@@ -21,7 +21,7 @@ describe("home geo copy", () => {
     expect(homeMetadata.openGraph?.images).toEqual([defaultOgImage()]);
     expect(homeMetadata.twitter?.images).toEqual([defaultOgImage()]);
     expect(defaultOgImage()).toMatchObject({
-      url: "/og-home.jpg",
+      url: "/og-home-v2.jpg",
       width: 1200,
       height: 630,
       alt: "車車遊樂園首頁",

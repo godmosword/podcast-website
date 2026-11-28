@@ -5,8 +5,11 @@ import {
   PARALLAX_NEAR,
   SEA_TILE,
   SKY_MAX_DRIFT,
+  LABEL_OFFSET_FLIPPED_PX,
+  SEA_WASH_TILE,
   applyParallaxCamera,
   applySeaCamera,
+  applySeaWashCamera,
   applySkyCamera,
   applyStageCamera,
 } from "./map-camera-visual";
@@ -25,13 +28,27 @@ describe("map-camera-visual", () => {
     expect(el.style.transform).toBe("translate(40px, -20px) scale(1.5)");
     expect(el.style.getPropertyValue("--map-scale")).toBe("1.5");
     expect(el.style.getPropertyValue("--label-offset-y")).toBe("6px");
+    expect(el.style.getPropertyValue("--label-compact")).toBe("0");
     expect(el.style.transition).toBe("none");
   });
 
-  it("遠距 scale 時標籤上移", () => {
+  it("遠距 scale 時木牌停在島前緣，並切成精簡木牌", () => {
     const el = document.createElement("div");
     applyStageCamera(el, { scale: 0.4, tx: 0, ty: 0 }, meta);
-    expect(el.style.getPropertyValue("--label-offset-y")).toBe("-140px");
+    expect(el.style.getPropertyValue("--label-offset-y")).toBe(
+      `${LABEL_OFFSET_FLIPPED_PX}px`,
+    );
+    expect(el.style.getPropertyValue("--label-compact")).toBe("1");
+  });
+
+  it("直式門檻 0.4 時，0.47 仍維持下掛", () => {
+    const el = document.createElement("div");
+    applyStageCamera(el, { scale: 0.47, tx: 0, ty: 0 }, {
+      ...meta,
+      labelFlipBelowScale: 0.4,
+    });
+    expect(el.style.getPropertyValue("--label-offset-y")).toBe("6px");
+    expect(el.style.getPropertyValue("--label-compact")).toBe("0");
   });
 
   it("applySeaCamera 跟隨 scale／平移", () => {
@@ -39,6 +56,15 @@ describe("map-camera-visual", () => {
     applySeaCamera(el, cam, meta);
     expect(el.style.backgroundSize).toBe(`${SEA_TILE * 1.5}px ${SEA_TILE * 1.5}px`);
     expect(el.style.backgroundPosition).toBe("40px -20px");
+  });
+
+  it("applySeaWashCamera 用錯開的週期跟著鏡頭", () => {
+    const el = document.createElement("div");
+    applySeaWashCamera(el, cam, meta);
+    expect(el.style.backgroundSize).toBe(
+      `${SEA_WASH_TILE * 1.5}px ${SEA_WASH_TILE * 1.5}px`,
+    );
+    expect(SEA_WASH_TILE % SEA_TILE).not.toBe(0);
   });
 
   it("applyParallaxCamera 使用近景係數", () => {

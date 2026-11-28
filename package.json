@@ -52,6 +52,8 @@
     "generate:zone-night": "tsx --env-file-if-exists=.env.local scripts/generate-zone-night-art.ts",
     "fix:map-art": "tsx scripts/fix-map-art.ts",
     "fix:forest-zone": "tsx scripts/fix-forest-zone-art.ts",
+    "retouch:universe-map-art": "tsx scripts/retouch-universe-map-art.ts",
+    "build:brand-heroes": "tsx scripts/build-brand-heroes.ts",
     "generate:character-portraits": "tsx --env-file-if-exists=.env.local scripts/generate-character-portraits.ts",
     "generate:landing-art": "tsx --env-file-if-exists=.env.local scripts/generate-landing-art.ts",
     "generate:dino-sushi-cover": "tsx --env-file-if-exists=.env.local scripts/generate-dino-sushi-cover.ts",

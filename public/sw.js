@@ -9,7 +9,7 @@ const MAX_STORY_CACHE_ENTRIES = 96;
 const SHELL = [
   "/",
   "/manifest.json",
-  "/hero-home.avif",
+  "/hero-home-v2.avif",
   "/icon-192.png",
   "/icon-512.png",
 ];
@@ -166,8 +166,12 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE_NAME).then(async (cache) => {
       await cache.addAll(SHELL);
       // 清掉舊 shell JPG；新瀏覽器走 SiteHeader picture 的 AVIF。
+      await cache.delete("/hero-home.avif");
       await cache.delete("/hero-home.jpg");
+      await cache.delete("/hero-home-mobile.avif");
+      await cache.delete(new URL("/hero-home.avif", self.location.origin).href);
       await cache.delete(new URL("/hero-home.jpg", self.location.origin).href);
+      await cache.delete(new URL("/hero-home-mobile.avif", self.location.origin).href);
     }),
   );
   self.skipWaiting();

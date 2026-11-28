@@ -12,8 +12,8 @@
  * 重抽要先在聊天列張數、等文字確認。未經人工審稿不得上線；CI 不放 OPENAI_API_KEY。
  *
  * 參考圖取自正式檔，生圖前先複製進 run 目錄的 refs/、manifest 記 sha256，事後照原參考可重現。
- * 2026-11-13 上線後正式桌機已是四塊招牌：桌機提示詞仍要求 FOUR，重跑可用；手機的 image 1
- * 永遠是當下的正式桌機，所以桌機要重畫時，一定先核可桌機、再生手機。
+ * 2026-11-28 核可的提示詞與 run 記在 docs/art-prompts/games-hub-hero-*.txt。
+ * 手機的 image 1 永遠是當下的正式桌機，所以桌機要重畫時，一定先核可桌機、再生手機。
  */
 import { createHash, randomBytes } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -39,7 +39,7 @@ type HeroSpec = {
 };
 
 const STYLE = [
-  "Children's picture-book illustration in soft claymation / plasticine stop-motion style, matching image 1 exactly:",
+  "Children's picture-book illustration in soft claymation / plasticine stop-motion style, matching image 1 for the park, arch, sky and lighting:",
   "rounded friendly clay shapes, smooth matte surfaces, soft studio lighting, gentle shadows,",
   "pastel palette (blush pink, warm yellow, fresh mint, sky blue, teal, lilac) under a clean off-white sky with small clay clouds and stars.",
 ].join(" ");
@@ -58,8 +58,8 @@ const signs = (trainImage: number): string =>
 
 const NEGATIVE = [
   "Exactly FOUR signposts; no falling blocks, no tetris-like blocks anywhere.",
-  "No text, no words, no letters, no numbers except the \"2\" on the red race car, no captions, no logos, no watermark.",
-  "No realistic humans. No photorealism.",
+  "No text, no words, no letters, no numbers except the single \"2\" on the red race car's side door, no captions, no logos, no watermark.",
+  "No arms, no hands, no legs, no feet on any vehicle. No realistic humans. No photorealism.",
 ].join(" ");
 
 const DESKTOP: HeroSpec = {
@@ -74,8 +74,8 @@ const DESKTOP: HeroSpec = {
   ],
   prompt: [
     STYLE,
-    "Image 1 is the existing park hero: keep the same rainbow entrance archway with the star, the ferris wheel, the carousel, the clay bushes, flowers and the winding clay road, the same light and camera.",
-    "Image 2 is the green dinosaur car 恐龍車多多 and image 3 is the red race car 小紅賽車 with the number 2: keep both exactly on-model, sitting on the road near the bottom, facing the viewer, happy, the same size and place as in image 1.",
+    "Image 1 is the park with the old cars painted out of the road. Do not copy any red car that used to be in that poster. Keep the rainbow entrance archway with the star, the ferris wheel, the carousel, the clay bushes, flowers, the winding clay road, the off-white sky, the light and the camera.",
+    "Image 2 is the only green dinosaur car 恐龍車多多 and image 3 is the only red race car 小紅賽車. Place both on the road near the bottom, facing the viewer, happy, about the same size. The red car is solid red with no racing stripe and no number on the hood, blue headlights, blue tires with white hubcaps, a closed smile, and exactly one number 2 inside a white circle on the side door.",
     `Change ONLY the signposts: instead of three, place FOUR wooden clay signposts with round pastel signs, spread evenly left to right across the scene at the same height, each showing only a picture: ${signs(4)}`,
     "The final image is cropped to 16:9: keep all four signs, the arch and both cars inside the central band; the top and bottom 8% may be cut off.",
     NEGATIVE,
@@ -86,14 +86,21 @@ const MOBILE: HeroSpec = {
   slug: "mobile",
   apiSize: "1024x1536",
   out: { width: 940, height: 1410 },
-  refs: () => [join(HUB_DIR, "hero-desktop.webp"), join(HUB_DIR, "hero-mobile.webp"), join(CHAR_DIR, "小橘高鐵.jpg")],
+  refs: () => [
+    join(HUB_DIR, "hero-desktop.webp"),
+    join(HUB_DIR, "hero-mobile.webp"),
+    join(CHAR_DIR, "小紅賽車.jpg"),
+    join(CHAR_DIR, "恐龍車多多.jpg"),
+    join(CHAR_DIR, "小橘高鐵.jpg"),
+  ],
   prompt: [
     STYLE,
-    "Image 1 is the approved desktop version of this scene (with four picture signs): reuse exactly its claymation style, palette, characters, signs and park elements, but recompose them for a tall phone frame like image 2.",
-    "Composition: soft pastel sky in the top 15%; then the rainbow archway with the star and the ferris wheel behind it.",
-    `Directly in front of the arch, the FOUR round picture signs in ONE horizontal row across the full width, large and clear: ${signs(3)}`,
+    "Image 1 is the approved desktop version of this scene (with four picture signs): reuse its claymation style, palette, signs and park, but recompose them for a tall phone frame like image 2.",
+    "Image 3 is the only red race car and image 4 is the only green dinosaur car. Do not copy an older red car from image 1 or image 2. The red car is solid red, no racing stripe, no hood number, blue headlights, blue tires with white hubcaps, a closed smile, and exactly one number 2 on the side door.",
+    "Composition: soft off-white sky in the top 15%; then the rainbow archway with the star and the ferris wheel behind it.",
+    `Directly in front of the arch, the FOUR round picture signs in ONE horizontal row across the full width, large and clear: ${signs(5)}`,
     "Phones crop this image to a 16:9 band centred at 42% of its height, so the arch and the four signs must sit between 23% and 61% of the height.",
-    "Below the signs the wide clay road comes toward the viewer and exits at the bottom centre; the green dinosaur car and the red race car with the number 2 sit on the road side by side facing the viewer, as in image 2. Clay bushes and flowers at the sides.",
+    "Below the signs the wide clay road comes toward the viewer and exits at the bottom centre; the dinosaur car and the red race car sit on the road side by side facing the viewer. Clay bushes and flowers at the sides.",
     NEGATIVE,
   ].join(" "),
 };
@@ -127,6 +134,25 @@ function parseArgs(argv: readonly string[]): Args {
 const sha256 = (buffer: Buffer): string => createHash("sha256").update(buffer).digest("hex");
 const display = (p: string): string => relative(ROOT, p) || ".";
 
+/** 桌機 image 1 先在本機遮掉路底的舊車，避免 images.edit 把舊版小紅複製回去。不呼叫 API。 */
+async function maskLegacyVehicles(src: string, dest: string): Promise<void> {
+  const meta = await sharp(src).metadata();
+  const w = meta.width ?? 0;
+  const h = meta.height ?? 0;
+  if (w < 32 || h < 32) throw new Error(`海報太小，無法遮車：${display(src)}`);
+  const left = Math.round(w * 0.16);
+  const top = Math.round(h * 0.7);
+  const width = Math.round(w * 0.68);
+  const height = Math.max(8, h - top - Math.round(h * 0.02));
+  const sample = await sharp(src)
+    .extract({ left, top: Math.max(0, top - 28), width, height: 24 })
+    .resize(width, height)
+    .blur(6)
+    .png()
+    .toBuffer();
+  await sharp(src).composite([{ input: sample, left, top }]).png().toFile(dest);
+}
+
 function requireApiKey(): void {
   const key = process.env.OPENAI_API_KEY?.trim();
   if (!key || key === "sk-..." || key.endsWith("...")) throw new Error("缺有效的 OPENAI_API_KEY（.env.local）；本 script 僅限本機執行。");
@@ -136,9 +162,15 @@ async function callImageApi(spec: HeroSpec, refs: readonly string[]): Promise<Bu
   const { default: OpenAI, toFile } = await import("openai");
   // SDK 預設會自己重試；關掉，重試次數只由 generateOnce 決定
   const client = new OpenAI({ maxRetries: 0 });
-  // 檔名跟提示詞的 image N 一樣從 1 起算
+  // 檔名跟提示詞的 image N 一樣從 1 起算；長邊上限 1024，原尺寸合計約 10.7MB 曾在上傳中途被斷線
   const files = await Promise.all(
-    refs.map(async (p, i) => toFile(await sharp(p).png().toBuffer(), `ref${i + 1}.png`, { type: "image/png" })),
+    refs.map(async (p, i) => {
+      const png = await sharp(p)
+        .resize({ width: 1024, height: 1024, fit: "inside", withoutEnlargement: true })
+        .png()
+        .toBuffer();
+      return toFile(png, `ref${i + 1}.png`, { type: "image/png" });
+    }),
   );
   const response = await client.images.edit({
     model: getImageModel(),
@@ -238,7 +270,13 @@ async function runGenerate(spec: HeroSpec): Promise<void> {
   const runDir = join(STAGING_ROOT, runId);
   mkdirSync(STAGING_ROOT, { recursive: true });
   mkdirSync(runDir); // 已存在就丟錯：不跟別的 run 共用目錄
-  const refs = freezeRefs(runDir, spec.refs());
+  const refSources = spec.refs();
+  if (spec.slug === "desktop") {
+    const masked = join(runDir, "board-without-legacy-cars.png");
+    await maskLegacyVehicles(refSources[0]!, masked);
+    refSources[0] = masked;
+  }
+  const refs = freezeRefs(runDir, refSources);
   console.log(`→ hero-${spec.slug} images.edit ${spec.apiSize}（${getImageModel()}），1 張…`);
   const { raw, calls } = await generateOnce(spec, refs.map((r) => join(ROOT, r.frozen)));
   // 付費結果先落盤，後面任何一步失敗都不用重抽
@@ -318,7 +356,7 @@ async function main(): Promise<void> {
   }
   if (args.dryRun) {
     console.log(`## hero-${spec.slug} ${spec.apiSize} → ${spec.out.width}×${spec.out.height}（${getImageModel()}）`);
-    console.log(`參考圖：${spec.refs().map(display).join("、")}\n${spec.prompt}\n\n共 1 次 API 呼叫（只有逾時才同一張再試 1 次，最多 2 次）。--dry-run 不呼叫。`);
+    console.log(`參考圖：${spec.refs().map(display).join("、")}\n${spec.prompt}\n\n共 1 次 API 呼叫（只有逾時才同一張再試 1 次，最多 2 次）。桌機的 image 1 會先在本機遮掉舊車。--dry-run 不呼叫。`);
     return;
   }
   await runGenerate(spec);

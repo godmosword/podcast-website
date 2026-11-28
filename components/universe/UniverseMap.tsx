@@ -32,6 +32,7 @@ import {
 import {
   applyParallaxCamera,
   applySeaCamera,
+  applySeaWashCamera,
   applySkyCamera,
   applyStageCamera,
 } from "@/lib/universe/map-camera-visual";
@@ -156,6 +157,7 @@ function UniverseMapContent({
   const sectionRef = useRef<HTMLElement>(null);
   const stageElRef = useRef<HTMLDivElement | null>(null);
   const seaDayElRef = useRef<HTMLDivElement | null>(null);
+  const seaWashElRef = useRef<HTMLDivElement | null>(null);
   const seaNightElRef = useRef<HTMLDivElement | null>(null);
   const parallaxElRef = useRef<HTMLDivElement | null>(null);
   /** 遠景天象：日月層與水面月光共用同一組視差位移，兩者才會維持對齊。 */
@@ -350,6 +352,7 @@ function UniverseMapContent({
           layoutRef.current === "portrait" ? PORTRAIT_LABEL_FLIP_SCALE : undefined,
       });
       applySeaCamera(seaDayElRef.current, pose, visualMeta);
+      applySeaWashCamera(seaWashElRef.current, pose, visualMeta);
       if (seaNightElRef.current) {
         applySeaCamera(seaNightElRef.current, pose, visualMeta);
         // 夜海保留 opacity crossfade；勿被海面 fly transition 整段覆寫掉。
@@ -520,6 +523,7 @@ function UniverseMapContent({
             }}
           />
         )}
+        <div ref={seaWashElRef} className={styles.seaWash} aria-hidden="true" />
 
         {/* v6 水面月光：夜間限定，位於島之下 ⇒ 光打在海面而非蒙住島。 */}
         <div

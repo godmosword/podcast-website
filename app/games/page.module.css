@@ -163,6 +163,12 @@
   box-shadow: var(--shadow-md);
 }
 
+/* 繪本封面右下是恐龍車多多，56px 鈕改到右上，不要蓋住角色。 */
+.playFabTop {
+  top: 10px;
+  bottom: auto;
+}
+
 /* 首張卡（第一站）輕微呼吸：孩子不用讀字也知道「先按這裡」 */
 .playFabLead {
   animation: playFabBreathe 2.4s ease-in-out infinite;

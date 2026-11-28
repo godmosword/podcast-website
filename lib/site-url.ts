@@ -5,9 +5,9 @@ export const SITE_NAME = "車車遊樂園";
 
 /**
  * 全站預設 Open Graph 圖（public 路徑）。
- * 日間首頁第一屏截圖；故事、遊戲、地圖等專屬圖不走這張。
+ * 日間遊樂園純圖（無導覽列、無按鈕、無圖內文字）。故事、遊戲、地圖等專屬圖不走這張。
  */
-export const DEFAULT_OG_IMAGE = "/og-home.jpg";
+export const DEFAULT_OG_IMAGE = "/og-home-v2.jpg";
 export const DEFAULT_OG_IMAGE_WIDTH = 1200;
 export const DEFAULT_OG_IMAGE_HEIGHT = 630;
 export const DEFAULT_OG_IMAGE_ALT = "車車遊樂園首頁";

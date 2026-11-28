@@ -48,6 +48,10 @@ const IMAGE_EXT = /\.(jpe?g|png|webp|gif|svg|avif)$/i;
 const SOURCE_SCAN_DIRS = ["app", "components", "data", "lib", "scripts"] as const;
 
 const STATIC_PUBLIC_ASSETS = [
+  "/hero-home-v2.jpg",
+  "/hero-home-v2-mobile.avif",
+  "/og-home-v2.jpg",
+  // gen_icons.py 仍用舊檔產 App 圖示；內頁 header 已改走 v2。
   "/hero-home.jpg",
   "/hero-home-mobile.avif",
   "/feedback/hero.jpg",

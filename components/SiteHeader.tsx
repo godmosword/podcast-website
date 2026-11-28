@@ -2,7 +2,7 @@ import { modernRasterPaths } from "@/lib/modern-image-src";
 import styles from "./SiteHeader.module.css";
 
 /** 內頁 header LCP（非首頁 segment-stories*） */
-const HERO_PATHS = modernRasterPaths("/hero-home.jpg");
+const HERO_PATHS = modernRasterPaths("/hero-home-v2.jpg");
 
 /** 首頁次級連結：以環境變數設定，未設定則不渲染。 */
 const ACTION_DEFS = [
@@ -49,16 +49,16 @@ export default function SiteHeader({ deferred = false }: SiteHeaderProps) {
           <source
             media="(max-width: 640px)"
             type="image/avif"
-            srcSet="/hero-home-mobile.avif 768w"
+            srcSet="/hero-home-v2-mobile.avif 768w"
           />
           <source type="image/avif" srcSet={HERO_PATHS.avif} />
           <source type="image/webp" srcSet={HERO_PATHS.webp} />
           <img
             src={HERO_PATHS.jpg}
-            alt="陪孩子，成長的路上：卡通車車在遊樂園裡開心玩耍的黏土風格插畫"
+            alt="日間遊樂園的黏土車車：摩天輪、小紅賽車與恐龍車"
             className={styles.heroImage}
-            width={1135}
-            height={1386}
+            width={1024}
+            height={1280}
             {...(deferred
               ? { loading: "lazy" as const }
               : { fetchPriority: "high" as const })}

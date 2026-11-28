@@ -61,6 +61,17 @@
   background-repeat: repeat;
 }
 
+/* 低頻淡色：週期跟 300px 浪花貼圖錯開，打散平鋪網格。不用 blur／backdrop-filter。 */
+.seaWash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-repeat: repeat;
+  background-image:
+    radial-gradient(ellipse 42% 36% at 28% 38%, rgba(255, 248, 232, 0.2) 0%, transparent 68%),
+    radial-gradient(ellipse 36% 32% at 74% 64%, rgba(126, 176, 196, 0.16) 0%, transparent 70%);
+}
+
 /* v6 水面月光：自月心往下散開的柔光帶（夜間限定）。
    刻意放在 .stage 之前（z 低於島）——月光是打在「海面」上的，
    蓋過島嶼會變成島上蒙了一層霧。位置吃 .map 的 --sky-* 與日月同源。

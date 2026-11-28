@@ -31,7 +31,7 @@ export const COLORING_PAGES: readonly ColoringPage[] = [
     id: "char-小紅賽車",
     storySlug: "ep-3",
     activity: "幫小紅設計一臺彩虹賽車，顏色由你決定！",
-    lineArtRevision: 3,
+    lineArtRevision: 4,
     title: "小紅賽車",
     kind: "character",
     sourcePath: "characters/小紅賽車.jpg",

@@ -6,6 +6,8 @@ type GameArt = {
   cover: string;
   thumbnail?: string;
   position?: string;
+  /** 玩法鈕角落。預設右下；主角佔住右下時改右上。 */
+  fab?: "top-end";
   alt: string;
 };
 
@@ -115,7 +117,8 @@ export const GAMES: GameMeta[] = [
       cover: "/games/v2/coloring-book/cover.webp",
       thumbnail: "/games/v2/coloring-book/cover.webp",
       position: "50% 48%",
-      alt: "小紅賽車和恐龍車多多圍著翻開的著色繪本，拿蠟筆一起塗顏色",
+      fab: "top-end",
+      alt: "小紅賽車和恐龍車多多坐在翻開的著色本兩旁，書上放著一支蠟筆",
     },
     tutorial: [
       { text: "點顏色選一種", gesture: "tap" },

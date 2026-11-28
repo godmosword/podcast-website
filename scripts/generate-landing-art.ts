@@ -3,22 +3,24 @@
  * Landing Hub segment hero 生圖（gpt-image-2，獨立於 illustrate 管線）。
  *
  * 用法：
- *   npm run generate:landing-art -- --dry-run
- *   npm run generate:landing-art                    # 橫版 16:9
- *   npm run generate:landing-art -- --portrait      # 直版 9:16（行動 ≤768px）
- *   npm run generate:landing-art -- --only stories
- *   npm run generate:landing-art -- --approve
+ *   npm run generate:landing-art -- --dry-run --only health
+ *   npm run generate:landing-art -- --only health
+ *   npm run generate:landing-art -- --portrait --only health
+ *   npm run generate:landing-art -- --approve --run <run-id> --only health
+ *
+ * --approve 只複製該次 run 目錄裡、sha256 對得上 manifest 的圖。
+ * 不帶 --run 不能核准，也不能默認最新一批或共用 staging。
  */
 
+import { createHash } from "node:crypto";
 import {
   copyFileSync,
   existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { basename, join, resolve, sep } from "node:path";
 import sharp from "sharp";
 import {
   characterRefFsPath,
@@ -42,7 +44,7 @@ const BANNER_SUFFIX =
   "Wide 16:9 hero banner composition for a children's website section header. No text, no logos, no watermark.";
 
 const PORTRAIT_SUFFIX =
-  "Vertical 9:16 portrait hero for mobile website. Main subjects centered in the upper 55% of the frame. Keep the bottom 35% darker and simpler (soft gradient or empty ground) for white title text overlay. No text, no logos, no watermark.";
+  "Vertical 2:3 portrait hero for a mobile website. Main subjects sit in the upper 60% of the frame. The bottom 30% stays simple with little detail, at the same brightness as the rest of the ground. Do not darken it and do not add a grey fog or gradient. No text, no letters, no logos, no watermark.";
 
 type Orientation = "landscape" | "portrait";
 
@@ -122,13 +124,13 @@ const LANDING_ART_SPECS: LandingArtSpec[] = [
     landscape: {
       file: "segment-health.jpg",
       scene:
-        "The provided vehicle friends demonstrating healthy daily habits — one brushing teeth, one waiting safely at a crosswalk with a traffic light; warm, gentle educational tone; clay checklist props; leave clean negative space in the upper area for a title overlay. " +
+        "Sunny outdoor neighborhood under the same bright blue sky as the amusement-park stories, with chubby white clouds. The ambulance and the police car sit on a brick path, both fully visible, facing the camera, with no arms, no hands and no legs. A clay toothbrush stands still in a cup on a low board; nobody holds it. Between them a simple four-icon health board shows a tooth, soap, an apple and a bandage, pictures only. A small zebra crossing and one clay traffic light sit beside the police car. Fill the frame with the path, sky and props; do not leave a blank upper wall. The bottom 30% is the same sunlit path with fewer props. " +
         VEHICLE_FACE_RULE,
     },
     portrait: {
       file: "segment-health-portrait.jpg",
       scene:
-        "Vertical toddler health-education scene (衛教宣導): the provided ambulance friend actively demonstrating tooth-brushing — tiny clay toothbrush raised in a natural, gentle brushing motion toward its friendly windshield smile, body slightly tilted forward as if mid-lesson; the provided police car friend paused calmly at a zebra crosswalk beside a small clay traffic light, modeling safe crossing with a relaxed attentive pose angled slightly toward the ambulance. A simple clay health poster board between them shows cute icons (tooth, soap, apple, bandage). Warm soft daylight, friendly neighborhood health-talk mood — lifelike relaxed poses and subtle interaction, not stiff parked side-by-side. Clear health-education storytelling in the upper frame.",
+        "Vertical sunny neighborhood health scene under a bright blue sky. The ambulance and the police car sit in the upper 60%, both fully visible, facing the camera, with no arms, no hands and no legs. A clay toothbrush stands still in a cup on a low board; nobody holds it. A four-icon health board between them shows a tooth, soap, an apple and a bandage, pictures only. The police car waits beside a small zebra crossing and one clay traffic light. Neither vehicle has a license plate; the bumpers are plain clay with no numbers, digits or letters anywhere on either vehicle. The bottom 30% is the same sunlit path, simpler but not darker.",
     },
   },
   {
@@ -137,28 +139,111 @@ const LANDING_ART_SPECS: LandingArtSpec[] = [
     landscape: {
       file: "segment-picture-books.jpg",
       scene:
-        "Sunny outdoor clay construction site under a bright blue sky with two chubby white clouds. The provided yellow cement mixer is the only hero, three-quarter front view facing the camera, placed center-right with every wheel fully visible. Left background: one simple yellow tower crane with a plain window and NO face, plus a grey clay building frame with orange rails. Right background: a fictional colorful stacked clay tower only (lilac, pink, orange, yellow, mint, sky blue tiers, a small yellow star on top, an arched door). Do NOT depict Taipei 101 or any other real landmark. NO digits and NO letters. Green clay grass in front, a few orange-white cones and small brick piles. The lower-left grass is simpler and a little darker, empty of the truck, for a button. Bottom-right stays uncluttered. Do not use a blank off-white studio background. " +
+        "Sunny outdoor clay construction site under a bright blue sky with two chubby white clouds. One sharp scene across the full width: no blurred side bars, no stretched borders, no smeared edges. The provided yellow cement mixer is the only vehicle, three-quarter front view facing the camera, placed center-right with every wheel fully visible and inset from the right edge. Left of the mixer: one open matte-clay picture book lying on the grass, pages with pictures only and absolutely no letters, numbers or scribbles that look like text. A fictional colorful clay tower (lilac, pink, orange, yellow, mint, sky blue, a small yellow star) pops up out of the open pages; it is not a separate building and not a line-art coloring page. Behind the book, one faceless yellow tower crane. Do NOT depict Taipei 101 or any real landmark. No brick piles. Green clay grass in front and a few orange-white cones. The lower-left grass is simpler, same brightness, empty of the truck. " +
         VEHICLE_FACE_RULE,
     },
     portrait: {
       file: "segment-picture-books-portrait.jpg",
       scene:
-        "Vertical sunny clay construction site. Bright blue sky and chubby white clouds at the top. A faceless yellow tower crane stands upper-left. Upper-right is a fictional colorful stacked clay tower only (lilac, pink, orange, yellow, mint, sky blue tiers, a small yellow star on top, an arched door). Do NOT depict Taipei 101 or any other real landmark. NO digits and NO letters. The provided yellow cement mixer sits in the middle band, fully visible, facing the camera. The bottom 35 percent is only simpler, slightly darker green grass with no truck and no props, for a button. Do not use a blank off-white studio background.",
+        "Vertical sunny clay construction site, one sharp scene with no blurred side bars. Bright blue sky and chubby white clouds at the top. A faceless yellow tower crane stands upper-left. An open matte-clay picture book lies on the grass; its pages have pictures only and absolutely no letters, numbers or fake writing. A fictional colorful clay tower (lilac, pink, orange, yellow, mint, sky blue, a small yellow star) pops up out of the book, not a separate building and not a coloring-page line drawing. Do NOT depict Taipei 101 or any real landmark. The provided yellow cement mixer sits in the middle band, fully visible, facing the camera. The bottom 30% is simpler green grass at the same brightness, with no truck.",
     },
   },
 ];
 
 function usage(): never {
   console.log(`用法:
-  generate-landing-art.ts [--dry-run] [--portrait] [--only stories,health]
-  generate-landing-art.ts [--approve] [--portrait]
+  generate-landing-art.ts [--dry-run] [--portrait] --only stories,health
+  generate-landing-art.ts --approve --run <run-id> [--portrait] --only stories,health
 
   橫版：segment-{id}.jpg（1536×864）
   直版：segment-{id}-portrait.jpg（1024×1536，行動 ≤768px）
 
 環境: .env.local 的 OPENAI_API_KEY（與 npm run illustrate 相同）
-流程: 生圖 → 審 staging contact sheet → --approve`);
+流程: 生圖到 public/.landing-staging/<run-id>/ → 審該次 contact sheet → 帶同一個 --run --approve`);
   process.exit(1);
+}
+
+type LandingArgs = {
+  dryRun: boolean;
+  approve: boolean;
+  portrait: boolean;
+  onlyIds: string[];
+  run: string | null;
+};
+
+type StagedFile = { id: string; file: string; sha256: string };
+
+function sha256(buffer: Buffer): string {
+  return createHash("sha256").update(buffer).digest("hex");
+}
+
+function validateRunId(runId: string): string {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(runId)) {
+    throw new Error(`run-id 格式無效：${runId}`);
+  }
+  return runId;
+}
+
+function createRunId(): string {
+  return new Date().toISOString().replace(/[:.]/g, "-");
+}
+
+/** run 目錄必須落在 staging 底下；run-id 本身也不准含路徑。 */
+function runDirFor(runId: string): string {
+  const dir = resolve(STAGING, validateRunId(runId));
+  const root = resolve(STAGING);
+  if (dir !== root && !dir.startsWith(root + sep)) {
+    throw new Error(`run 目錄超出 staging：${runId}`);
+  }
+  return dir;
+}
+
+function parseArgs(argv: readonly string[]): LandingArgs {
+  const seen = new Map<string, string | true>();
+  for (let i = 0; i < argv.length; i++) {
+    const flag = argv[i]!;
+    if (seen.has(flag)) throw new Error(`旗標重複：${flag}`);
+    if (flag === "--dry-run" || flag === "--approve" || flag === "--portrait") {
+      seen.set(flag, true);
+    } else if (flag === "--only" || flag === "--run") {
+      const value = argv[++i]?.trim();
+      if (!value || value.startsWith("-")) throw new Error(`${flag} 後面要接值`);
+      seen.set(flag, value);
+    } else {
+      throw new Error(`不認得的參數：${flag}`);
+    }
+  }
+  if (seen.has("--dry-run") && seen.has("--approve")) {
+    throw new Error("--dry-run 與 --approve 不能一起用");
+  }
+  if (seen.has("--run") && !seen.has("--approve")) {
+    throw new Error("--run 只能跟 --approve 一起用");
+  }
+  const only = seen.get("--only");
+  if (typeof only !== "string") {
+    throw new Error(
+      "必須指定 --only <id>，例如 --only picture-books,health。不帶 --only 會一次生出或覆蓋全部段落。",
+    );
+  }
+  const run = seen.get("--run");
+  return {
+    dryRun: seen.has("--dry-run"),
+    approve: seen.has("--approve"),
+    portrait: seen.has("--portrait"),
+    onlyIds: only.split(",").map((id) => id.trim()).filter(Boolean),
+    run: typeof run === "string" ? validateRunId(run) : null,
+  };
+}
+
+function selectedSpecs(onlyIds: readonly string[]) {
+  const known = new Set(LANDING_ART_SPECS.map((spec) => spec.id));
+  const unknown = onlyIds.filter((id) => !known.has(id));
+  if (onlyIds.length === 0 || unknown.length > 0) {
+    throw new Error(
+      `無效的 --only${unknown.length > 0 ? `：${unknown.join(", ")}` : ""}。可選：${LANDING_ART_SPECS.map((spec) => spec.id).join(", ")}`,
+    );
+  }
+  return LANDING_ART_SPECS.filter((spec) => onlyIds.includes(spec.id));
 }
 
 function requireApiKey(): void {
@@ -242,7 +327,7 @@ async function generateOne(
 ): Promise<Buffer> {
   requireApiKey();
   const { default: OpenAI, toFile } = await import("openai");
-  const client = new OpenAI();
+  const client = new OpenAI({ maxRetries: 0 });
   const { refPaths, descs, missing } = resolveCast(spec.cast);
   if (missing.length > 0) {
     throw new Error(
@@ -257,43 +342,46 @@ async function generateOne(
     throw new Error(`${spec.id} 缺風格參考 ${stylePath}`);
   }
   const uploadPaths = stylePath ? [...refPaths, stylePath] : refPaths;
-  try {
-    const files = await Promise.all(
-      uploadPaths.map((p, i) =>
-        toFile(readFileSync(p), `ref${i}.jpg`, { type: "image/jpeg" }),
-      ),
-    );
-    const res = await client.images.edit({
-      model: getImageModel(),
-      image: files,
-      prompt,
-      size: apiSize,
-    });
-    const b64 = res.data?.[0]?.b64_json;
-    if (!b64) throw new Error("圖像模型未回傳影像");
-    return toOutputJpeg(Buffer.from(b64, "base64"), orientation);
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes("401") || /Incorrect API key/i.test(msg)) {
-      throw new Error(
-        "OpenAI 401：API key 無效或已撤銷。請到 platform.openai.com/account/api-keys 重新建立，更新 .env.local 的 OPENAI_API_KEY 後再跑。",
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const files = await Promise.all(
+        uploadPaths.map((p, i) =>
+          toFile(readFileSync(p), `ref${i}.jpg`, { type: "image/jpeg" }),
+        ),
       );
+      const res = await client.images.edit({
+        model: getImageModel(),
+        image: files,
+        prompt,
+        size: apiSize,
+      });
+      const b64 = res.data?.[0]?.b64_json;
+      if (!b64) throw new Error("圖像模型未回傳影像");
+      return toOutputJpeg(Buffer.from(b64, "base64"), orientation);
+    } catch (err: unknown) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes("401") || /Incorrect API key/i.test(msg)) {
+        throw new Error(
+          "OpenAI 401：API key 無效或已撤銷。請到 platform.openai.com/account/api-keys 重新建立，更新 .env.local 的 OPENAI_API_KEY 後再跑。",
+        );
+      }
+      const timedOut =
+        (err instanceof Error && err.name === "APIConnectionTimeoutError") ||
+        /timed? ?out/i.test(msg);
+      if (!timedOut || attempt === 2) throw err;
+      console.warn(`${spec.id} 逾時，同一張再試 1 次（前一次可能已計費）`);
     }
-    throw err;
   }
+  throw lastError;
 }
 
-function specOutputFiles(orientation: Orientation): string[] {
-  return LANDING_ART_SPECS.map((s) =>
-    orientation === "portrait" ? s.portrait.file : s.landscape.file,
-  );
-}
-
-async function writeContactSheet(orientation: Orientation): Promise<string> {
-  const segmentFiles = specOutputFiles(orientation);
-  const files = readdirSync(STAGING)
-    .filter((f) => f.endsWith(".jpg") && segmentFiles.includes(f))
-    .sort((a, b) => segmentFiles.indexOf(a) - segmentFiles.indexOf(b));
+async function writeContactSheet(
+  runDir: string,
+  files: readonly string[],
+  orientation: Orientation,
+): Promise<string> {
   if (files.length === 0) throw new Error("staging 無圖可審");
 
   const portrait = orientation === "portrait";
@@ -314,7 +402,7 @@ async function writeContactSheet(orientation: Orientation): Promise<string> {
     files.map(async (file, i) => {
       const col = i % cols;
       const row = Math.floor(i / cols);
-      const input = await sharp(join(STAGING, file))
+      const input = await sharp(join(runDir, file))
         .resize(tileW, tileH, { fit: "cover" })
         .toBuffer();
       return { input, left: col * tileW, top: row * tileH };
@@ -325,97 +413,116 @@ async function writeContactSheet(orientation: Orientation): Promise<string> {
     orientation === "portrait"
       ? "contact-sheet-portrait.jpg"
       : "contact-sheet.jpg";
-  const out = join(STAGING, sheetName);
+  const out = join(runDir, sheetName);
   await canvas.composite(composites).jpeg({ quality: 90 }).toFile(out);
   return out;
 }
 
 async function runGenerate(
-  onlyIds: string[] | null,
+  onlyIds: readonly string[],
   orientation: Orientation,
 ): Promise<void> {
-  mkdirSync(STAGING, { recursive: true });
-  const specs = onlyIds
-    ? LANDING_ART_SPECS.filter((s) => onlyIds.includes(s.id))
-    : [...LANDING_ART_SPECS];
-  if (specs.length === 0) {
-    throw new Error(
-      `無效的 --only。可選：${LANDING_ART_SPECS.map((s) => s.id).join(", ")}`,
-    );
-  }
+  const specs = selectedSpecs(onlyIds);
+  const runId = createRunId();
+  const runDir = runDirFor(runId);
+  mkdirSync(runDir, { recursive: true });
   const label = orientation === "portrait" ? "直版" : "橫版";
+  const staged: StagedFile[] = [];
   for (const spec of specs) {
     const variant =
       orientation === "portrait" ? spec.portrait : spec.landscape;
-    const out = join(STAGING, variant.file);
+    const out = join(runDir, variant.file);
     console.log(
       `生圖 ${label} ${spec.id}（選角：${spec.cast.join("、")}）→ ${out}`,
     );
     const buf = await generateOne(spec, orientation);
     writeFileSync(out, buf);
+    staged.push({ id: spec.id, file: variant.file, sha256: sha256(buf) });
   }
-  const sheet = await writeContactSheet(orientation);
+  writeFileSync(
+    join(runDir, "manifest.json"),
+    JSON.stringify(
+      {
+        runId,
+        createdAt: new Date().toISOString(),
+        orientation,
+        files: staged,
+      },
+      null,
+      2,
+    ),
+  );
+  const sheet = await writeContactSheet(
+    runDir,
+    staged.map((file) => file.file),
+    orientation,
+  );
+  const onlyFlag = `--only ${specs.map((spec) => spec.id).join(",")}`;
+  const portraitFlag = orientation === "portrait" ? " --portrait" : "";
   console.log(`完成。請審 contact sheet: ${sheet}`);
-  console.log("通過後: npm run generate:landing-art -- --approve" +
-    (orientation === "portrait" ? " --portrait" : ""));
+  console.log(
+    `通過後只覆蓋這次的段落: npm run generate:landing-art -- --approve --run ${runId} ${onlyFlag}${portraitFlag}`,
+  );
 }
 
-function parseOnlyIds(args: string[]): string[] | null {
-  const idx = args.indexOf("--only");
-  if (idx === -1) return null;
-  const raw = args[idx + 1];
-  if (!raw || raw.startsWith("-")) {
-    throw new Error("--only 需接 segment id，例如 --only stories,health");
-  }
-  return raw.split(",").map((s) => s.trim()).filter(Boolean);
-}
-
-function runApprove(orientation: Orientation, onlyIds: string[] | null): void {
-  if (!existsSync(STAGING)) {
+function runApprove(
+  runId: string,
+  orientation: Orientation,
+  onlyIds: readonly string[],
+): void {
+  const runDir = runDirFor(runId);
+  const manifestPath = join(runDir, "manifest.json");
+  if (!existsSync(manifestPath)) {
     throw new Error(
-      "找不到 staging 目錄。請先成功執行 npm run generate:landing-art 再 --approve。",
+      `找不到 ${runId} 的 manifest。--approve 不能從共用 staging 挑舊圖。`,
     );
   }
-  const selected = onlyIds
-    ? LANDING_ART_SPECS.filter((s) => onlyIds.includes(s.id))
-    : [...LANDING_ART_SPECS];
-  if (selected.length === 0) {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+    runId?: unknown;
+    orientation?: unknown;
+    files?: unknown;
+  };
+  if (manifest.runId !== runId || manifest.orientation !== orientation) {
     throw new Error(
-      `無效的 --only。可選：${LANDING_ART_SPECS.map((s) => s.id).join(", ")}`,
+      `${runId} 的 manifest 與這次旗標不符（方向應為 ${String(manifest.orientation)}）。`,
     );
   }
-  const specs = selected.map((s) =>
-    orientation === "portrait" ? s.portrait : s.landscape,
-  );
-  const missing = specs.filter(
-    (variant) => !existsSync(join(STAGING, variant.file)),
-  );
-  if (missing.length > 0) {
-    throw new Error(
-      `staging 缺 ${missing.length} 張圖：${missing.map((v) => v.file).join(", ")}。請先完成生圖。`,
-    );
+  if (!Array.isArray(manifest.files)) {
+    throw new Error(`${runId} 的 manifest 沒有檔案清單。`);
   }
+  const files = manifest.files as StagedFile[];
+  const specs = selectedSpecs(onlyIds);
   mkdirSync(OUT_DIR, { recursive: true });
-  for (const variant of specs) {
-    const src = join(STAGING, variant.file);
-    const dest = join(OUT_DIR, variant.file);
+  for (const spec of specs) {
+    const variant =
+      orientation === "portrait" ? spec.portrait : spec.landscape;
+    const entry = files.find(
+      (file) => file.id === spec.id && file.file === variant.file,
+    );
+    if (!entry || !/^[0-9a-f]{64}$/.test(entry.sha256)) {
+      throw new Error(
+        `${runId} 沒有 ${spec.id} 的${orientation === "portrait" ? "直版" : "橫版"}，拒絕改用別輪的圖。`,
+      );
+    }
+    if (basename(entry.file) !== entry.file) {
+      throw new Error(`${runId} 的檔名不是單一檔案：${entry.file}`);
+    }
+    const src = join(runDir, entry.file);
+    const bytes = readFileSync(src);
+    if (sha256(bytes) !== entry.sha256) {
+      throw new Error(`${runId} 的 ${entry.file} 跟 manifest sha256 對不上。`);
+    }
+    const dest = join(OUT_DIR, entry.file);
     copyFileSync(src, dest);
     console.log(`approve ${dest}`);
   }
 }
 
 function runDryRun(
-  onlyIds: string[] | null,
+  onlyIds: readonly string[],
   orientation: Orientation,
 ): void {
-  const specs = onlyIds
-    ? LANDING_ART_SPECS.filter((s) => onlyIds.includes(s.id))
-    : [...LANDING_ART_SPECS];
-  if (specs.length === 0) {
-    throw new Error(
-      `無效的 --only。可選：${LANDING_ART_SPECS.map((s) => s.id).join(", ")}`,
-    );
-  }
+  const specs = selectedSpecs(onlyIds);
   for (const spec of specs) {
     const variant =
       orientation === "portrait" ? spec.portrait : spec.landscape;
@@ -433,20 +540,22 @@ function runDryRun(
 }
 
 async function main(): Promise<void> {
-  const args = process.argv.slice(2);
-  if (args.includes("--help") || args.includes("-h")) usage();
-  const portrait = args.includes("--portrait");
-  const orientation: Orientation = portrait ? "portrait" : "landscape";
-  const onlyIds = parseOnlyIds(args);
-  if (args.includes("--dry-run")) {
-    runDryRun(onlyIds, orientation);
+  const argv = process.argv.slice(2);
+  if (argv.includes("--help") || argv.includes("-h")) usage();
+  const args = parseArgs(argv);
+  const orientation: Orientation = args.portrait ? "portrait" : "landscape";
+  if (args.dryRun) {
+    runDryRun(args.onlyIds, orientation);
     return;
   }
-  if (args.includes("--approve")) {
-    runApprove(orientation, onlyIds);
+  if (args.approve) {
+    if (!args.run) {
+      throw new Error("--approve 必須帶這次印出的 --run <run-id>，不能默認最新一批。");
+    }
+    runApprove(args.run, orientation, args.onlyIds);
     return;
   }
-  await runGenerate(onlyIds, orientation);
+  await runGenerate(args.onlyIds, orientation);
 }
 
 main().catch((err) => {

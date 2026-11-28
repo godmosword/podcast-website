@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import {
   listLcpJpgTargets,
+  siblingNeedsRewrite,
   verifyModernSiblings,
   writeModernSiblings,
 } from "./lcp-image-optimize";
@@ -14,6 +15,7 @@ describe("listLcpJpgTargets", () => {
     const publicDir = join(process.cwd(), "public");
     const targets = listLcpJpgTargets(publicDir);
     expect(targets.some((p) => p.endsWith("hero-home.jpg"))).toBe(true);
+    expect(targets.some((p) => p.endsWith("hero-home-v2.jpg"))).toBe(true);
     expect(targets.some((p) => p.endsWith(`${join("feedback", "hero.jpg")}`))).toBe(
       true,
     );
@@ -24,6 +26,14 @@ describe("listLcpJpgTargets", () => {
     expect(targets.some((p) => p.endsWith(`${join("stories", "ep-3", "02.jpg")}`))).toBe(
       true,
     );
+  });
+});
+
+describe("siblingNeedsRewrite", () => {
+  it("尺寸已齊時預設跳過，--force 仍重壓", () => {
+    expect(siblingNeedsRewrite(true, false)).toBe(false);
+    expect(siblingNeedsRewrite(true, true)).toBe(true);
+    expect(siblingNeedsRewrite(false, false)).toBe(true);
   });
 });
 

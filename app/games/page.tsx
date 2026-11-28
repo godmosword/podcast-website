@@ -87,7 +87,7 @@ function GameCard({ game, eager }: { game: GameMeta; eager: boolean }) {
           <GameCardDemo gameType={game.gameType} />
           {/* 封面只留玩法鈕：56px、依遊戲換圖示；首張卡輕微呼吸。副標與年齡不印在卡上。 */}
           <span
-            className={`${styles.playFab}${eager ? ` ${styles.playFabLead}` : ""}`}
+            className={`${styles.playFab}${game.art.fab === "top-end" ? ` ${styles.playFabTop}` : ""}${eager ? ` ${styles.playFabLead}` : ""}`}
             aria-hidden
           >
             {playIcon(game, 30)}

@@ -461,7 +461,7 @@ export function ColoringCanvas({
     img.onerror = () => {
       if (!cancelled) setLoadError("線稿暫時打不開，請重試或換一張。");
     };
-    img.src = page.lineArtSrc;
+    img.src = `${page.lineArtSrc}?v=${page.lineArtRevision}`;
 
     return () => {
       cancelled = true;
@@ -475,6 +475,7 @@ export function ColoringCanvas({
   }, [
     page.id,
     page.lineArtSrc,
+    page.lineArtRevision,
     composite,
     applyView,
     revokeDoneSnapshot,

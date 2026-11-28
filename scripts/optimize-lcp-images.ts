@@ -5,12 +5,14 @@
  *   npm run optimize:lcp-images
  *   npm run optimize:lcp-images -- --verify
  */
-import { join } from "node:path";
 import { ROOT } from "./lib/transcribe-core";
+import { dirname, join } from "node:path";
 import {
   listLcpJpgTargets,
+  siblingNeedsRewrite,
   verifyModernSiblings,
   writeModernSiblings,
+  writeWidthLimitedAvif,
 } from "./lib/lcp-image-optimize";
 
 const PUBLIC_DIR = join(ROOT, "public");
@@ -39,9 +41,14 @@ async function main(): Promise<void> {
     return;
   }
 
+  const force = process.argv.includes("--force");
   for (const jpg of targets) {
-    if (await verifyModernSiblings(jpg)) continue;
+    const sizeOk = await verifyModernSiblings(jpg);
+    if (!siblingNeedsRewrite(sizeOk, force)) continue;
     await writeModernSiblings(jpg);
+    if (jpg.endsWith("hero-home-v2.jpg")) {
+      await writeWidthLimitedAvif(jpg, join(dirname(jpg), "hero-home-v2-mobile.avif"), 768);
+    }
   }
   await verifyAll(targets);
 }
