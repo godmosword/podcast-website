@@ -67,6 +67,16 @@
   }
 }
 
+/* 播放器焦點：插圖深淺不定，單色環在亮圖或暗圖上總有一邊看不到。
+   白色 outline＋外圈深色 halo（box-shadow 在 outline 底下），任何底都分得出來。
+   (0,2,1) 壓過全站 button:focus-visible 與各鈕自己的 box-shadow。 */
+.player button:focus-visible,
+.player a:focus-visible {
+  outline: 3px solid var(--on-dark);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(0, 0, 0, 0.82);
+}
+
 .stage {
   position: absolute;
   top: 0;
@@ -307,10 +317,6 @@
   font-weight: 700;
 }
 
-.endPromptToggle:focus-visible {
-  outline: 3px solid rgba(255, 255, 255, 0.72);
-  outline-offset: 2px;
-}
 
 .endReflection {
   margin-top: 4px;
@@ -545,6 +551,12 @@
 .timerBtnOn {
   composes: glassPill glassPillOn;
   background: rgba(255, 255, 255, 0.24);
+}
+
+/* 選單本身是不透明深底、選項間距只有 4px：焦點環畫在鈕內，不加 halo，免得壓到上下鄰項。 */
+.timerMenu button:focus-visible {
+  outline-offset: -4px;
+  box-shadow: none;
 }
 
 .timerMenu {
@@ -836,6 +848,8 @@
   margin-left: 4px;
 }
 
+/* 主鍵：全站唯一主按鈕的深墨底＋白圖示（DESIGN：每集色不進主鈕）。每集色是淺粉彩，
+   白圖示壓上去只有約 1.5:1；深墨底日夜都 >12:1。淺色外框讓鈕和深色插圖分得開。 */
 .playBtn {
   flex: 0 0 auto;
   width: var(--play-size);
@@ -844,14 +858,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--cta-solid-fg);
   line-height: 1;
+  background-color: var(--cta-solid-bg);
   background-image: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.32),
+    rgba(255, 255, 255, 0.22),
     rgba(0, 0, 0, 0.12)
   );
-  border: 2px solid rgba(255, 255, 255, 0.55);
+  /* 深墨填色對面板只有約 1.1:1，主次層級靠這圈外框撐：不要再調淡（測試釘住 ≥2px、≥0.7）。 */
+  border: 2px solid rgba(255, 255, 255, 0.72);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45),
     inset 0 2px 4px rgba(255, 255, 255, 0.45);
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
@@ -860,6 +876,18 @@
 
 .playBtn:active {
   transform: scale(0.92);
+}
+
+/* 聚焦時保留主鍵自己的投影與內側高光，焦點 halo 疊在最外層。 */
+.player .playBtn:focus-visible {
+  box-shadow: 0 0 0 6px rgba(0, 0, 0, 0.82), 0 8px 24px rgba(0, 0, 0, 0.45),
+    inset 0 2px 4px rgba(255, 255, 255, 0.45);
+}
+
+/* 音檔出錯停用時，深墨實心不能看起來還能按（對齊 .ctrlBtn:disabled）。 */
+.playBtn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
 }
 
 .errorBanner {

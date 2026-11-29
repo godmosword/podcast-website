@@ -363,3 +363,41 @@ test.describe("320px 窄螢幕", () => {
     }
   });
 });
+
+/** 播放完成頁：按「想聊一下」後按鈕會消失，焦點要落在「一起想想看」，不能掉回頁首。 */
+test.describe("播放完成頁想聊一下", () => {
+  test.use({ viewport: PHONE });
+
+  test("鍵盤按下想聊一下，焦點移到一起想想看", async ({ page }) => {
+    await page.goto("/story/ep-3/play");
+    await expect(page.getByRole("button", { name: /^(播放|暫停)$/ })).toBeVisible({ timeout: 10_000 });
+    await page.locator("audio").evaluate(async (el) => {
+      const media = el as HTMLAudioElement;
+      media.muted = true;
+      if (media.readyState < HTMLMediaElement.HAVE_METADATA) {
+        await new Promise<void>((resolve, reject) => {
+          const timeout = window.setTimeout(() => reject(new Error("metadata 逾時")), 10_000);
+          media.addEventListener("loadedmetadata", () => {
+            window.clearTimeout(timeout);
+            resolve();
+          }, { once: true });
+          media.load();
+        });
+      }
+      await new Promise<void>((resolve, reject) => {
+        const timeout = window.setTimeout(() => reject(new Error("ended 逾時")), 10_000);
+        media.addEventListener("ended", () => {
+          window.clearTimeout(timeout);
+          resolve();
+        }, { once: true });
+        media.currentTime = Math.max(0, media.duration - 0.2);
+        void media.play();
+      });
+    });
+    const toggle = page.getByRole("button", { name: "想聊一下" });
+    await expect(toggle).toBeVisible();
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: "一起想想看" })).toBeFocused();
+  });
+});

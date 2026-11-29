@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import Link from "next/link";
 import DuduMoment from "@/components/dudu/DuduMoment";
 import { requestCelebration } from "@/lib/celebration";
+import { useFocusOnReveal } from "@/hooks/useFocusOnReveal";
 import Sparkle from "./decor/Sparkle";
 import Icon from "./ui/Icon";
 import decor from "./decor/decor.module.css";
@@ -46,6 +47,10 @@ export default function StoryEndScreen({
   onReplay,
 }: StoryEndScreenProps) {
   const [reflectionOpen, setReflectionOpen] = useState(initialReflectionOpen);
+  // 只有按「想聊一下」打開才移焦點；預設展開（initialReflectionOpen）不搶焦點。
+  const [openedByUser, setOpenedByUser] = useState(false);
+  const reflectionRef = useRef<HTMLDivElement>(null);
+  useFocusOnReveal(reflectionRef, openedByUser);
 
   useEffect(() => {
     requestCelebration("story_end");
@@ -103,14 +108,17 @@ export default function StoryEndScreen({
               className={styles.endPromptToggle}
               aria-expanded="false"
               aria-controls={reflectionPanelId}
-              onClick={() => setReflectionOpen(true)}
+              onClick={() => {
+                setReflectionOpen(true);
+                setOpenedByUser(true);
+              }}
             >
               想聊一下
             </button>
           ) : null}
 
           {reflectionOpen && reflectionPrompt && ReflectionComponent ? (
-            <div id={reflectionPanelId} className={styles.endReflection}>
+            <div id={reflectionPanelId} ref={reflectionRef} className={styles.endReflection}>
               <ReflectionComponent
                 slug={slug}
                 child={reflectionPrompt.child}
