@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  isNewsletterSubscribeOpen,
   normalizeNewsletterEmail,
   subscribeToNewsletter,
 } from "./newsletter-subscribe";
@@ -14,6 +15,26 @@ describe("電子報信箱", () => {
     expect(normalizeNewsletterEmail("不是信箱")).toBeNull();
     expect(normalizeNewsletterEmail("")).toBeNull();
     expect(normalizeNewsletterEmail(null)).toBeNull();
+  });
+});
+
+describe("isNewsletterSubscribeOpen", () => {
+  it("兩個環境變數都設了才算開放，和送出端同一個判定", async () => {
+    vi.stubEnv("NOTION_TOKEN", "");
+    vi.stubEnv("NOTION_NEWSLETTER_DB_ID", "");
+    expect(isNewsletterSubscribeOpen()).toBe(false);
+
+    vi.stubEnv("NOTION_TOKEN", "secret");
+    expect(isNewsletterSubscribeOpen()).toBe(false);
+
+    vi.stubEnv("NOTION_NEWSLETTER_DB_ID", "db");
+    expect(isNewsletterSubscribeOpen()).toBe(true);
+
+    vi.stubEnv("NOTION_TOKEN", "   ");
+    expect(isNewsletterSubscribeOpen()).toBe(false);
+    await expect(
+      subscribeToNewsletter({ email: "parent@example.com", honeypot: "" }, vi.fn()),
+    ).resolves.toEqual({ ok: false, reason: "unavailable" });
   });
 });
 

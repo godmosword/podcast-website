@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import FeedbackModerationPanel from "@/components/studio/FeedbackModerationPanel";
 import { isFeedbackModerationConfigured } from "@/lib/studio-feedback-auth";
 import { isOfficialEdition } from "@/lib/site-edition";
@@ -21,6 +22,9 @@ export const dynamic = "force-dynamic";
 export default function StudioFeedbackPage() {
   const configured = isFeedbackModerationConfigured();
   const official = isOfficialEdition();
+  // 官網沒設審核密語就沒有後台可言：回 404，不把環境變數名稱和設定方式印給訪客看。
+  // 實驗站維持說明頁，方便部署時看出少設了什麼。
+  if (official && !configured) notFound();
 
   return (
     <main className={styles.main}>
