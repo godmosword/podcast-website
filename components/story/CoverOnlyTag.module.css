@@ -1,0 +1,12 @@
+/* 外框不填色、--ink-soft 字：和 EP chip、NEW 緞帶並排時讀成註記，不搶主標籤。 */
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}

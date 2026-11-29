@@ -92,6 +92,19 @@
   width: 100%;
 }
 
+/* 單圖集：主鈕下方先講清楚只有封面，家長點進去前就知道沒有翻頁繪本。 */
+.coverOnlyNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-meta);
+  color: var(--ink-soft);
+  text-align: center;
+}
+
 /* (0,2,0) 壓過 ShareButton .row 的 margin-top，不靠 chunk 載入順序；間距交給 .actions 的 gap。 */
 .actions .shareRow {
   margin-top: 0;
@@ -341,4 +354,12 @@
 /* 展開標記：共用 chevron-right（全域 icon-disclosure 負責開合轉向） */
 .outlineIcon {
   color: var(--accent-ink);
+}
+
+/* ≥980 左欄只有一個對齊軸（CTA 左緣）：單圖集說明跟著靠左；手機維持置中，和分享列一致。 */
+@media (min-width: 980px) {
+  .coverOnlyNote {
+    justify-content: flex-start;
+    text-align: start;
+  }
 }

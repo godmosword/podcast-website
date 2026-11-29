@@ -10,6 +10,7 @@ import {
   storyDefinitionSummary,
   storyFaqs,
 } from "@/lib/story-geo";
+import { isCoverOnlyStory } from "@/lib/story-format";
 import { storyDetailMetadata } from "@/lib/story-metadata";
 import { hasFullTranscript } from "@/lib/transcript";
 import { storyDisplayTitle, storySubtitle } from "@/lib/story-title";
@@ -26,6 +27,7 @@ import StoryCoListen, {
 } from "@/components/story/StoryCoListen";
 import CharacterCastBar from "@/components/characters/CharacterCastBar";
 import ZoneBadge from "@/components/story/ZoneBadge";
+import CoverOnlyTag from "@/components/story/CoverOnlyTag";
 import SiteFooter from "@/components/SiteFooter";
 import StoryCoverMorph from "@/components/story/StoryCoverMorph";
 import StoryImage from "@/components/StoryImage";
@@ -118,6 +120,12 @@ export default async function StoryDetailPage({
             className={styles.playMain}
             label={`開始看故事：${storyDisplayTitle(story)}`}
           />
+          {isCoverOnlyStory(story) ? (
+            <p className={styles.coverOnlyNote}>
+              <CoverOnlyTag />
+              播放時畫面不會換頁。
+            </p>
+          ) : null}
           <ShareButton
             storySlug={story.slug}
             shareUrl={storyShareUrl(story.slug)}

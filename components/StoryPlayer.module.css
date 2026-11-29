@@ -765,16 +765,27 @@
   align-items: center;
   justify-content: center;
   gap: var(--transport-gap);
+  min-width: 0;
+}
+
+/* 窄手機五顆鈕的原尺寸加總會比面板寬（320px 時兩端各被裁 16px）：
+   副鈕可以等比縮，下限 44px 觸控；主鍵不縮，<360px 改由 --play-size 降一階。 */
+/* 單圖集翻頁鈕的空位：和副鈕同尺寸、不可見、不可點，五格版位不變。 */
+.ctrlSlot {
+  flex: 0 1 var(--ctrl-size);
+  min-width: 44px;
+  aspect-ratio: 1;
+  visibility: hidden;
 }
 
 .ctrlBtn {
   position: relative;
-  flex: 0 0 auto;
+  flex: 0 1 var(--ctrl-size);
+  min-width: 44px;
+  aspect-ratio: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--ctrl-size);
-  height: var(--ctrl-size);
   border-radius: var(--radius-circle);
   color: rgba(255, 255, 255, 0.95);
   background: var(--glass-bg);
@@ -899,6 +910,21 @@
     --top-tool-font: 0.86rem;
   }
 
+  /* 面板左右各讓出 12＋10px，320px 時控制列有 274px 可用。 */
+  .controls {
+    padding-left: calc(12px + var(--safe-left));
+    padding-right: calc(12px + var(--safe-right));
+  }
+
+  .controlsInner {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .transport {
+    gap: clamp(6px, 2.5vw, 10px);
+  }
+
   .subtitlesLabel {
     display: none;
   }
@@ -912,6 +938,15 @@
 
   .timerBtn {
     padding: 0 10px;
+  }
+}
+
+/* 320px 級：主鍵 72→60px，四顆副鈕才留得住 44px 以上（60＋4×45.5＋4×8 = 274）。
+   主鍵少 12px，--controls-block 跟著少 12px（DESIGN：兩者同步）。 */
+@media (max-width: 359px) {
+  .player {
+    --play-size: 60px;
+    --controls-block: 172px;
   }
 }
 

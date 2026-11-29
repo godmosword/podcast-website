@@ -59,6 +59,20 @@ const listStory: Story = {
 };
 
 describe("StoryCard", () => {
+  test("單圖集標「封面＋字幕」，多圖集不標；精簡列表（hideMeta）也照標", async () => {
+    const { default: StoryCard } = await import("./StoryCard");
+
+    const multi = renderToStaticMarkup(<StoryCard story={listStory} />);
+    const single = renderToStaticMarkup(<StoryCard story={{ ...listStory, pageCount: 1 }} />);
+    const compact = renderToStaticMarkup(
+      <StoryCard story={{ ...listStory, pageCount: 1 }} hideMeta />,
+    );
+
+    expect(multi).not.toContain("封面＋字幕");
+    expect(single).toContain("封面＋字幕");
+    expect(compact).toContain("封面＋字幕");
+  });
+
   test("列表 variant 的封面 sizes 對齊 96px 縮圖", async () => {
     const { default: StoryCard } = await import("./StoryCard");
 

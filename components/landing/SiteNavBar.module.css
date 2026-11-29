@@ -630,3 +630,24 @@
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
   }
 }
+
+/* <360px（320 級手機）：六個入口原寬加總比頂欄寬，「留言」會和「選單」疊 16px。
+   只收內距與間距，不藏入口、不改順序；連結與選單鈕仍 ≥44×44。 */
+@media (max-width: 359px) {
+  .inner {
+    gap: var(--space-2);
+    padding-left: calc(12px + var(--safe-left));
+    padding-right: calc(12px + var(--safe-right));
+  }
+
+  .menuBtn {
+    margin-left: 8px;
+  }
+
+  .navLink {
+    min-width: 44px;
+    justify-content: center;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}

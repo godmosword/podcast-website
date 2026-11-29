@@ -9,6 +9,8 @@ import { TagChip } from "./Chip";
 import StoryAge from "./StoryAge";
 import Icon from "./ui/Icon";
 import { storyDisplayTitle } from "@/lib/story-title";
+import { isCoverOnlyStory } from "@/lib/story-format";
+import CoverOnlyTag from "@/components/story/CoverOnlyTag";
 import styles from "./StoryCard.module.css";
 
 type StoryCardProps = {
@@ -91,6 +93,8 @@ export default function StoryCard({
           {/* EP chip 固定淡紫。story.color 是六色粉彩之一，只做縮圖與標籤的淡底，
               不當「開始看故事」的按鈕底。 */}
           <span className={`${styles.ep} marker marker-lilac`}>EP {story.ep}</span>
+          {/* 不受 hideMeta 控制：家長點進去前就要知道這集沒有翻頁插圖。 */}
+          {isCoverOnlyStory(story) && <CoverOnlyTag />}
           {!hideMeta && (
             <>
               <span>{formatDate(story.date)}</span>

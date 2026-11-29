@@ -214,3 +214,152 @@ test.describe("故事頁「給爸媽」觸控目標", () => {
     });
   }
 });
+
+/**
+ * 單圖集（只有封面）：沒有下一張可翻，「上一張」以前會把整集倒回 0:00。
+ * 翻頁入口全部拿掉，播放、進度、字幕、重播照常；多圖集（EP3）的行為由上面幾則守。
+ */
+test.describe("單圖集不翻頁", () => {
+  const single = getStories().find((story) => story.pageCount === 1);
+  const multi = getStories().find((story) => story.pageCount > 1);
+  if (!single || !multi) throw new Error("需要至少一集單圖、一集多圖");
+
+  test.use({ viewport: PHONE, isMobile: true, hasTouch: true });
+
+  test("控制列與畫面兩側都沒有翻頁鈕，方向鍵不會倒回開頭", async ({ page }) => {
+    await page.goto(`/story/${single.slug}/play`);
+    await expect(page.getByRole("button", { name: /^(播放|暫停)$/ })).toBeVisible({
+      timeout: 10_000,
+    });
+    await expect(page.getByRole("button", { name: "上一張插圖" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "下一張插圖" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "重複播放" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "停止" })).toBeVisible();
+
+    // 點畫面翻頁只在字幕關閉時出現：關掉字幕再確認。
+    await page.getByRole("button", { name: "字幕：開" }).click();
+    await expect(page.getByRole("button", { name: "字幕：關" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "上一頁" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "下一頁" })).toHaveCount(0);
+
+    const audio = page.locator("audio");
+    await audio.evaluate(async (el) => {
+      const media = el as HTMLAudioElement;
+      media.muted = true;
+      media.pause();
+      if (media.readyState < HTMLMediaElement.HAVE_METADATA) {
+        await new Promise<void>((resolve, reject) => {
+          const timeout = window.setTimeout(() => reject(new Error("單圖集音檔 metadata 逾時")), 10_000);
+          media.addEventListener(
+            "loadedmetadata",
+            () => {
+              window.clearTimeout(timeout);
+              resolve();
+            },
+            { once: true },
+          );
+          media.addEventListener("error", () => reject(new Error("audio error")), { once: true });
+          media.load();
+        });
+      }
+      media.currentTime = 30;
+    });
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.keyboard.press("ArrowLeft");
+    await expect
+      .poll(() => audio.evaluate((el) => Math.round((el as HTMLAudioElement).currentTime)))
+      .toBe(30);
+  });
+
+  test("單集頁與故事卡標「封面＋字幕」，多圖集不標", async ({ page }) => {
+    await page.goto(`/story/${single.slug}`);
+    await expect(page.getByText("播放時畫面不會換頁。")).toBeVisible();
+
+    await page.goto(`/story/${multi.slug}`);
+    await expect(page.getByText("播放時畫面不會換頁。")).toHaveCount(0);
+
+    await page.goto("/stories");
+    const singleCard = page.locator(`a[href="/story/${single.slug}"]`).last();
+    const multiCard = page.locator(`a[href="/story/${multi.slug}"]`).last();
+    await expect(singleCard.getByText("封面＋字幕", { exact: true })).toBeVisible();
+    await expect(multiCard.getByText("封面＋字幕", { exact: true })).toHaveCount(0);
+  });
+});
+
+/** 320px（iPhone SE 一代級）：控制列五顆鈕不出畫面、頂欄六個入口不重疊，點中心就點到自己。 */
+test.describe("320px 窄螢幕", () => {
+  test.use({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+
+  async function expectHitsItself(page: import("@playwright/test").Page, name: string) {
+    const target = page.getByRole("button", { name, exact: true });
+    const box = (await target.boundingBox())!;
+    const hit = await page.evaluate(
+      ([x, y]) => {
+        const el = document.elementFromPoint(x, y)?.closest("button, a");
+        return el?.getAttribute("aria-label") ?? el?.textContent?.trim() ?? null;
+      },
+      [box.x + box.width / 2, box.y + box.height / 2] as const,
+    );
+    expect(hit, `${name} 中心點`).toBe(name);
+  }
+
+  test("多圖集控制列五顆鈕都在畫面內且 ≥44px", async ({ page }) => {
+    await page.goto("/story/ep-3/play");
+    await expect(page.getByRole("button", { name: /^(播放|暫停)$/ })).toBeVisible({
+      timeout: 10_000,
+    });
+    for (const name of ["重複播放", "上一張插圖", "播放", "下一張插圖", "停止"]) {
+      const target = page.getByRole("button", { name, exact: true });
+      await expectTouchTarget(target, name);
+      const box = (await target.boundingBox())!;
+      expect(box.x, `${name} 左緣`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, `${name} 右緣`).toBeLessThanOrEqual(320);
+      await expectHitsItself(page, name);
+    }
+  });
+
+  test("單圖集保留五格版位：停止不貼在播放旁，主鍵仍比副鈕大一階", async ({ page }) => {
+    const single = getStories().find((story) => story.pageCount === 1);
+    if (!single) throw new Error("需要至少一集單圖");
+    await page.goto(`/story/${single.slug}/play`);
+    const play = page.getByRole("button", { name: /^(播放|暫停)$/ });
+    await expect(play).toBeVisible({ timeout: 10_000 });
+    const playBox = (await play.boundingBox())!;
+    const repeatBox = (await page.getByRole("button", { name: "重複播放" }).boundingBox())!;
+    const stopBox = (await page.getByRole("button", { name: "停止" }).boundingBox())!;
+    expect(playBox.width, "主鍵比副鈕大一階").toBeGreaterThanOrEqual(repeatBox.width * 1.2);
+    expect(stopBox.x - (playBox.x + playBox.width), "停止和播放之間留一格").toBeGreaterThanOrEqual(44);
+    expect(playBox.x - (repeatBox.x + repeatBox.width), "重複播放和播放之間留一格").toBeGreaterThanOrEqual(44);
+  });
+
+  test("頂欄六個入口不重疊、都在畫面內", async ({ page }) => {
+    await page.goto("/stories");
+    const items = page.locator("header").first().locator("a, button");
+    const boxes = (
+      await items.evaluateAll((els) =>
+        els
+          .map((el) => {
+            const r = el.getBoundingClientRect();
+            const name = el.getAttribute("aria-label") ?? el.textContent?.trim() ?? "";
+            return { name, x: r.x, y: r.y, w: r.width, h: r.height };
+          })
+          .filter((b) => b.w > 0 && b.h > 0 && b.y < 100),
+      )
+    );
+    expect(boxes.length, "頂欄入口數").toBe(6);
+    for (const b of boxes) {
+      expect(b.x, `${b.name} 左緣`).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.w, `${b.name} 右緣`).toBeLessThanOrEqual(320);
+      // 品牌字標在窄版只剩 36px 寬的車頭圖示（既有設計），其餘連結與選單鈕 ≥44。
+      expect(b.w, `${b.name} 寬`).toBeGreaterThanOrEqual(b.name === "車車遊樂園" ? 36 : 44);
+      expect(b.h, `${b.name} 高`).toBeGreaterThanOrEqual(44);
+    }
+    const sorted = [...boxes].sort((a, b) => a.x - b.x);
+    for (let i = 1; i < sorted.length; i++) {
+      expect(
+        sorted[i].x,
+        `${sorted[i - 1].name} 與 ${sorted[i].name} 不重疊`,
+      ).toBeGreaterThanOrEqual(sorted[i - 1].x + sorted[i - 1].w - 0.5);
+    }
+  });
+});

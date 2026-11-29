@@ -36,8 +36,15 @@
 
 .topRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-2);
   margin-bottom: var(--space-3);
+}
+
+/* 緞帶尾巴凸出 box 約 7px：標籤多留 8px，尾尖才不會像指著標籤。 */
+.coverOnly {
+  margin-left: var(--space-2);
 }
 
 .coverWrap {

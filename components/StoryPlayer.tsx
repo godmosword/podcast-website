@@ -251,6 +251,11 @@ export default function StoryPlayer({
   }, [adoptLandingPlayback, recordPlayStart, slug]);
 
   const total = images.length;
+  /**
+   * 單圖集（只有封面）沒有下一張可翻：「上一張」會把整集倒回 0:00，孩子點畫面就重頭。
+   * 所以翻頁入口（控制列兩顆鈕、點畫面左右、滑動、方向鍵、鎖屏上下首）只在多圖集出現。
+   */
+  const canPage = total > 1;
   const hasSubtitles = Array.isArray(subtitles) && subtitles.length > 0;
   /** 有任何字幕可顯示（逐句字幕或場景字幕）；都沒有時不讓出字幕帶，免得留一條空的。 */
   const hasCaptionContent = hasSubtitles || (captions?.some((line) => line.trim().length > 0) ?? false);
@@ -671,7 +676,7 @@ export default function StoryPlayer({
 
   function skipIllustration(direction: IllustrationSkipDirection) {
     const el = audioRef.current;
-    if (!el || mediaError === "audio") return;
+    if (!canPage || !el || mediaError === "audio") return;
     const duration = Number.isFinite(el.duration) ? el.duration : 0;
     const times = illustrationStartTimes({
       pageCount: total,
@@ -751,14 +756,18 @@ export default function StoryPlayer({
   useEffect(() => {
     // 快進／倒退在本產品是「換插圖」而不是 ±10 秒（見 lib/player-skip.ts），
     // 所以綁 previoustrack／nexttrack 而不是 seekbackward／seekforward：
-    // 鎖屏上的雙箭頭圖示才會對上實際行為。
+    // 鎖屏上的雙箭頭圖示才會對上實際行為。單圖集不註冊上下首（系統可能改顯示預設的秒數跳轉，無害）。
     return setMediaSessionHandlers({
       play: () => transportRef.current.togglePlay(),
       pause: () => transportRef.current.togglePlay(),
-      previoustrack: () => transportRef.current.skipIllustration(-1),
-      nexttrack: () => transportRef.current.skipIllustration(1),
+      ...(canPage
+        ? {
+            previoustrack: () => transportRef.current.skipIllustration(-1),
+            nexttrack: () => transportRef.current.skipIllustration(1),
+          }
+        : {}),
     });
-  }, []);
+  }, [canPage]);
 
   useEffect(() => {
     setMediaSessionPlaybackState(isPlaying ? "playing" : "paused");
@@ -813,7 +822,7 @@ export default function StoryPlayer({
   }
 
   function handleTouchStart(e: React.TouchEvent) {
-    if (subtitlesOn || hasEnded) return;
+    if (!canPage || subtitlesOn || hasEnded) return;
     touchStartX.current = e.changedTouches[0].clientX;
   }
 
@@ -944,7 +953,7 @@ export default function StoryPlayer({
         </div>
       )}
 
-      {!subtitlesOn && !hasEnded && (
+      {canPage && !subtitlesOn && !hasEnded && (
         <>
           <button
             className={`${styles.tapZone} ${styles.tapLeft}`}
@@ -1157,15 +1166,21 @@ export default function StoryPlayer({
                 <RepeatIcon size={34} />
                 {repeat && <span className={styles.onDot} style={{ backgroundColor: color }} />}
               </button>
-              <button
-                type="button"
-                className={styles.ctrlBtn}
-                onClick={() => skipIllustration(-1)}
-                aria-label="上一張插圖"
-                disabled={mediaError === "audio"}
-              >
-                <RewindIcon size={36} />
-              </button>
+              {/* 單圖集保留五格版位：翻頁鈕的位置留空，「停止」（會歸零）不會貼在播放旁邊，
+                  重複播放和停止也和多圖集同一個位置。 */}
+              {canPage ? (
+                <button
+                  type="button"
+                  className={styles.ctrlBtn}
+                  onClick={() => skipIllustration(-1)}
+                  aria-label="上一張插圖"
+                  disabled={mediaError === "audio"}
+                >
+                  <RewindIcon size={36} />
+                </button>
+              ) : (
+                <span className={styles.ctrlSlot} aria-hidden="true" />
+              )}
               <button
                 className={styles.playBtn}
                 style={{ backgroundColor: color }}
@@ -1180,15 +1195,19 @@ export default function StoryPlayer({
                   <PlayGlyph size={38} className={styles.playGlyph} />
                 )}
               </button>
-              <button
-                type="button"
-                className={styles.ctrlBtn}
-                onClick={() => skipIllustration(1)}
-                aria-label="下一張插圖"
-                disabled={mediaError === "audio"}
-              >
-                <ForwardIcon size={36} />
-              </button>
+              {canPage ? (
+                <button
+                  type="button"
+                  className={styles.ctrlBtn}
+                  onClick={() => skipIllustration(1)}
+                  aria-label="下一張插圖"
+                  disabled={mediaError === "audio"}
+                >
+                  <ForwardIcon size={36} />
+                </button>
+              ) : (
+                <span className={styles.ctrlSlot} aria-hidden="true" />
+              )}
               <button
                 type="button"
                 className={styles.ctrlBtn}
