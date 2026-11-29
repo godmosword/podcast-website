@@ -50,6 +50,14 @@ describe("LatestHero", () => {
     expect(html).not.toContain('data-priority="high"');
   });
 
+  test("單圖集在緞帶旁標「封面＋字幕」，多圖集不標", async () => {
+    const { default: LatestHero } = await import("./LatestHero");
+    expect(renderToStaticMarkup(<LatestHero story={story} />)).toContain("封面＋字幕");
+    expect(
+      renderToStaticMarkup(<LatestHero story={{ ...story, pageCount: 12 }} />),
+    ).not.toContain("封面＋字幕");
+  });
+
   test("priority：封面是第一屏最大的圖時優先下載（/stories）", async () => {
     const { default: LatestHero } = await import("./LatestHero");
     const html = renderToStaticMarkup(<LatestHero story={story} priority />);

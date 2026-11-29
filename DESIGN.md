@@ -70,6 +70,7 @@ Bonbon & 馬米親子 Podcast「看圖聽故事」網站的視覺與互動規範
 ## 響應式斷點
 
 - viewport 只使用四層：`480px`（手機／小尺寸控制）、`640px`（內容欄與手機版型）、`768px`（平板雙欄）、`980px`（全站膠囊導覽＋Landing 桌面版；**漢堡不隨此斷點消失**，見首頁 IA）。內容欄最大寬（如家長頁 `min(920px, 100%)`、`/stories` 桌機 `1100px`、找故事完整模式 `56rem`）不屬 viewport 切版斷點。`/stories` 縮圖欄數在 `1280px` 從兩欄改三欄，只影響找故事目錄。`/for-parents/play-map` 的 900px 局部例外已於 2026-10-19 取消（位置改成選縣市面板，名單不再分左右欄）。
+- 320 級手機（`max-width: 359px`）只用來收內距與尺寸、不切版型：頁尾、遊戲抬頭、播放器控制列、頂欄（`.inner` 內距本身不能用自己的 container query）都在這層。
 - 導覽內部依父容器寬度使用 `@container nav-inner (max-width: 300px)`；元件尺寸受父容器影響時優先用 container query，不新增任意 viewport breakpoint。
 - 新頁面先用 fluid `clamp()` 與現有 token；只有整體版型切換才使用上述斷點。
 
@@ -253,7 +254,7 @@ Token 階梯（`globals.css`）：`--space-2: 8px`、`--space-3: 12px`、`--spac
 
 - 觸控目標 min-height ≥ 44px（48px）；調整密度時只加不減。
 - 相鄰互動元素 gap ≥ 8px（12px）；卡片 grid gap ≥ 12px。
-- **兒童主操作**（著色色票、著色工具、遊戲抬頭的預設尺寸）觸控 ≥48px、相鄰可點間距 ≥8px。著色色票與著色工具列的間距已是 8px，色塊維持 ≥48px，窄螢幕換行、不縮小；唯一例外是畫面 &lt;340px：一排 6 個 48px 要 328px 放不下，會排成三排把直式畫布擠到約 140px，這時色塊收到 44px、間距仍 8px，排回兩排。寬度 &lt;360px 的遊戲抬頭仍是 44px、間距 4px：再放大，日夜切換會被擠出約 320px 的畫面（見 `GamePageShell.module.css`）。這條窄螢幕例外本輪不改版面。細節見 [`docs/STYLE-BIBLE.md`](docs/STYLE-BIBLE.md)。
+- **兒童主操作**（著色色票、著色工具、遊戲抬頭的預設尺寸）觸控 ≥48px、相鄰可點間距 ≥8px。著色色票與著色工具列的間距已是 8px，色塊維持 ≥48px，窄螢幕換行、不縮小；唯一例外是畫面 &lt;340px：一排 6 個 48px 要 328px 放不下，會排成三排把直式畫布擠到約 140px，這時色塊收到 44px、間距仍 8px，排回兩排。播放器副鈕在 &lt;360px 會縮到 44–45px（五顆鈕 320px 放得下的上限），主鍵 60px。寬度 &lt;360px 的遊戲抬頭仍是 44px、間距 4px：再放大，日夜切換會被擠出約 320px 的畫面（見 `GamePageShell.module.css`）。這條窄螢幕例外本輪不改版面。細節見 [`docs/STYLE-BIBLE.md`](docs/STYLE-BIBLE.md)。
 - section 垂直間距 mobile ≥ 24px；內文 line-height ≥ 1.5（標籤型小字豁免）。
 - 純文字段落 max-width ≤ 640px。
 - 文案密度：兒童動線頁不放超過一行的家長散文（家長說明歸戶 `/for-parents` 與 footer）；標題 ≤ 8 字、CTA ≤ 6 字。Landing 四段分區 CTA 本輪改長句當可見段名（見首頁 IA），其餘兒童 CTA 仍 ≤6 字。`/legal` 精簡不得刪改具法律效力語句。
@@ -305,12 +306,12 @@ Token 階梯（`globals.css`）：`--space-2: 8px`、`--space-3: 12px`、`--spac
 | 元件 | 說明 |
 |------|------|
 | `SiteHeader` | 吉祥物 + 標題（首頁完整版 / 內頁精簡版）；夜間 `.scene::after` 鋪 `--bedtime-veil` 漸層（上 38%／中 22%／底 12%，同 Landing scrim 配方），讓內頁 hero 亮度對齊 Landing 夜間，不做均勻降亮度 |
-| `StoryCard` | 封面、EP meta、elevated surface（`--elev-*`）；夜間 EP 標籤底改不透明、`--c-lilac` 80% 混 `--on-dark`（全域 `.marker::before` 是 opacity 0.55，透出深色卡底後配深字只有約 2:1；改後約 5:1）；底列的播放小圓鈕固定靠右（沒有主題標籤的卡也一樣）；摘要 clamp 一律 2 行；≤480px 縮圖 120px（美術審 M5：手機列表圖重於字，像繪本架不像節目目錄）；列表語境（目錄、相關故事）一律 `hideMeta`，只留 EP chip（M6） |
+| `StoryCard` | 封面、EP meta、elevated surface（`--elev-*`）；夜間 EP 標籤底改不透明、`--c-lilac` 80% 混 `--on-dark`（全域 `.marker::before` 是 opacity 0.55，透出深色卡底後配深字只有約 2:1；改後約 5:1）；底列的播放小圓鈕固定靠右（沒有主題標籤的卡也一樣）；摘要 clamp 一律 2 行；≤480px 縮圖 120px（美術審 M5：手機列表圖重於字，像繪本架不像節目目錄）；列表語境（目錄、相關故事）一律 `hideMeta`，只留 EP chip（M6）；單圖集（只有封面）在 EP chip 旁加 `CoverOnlyTag`「封面＋字幕」，不受 `hideMeta` 控制（/stories 最新集緞帶旁、單集頁主鈕下方同一個元件） |
 | `Chip` | 篩選與標籤 pill，`aria-pressed` |
 | `PlayButton` | 全寬 CTA，深墨 `--cta-solid-bg`、白字。每集色不進這顆鈕。夜間深墨壓在深底上只差約 1.1:1，加 1.5px inset 淺描邊（`--on-dark` 40%）；`LatestHero` 的「立即看故事」同一做法 |
 | `StoryMeta` | EP / 時長（標註） / 車種 chip |
 | `StoryProgressBadge` | 「已聽完」星章，貼封面右上角。語彙與宇宙地圖一致（`⭐` + `aria-label="已聽完"`）；只表達聽完單一狀態，不做「聽到一半」（progress store 的 `continue` 為全站單一欄位，標記會無預警消失） |
-| `StoryPlayer` | 全螢幕黑底、字幕底板、底部控制列；主播放鈕 `--play-size`（72／76／80）比 `--ctrl-size` 大一階，`--controls-block` 必須跟著加同樣的差值；字級鈕圖示是大 A 小 a（不是「AI」）。**字幕帶**：寬螢幕橫向（≥768 寬、≥700 高，含 iPad 橫放）插圖會填滿舞台高度，字幕開著時舞台往上讓出一條字幕帶（根節點 `data-captions` ＝字級，sm 80／md 104／lg 136px），字幕落在插圖下方、不壓插圖；字幕關掉、播完或該集沒有任何字幕時不讓；手機橫放與矮視窗（<700 高）不讓，字幕照舊半透明壓在插圖下緣 |
+| `StoryPlayer` | 全螢幕黑底、字幕底板、底部控制列；主播放鈕 `--play-size`（72／76／80；<360px 收到 60）比 `--ctrl-size` 大一階，`--controls-block` 必須跟著加同樣的差值（<360px 為 172px）；控制列固定五格：重複播放、上一張、播放、下一張、停止，副鈕可等比縮、下限 44px；單圖集的上一張／下一張位置留空（`ctrlSlot`），「停止」（會歸零）不會貼在播放旁邊；字級鈕圖示是大 A 小 a（不是「AI」）。**字幕帶**：寬螢幕橫向（≥768 寬、≥700 高，含 iPad 橫放）插圖會填滿舞台高度，字幕開著時舞台往上讓出一條字幕帶（根節點 `data-captions` ＝字級，sm 80／md 104／lg 136px），字幕落在插圖下方、不壓插圖；字幕關掉、播完或該集沒有任何字幕時不讓；手機橫放與矮視窗（<700 高）不讓，字幕照舊半透明壓在插圖下緣 |
 | `SubscribeForm` | 登記關閉時 `/subscribe` 的標題與導言換成「在常用的平台訂閱」那一組（`SUBSCRIBE_CLOSED_PAGE_*`，頁面用和 API 同一個環境判斷），不再請人留 Email；標題與導言由 `SubscribePageIntro` 在瀏覽器向 API 再確認一次（靜態頁的 build 設定可能和部署不同）。登記開放時才顯示「只收名單、不寄新集上線信」的誠實聲明。≥980 兩欄（大圖左、標題與表單右、頁尾橫跨）的選擇器只用標籤與本檔 class：**不得用 `[class*="X-module"]` 這類子字串選擇器**，production 的 class 是 `hash_name`、選不到（2026-11 前正式站桌機版因此跑版，而且被錄進視覺基準）。YouTube 完整字標（`isBrandWordmark`）那一列不顯示同名文字，名稱留在 DOM 給讀屏，頂欄頻道下拉同一條規則；KKBOX 字標只有 38×8px，文字照留。關閉說明只寫「線上登記暫時關閉。」（`--fs-label`／`--ink-soft`），不重複導言。登記關閉（API unavailable）時不是空殼：四個收聽平台做成 soft 大按鈕列（2 欄，≤360 單欄）＋一句「新集照常上架」，點擊來源 `subscribe-closed`（美術審 M8）。按鈕裡的平台標誌不加章、用黑色版（按鈕底不是純白），38px 槽位；按下只下沉 1px、不縮放 |
 | `SiteFooter` | 平台連結；不放「給家長：點播放鈕…」導讀、不放遊樂園入口（`/games` 走導覽）、不放安心訊號列；`ConnectHub` 區塊用 `--hairline` + `--elev-1`（頂欄膠囊白邊未改）。 每個平台／社群標誌放進同一顆 60px 白章（日 `--card` 純白、夜 `--card-2`），標誌用官方檔；方型標誌 30px，YouTube 用完整字標（高 24px）所以該章改成同高膠囊。規則見 `lib/BRAND-ASSETS-HARD-RULES.md`；頻道順序 Apple Podcasts 第一。≤480 每區塊走 4 欄 grid，YouTube 跨兩欄，≤360 收內距讓 320 放得下 60px 章；meta 列的法務連結分隔點由 `.metaLegal::before` 畫，法務連結獨立成行時不畫（無孤懸點）。親子遊樂地圖仍可傳 `parentNote` |
 | `GamePageShell` | 街機兩款遊戲共同外框，負責返回導覽、可及性與資產預載 |
@@ -320,7 +321,7 @@ Token 階梯（`globals.css`）：`--space-2: 8px`、`--space-3: 12px`、`--spac
 
 ## 播放器狀態
 
-1. **插圖跟讀（一律開）**：音檔進度驅動換頁（對 `captionTimes`，無則等分）；dots 不可點。控制列與方向鍵跳上一張／下一張插圖，不再 ±10 秒
+1. **插圖跟讀（一律開）**：音檔進度驅動換頁（對 `captionTimes`，無則等分）；dots 不可點。控制列與方向鍵跳上一張／下一張插圖，不再 ±10 秒。**單圖集（只有封面）沒有翻頁**：控制列兩顆翻頁鈕、tap zone、swipe、方向鍵、鎖屏上下首都不作用（以前「上一張」會倒回 0:00）
 2. **字幕（預設開）**：只開關跟讀文字。關閉後左右 tap zone + swipe 仍跳插圖（與控制列相同，會帶音檔時間）
 3. **播放完成**：再聽一次 / 回故事屋 / 接著聽（較舊的一集，和單集頁同一集）
 4. **載入中**：封面 skeleton 脈動

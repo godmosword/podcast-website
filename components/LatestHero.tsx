@@ -6,6 +6,8 @@ import Ribbon from "./decor/Ribbon";
 import Sparkle from "./decor/Sparkle";
 import decor from "./decor/decor.module.css";
 import { storyDisplayTitle } from "@/lib/story-title";
+import { isCoverOnlyStory } from "@/lib/story-format";
+import CoverOnlyTag from "@/components/story/CoverOnlyTag";
 import Icon from "@/components/ui/Icon";
 import styles from "./LatestHero.module.css";
 
@@ -23,6 +25,7 @@ export default function LatestHero({ story, priority = false }: LatestHeroProps)
     >
       <div className={styles.topRow}>
         <Ribbon color={story.color}>NEW · EP {story.ep}</Ribbon>
+        {isCoverOnlyStory(story) && <CoverOnlyTag className={styles.coverOnly} />}
       </div>
 
       <div className={styles.coverWrap}>
