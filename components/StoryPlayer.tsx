@@ -1183,7 +1183,6 @@ export default function StoryPlayer({
               )}
               <button
                 className={styles.playBtn}
-                style={{ backgroundColor: color }}
                 onClick={togglePlay}
                 aria-label={isPlaying ? "暫停" : "播放"}
                 disabled={mediaError === "audio"}

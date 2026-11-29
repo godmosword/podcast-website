@@ -23,3 +23,31 @@ describe("StoryPlayer 字幕帶（桌機橫向）", () => {
     expect(tsx).toMatch(/data-captions=\{subtitlesOn && !hasEnded && hasCaptionContent \? captionSize : "off"\}/);
   });
 });
+
+describe("StoryPlayer 主鍵與焦點", () => {
+  const css = readFileSync(join(import.meta.dirname, "StoryPlayer.module.css"), "utf8");
+  const tsx = readFileSync(join(import.meta.dirname, "StoryPlayer.tsx"), "utf8");
+
+  it("主鍵用全站主按鈕的深墨底、白圖示，不再吃每集色", () => {
+    expect(css).toMatch(/\.playBtn\s*\{[^}]*background-color:\s*var\(--cta-solid-bg\)/);
+    expect(css).toMatch(/\.playBtn\s*\{[^}]*color:\s*var\(--cta-solid-fg\)/);
+    expect(tsx).not.toMatch(/className=\{styles\.playBtn\}\s*style=/);
+  });
+
+  it("播放器內的鈕與連結用雙色焦點（白色 outline＋外圈深色 halo）", () => {
+    expect(css).toMatch(
+      /\.player button:focus-visible,\s*\.player a:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--on-dark\)[^}]*box-shadow:\s*0 0 0 6px rgba\(0, 0, 0, 0\.82\)/,
+    );
+    // 睡前定時選單間距只有 4px：環畫在鈕內、不加 halo
+    expect(css).toMatch(/\.timerMenu button:focus-visible\s*\{[^}]*outline-offset:\s*-4px[^}]*box-shadow:\s*none/);
+  });
+
+  it("主鍵層級靠外框撐：外框 ≥2px、白色透明度 ≥0.7；停用時變淡", () => {
+    const block = css.match(/\.playBtn\s*\{[^}]*\}/)?.[0] ?? "";
+    const border = block.match(/border:\s*(\d+(?:\.\d+)?)px solid rgba\(255, 255, 255, (0?\.\d+|1)\)/);
+    expect(border, ".playBtn border").not.toBeNull();
+    expect(Number(border![1])).toBeGreaterThanOrEqual(2);
+    expect(Number(border![2])).toBeGreaterThanOrEqual(0.7);
+    expect(css).toMatch(/\.playBtn:disabled\s*\{[^}]*opacity:\s*0\.45/);
+  });
+});

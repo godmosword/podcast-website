@@ -29,7 +29,8 @@ export default function ReflectionPrompt({
       style={accent ? { ["--accent" as string]: accent } : undefined}
       aria-labelledby={`reflection-${slug}`}
     >
-      <h2 id={`reflection-${slug}`} className={styles.heading}>
+      {/* tabIndex -1：「想聊一下」展開後焦點移到這裡（useFocusOnReveal），不進 Tab 順序。 */}
+      <h2 id={`reflection-${slug}`} className={styles.heading} tabIndex={-1}>
         一起想想看
       </h2>
       <p className={styles.child}>{child}</p>

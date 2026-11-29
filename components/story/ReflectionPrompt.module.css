@@ -12,6 +12,11 @@
   font-weight: 700;
 }
 
+/* 標題只是焦點落點、不能操作：程式聚焦時不畫焦點框，讀屏照樣會唸出來。 */
+.heading:focus {
+  outline: none;
+}
+
 .child {
   margin: 0 0 0.75rem;
   font-size: var(--fs-h4);
