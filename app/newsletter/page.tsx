@@ -5,6 +5,7 @@ import { ParentArticlesMasthead } from "@/components/for-parents/ParentArticlesM
 import { NewsletterSubscribeForm } from "@/components/newsletter/NewsletterSubscribeForm";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbListJsonLd } from "@/lib/json-ld";
+import { isNewsletterSubscribeOpen } from "@/lib/newsletter-subscribe";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import {
   listNewsletters,
@@ -49,7 +50,9 @@ export default function NewsletterIndexPage() {
         longestMinutes={longestMinutes}
         variant="newsletter"
       />
-      <NewsletterSubscribeForm />
+      {/* 這頁是靜態產生，收件狀態在 build 時算定。Vercel 改環境變數一定要重新部署（會重新 build），
+          所以頁面與送出端讀到的是同一份設定；同 /subscribe 的 registrationOpen。 */}
+      <NewsletterSubscribeForm open={isNewsletterSubscribeOpen()} />
       <ParentArticleList layout={layout} hrefFor={newsletterPath} variant="newsletter" />
       <SiteFooter compact showPlatformSubscribe={false} />
     </main>

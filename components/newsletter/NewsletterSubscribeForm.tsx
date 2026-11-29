@@ -12,7 +12,26 @@ const COPY = {
   failed: "訂閱沒有送出，請稍後再試。",
 } as const;
 
-export function NewsletterSubscribeForm() {
+type NewsletterSubscribeFormProps = {
+  /**
+   * 伺服器判定的收件狀態（`isNewsletterSubscribeOpen`，送出端用同一個設定）。
+   * 沒開放時不出 email 欄位：家長填完才被告知沒開，等於白填，也不該先收下信箱。
+   */
+  open: boolean;
+};
+
+export function NewsletterSubscribeForm({ open }: NewsletterSubscribeFormProps) {
+  if (!open) {
+    return (
+      <section className={styles.form} aria-label="訂閱電子報">
+        <p className={styles.lead}>電子報訂閱還沒開放。每一期都放在下面，隨時回來看。</p>
+      </section>
+    );
+  }
+  return <NewsletterSubscribeOpenForm />;
+}
+
+function NewsletterSubscribeOpenForm() {
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
 

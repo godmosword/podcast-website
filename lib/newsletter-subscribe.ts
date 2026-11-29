@@ -27,6 +27,11 @@ export function newsletterSubscribeConfig(): { token: string; databaseId: string
   return { token, databaseId };
 }
 
+/** 頁面與送出端共用的收件判定：兩個環境變數都設了才算開放。 */
+export function isNewsletterSubscribeOpen(): boolean {
+  return newsletterSubscribeConfig() !== null;
+}
+
 export function normalizeNewsletterEmail(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const email = raw.trim().toLowerCase();
