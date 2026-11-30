@@ -11,6 +11,8 @@
 
 ### Changed
 
+- **EP28 場景**：插圖製作暫停，手切的 17 幕場景從 `data/scenes/` 搬到 `docs/illustration-paused/`。EP28 和另外 11 集單圖集走同一條規則，官網版 `verify:release-content` 回到 0 阻擋；發行檢查不加任何例外。恢復製作時搬回去即可。
+
 - **電子報**：訂閱沒開放時，`/newsletter` 只顯示「電子報訂閱還沒開放」，不再出 email 欄位讓家長填完才被告知。頁面和送出端用同一個判定。
 - **平台標誌**：YouTube 改用官方 YouTube Icon（紅底白三角），頂欄「頻道」、頁尾、訂閱頁和 /studio 一致，旁邊顯示「YouTube」，跟 Apple Podcasts、Spotify、KKBOX 同一套排法；頁尾的 YouTube 膠囊改回圓章。YouTube 品牌規範要求和其他平台並排時用圖示、不用完整字標。
 - **繪本**：首頁「聽聽看繪本」拿掉副標「一邊聽、一邊看圖」，只留標題與「看繪本故事」。`/picture-books` 導言與搜尋摘要改成「適合約 3–7 歲親子共聽」，`llms.txt` 的繪本說明改成「可以左右翻頁的全幕繪本」。

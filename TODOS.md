@@ -552,7 +552,7 @@ clip 快照在不同 macOS／Chromium 版本上的自然噪音底線。
 **上架後須走 EPISODE-WORKFLOW 1–4（依序、不可跳步）：**
 1. ✅ sync 合併後確認站上 MVP（單封面、`pageCount=1`）
 2. ✅ 人工 `npm run proofread:subtitles -- ep-28 --mark`（見本 commit）
-3. ✅ `data/scenes/ep-28.json` 手切 17 幕（見本 commit；官方 `--segment-only` 因 429 未跑）
+3. ✅ `data/scenes/ep-28.json` 手切 17 幕（見本 commit；官方 `--segment-only` 因 429 未跑）。2026-11-30 插圖暫停期間搬到 `docs/illustration-paused/ep-28.scenes.json`，發行檢查才不會把 EP28 當「做到一半」擋下；恢復步驟見該資料夾 README
 4. 審稿通過後才 `npm run illustrate`（須另文字准許 API；額度須先補上）
 5. `--approve` 後更新 `pageCount`／角色圖鑑等
 
