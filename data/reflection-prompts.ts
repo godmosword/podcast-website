@@ -194,6 +194,11 @@ const REFLECTION_PROMPTS: Record<
     parentFollowUp:
       "先接住孩子的感覺，再一起聊聊故事裡學到的一件小事，不必急著給標準答案。",
   },
+  "ep-41": {
+    child: "汽車是怎麼做出來的？聽完這個故事，你心裡最先想到什麼？",
+    parentFollowUp:
+      "先接住孩子的感覺，再一起聊聊故事裡學到的一件小事，不必急著給標準答案。",
+  },
 };
 
 export function getReflectionPrompt(slug: string) {
