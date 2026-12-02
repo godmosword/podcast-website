@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import Link from "next/link";
 import { Suspense } from "react";
 import SiteFooter from "@/components/SiteFooter";
@@ -23,13 +24,13 @@ export const metadata: Metadata = {
   other: {
     dateModified: STATIC_PAGE_MODIFIED_DATES["/for-parents/play-map"],
   },
-  openGraph: {
+  ...pageSocialMetadata({
     title: "親子遊樂地圖 · 車車遊樂園",
     description:
       "台灣 15 縣市親子遊樂地點地圖：公園、博物館、動物園與帶小孩時的實用筆記，幫家長快速規劃放電行程。",
     url: "/for-parents/play-map",
     type: "website",
-  },
+  }),
 };
 
 export default function PlayMapPage() {

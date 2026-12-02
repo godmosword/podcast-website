@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import DinoSushiGameHost from "@/app/games/dino-sushi/DinoSushiGameHost";
 import { GamePageShell } from "@/components/games/GamePageShell";
 import JsonLd from "@/components/JsonLd";
@@ -11,11 +12,12 @@ export const metadata: Metadata = {
   description:
     "幫恐龍車多多開壽司店：選飯、放料，用輸送帶送給點餐的朋友吃！沒有倒數、沒有失敗，做錯了也能補。適合 3–7 歲。",
   alternates: { canonical: "/games/dino-sushi" },
-  openGraph: {
+  ...pageSocialMetadata({
     title: "多多壽司屋 · 車車遊樂園",
     description: "照恐龍車多多的點餐做壽司，或自由做想放什麼都可以；一步一動作，溫柔不挫折。",
     url: `${getSiteUrl()}/games/dino-sushi`,
-  },
+    type: "website",
+  }),
 };
 
 export default function DinoSushiPage() {

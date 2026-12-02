@@ -127,7 +127,8 @@ npm run verify:release-content   # 目前無未校對字幕；有新集未 --mar
 npm run build
 PW_REUSE_SERVER=1 npm run test:e2e:public
 PW_REUSE_SERVER=1 npm run test:e2e:ci   # 兒童主路徑；非 ruleset required check
-NEXT_PUBLIC_SITE_URL=https://carcarplayground.com \
+# 官網只上發行清單裡的集數：一定要帶 SITE_EDITION=official，否則會去找還沒發行的新集
+SITE_EDITION=official NEXT_PUBLIC_SITE_URL=https://carcarplayground.com \
   npm run verify:geo-live -- --base-url=https://carcarplayground.com --production
 ```
 

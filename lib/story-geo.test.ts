@@ -4,6 +4,7 @@ import { getCharactersForStory } from "@/data/characters";
 import {
   familyActivityFaq,
   familyActivityShowNote,
+  firstSentence,
   storyCharactersTeaser,
   storyDefinitionSummary,
   storyFaqs,
@@ -30,6 +31,35 @@ describe("storyDefinitionSummary", () => {
     const summary = storyDefinitionSummary(storiesByNewest()[0]);
 
     expect(summary).not.toMatch(/https?:|IG|threads|FB|五星|留言|許願/);
+  });
+});
+
+describe("firstSentence", () => {
+  it("書名號、引號、括號裡的句號問號不算句尾", () => {
+    expect(firstSentence("錄《收割機後面的小鳥在做什麼？》這一集的時候，Bonbon 唱起歌。後面還有。")).toBe(
+      "錄《收割機後面的小鳥在做什麼？》這一集的時候，Bonbon 唱起歌",
+    );
+    expect(firstSentence("他說「好！」然後出發了。")).toBe("他說「好！」然後出發了");
+    expect(firstSentence("（嘘。）安靜。")).toBe("（嘘。）安靜");
+    expect(firstSentence("一般的句子。第二句")).toBe("一般的句子");
+    expect(firstSentence("沒有句尾")).toBe("沒有句尾");
+    // 括號沒閉合：退回遇到第一個句尾就斷
+    expect(firstSentence("開頭《沒有收尾。第二句。")).toBe("開頭《沒有收尾");
+  });
+
+  it("全部集數的定義式摘要沒有被切在括號中間", () => {
+    for (const story of getStories()) {
+      const summary = storyDefinitionSummary(story);
+      for (const [open, close] of [["《", "》"], ["「", "」"]] as const) {
+        expect(summary.split(open).length, `${story.slug} ${open}${close}`).toBe(summary.split(close).length);
+      }
+    }
+  });
+
+  it("EP38 描述保留完整書名", () => {
+    const ep38 = getStory("ep-38");
+    if (!ep38) return;
+    expect(storyDefinitionSummary(ep38)).toContain("《收割機後面的小鳥在做什麼？》");
   });
 });
 
