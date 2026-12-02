@@ -62,4 +62,42 @@ describe("TapButton", () => {
     fireEvent.click(button, { detail: 0 });
     expect(onTap).toHaveBeenCalledOnce();
   });
+
+  it("同一下的指標 click（detail 1）不會再加一次料", () => {
+    const onTap = vi.fn();
+    const button = renderButton(onTap);
+    fireEvent.pointerDown(button, { pointerId: 1, button: 0, clientX: 20, clientY: 20 });
+    fireEvent.pointerUp(button, { pointerId: 1, button: 0, clientX: 22, clientY: 21 });
+    fireEvent.click(button, { detail: 1 });
+    expect(onTap).toHaveBeenCalledOnce();
+  });
+
+  it("移動沒超過門檻，但放開已滑出按鈕，不算點", () => {
+    const onTap = vi.fn();
+    const button = renderButton(onTap);
+    fireEvent.pointerDown(button, { pointerId: 1, button: 0, clientX: 74, clientY: 30 });
+    fireEvent.pointerUp(button, { pointerId: 1, button: 0, clientX: 82, clientY: 32 });
+    expect(onTap).not.toHaveBeenCalled();
+  });
+
+  it("右鍵與對不上的 pointerId 不算點；停用的鈕放開也不算", () => {
+    const onTap = vi.fn();
+    const button = renderButton(onTap);
+    fireEvent.pointerDown(button, { pointerId: 1, button: 2, clientX: 20, clientY: 20 });
+    fireEvent.pointerUp(button, { pointerId: 1, button: 2, clientX: 20, clientY: 20 });
+    fireEvent.pointerDown(button, { pointerId: 3, button: 0, clientX: 20, clientY: 20 });
+    fireEvent.pointerUp(button, { pointerId: 9, button: 0, clientX: 20, clientY: 20 });
+    expect(onTap).not.toHaveBeenCalled();
+
+    cleanup();
+    render(
+      <TapButton disabled onTap={onTap}>
+        蝦
+      </TapButton>,
+    );
+    const disabled = screen.getByRole("button", { name: "蝦" });
+    fireEvent.pointerDown(disabled, { pointerId: 1, button: 0, clientX: 20, clientY: 20 });
+    fireEvent.pointerUp(disabled, { pointerId: 1, button: 0, clientX: 20, clientY: 20 });
+    expect(onTap).not.toHaveBeenCalled();
+  });
 });

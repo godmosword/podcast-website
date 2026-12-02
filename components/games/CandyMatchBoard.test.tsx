@@ -83,6 +83,138 @@ describe("CandyMatchBoard pointer capture", () => {
     expect(Element.prototype.releasePointerCapture).toHaveBeenCalledWith(2);
   });
 
+  function renderPointerBoard(disabled = false) {
+    const onTapCell = vi.fn();
+    const onSwipeCell = vi.fn();
+    render(
+      <CandyMatchBoard
+        board={makeBoard()}
+        cellPx={48}
+        selected={null}
+        hint={null}
+        popping={new Set()}
+        shaking={new Set()}
+        disabled={disabled}
+        onTapCell={onTapCell}
+        onSwipeCell={onSwipeCell}
+      />,
+    );
+    const cell = (col: number, row: number) =>
+      screen.getByRole("button", { name: new RegExp(`第 ${row} 列第 ${col} 格`) });
+    return { onTapCell, onSwipeCell, cell };
+  }
+
+  it("滑過 14px 只交換相鄰格，放開不再當成點一下", () => {
+    const { onTapCell, onSwipeCell, cell } = renderPointerBoard();
+    const origin = cell(1, 1);
+    fireEvent.pointerDown(origin, { pointerId: 3, clientX: 40, clientY: 40 });
+    fireEvent.pointerMove(origin, { pointerId: 3, clientX: 54, clientY: 40 });
+    expect(onSwipeCell).toHaveBeenCalledWith(0, 1);
+    fireEvent.pointerUp(origin, { pointerId: 3, clientX: 54, clientY: 40 });
+    expect(onTapCell).not.toHaveBeenCalled();
+
+    cleanup();
+    const down = renderPointerBoard();
+    const downOrigin = down.cell(1, 1);
+    fireEvent.pointerDown(downOrigin, { pointerId: 3, clientX: 40, clientY: 40 });
+    fireEvent.pointerMove(downOrigin, { pointerId: 3, clientX: 40, clientY: 58 });
+    expect(down.onSwipeCell).toHaveBeenCalledWith(0, 3);
+    fireEvent.pointerUp(downOrigin, { pointerId: 3, clientX: 40, clientY: 58 });
+    expect(down.onTapCell).not.toHaveBeenCalled();
+  });
+
+  it("斜向以移動較多的那一軸為準；兩軸一樣時走直向", () => {
+    const horizontal = renderPointerBoard();
+    const origin = horizontal.cell(1, 1);
+    fireEvent.pointerDown(origin, { pointerId: 5, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(origin, { pointerId: 5, clientX: 28, clientY: 18 });
+    expect(horizontal.onSwipeCell).toHaveBeenCalledWith(0, 1);
+    expect(horizontal.onTapCell).not.toHaveBeenCalled();
+
+    cleanup();
+    const vertical = renderPointerBoard();
+    const verticalOrigin = vertical.cell(1, 1);
+    fireEvent.pointerDown(verticalOrigin, { pointerId: 5, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(verticalOrigin, { pointerId: 5, clientX: 18, clientY: 28 });
+    expect(vertical.onSwipeCell).toHaveBeenCalledWith(0, 3);
+
+    cleanup();
+    const tie = renderPointerBoard();
+    const tieOrigin = tie.cell(1, 1);
+    fireEvent.pointerDown(tieOrigin, { pointerId: 5, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(tieOrigin, { pointerId: 5, clientX: 12, clientY: 12 });
+    expect(tie.onSwipeCell).toHaveBeenCalledWith(0, 3);
+  });
+
+  it("滑向沒有鄰居的邊：不交換，也不把這一下算成點選", () => {
+    const { onTapCell, onSwipeCell, cell } = renderPointerBoard();
+    const origin = cell(1, 1);
+    fireEvent.pointerDown(origin, { pointerId: 6, clientX: 30, clientY: 30 });
+    fireEvent.pointerMove(origin, { pointerId: 6, clientX: 10, clientY: 30 });
+    fireEvent.pointerUp(origin, { pointerId: 6, clientX: 10, clientY: 30 });
+    expect(onSwipeCell).not.toHaveBeenCalled();
+    expect(onTapCell).not.toHaveBeenCalled();
+  });
+
+  it("差 1px 仍是點選；剛好 14px 才交換", () => {
+    const tap = renderPointerBoard();
+    const tapCell = tap.cell(1, 1);
+    fireEvent.pointerDown(tapCell, { pointerId: 8, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(tapCell, { pointerId: 8, clientX: 13, clientY: 0 });
+    fireEvent.pointerUp(tapCell, { pointerId: 8, clientX: 13, clientY: 0 });
+    expect(tap.onSwipeCell).not.toHaveBeenCalled();
+    expect(tap.onTapCell).toHaveBeenCalledWith(0);
+
+    cleanup();
+    const swipe = renderPointerBoard();
+    const swipeCell = swipe.cell(1, 1);
+    fireEvent.pointerDown(swipeCell, { pointerId: 8, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(swipeCell, { pointerId: 8, clientX: 14, clientY: 0 });
+    expect(swipe.onSwipeCell).toHaveBeenCalledWith(0, 1);
+    expect(swipe.onTapCell).not.toHaveBeenCalled();
+  });
+
+  it("棋盤停用時，滑動與點選都不做事", () => {
+    const { onTapCell, onSwipeCell, cell } = renderPointerBoard(true);
+    const origin = cell(1, 1);
+    fireEvent.pointerDown(origin, { pointerId: 9, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(origin, { pointerId: 9, clientX: 40, clientY: 0 });
+    fireEvent.pointerUp(origin, { pointerId: 9, clientX: 40, clientY: 0 });
+    fireEvent.click(origin, { detail: 0 });
+    expect(onSwipeCell).not.toHaveBeenCalled();
+    expect(onTapCell).not.toHaveBeenCalled();
+  });
+
+  it("指標 click（detail 1）不重複點選；鍵盤 click（detail 0）才點", () => {
+    const { onTapCell, cell } = renderPointerBoard();
+    const origin = cell(1, 1);
+    fireEvent.click(origin, { detail: 1 });
+    expect(onTapCell).not.toHaveBeenCalled();
+    fireEvent.click(origin, { detail: 0 });
+    expect(onTapCell).toHaveBeenCalledTimes(1);
+    expect(onTapCell).toHaveBeenCalledWith(0);
+  });
+
+  it("放開落在別的格子，仍以按下的那格點選", () => {
+    const { onTapCell, onSwipeCell, cell } = renderPointerBoard();
+    fireEvent.pointerDown(cell(1, 1), { pointerId: 4, clientX: 20, clientY: 20 });
+    fireEvent.pointerUp(cell(2, 1), { pointerId: 4, clientX: 24, clientY: 22 });
+    expect(onSwipeCell).not.toHaveBeenCalled();
+    expect(onTapCell).toHaveBeenCalledTimes(1);
+    expect(onTapCell).toHaveBeenCalledWith(0);
+  });
+
+  it("第二指按下後，第一指再滑不會交換、放開也不點第一格", () => {
+    const { onTapCell, onSwipeCell, cell } = renderPointerBoard();
+    const first = cell(1, 1);
+    fireEvent.pointerDown(first, { pointerId: 1, clientX: 20, clientY: 20 });
+    fireEvent.pointerDown(cell(2, 1), { pointerId: 2, clientX: 70, clientY: 20 });
+    fireEvent.pointerMove(first, { pointerId: 1, clientX: 50, clientY: 20 });
+    fireEvent.pointerUp(first, { pointerId: 1, clientX: 50, clientY: 20 });
+    expect(onSwipeCell).not.toHaveBeenCalled();
+    expect(onTapCell).not.toHaveBeenCalled();
+  });
+
   it("pointercancel 僅在 pointerId 相符時才清除 drag", () => {
     const onTapCell = vi.fn();
     render(
