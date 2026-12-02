@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { allVehicles, storiesByNewest } from "@/data/content";
 import { STORY_FINDER_THEMES } from "@/data/episode-themes";
 import { HomeSectionList } from "@/components/home/HomeSectionRenderer";
@@ -6,6 +7,7 @@ import type { HomeSectionProps } from "@/components/home/HomeSectionRenderer";
 import JsonLd from "@/components/JsonLd";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import Icon from "@/components/ui/Icon";
 import { podcastSeriesJsonLd } from "@/lib/json-ld";
 import { StoriesIndexHeader } from "@/components/stories/StoriesIndexHeader";
 import { storiesCatalogSummary } from "@/lib/stories-geo";
@@ -55,6 +57,17 @@ export default function StoriesPage() {
             大圖移到列表之後，改成捲到才載入。 */}
         <StoriesIndexHeader lede={lede} titleClassName={styles.title} />
         <HomeSectionList props={sectionProps} />
+        {/* 放在列表之後，避免把第一屏的「立即看故事」往下推。 */}
+        <nav className={styles.catalogLinks} aria-label="繼續找故事">
+          <Link href="/topic">
+            依主題找故事
+            <Icon name="arrow-right" size={16} className="icon-trail" />
+          </Link>
+          <Link href="/about#parent-faq-heading">
+            給家長的共聽指南
+            <Icon name="arrow-right" size={16} className="icon-trail" />
+          </Link>
+        </nav>
         <div className={styles.brandHero}>
           <SiteHeader deferred />
         </div>

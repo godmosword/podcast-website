@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { storiesByNewest } from "../data/content";
-import { EPISODE_THEMES } from "../data/episode-themes";
+import { allVehicles, storiesByNewest } from "../data/content";
+import { EPISODE_THEMES, STORY_FINDER_THEMES } from "../data/episode-themes";
+import { storiesCatalogSummary } from "../lib/stories-geo";
 import { pictureBookStories } from "../lib/picture-books";
 import { representativeParentStories } from "../lib/for-parents";
 import { PROGRESS_STORAGE_KEY } from "../lib/progress-store";
@@ -352,6 +353,12 @@ test("Landing 分區 CTA 進全部故事（桌面）", async ({ page }) => {
 });
 
 test("全部故事頁第一屏是最新一集，品牌大圖在列表之後、延後載入", async ({ page }) => {
+  const description = storiesCatalogSummary(
+    storiesByNewest(),
+    STORY_FINDER_THEMES.length,
+    allVehicles().length,
+  );
+
   for (const viewport of [
     { width: 390, height: 844 },
     { width: 1440, height: 900 },
@@ -361,16 +368,61 @@ test("全部故事頁第一屏是最新一集，品牌大圖在列表之後、�
     const main = page.locator("main");
     const watch = main.getByText("立即看故事", { exact: true });
     const filter = main.getByRole("heading", { name: "找故事" });
+    const topicLink = main.getByRole("link", { name: "依主題找故事" });
+    const parentLink = main.getByRole("link", { name: "給家長的共聽指南" });
     const brand = main.getByRole("img", { name: /日間遊樂園的黏土車車/ });
     const footer = page.locator("footer").last();
+
+    await expect(page).toHaveTitle("全部故事 · 車車遊樂園");
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      "content",
+      "全部故事 · 車車遊樂園",
+    );
+    await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+      "content",
+      "全部故事 · 車車遊樂園",
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+      "content",
+      description,
+    );
+    await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute(
+      "content",
+      description,
+    );
+    await expect(main.getByRole("heading", { level: 1, name: "全部故事" })).toBeVisible();
+    // 品牌大圖另有「車車遊樂園」sr-only，這裡只鎖目錄導言這一則。
+    const lede = main.locator("p.sr-only").filter({ hasText: "繁體中文" });
+    await expect(lede).toHaveCount(1);
+    await expect(lede).toHaveText(description);
+    const ledeBox = (await lede.boundingBox())!;
+    expect(ledeBox.width, `${viewport.width} sr-only`).toBeLessThanOrEqual(2);
+    expect(ledeBox.height, `${viewport.width} sr-only`).toBeLessThanOrEqual(2);
+
+    await expect(topicLink).toHaveAttribute("href", "/topic");
+    await expect(parentLink).toHaveAttribute("href", "/about#parent-faq-heading");
+    const topicBox = (await topicLink.boundingBox())!;
+    const parentBox = (await parentLink.boundingBox())!;
+    for (const box of [topicBox, parentBox]) {
+      expect(box.width, `${viewport.width}`).toBeGreaterThanOrEqual(48);
+      expect(box.height, `${viewport.width}`).toBeGreaterThanOrEqual(48);
+    }
+    const sameRow = Math.abs(topicBox.y - parentBox.y) < 4;
+    const linkGap = sameRow
+      ? parentBox.x - (topicBox.x + topicBox.width)
+      : parentBox.y - (topicBox.y + topicBox.height);
+    expect(linkGap, `${viewport.width} 連結間距`).toBeGreaterThanOrEqual(8);
 
     // 「立即看故事」在第一屏，不用先捲過品牌大圖
     const watchBox = (await watch.boundingBox())!;
     expect(watchBox.y + watchBox.height, `${viewport.width}`).toBeLessThanOrEqual(viewport.height);
 
-    // 畫面上的實際順序：最新一集 → 找故事 → 品牌大圖 → 頁尾
+    // 畫面上的實際順序：最新一集 → 找故事 → 兩條入口 → 品牌大圖 → 頁尾
     const tops = await Promise.all(
-      [watch, filter, brand, footer].map(async (l) => (await l.boundingBox())!.y + (await page.evaluate(() => window.scrollY))),
+      [watch, filter, topicLink, parentLink, brand, footer].map(
+        async (l) => (await l.boundingBox())!.y + (await page.evaluate(() => window.scrollY)),
+      ),
     );
     expect([...tops].sort((a, b) => a - b), `${viewport.width}`).toEqual(tops);
 
@@ -378,6 +430,15 @@ test("全部故事頁第一屏是最新一集，品牌大圖在列表之後、�
     await expect(brand).toHaveAttribute("loading", "lazy");
     await expect(brand).not.toHaveAttribute("fetchpriority", "high");
   }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/stories");
+  await page.getByRole("link", { name: "依主題找故事" }).click();
+  await expect(page).toHaveURL(/\/topic$/);
+  await page.goto("/stories");
+  await page.getByRole("link", { name: "給家長的共聽指南" }).click();
+  await expect(page).toHaveURL(/\/about#parent-faq-heading$/);
+  await expect(page.locator("#parent-faq-heading")).toBeVisible();
 });
 
 test("全部故事頁 → 詳情 → 播放頁 smoke", async ({ page }) => {

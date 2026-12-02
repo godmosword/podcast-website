@@ -55,6 +55,29 @@
   font-weight: 600;
 }
 
+/* 列表之後、品牌大圖之前的兩條文字連結。 */
+.catalogLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.catalogLinks a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding-inline: var(--space-2);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration-line: underline;
+  text-underline-offset: 0.18em;
+}
+
 /* 品牌大圖排在列表之後、頁尾之前。 */
 .brandHero {
   margin-top: var(--space-8);
