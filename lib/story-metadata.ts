@@ -39,6 +39,7 @@ export function storyDetailMetadata(story: Story): Metadata {
     openGraph: {
       title: story.title,
       description,
+      url: `/story/${story.slug}`,
       type: "website",
       locale: "zh_TW",
       siteName: SITE_NAME,

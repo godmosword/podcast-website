@@ -545,6 +545,10 @@ clip 快照在不同 macOS／Chromium 版本上的自然噪音底線。
 
 > 修好後 `01a4047` 原本要解的 GH013 問題會重新浮現（sync bot 直推 main 撞 required checks）——那段邏輯本身是對的，只是寫壞了，應可正常走 sync/* PR auto-merge。**下次新集上架時需觀察**。
 
+### CHAR-PENDING-1　阿禾（EP37 收割機）待補角色資料　`content · S`　📋 pending
+
+阿禾出現在 EP37 摘要與字幕，角色資料還沒有他。沒有核准的定裝照前不進 `data/characters.json`（角色圖鑑要圖）。定裝照核准後：加一筆（`firstSeen: "ep-37"`），和素材同一張 PR 上架。2026-12-02 由正式站改善計畫 2-7 登記。
+
 ### SYNC-DEBT-2　#141 ep-28 已上架，待出圖　`ops · S · SYNC-DEBT-1`　📋 pending
 
 **背景：** #141 三條工程根因已修（`341f060`）；ep-28 MVP 已由 sync 上架至 `main`（#145 `11f6d67`）。**字幕已人工校對並 `--mark`**（131→130 句）；**17 幕已手切**（OpenAI 429，未跑官方 `--segment-only`）。**尚未出圖**。GH013 auto-merge 假等另見 waiter 鏡射 commit status 修復。

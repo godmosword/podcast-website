@@ -77,10 +77,25 @@ describe("verifyRobotsPolicy", () => {
 describe("validateRobotsTxtPolicy", () => {
   it("完整契約 robots.txt 通過", () => {
     const lines = [
-      ...AI_RETRIEVAL_CRAWLERS.map((ua) => `User-agent: ${ua}\nAllow: /`),
+      ...AI_RETRIEVAL_CRAWLERS.map((ua) => `User-agent: ${ua}\nAllow: /\nDisallow: /studio\nDisallow: /api/studio`),
       ...AI_TRAINING_CRAWLERS.map((ua) => `User-agent: ${ua}\nDisallow: /`),
-      "User-agent: *\nAllow: /",
+      "User-agent: *\nAllow: /\nDisallow: /studio\nDisallow: /api/studio",
     ];
     expect(validateRobotsTxtPolicy(lines.join("\n\n"))).toHaveLength(0);
+  });
+
+  it("檢索型或通用群組漏擋後台就失敗", () => {
+    const lines = [
+      ...AI_RETRIEVAL_CRAWLERS.map((ua) =>
+        ua === "OAI-SearchBot" ? `User-agent: ${ua}\nAllow: /` : `User-agent: ${ua}\nAllow: /\nDisallow: /studio\nDisallow: /api/studio`,
+      ),
+      ...AI_TRAINING_CRAWLERS.map((ua) => `User-agent: ${ua}\nDisallow: /`),
+      "User-agent: *\nAllow: /\nDisallow: /studio",
+    ];
+    const issues = validateRobotsTxtPolicy(lines.join("\n\n"));
+    expect(issues).toContainEqual({ userAgent: "OAI-SearchBot", message: "後台 /studio 沒有 Disallow" });
+    expect(issues).toContainEqual({ userAgent: "OAI-SearchBot", message: "後台 /api/studio 沒有 Disallow" });
+    expect(issues).toContainEqual({ userAgent: "*", message: "後台 /api/studio 沒有 Disallow" });
+    expect(issues.some((issue) => issue.message.includes("根路徑"))).toBe(false);
   });
 });

@@ -202,7 +202,7 @@ npm run export:video -- <slug>
 
 1. 上傳 `export/video/<slug>/<slug>.mp4`。
 2. 標題與 podcast 一致，或加上「看圖聽故事」。
-3. 描述放官網 `https://podcast-website-mu.vercel.app/story/<slug>`，以及該集的 Apple、Spotify 連結。
+3. 描述放官網 `https://carcarplayground.com/story/<slug>`（該集要已在發行清單；還沒上官網就先只放 Apple、Spotify），以及該集的 Apple、Spotify 連結。
 4. 設定為兒童製作，並標變造／合成媒體。
 5. 放進播放清單 `PLVbyl20K8lOeuJ2ky6dEsmpew7xAxZDhF`。
 

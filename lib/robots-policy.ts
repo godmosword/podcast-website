@@ -10,6 +10,12 @@ export const AI_RETRIEVAL_CRAWLERS = [
   "Perplexity-User",
 ] as const;
 
+/**
+ * 後台（留言審核、節目數據）與它的 API 不給任何爬蟲抓。有自己群組的爬蟲不看 `User-Agent: *`，
+ * 所以檢索型群組也要各自列一次。用前綴 `/studio` 而不是 `/studio/`：實驗站的 `/studio` 頁本身也要擋。
+ */
+export const ROBOTS_PRIVATE_PATHS = ["/studio", "/api/studio"] as const;
+
 /** 訓練／資料集收錄型爬蟲（明確拒絕）。 */
 export const AI_TRAINING_CRAWLERS = [
   "GPTBot",
@@ -196,6 +202,20 @@ export function validateRobotsTxtPolicy(text: string): RobotsTxtPolicyIssue[] {
     }
     if (isRootPathAllowedInTxtGroup(group)) {
       issues.push({ userAgent: ua, message: "根路徑 / 仍被放行（應 Disallow）" });
+    }
+  }
+
+  // 後台：檢索型群組與通用群組都要擋（部署漏掉時 verify:geo-live 會紅）
+  for (const ua of [...AI_RETRIEVAL_CRAWLERS, "*"]) {
+    const group = findRobotsTxtGroupForUserAgent(groups, ua);
+    if (!group) {
+      if (ua === "*") issues.push({ userAgent: ua, message: "缺少 User-agent: * 規則" });
+      continue;
+    }
+    for (const path of ROBOTS_PRIVATE_PATHS) {
+      if (!group.disallow.includes(path)) {
+        issues.push({ userAgent: ua, message: `後台 ${path} 沒有 Disallow` });
+      }
     }
   }
 
