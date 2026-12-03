@@ -178,7 +178,7 @@ test.describe("遊樂園 hub", () => {
     await page.setViewportSize(PHONE);
     await page.goto("/games");
 
-    const firstCard = page.locator('main a[href^="/games/"]').first();
+    const firstCard = page.getByRole("list", { name: "小遊戲" }).locator('a[href^="/games/"]').first();
     await expect(firstCard).toHaveAttribute("href", "/games/coloring-book");
     const box = await firstCard.boundingBox();
     expect(box).not.toBeNull();
@@ -205,20 +205,22 @@ test.describe("遊樂園 hub", () => {
     ).toBeVisible();
   });
 
-  test("每款遊戲只有一個入口（主打不重複出現）", async ({ page }) => {
+  test("卡片不重複同一款，招牌是另外四個入口", async ({ page }) => {
     await page.goto("/games");
-    const hrefs = await page
-      .locator('main a[href^="/games/"]')
-      .evaluateAll((nodes) =>
-        nodes.map((n) => n.getAttribute("href") ?? ""),
-      );
-    expect(new Set(hrefs).size).toBe(hrefs.length);
+    const hrefsOf = (locator: ReturnType<typeof page.locator>) =>
+      locator.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href") ?? ""));
+    const cards = page.getByRole("list", { name: "小遊戲" }).locator('a[href^="/games/"]');
+    const signs = page.getByTestId("hub-signs").getByRole("link");
+    const cardHrefs = await hrefsOf(cards);
+    const signHrefs = await hrefsOf(signs);
+    expect(new Set(cardHrefs).size).toBe(cardHrefs.length);
+    expect(cardHrefs).toEqual(signHrefs);
   });
 
   /** 卡片＝圖＋名字。動作詞、年齡、時長與時間壓力都不印在卡上。 */
   test("卡片只留遊戲名稱，不顯示動作詞、年齡、時長與時間壓力", async ({ page }) => {
     await page.goto("/games");
-    const cards = page.locator('main a[href^="/games/"]');
+    const cards = page.getByRole("list", { name: "小遊戲" }).locator('a[href^="/games/"]');
     await expect(cards).toHaveCount(4);
     for (const card of await cards.all()) {
       await expect(card).not.toContainText(/塗一塗|找一樣|做壽司|排一排/);
@@ -238,7 +240,7 @@ test.describe("遊樂園 hub", () => {
     await expect(page.getByText(/收集了 \d+ 顆星星/)).toHaveCount(0);
     await expect(page.getByRole("list", { name: "車庫" })).toHaveCount(0);
     await expect(page.getByRole("list", { name: "小遊戲" })).toBeVisible();
-    await expect(page.locator('main a[href^="/games/"]')).toHaveCount(4);
+    await expect(page.getByRole("list", { name: "小遊戲" }).locator('a[href^="/games/"]')).toHaveCount(4);
   });
 
   test("手機兩欄、桌面一排四張，站序著色 → 消消樂 → 壽司 → 小橘", async ({ page }) => {
@@ -256,7 +258,7 @@ test.describe("遊樂園 hub", () => {
     ] as const) {
       await page.setViewportSize(viewport);
       await page.goto("/games");
-      const cards = page.locator('main a[href^="/games/"]');
+      const cards = page.getByRole("list", { name: "小遊戲" }).locator('a[href^="/games/"]');
       expect(await cards.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href")))).toEqual(order);
       const tops = await cards.evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().top)));
       expect(new Set(tops).size, `${viewport.width}`).toBe(Math.ceil(order.length / cols));
