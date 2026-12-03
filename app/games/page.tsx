@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GameCardDemo } from "@/components/games/GameCardDemo";
+import { HubSigns } from "@/components/games/HubSigns";
 import { GamePlayIcon } from "@/components/games/GamePlayIcon";
 import { GAMES, gameParentTip, type GameMeta } from "@/data/games";
 import JsonLd from "@/components/JsonLd";
@@ -146,6 +147,7 @@ export default function GamesHubPage() {
             className={styles.heroImage}
           />
         </picture>
+        <HubSigns />
       </header>
 
       <ul className={styles.cardGrid} aria-label="小遊戲">

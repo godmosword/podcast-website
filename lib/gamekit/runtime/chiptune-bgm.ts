@@ -81,6 +81,11 @@ const BGM_THEMES: Partial<Record<GameKitGameId, BgmTheme>> = {
   },
 };
 
+/** 這款有自己的循環配樂（消消樂、壽司屋、小橘）。方塊轉轉與著色本沒有。 */
+export function gamePlaysBackgroundMusic(gameId: GameKitGameId): boolean {
+  return BGM_THEMES[gameId] != null;
+}
+
 function validateBgmTheme(theme: BgmTheme): boolean {
   if (theme.bpm <= 0 || theme.stepsPerBeat <= 0) return false;
   if (theme.melody.length === 0 || theme.bass.length === 0) return false;

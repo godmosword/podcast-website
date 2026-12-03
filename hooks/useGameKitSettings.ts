@@ -51,6 +51,11 @@ export function useGameKitSettings() {
     [update],
   );
 
+  const setMusicEnabled = useCallback(
+    (musicEnabled: boolean) => update({ musicEnabled }),
+    [update],
+  );
+
   const setMotionPreference = useCallback(
     (motionPreference: GameKitSettings["motionPreference"]) => update({ motionPreference }),
     [update],
@@ -74,6 +79,7 @@ export function useGameKitSettings() {
     blockDropSpecialMode: settings?.blockDropSpecialMode ?? "classic",
     gameVolume: settings?.gameVolume ?? 1,
     voiceEnabled: settings?.voiceEnabled ?? true,
+    musicEnabled: settings?.musicEnabled ?? true,
     motionPreference: settings?.motionPreference ?? "system",
     refresh,
     update,
@@ -82,6 +88,7 @@ export function useGameKitSettings() {
     setBlockDropSpecialMode,
     setGameVolume,
     setVoiceEnabled,
+    setMusicEnabled,
     setMotionPreference,
   };
 }

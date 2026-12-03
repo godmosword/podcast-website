@@ -15,6 +15,16 @@ export function isGamePlayRoute(pathname: string | null): boolean {
 }
 
 /**
+ * 遊樂園區塊：目錄 `/games` 與各遊戲頁。
+ * 兒童不該從這裡打開「頻道」連到 YouTube 等站外。各遊戲頁的全站導覽本來就不渲染。
+ */
+export function isGameAreaRoute(pathname: string | null): boolean {
+  if (pathname == null) return false;
+  const path = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+  return path === "/games" || path.startsWith("/games/");
+}
+
+/**
  * 沉浸式路由：全站導覽讓位給內容本身。
  *
  * 前提是該路由自己提供**恆常可達**的離站出口——故事播放器靠控制列，
