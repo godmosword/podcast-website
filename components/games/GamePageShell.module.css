@@ -339,6 +339,17 @@
   width: 100%;
 }
 
+/* 小橘標題面在寬螢幕收成一欄：主視覺用 3:2 鋪滿這一欄，按鈕不再拉滿視窗。
+   直式手機 min(100%, …) 仍是整欄。矮橫向（高 ≤520）不套，改由遊戲自己並排。 */
+@media (min-width: 720px) and (min-height: 521px) {
+  .main[data-game-id="orange-express"] .playArea [data-screen="title"] {
+    flex-grow: 0;
+    width: min(100%, 40rem, calc(48svh * 3 / 2));
+    max-width: min(40rem, calc(48svh * 3 / 2));
+    align-self: center;
+  }
+}
+
 /* G-H4：360×640 的垂直空間只為方塊井（ready swap 防 CLS）保留；
  * 消消樂是 DOM 版面、標題面 480px，套同一 min-height 會在下方留 200+px 空白。 */
 .main[data-game-id="block-drop"] .playArea {
@@ -448,6 +459,14 @@
     overflow: visible;
     text-overflow: clip;
     white-space: normal;
+  }
+
+  /* 標題換到按鈕列下一行時，row-gap: 0 會讓遊戲名貼著「回遊樂園」。
+     只拉開這三款的標題面；局內改成單列後沒有第二行，間距不會再出現。 */
+  .main[data-game-id="candy-match"] .playHeader,
+  .main[data-game-id="dino-sushi"] .playHeader,
+  .main[data-game-id="orange-express"] .playHeader {
+    row-gap: var(--space-3);
   }
 
   .headerActions {

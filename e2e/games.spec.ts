@@ -69,6 +69,42 @@ test.describe("遊戲頁：兒童主路徑優先", () => {
 });
 
 test.describe("遊樂園 hub", () => {
+  test("遊戲區不提供頻道外連，故事頁仍有", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/games");
+    await expect(page.getByRole("button", { name: "頻道" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "社群" })).toBeVisible();
+
+    await page.goto("/games/candy-match");
+    await expect(page.getByRole("button", { name: "頻道" })).toHaveCount(0);
+
+    await page.goto("/stories");
+    await expect(page.getByRole("button", { name: "頻道" })).toBeVisible();
+  });
+
+  test("海報四塊招牌可聚焦，並連到對應遊戲", async ({ page }) => {
+    for (const viewport of [PHONE, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/games");
+      const signs = page.getByTestId("hub-signs").getByRole("link");
+      await expect(signs).toHaveCount(4);
+      for (const [name, href] of [
+        ["繪本塗塗鴉", "/games/coloring-book"],
+        ["車車消消樂", "/games/candy-match"],
+        ["多多壽司屋", "/games/dino-sushi"],
+        ["小橘特快車", "/games/orange-express"],
+      ] as const) {
+        const sign = page.getByTestId("hub-signs").getByRole("link", { name, exact: true });
+        await expect(sign).toHaveAttribute("href", href);
+        const box = (await sign.boundingBox())!;
+        expect(box.width, `${viewport.width} ${name} 寬`).toBeGreaterThanOrEqual(48);
+        expect(box.height, `${viewport.width} ${name} 高`).toBeGreaterThanOrEqual(48);
+        await sign.focus();
+        await expect(sign).toBeFocused();
+      }
+    }
+  });
+
   test("390×844 完整首圖後可捲動到四個遊戲入口", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/games");
@@ -142,7 +178,7 @@ test.describe("遊樂園 hub", () => {
     await page.setViewportSize(PHONE);
     await page.goto("/games");
 
-    const firstCard = page.locator('main a[href^="/games/"]').first();
+    const firstCard = page.getByRole("list", { name: "小遊戲" }).locator('a[href^="/games/"]').first();
     await expect(firstCard).toHaveAttribute("href", "/games/coloring-book");
     const box = await firstCard.boundingBox();
     expect(box).not.toBeNull();
@@ -169,20 +205,22 @@ test.describe("遊樂園 hub", () => {
     ).toBeVisible();
   });
 
-  test("每款遊戲只有一個入口（主打不重複出現）", async ({ page }) => {
+  test("卡片不重複同一款，招牌是另外四個入口", async ({ page }) => {
     await page.goto("/games");
-    const hrefs = await page
-      .locator('main a[href^="/games/"]')
-      .evaluateAll((nodes) =>
-        nodes.map((n) => n.getAttribute("href") ?? ""),
-      );
-    expect(new Set(hrefs).size).toBe(hrefs.length);
+    const hrefsOf = (locator: ReturnType<typeof page.locator>) =>
+      locator.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href") ?? ""));
+    const cards = page.getByRole("list", { name: "小遊戲" }).locator('a[href^="/games/"]');
+    const signs = page.getByTestId("hub-signs").getByRole("link");
+    const cardHrefs = await hrefsOf(cards);
+    const signHrefs = await hrefsOf(signs);
+    expect(new Set(cardHrefs).size).toBe(cardHrefs.length);
+    expect(cardHrefs).toEqual(signHrefs);
   });
 
   /** 卡片＝圖＋名字。動作詞、年齡、時長與時間壓力都不印在卡上。 */
   test("卡片只留遊戲名稱，不顯示動作詞、年齡、時長與時間壓力", async ({ page }) => {
     await page.goto("/games");
-    const cards = page.locator('main a[href^="/games/"]');
+    const cards = page.getByRole("list", { name: "小遊戲" }).locator('a[href^="/games/"]');
     await expect(cards).toHaveCount(4);
     for (const card of await cards.all()) {
       await expect(card).not.toContainText(/塗一塗|找一樣|做壽司|排一排/);
@@ -202,7 +240,7 @@ test.describe("遊樂園 hub", () => {
     await expect(page.getByText(/收集了 \d+ 顆星星/)).toHaveCount(0);
     await expect(page.getByRole("list", { name: "車庫" })).toHaveCount(0);
     await expect(page.getByRole("list", { name: "小遊戲" })).toBeVisible();
-    await expect(page.locator('main a[href^="/games/"]')).toHaveCount(4);
+    await expect(page.getByRole("list", { name: "小遊戲" }).locator('a[href^="/games/"]')).toHaveCount(4);
   });
 
   test("手機兩欄、桌面一排四張，站序著色 → 消消樂 → 壽司 → 小橘", async ({ page }) => {
@@ -220,7 +258,7 @@ test.describe("遊樂園 hub", () => {
     ] as const) {
       await page.setViewportSize(viewport);
       await page.goto("/games");
-      const cards = page.locator('main a[href^="/games/"]');
+      const cards = page.getByRole("list", { name: "小遊戲" }).locator('a[href^="/games/"]');
       expect(await cards.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href")))).toEqual(order);
       const tops = await cards.evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().top)));
       expect(new Set(tops).size, `${viewport.width}`).toBe(Math.ceil(order.length / cols));
@@ -1040,6 +1078,20 @@ test.describe("多多壽司屋", () => {
     await page.getByRole("button", { name: "開始幫多多做壽司" }).click();
     await expect(page.getByRole("img", { name: /^第 1 單/ })).toBeVisible();
     expect(await spoken()).toEqual([]);
+  });
+
+  test("背景音樂可以單獨關掉，音效開關維持開著", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/games/dino-sushi");
+    await page.getByRole("button", { name: "遊戲設定" }).click();
+    const music = page.getByRole("checkbox", { name: /背景音樂/ });
+    await expect(music).toBeChecked();
+    await music.uncheck();
+    await expect(page.getByRole("button", { name: "關閉音效" })).toBeVisible();
+    await page.reload();
+    await page.getByRole("button", { name: "遊戲設定" }).click();
+    await expect(page.getByRole("checkbox", { name: /背景音樂/ })).not.toBeChecked();
+    await expect(page.getByRole("button", { name: "關閉音效" })).toBeVisible();
   });
 
   test("320×568：遊戲設定放得下，「念出來」整列可點且至少 44px 高", async ({ page }) => {

@@ -42,6 +42,8 @@ export type GameKitSettings = {
   gameVolume: number;
   /** 「念出來」：關掉只停朗讀，音效照常。 */
   voiceEnabled: boolean;
+  /** 背景音樂：關掉只停循環配樂，音效照常。 */
+  musicEnabled: boolean;
   motionPreference: MotionPreference;
 };
 
@@ -56,6 +58,7 @@ const DEFAULT_SETTINGS: GameKitSettings = {
   blockDropSpecialMode: "classic",
   gameVolume: 1,
   voiceEnabled: true,
+  musicEnabled: true,
   motionPreference: "system",
 };
 
@@ -70,6 +73,7 @@ export function loadGameKitSettings(): GameKitSettings {
       blockDropSpecialMode: stored.blockDropSpecialMode,
       gameVolume: stored.gameVolume,
       voiceEnabled: stored.voiceEnabled,
+      musicEnabled: stored.musicEnabled,
       motionPreference: stored.motionPreference,
     };
   } catch {
@@ -85,6 +89,7 @@ export function saveGameKitSettings(settings: GameKitSettings): void {
     blockDropSpecialMode: settings.blockDropSpecialMode,
     gameVolume: settings.gameVolume,
     voiceEnabled: settings.voiceEnabled,
+    musicEnabled: settings.musicEnabled,
     motionPreference: settings.motionPreference,
   });
   window.dispatchEvent(new CustomEvent(GAMEKIT_SETTINGS_EVENT, { detail: settings }));

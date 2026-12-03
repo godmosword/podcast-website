@@ -67,6 +67,11 @@
   margin: 0;
   color: var(--ink);
   line-height: 1.2;
+  /* 中文標題只在詞界換行（見 StoryTitleText 的 wbr），並避免最後一行只剩一個字。
+     桌機左欄一行裝得下時不會斷行。 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
 /* 目錄標題主標之後的段落。關鍵字全部留在頁面上，只是降一個層級，

@@ -362,6 +362,37 @@ test.describe("小橘特快車", () => {
     await expect(drive).toHaveAttribute("data-sway", "false");
   });
 
+  test("標題：寬螢幕主視覺跟按鈕同一欄寬，橫放時開始與怎麼玩都在第一屏", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/games/orange-express");
+    const hero = page.getByTestId("orange-express-title-hero");
+    const start = page.getByRole("button", { name: "開始開車" });
+    const how = page.getByRole("button", { name: "怎麼玩" });
+    const heroBox = (await hero.boundingBox())!;
+    const startBox = (await start.boundingBox())!;
+    const howBox = (await how.boundingBox())!;
+    expect(heroBox.width).toBeGreaterThan(480);
+    expect(heroBox.height).toBeGreaterThan(300);
+    expect(startBox.width).toBeLessThan(800);
+    expect(Math.abs(startBox.width - heroBox.width)).toBeLessThan(4);
+    expect(Math.abs(howBox.width - heroBox.width)).toBeLessThan(4);
+
+    for (const [width, height] of [
+      [844, 390],
+      [667, 375],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const heroLand = (await hero.boundingBox())!;
+      const startLand = (await start.boundingBox())!;
+      const howLand = (await how.boundingBox())!;
+      expect(heroLand.width, `${width}×${height} 主視覺`).toBeGreaterThan(180);
+      expect(heroLand.height, `${width}×${height} 主視覺`).toBeGreaterThan(120);
+      expect(startLand.y + startLand.height, `${width}×${height} 開始`).toBeLessThanOrEqual(height);
+      expect(howLand.y + howLand.height, `${width}×${height} 怎麼玩`).toBeLessThanOrEqual(height);
+      expect(startLand.width, `${width}×${height} 按鈕`).toBeLessThan(width * 0.7);
+    }
+  });
+
   test("標題：最上面一張有框的主視覺看得到小橘，手機第一屏仍按得到開始開車", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/games/orange-express");

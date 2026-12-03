@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import { getCharacters } from "@/data/characters";
 import CharacterCatalogGrid from "@/components/characters/CharacterCatalogGrid";
 import CharacterCatalogMeta from "@/components/characters/CharacterCatalogMeta";
@@ -37,13 +38,12 @@ export const metadata: Metadata = {
     "車車遊樂園原創角色圖鑑：認識 Bonbon、馬米和每一台車車朋友，查看角色個性與出場故事。",
   alternates: { canonical: "/characters" },
   other: { dateModified: STATIC_PAGE_MODIFIED_DATES["/characters"] },
-  openGraph: {
+  ...pageSocialMetadata({
     title: "角色圖鑑 · 車車遊樂園",
-    description:
-      "認識車車遊樂園的原創角色、車種、個性與出場故事。",
+    description: "認識車車遊樂園的原創角色、車種、個性與出場故事。",
     url: "/characters",
     type: "website",
-  },
+  }),
 };
 
 export default function CharactersPage() {

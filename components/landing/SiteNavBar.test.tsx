@@ -66,6 +66,17 @@ describe("SiteNavBar", () => {
     expect(homeAction?.getAttribute("href")).toBe("/");
   });
 
+  test("遊樂園目錄不渲染頻道，故事頁仍有", async () => {
+    nav.pathname = "/games";
+    const games = await renderNavBarHtml();
+    expect(games).not.toContain("頻道");
+    expect(games).toContain("社群");
+
+    nav.pathname = "/stories";
+    const stories = await renderNavBarHtml();
+    expect(stories).toContain("頻道");
+  });
+
   test("點品牌或首頁會把 Landing 內部容器捲回第一屏", async () => {
     const root = document.createElement("div");
     root.setAttribute("data-landing-scroll", "");

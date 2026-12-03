@@ -48,6 +48,8 @@ export type GameKitPreferenceStore = {
   gameVolume: number;
   /** 朗讀訂單、提示與台詞（消消樂、壽司屋）；關掉只停人聲，音效照常。舊存檔沒有＝開著。 */
   voiceEnabled: boolean;
+  /** 背景音樂。關掉只停循環配樂與店內環境音，音效照常。舊存檔沒有＝開著。 */
+  musicEnabled: boolean;
   motionPreference: MotionPreference;
   candyMatchMode: CandyMatchModePreference;
   /** 家長在消消樂地圖打開「挑戰」之後才是 true。舊存檔沒有＝關著，不刪模式與獎章。 */
@@ -166,6 +168,7 @@ export const DEFAULT_PROGRESS: ProgressStore = {
       blockDropSpecialMode: "classic",
       gameVolume: 1,
       voiceEnabled: true,
+      musicEnabled: true,
       motionPreference: "system",
       candyMatchMode: null,
       candyMatchChallengeUnlocked: false,
@@ -321,6 +324,10 @@ function normalizeGameKitPreferences(
       typeof value?.voiceEnabled === "boolean"
         ? value.voiceEnabled
         : DEFAULT_PROGRESS.preferences.gameKit.voiceEnabled,
+    musicEnabled:
+      typeof value?.musicEnabled === "boolean"
+        ? value.musicEnabled
+        : DEFAULT_PROGRESS.preferences.gameKit.musicEnabled,
     motionPreference: normalizeMotionPreference(value?.motionPreference),
     candyMatchMode: normalizeCandyMatchMode(value?.candyMatchMode),
     candyMatchChallengeUnlocked: value?.candyMatchChallengeUnlocked === true,

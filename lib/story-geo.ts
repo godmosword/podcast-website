@@ -30,10 +30,31 @@ function cleanSummary(summary?: string): string {
     .trim();
 }
 
+const OPENING_BRACKETS = "《「『（(〈【";
+const CLOSING_BRACKETS = "》」』）)〉】";
+
+/**
+ * 第一句：遇到句號、問號、驚嘆號才斷，但書名號、引號、括號裡的不算。
+ * 以前直接 split，EP38「錄《收割機後面的小鳥在做什麼？》這一集…」被切成「錄《收割機後面的小鳥在做什麼」。
+ */
+export function firstSentence(text: string): string {
+  let depth = 0;
+  const list = chars(text);
+  for (let i = 0; i < list.length; i++) {
+    const ch = list[i];
+    if (OPENING_BRACKETS.includes(ch)) depth++;
+    else if (CLOSING_BRACKETS.includes(ch)) depth = Math.max(0, depth - 1);
+    else if (depth === 0 && /[。！？!?]/.test(ch)) return list.slice(0, i).join("").trim();
+  }
+  // 括號沒閉合（RSS 摘要打錯字）時退回舊規則：遇到第一個句尾就斷，不要整段吞下去。
+  if (depth > 0) return text.split(/[。！？!?]/)[0]?.trim() ?? text.trim();
+  return text.trim();
+}
+
 function compactSummaryPoint(story: Story): string {
   const cleaned = cleanSummary(story.summary);
   if (cleaned) {
-    const firstChunk = cleaned.split(/[。！？!?]/)[0]?.trim() ?? cleaned;
+    const firstChunk = firstSentence(cleaned) || cleaned;
     return sentenceEnd(clip(firstChunk, 40));
   }
 

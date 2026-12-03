@@ -376,7 +376,10 @@
     "vehicle": "fire engine",
     "desc": "a cute claymation bright red fire engine named Quanquan (圈圈), older twin of Diandian (點點). Light-blue windshield face with big friendly eyes, a wide smile and a round red nose, yellow cheek dots, grey badge with a flame icon on the forehead, red-and-white roof light bar with yellow lamps, grey extendable ladder with a yellow water cannon, side hose reel with white and red concentric circles, grey bumper, black wheels with red hubs, yellow side panels. No name text on the cab. No arms, no hands, no human limbs",
     "ref": "characters/消防車圈圈.jpg",
-    "firstSeen": "ep-14"
+    "firstSeen": "ep-14",
+    "alsoIn": [
+      "ep-39"
+    ]
   },
   {
     "name": "消防車點點",
@@ -388,7 +391,10 @@
     "vehicle": "fire engine",
     "desc": "a cute claymation bright red fire engine named Diandian (點點), younger twin of Quanquan (圈圈). Light-blue windshield face with big friendly eyes, a wide smile and a round red nose, yellow cheek dots, grey badge with a flame icon on the forehead, red-and-white roof light bar with yellow lamps, grey extendable ladder with a yellow water cannon, side hose reel with white and red concentric circles, grey bumper, black wheels with red hubs, yellow side panels. No name text on the cab. No arms, no hands, no human limbs",
     "ref": "characters/消防車點點.jpg",
-    "firstSeen": "ep-14"
+    "firstSeen": "ep-14",
+    "alsoIn": [
+      "ep-39"
+    ]
   },
   {
     "name": "老爺爺爆米花餐車",

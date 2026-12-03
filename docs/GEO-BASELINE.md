@@ -47,6 +47,9 @@
 部署後可輔助跑自動 smoke（**不**取代上表人工記錄）：
 
 ```bash
+# 官網（只驗發行清單裡的集數）
+SITE_EDITION=official npm run verify:geo-live -- --base-url=https://carcarplayground.com --production
+# 實驗站
 npm run verify:geo-live -- --base-url=https://podcast-website-mu.vercel.app
 ```
 
