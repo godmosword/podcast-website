@@ -14,6 +14,7 @@ import { isCoverOnlyStory } from "@/lib/story-format";
 import { storyDetailMetadata } from "@/lib/story-metadata";
 import { hasFullTranscript } from "@/lib/transcript";
 import { storyDisplayTitle, storySubtitle } from "@/lib/story-title";
+import { StoryTitleText } from "@/components/story/StoryTitleText";
 import { storyCoverPath } from "@/lib/story-utils";
 import FavoriteButton from "@/components/FavoriteButton";
 import JsonLd from "@/components/JsonLd";
@@ -96,7 +97,9 @@ export default async function StoryDetailPage({
 
       <article className={styles.article}>
         <div className={styles.hero}>
-          <h1 className={styles.title}>{storyDisplayTitle(story)}</h1>
+          <h1 className={styles.title}>
+            <StoryTitleText text={storyDisplayTitle(story)} />
+          </h1>
           {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
 
           <div className={styles.coverWrap}>

@@ -1008,12 +1008,14 @@ export function OrangeExpressView({
             </button>
           ))}
         </div>
-        <button type="button" className={styles.primary} onClick={onStart}>
-          {COPY.start}
-        </button>
-        <button type="button" className={styles.secondary} onClick={onOpenTutorial}>
-          {COPY.howTo}
-        </button>
+        <div className={styles.titleActions}>
+          <button type="button" className={styles.primary} onClick={onStart}>
+            {COPY.start}
+          </button>
+          <button type="button" className={styles.secondary} onClick={onOpenTutorial}>
+            {COPY.howTo}
+          </button>
+        </div>
       </div>
     );
   }
