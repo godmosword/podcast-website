@@ -234,6 +234,21 @@ describe("GameKitAudioBus 背景音樂＋環境音", () => {
     bus.stopBgm();
   });
 
+  it("關掉背景音樂只停配樂，音效還能響；打開才把曲子播回來", () => {
+    const { bus, play } = setup();
+    const stop = vi.spyOn(ChiptuneBgmPlayer.prototype, "stop");
+    bus.playBgm("dino-sushi");
+    expect(play).toHaveBeenCalledTimes(1);
+    bus.setMusicMuted(true);
+    expect(stop).toHaveBeenCalled();
+    bus.playTone(440, 0.05);
+    expect(bus.volume.muted).toBe(false);
+    expect(bus.volume.musicMuted).toBe(true);
+    bus.setMusicMuted(false);
+    expect(play).toHaveBeenCalledTimes(2);
+    bus.stopBgm();
+  });
+
   it("壽司屋開 BGM 時環境音一起開，靜音一起停", () => {
     const { bus, nodes } = setup();
     bus.playBgm("dino-sushi");

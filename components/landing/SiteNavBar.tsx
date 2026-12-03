@@ -18,7 +18,7 @@ import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useModalLayer } from "@/hooks/useModalLayer";
 import { useLandingFooterNavSolid } from "@/hooks/useLandingFooterNavSolid";
 import { feedbackHref, isContactExternal } from "@/lib/contact";
-import { isImmersiveRoute } from "@/lib/is-story-play-route";
+import { isGameAreaRoute, isImmersiveRoute } from "@/lib/is-story-play-route";
 import { dismissIntroGate, isIntroGateOpen } from "@/lib/intro-gate";
 import {
   LANDING_FIRST_ANCHOR_ID,
@@ -200,6 +200,8 @@ function useMoreBelow(
 export default function SiteNavBar() {
   const pathname = usePathname();
   const playMode = isImmersiveRoute(pathname);
+  /** 遊戲區不放「頻道」：那一列連到 YouTube 等站外，孩子從遊樂園不該走出去。 */
+  const hideChannels = isGameAreaRoute(pathname);
   const menuId = useId();
   const parentLabelId = useId();
   const [openMenu, setOpenMenu] = useState<OpenMenu>("none");
@@ -429,11 +431,13 @@ export default function SiteNavBar() {
           >
             首頁
           </Link>
-          <ConnectMenu
-            kind="channels"
-            open={openMenu === "channels"}
-            onOpenChange={(next) => setOpenMenu(next ? "channels" : "none")}
-          />
+          {hideChannels ? null : (
+            <ConnectMenu
+              kind="channels"
+              open={openMenu === "channels"}
+              onOpenChange={(next) => setOpenMenu(next ? "channels" : "none")}
+            />
+          )}
           <ConnectMenu
             kind="socials"
             open={openMenu === "socials"}

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  isGameAreaRoute,
   isGamePlayRoute,
   isImmersiveRoute,
   isStoryPlayRoute,
@@ -43,6 +44,22 @@ describe("isGamePlayRoute", () => {
   test("rejects unrelated routes", () => {
     expect(isGamePlayRoute("/stories")).toBe(false);
     expect(isGamePlayRoute(null)).toBe(false);
+  });
+});
+
+describe("isGameAreaRoute", () => {
+  test("遊樂園目錄與各遊戲頁都算遊戲區", () => {
+    expect(isGameAreaRoute("/games")).toBe(true);
+    expect(isGameAreaRoute("/games/")).toBe(true);
+    expect(isGameAreaRoute("/games/candy-match")).toBe(true);
+    expect(isGameAreaRoute("/games/coloring-book/")).toBe(true);
+  });
+
+  test("故事與首頁不是遊戲區", () => {
+    expect(isGameAreaRoute("/")).toBe(false);
+    expect(isGameAreaRoute("/stories")).toBe(false);
+    expect(isGameAreaRoute("/story/ep-3")).toBe(false);
+    expect(isGameAreaRoute(null)).toBe(false);
   });
 });
 

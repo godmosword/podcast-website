@@ -15,6 +15,7 @@ import {
   BLOCK_DROP_DIFFICULTIES,
   BLOCK_DROP_SPECIAL_MODES,
 } from "@/lib/gamekit/progress/settings";
+import { gamePlaysBackgroundMusic } from "@/lib/gamekit/runtime/chiptune-bgm";
 import type { GameKitGameId } from "@/lib/gamekit/types";
 import Icon from "@/components/ui/Icon";
 import styles from "./GameChrome.module.css";
@@ -127,12 +128,14 @@ function SettingsDialog({
     blockDropSpecialMode,
     gameVolume,
     voiceEnabled,
+    musicEnabled,
     motionPreference,
     setKidsMode,
     setBlockDropDifficulty,
     setBlockDropSpecialMode,
     setGameVolume,
     setVoiceEnabled,
+    setMusicEnabled,
     setMotionPreference,
   } = useGameKitSettings();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -225,6 +228,20 @@ function SettingsDialog({
             ))}
           </div>
         </div>
+        ) : null}
+        {gameId && gamePlaysBackgroundMusic(gameId) ? (
+          <label className={styles.settingRow}>
+            <span>
+              <strong>背景音樂</strong>
+              <small>關掉後，這款的循環配樂停掉，音效還在。</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={musicEnabled}
+              onChange={(e) => setMusicEnabled(e.target.checked)}
+              className={styles.checkbox}
+            />
+          </label>
         ) : null}
         <label className={styles.settingRow}>
           <span>

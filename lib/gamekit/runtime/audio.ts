@@ -18,7 +18,10 @@ export const MAX_VOICES_PER_CALL = 16;
 export type AudioBusConfig = {
   musicVolume: number;
   sfxVolume: number;
+  /** 抬頭「音效」：關掉時音效與馬達那條都不出聲。 */
   muted: boolean;
+  /** 設定裡的「背景音樂」：關掉只停循環配樂與店內環境音。 */
+  musicMuted: boolean;
 };
 
 const DEFAULT_MUSIC_VOLUME = 0.28;
@@ -61,6 +64,7 @@ export class GameKitAudioBus {
     musicVolume: DEFAULT_MUSIC_VOLUME,
     sfxVolume: DEFAULT_SFX_VOLUME,
     muted: false,
+    musicMuted: false,
   };
 
   get volume(): AudioBusConfig {
@@ -127,7 +131,25 @@ export class GameKitAudioBus {
     if (muted) {
       this.bgm?.stop();
       this.ambience?.stop();
-    } else if (this.activeGame && !this.bgmPaused) {
+    } else if (!this.config.musicMuted && this.activeGame && !this.bgmPaused) {
+      this.playBgm(this.activeGame);
+    }
+  }
+
+  /**
+   * 只關背景音樂與店內環境音。音效分軌與接在 music 分軌上的馬達不受影響。
+   * 重複設同一個值不會把曲子從頭播。
+   */
+  setMusicMuted(muted: boolean): void {
+    const changed = muted !== this.config.musicMuted;
+    this.config.musicMuted = muted;
+    if (!changed) return;
+    if (muted) {
+      this.bgm?.stop();
+      this.ambience?.stop();
+      return;
+    }
+    if (!this.config.muted && this.activeGame && !this.bgmPaused) {
       this.playBgm(this.activeGame);
     }
   }
@@ -174,11 +196,11 @@ export class GameKitAudioBus {
   }
 
   playBgm(gameId: GameKitGameId): void {
-    const ctx = this.ensureContext();
-    const music = this.nodes?.music;
-    if (!ctx || !music || this.config.muted) return;
     this.activeGame = gameId;
     this.bgmPaused = false;
+    const ctx = this.ensureContext();
+    const music = this.nodes?.music;
+    if (!ctx || !music || this.config.muted || this.config.musicMuted) return;
     if (!this.bgm) this.bgm = new ChiptuneBgmPlayer(ctx, music);
     this.bgm.play(gameId);
     // 有店內環境音的遊戲（壽司屋）跟 BGM 一起開；沒有的遊戲 play 只會確保停掉

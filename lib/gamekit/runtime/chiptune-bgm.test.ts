@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { RETIRED_BLOCK_DROP_BGM } from "@/lib/games/block-drop/retired-bgm";
+import { gamePlaysBackgroundMusic } from "./chiptune-bgm";
 
 const ROOT = join(import.meta.dirname, "../../..");
 const FORBIDDEN = "E5, B4, C5, D5";
@@ -21,6 +22,15 @@ function walk(dir: string, acc: string[] = []): string[] {
   }
   return acc;
 }
+
+describe("哪些遊戲有背景音樂", () => {
+  it("消消樂、壽司屋、小橘有；方塊轉轉沒有", () => {
+    expect(gamePlaysBackgroundMusic("candy-match")).toBe(true);
+    expect(gamePlaysBackgroundMusic("dino-sushi")).toBe(true);
+    expect(gamePlaysBackgroundMusic("orange-express")).toBe(true);
+    expect(gamePlaysBackgroundMusic("block-drop")).toBe(false);
+  });
+});
 
 describe("方塊轉轉旋律不上公開 bundle", () => {
   it("播放器原始碼不含那段開頭", () => {

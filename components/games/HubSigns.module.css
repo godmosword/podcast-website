@@ -1,0 +1,63 @@
+/* 蓋在遊樂園大海報上。座標對齊現在這張海報的四塊圓招牌；重畫海報時要一起對。 */
+.signs {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.sign {
+  position: absolute;
+  width: max(48px, 19%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+}
+
+.sign:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* 桌機海報與原圖同比例（object-fit: contain），百分比直接對原圖。 */
+.sign[data-sign="coloring-book"] {
+  left: 10.5%;
+  top: 30%;
+}
+.sign[data-sign="candy-match"] {
+  left: 36%;
+  top: 29%;
+}
+.sign[data-sign="dino-sushi"] {
+  left: 62.5%;
+  top: 29%;
+}
+.sign[data-sign="orange-express"] {
+  left: 91.2%;
+  top: 32%;
+}
+
+/* 手機把直式海報裁成 16:9、對準 42% 高。招牌在裁切後的畫面裡偏中。 */
+@media (max-width: 640px) {
+  .sign {
+    width: max(48px, 24%);
+  }
+
+  .sign[data-sign="coloring-book"] {
+    left: 14%;
+    top: 48%;
+  }
+  .sign[data-sign="candy-match"] {
+    left: 38%;
+    top: 48%;
+  }
+  .sign[data-sign="dino-sushi"] {
+    left: 62%;
+    top: 48%;
+  }
+  .sign[data-sign="orange-express"] {
+    left: 86%;
+    top: 48%;
+  }
+}
