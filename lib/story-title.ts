@@ -54,3 +54,36 @@ export function storySubtitle(story: TitledStory): string | null {
   if (rest.length === 0) return null;
   return rest.join(" · ");
 }
+
+let titleSegmenter: Intl.Segmenter | null | undefined;
+
+function cjkTitleSegmenter(): Intl.Segmenter | null {
+  if (titleSegmenter !== undefined) return titleSegmenter;
+  if (typeof Intl === "undefined" || typeof Intl.Segmenter !== "function") {
+    titleSegmenter = null;
+    return null;
+  }
+  titleSegmenter = new Intl.Segmenter("zh-Hant", { granularity: "word" });
+  return titleSegmenter;
+}
+
+/**
+ * 可見標題的換行單位。中文沒有空格，瀏覽器會在每個字之間斷；
+ * 這裡改在詞界插入換行機會（標點黏在前一個詞上），搭配
+ * `word-break: keep-all` 才不會把「吵架」拆成兩行。
+ * 沒有 Segmenter 時回整句，維持舊的逐字斷行。
+ */
+export function storyTitleBreakParts(text: string): string[] {
+  const segmenter = cjkTitleSegmenter();
+  if (!segmenter) return [text];
+  const parts: string[] = [];
+  for (const { segment, isWordLike } of segmenter.segment(text)) {
+    if (segment.length === 0) continue;
+    if (!isWordLike && parts.length > 0) {
+      parts[parts.length - 1] += segment;
+      continue;
+    }
+    parts.push(segment);
+  }
+  return parts.length > 0 ? parts : [text];
+}

@@ -81,6 +81,10 @@
   font-family: var(--font-stack-display);
   color: var(--ink);
   line-height: 1.25;
+  /* 列表窄欄只在詞界換行，避免「吵／架」這種從詞中間切開。 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
 .summary {

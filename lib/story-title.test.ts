@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { splitStoryTitle, storyDisplayTitle, storySubtitle } from "./story-title";
+import {
+  splitStoryTitle,
+  storyDisplayTitle,
+  storySubtitle,
+  storyTitleBreakParts,
+} from "./story-title";
 
 describe("splitStoryTitle", () => {
   it("以全形直線切段並去空白", () => {
@@ -73,5 +78,30 @@ describe("storySubtitle", () => {
         displayTitle: "畫得很醜也沒關係",
       }),
     ).toBe("畫得很醜也沒關係 · 成長故事");
+  });
+});
+
+describe("storyTitleBreakParts", () => {
+  it("在詞界切開，不拆開吵架，標點留在前一個詞", () => {
+    expect(storyTitleBreakParts("雙胞胎消防車吵架後的救援任務")).toEqual([
+      "雙胞胎",
+      "消防車",
+      "吵架",
+      "後",
+      "的",
+      "救援",
+      "任務",
+    ]);
+    expect(storyTitleBreakParts("六根大木頭怎麼搬？")).toEqual([
+      "六根",
+      "大",
+      "木頭",
+      "怎麼",
+      "搬？",
+    ]);
+  });
+
+  it("空字串仍回一個片段，呼叫端不必另外擋", () => {
+    expect(storyTitleBreakParts("")).toEqual([""]);
   });
 });

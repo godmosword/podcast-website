@@ -9,6 +9,7 @@ import { TagChip } from "./Chip";
 import StoryAge from "./StoryAge";
 import Icon from "./ui/Icon";
 import { storyDisplayTitle } from "@/lib/story-title";
+import { StoryTitleText } from "@/components/story/StoryTitleText";
 import { isCoverOnlyStory } from "@/lib/story-format";
 import CoverOnlyTag from "@/components/story/CoverOnlyTag";
 import styles from "./StoryCard.module.css";
@@ -105,7 +106,7 @@ export default function StoryCard({
         </span>
 
         <span className={styles.title} role="heading" aria-level={3}>
-          {storyDisplayTitle(story)}
+          <StoryTitleText text={storyDisplayTitle(story)} />
         </span>
 
         {story.summary && <span className={styles.summary}>{story.summary}</span>}

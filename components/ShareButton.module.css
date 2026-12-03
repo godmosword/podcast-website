@@ -38,13 +38,16 @@
   color: var(--brand-line-ink);
 }
 
-/* 單集頁三次出口：透明底、底線、字仍在（複製成功／失敗會換字）。 */
+/* 單集頁三次出口：透明底、底線、字仍在（複製成功／失敗會換字）。
+   字形大約 20px，外框至少 44px，家長點在字的上下左右都算點到。
+   不要加底板或圓角鈕，外觀仍是底線文字。 */
 .quiet {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
   border-radius: 0;
-  padding: 8px 2px;
+  min-height: 44px;
+  padding: var(--space-2);
   color: var(--accent-ink);
   text-decoration: underline;
   text-decoration-thickness: 0.12em;
