@@ -46,7 +46,7 @@ describe("消消樂輕鬆提示", () => {
     act(() => {
       result.current.actions.start(buildRound(0, "easy", { replay: false, rng: () => 0.2 }));
     });
-    expect(result.current.speechCue?.text).toBe("收集 50 台車車。");
+    expect(result.current.speechCue?.text).toBe("收集 30 台車車。");
     expect(result.current.briefing).toBe(true);
     expect(result.current.hint).toBeNull();
     act(() => {
