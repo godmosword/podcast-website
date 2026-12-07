@@ -26,6 +26,24 @@ const G5 = 784;
 const A5 = 880;
 const R = 0;
 
+/** 繪本塗塗鴉：比遊戲旋律更慢、更輕，只在著色本頁播放。 */
+export const COLORING_BGM: BgmTheme = {
+  bpm: 76,
+  stepsPerBeat: 4,
+  melodyWave: "sine",
+  bassWave: "sine",
+  melodyVol: 0.045,
+  bassVol: 0.03,
+  melody: [
+    [E5, R, R, R, G5, R, R, R, D5, R, R, R, C5, R, R, R],
+    [G5, R, R, R, E5, R, R, R, D5, R, C5, R, R, R, R, R],
+  ],
+  bass: [
+    [C3, R, R, R, R, R, R, R, G3, R, R, R, R, R, R, R],
+    [A3, R, R, R, R, R, R, R, E3, R, R, R, C3, R, R, R],
+  ],
+};
+
 /** 仍在公開遊玩的 Game Kit 遊戲主題。方塊轉轉已下架，旋律不在這個模組。 */
 const BGM_THEMES: Partial<Record<GameKitGameId, BgmTheme>> = {
   // 繽紛消消樂：放慢、輕柔（3–7 歲療癒節奏）
@@ -122,7 +140,12 @@ export class ChiptuneBgmPlayer {
 
   play(gameId: GameKitGameId): void {
     const theme = BGM_THEMES[gameId];
-    if (!theme || !validateBgmTheme(theme)) return;
+    if (!theme) return;
+    this.playTheme(theme);
+  }
+
+  playTheme(theme: BgmTheme): void {
+    if (!validateBgmTheme(theme)) return;
     this.stop();
     this.theme = theme;
     this.step = 0;

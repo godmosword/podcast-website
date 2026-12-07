@@ -48,6 +48,14 @@
   }
 }
 
+.caption {
+  font-size: var(--fs-meta, 0.8125rem);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  padding-right: 10px;
+}
+
 /* 右下角的小鎖：家長工具要按住，跟點一下就開的「遊戲設定」齒輪分開 */
 .lock {
   position: absolute;

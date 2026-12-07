@@ -757,6 +757,13 @@
   overflow: visible;
 }
 
+/* 行動／中螢幕點餐泡泡在右側，尾巴改從左緣往左指向坐在櫃台中央的客人，不指向右下小窗。 */
+.duoArea[data-mode="order"] .bubbleTail {
+  left: -17px;
+  top: 52%;
+  transform: rotate(76deg);
+}
+
 .bubbleTailFill {
   fill: #fff;
 }
@@ -777,6 +784,14 @@
   width: 100%;
   padding-left: 14px;
   box-sizing: border-box;
+}
+
+.chefNote {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+  font-size: var(--fs-label);
+  font-weight: 900;
 }
 
 .guestName {
@@ -2506,7 +2521,8 @@
   }
 }
 
-/* 寬螢幕與橫向手機：三欄 多多｜砧板｜托盤 4×2。560 含 568×320，料位欄至少放得下 3×64。 */
+/* 寬螢幕與橫向手機：三欄 多多｜砧板｜托盤 4×2。560 含 568×320，料位欄至少放得下 3×64。
+   900px 是廚房三欄，不是全站 980 桌面切版。 */
 @media (min-width: 900px), (min-width: 560px) and (orientation: landscape) and (max-height: 520px) {
   .kitchen {
     --duo-h: 0px;
@@ -2776,6 +2792,8 @@
   /* 尾巴尖（路徑 x=3）落在泡泡正中，也就是座位正上方 */
   .duoArea[data-mode="order"] .bubbleTail {
     left: calc(50% - 3px);
+    top: calc(100% - 2px);
+    transform: none;
   }
 }
 

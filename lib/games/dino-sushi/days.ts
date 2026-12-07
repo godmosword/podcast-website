@@ -4,7 +4,7 @@
  * - 第 2 天：握壽司＋軍艦，最後一單是兩樣料的軍艦。
  * - 第 3 天：手捲登場（第 2、4 單一定是手捲），最多兩樣料。
  * - 第 4 天：三種飯都有，料數 1、1、2、2、3，手捲可以三樣。
- * 主題只是偏好（有主題料的配方優先），不是硬篩。第 5–8 天只有臉上的名字，玩法還在後面。
+ * 第 1–4 天主題只是偏好。第 5–7 天客人只點帶主題料的配方；第 8 天同一位朋友連續點兩盤，第一盤是今日推薦。
  */
 
 import { pickIndex, seededRng } from "@/lib/games/candy-match/rng";
@@ -51,12 +51,16 @@ const TEMAKI: readonly BaseId[] = ["temaki"];
 
 const slot = (size: number, bases: readonly BaseId[]): OrderSlot => ({ size, bases });
 
-/** 第 1–3 天每一單的料數與飯型（第 4 天見 buildOrders）。recipes.test.ts 守每一格至少 3 道配方可挑。 */
-export const DAY_SCRIPTS: Readonly<Record<1 | 2 | 3 | 4, readonly OrderSlot[]>> = {
+/** 第 1–8 天每一單的料數與飯型（第 4 天見 buildOrders）。recipes.test.ts 守每一格至少 3 道配方可挑。 */
+export const DAY_SCRIPTS: Readonly<Record<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, readonly OrderSlot[]>> = {
   1: [slot(1, NIGIRI), slot(1, NIGIRI), slot(1, NIGIRI), slot(1, NIGIRI), slot(1, NIGIRI)],
   2: [slot(1, NIGIRI_GUNKAN), slot(1, NIGIRI_GUNKAN), slot(1, NIGIRI_GUNKAN), slot(1, NIGIRI_GUNKAN), slot(2, GUNKAN)],
   3: [slot(1, ALL_BASES), slot(1, TEMAKI), slot(2, ALL_BASES), slot(2, TEMAKI), slot(2, ALL_BASES)],
   4: [slot(1, ALL_BASES), slot(1, ALL_BASES), slot(2, ALL_BASES), slot(2, ALL_BASES), slot(3, ALL_BASES)],
+  5: [slot(1, GUNKAN), slot(2, GUNKAN), slot(2, ALL_BASES), slot(2, GUNKAN), slot(3, ALL_BASES)],
+  6: [slot(1, TEMAKI), slot(2, TEMAKI), slot(2, ALL_BASES), slot(3, TEMAKI), slot(3, ALL_BASES)],
+  7: [slot(2, ALL_BASES), slot(2, ALL_BASES), slot(2, ALL_BASES), slot(3, ALL_BASES), slot(3, ALL_BASES)],
+  8: [slot(2, ALL_BASES), slot(2, ALL_BASES), slot(3, ALL_BASES), slot(3, ALL_BASES), slot(3, ALL_BASES)],
 };
 
 /** 跟訂單、托盤的亂數錯開，換位子不會改掉第 4 天的指紋。 */
@@ -66,6 +70,14 @@ const DAY2_ORDER_SALT = 0x0d2a0001;
 const DAY2_SEAT_SALT = 0x0d2a0002;
 const DAY3_ORDER_SALT = 0x0d3a0001;
 const DAY3_SEAT_SALT = 0x0d3a0002;
+const DAY5_ORDER_SALT = 0x0d5a0001;
+const DAY5_SEAT_SALT = 0x0d5a0002;
+const DAY6_ORDER_SALT = 0x0d6a0001;
+const DAY6_SEAT_SALT = 0x0d6a0002;
+const DAY7_ORDER_SALT = 0x0d7a0001;
+const DAY7_SEAT_SALT = 0x0d7a0002;
+const DAY8_ORDER_SALT = 0x0d8a0001;
+const DAY8_SEAT_SALT = 0x0d8a0002;
 
 const QUIET_THEME: ThemeDay = { id: "yellow", label: "", name: "", toppings: [] };
 
@@ -115,18 +127,26 @@ function assignSeats(pins: readonly (CustomerId | undefined)[], visitors: readon
   return seats;
 }
 
-function scripted(day: 1 | 2 | 3, seed: number, variety: RoundVariety, allowedBases: readonly BaseId[], salt: number): DayRound {
+function scripted(
+  day: 1 | 2 | 3 | 5 | 6 | 7 | 8,
+  seed: number,
+  variety: RoundVariety,
+  allowedBases: readonly BaseId[],
+  salt: number,
+  themeRequired = false,
+): DayRound {
   const { orders, tray } = buildRecipeRound(seed, {
     slots: DAY_SCRIPTS[day],
     seats: variety.seats,
     theme: variety.theme.toppings,
     salt,
+    themeRequired,
   });
   return { day, tray, orders, variety, allowedBases };
 }
 
 function day1(seed: number): DayRound {
-  const others = pickIds(seed, DAY1_SEAT_SALT, ["anan", "ale", "lingling", "xiangxiang"], 2);
+  const others = pickIds(seed, DAY1_SEAT_SALT, ["anan", "ale", "lingling", "xiangxiang"], 4);
   const visitors: CustomerId[] = ["xiaohong", ...others];
   const variety: RoundVariety = {
     visitors,
@@ -140,8 +160,8 @@ function day1(seed: number): DayRound {
 }
 
 function day2(seed: number): DayRound {
-  const other = pickIds(seed, DAY2_SEAT_SALT, ["xiaohong", "ale", "xiangxiang"], 1)[0]!;
-  const visitors: CustomerId[] = ["anan", "lingling", other];
+  const others = pickIds(seed, DAY2_SEAT_SALT, ["xiaohong", "ale", "xiangxiang"], 3);
+  const visitors: CustomerId[] = ["anan", "lingling", ...others];
   const variety: RoundVariety = {
     visitors,
     seats: assignSeats(["anan", "lingling"], visitors),
@@ -168,7 +188,65 @@ function day3(seed: number): DayRound {
   return scripted(3, seed, variety, ALL_BASES, DAY3_ORDER_SALT);
 }
 
-/** 第 1–4 天的一輪。第 4 天的訂單跟 buildOrders(seed, "normal") 同一份。 */
+function day5(seed: number): DayRound {
+  const pool = CUSTOMERS.map((customer) => customer.id).filter((id) => id !== "xiangxiang");
+  const visitors: CustomerId[] = ["xiangxiang", ...pickIds(seed, DAY5_SEAT_SALT, pool, 4)];
+  const variety: RoundVariety = {
+    visitors,
+    seats: assignSeats(["xiangxiang"], visitors),
+    theme: themeById("yellow"),
+    sky: "sunny",
+    lantern: "pink",
+    showTheme: true,
+  };
+  return scripted(5, seed, variety, ALL_BASES, DAY5_ORDER_SALT, true);
+}
+
+function day6(seed: number): DayRound {
+  const pool = CUSTOMERS.map((customer) => customer.id).filter((id) => id !== "dongdong");
+  const visitors: CustomerId[] = ["dongdong", ...pickIds(seed, DAY6_SEAT_SALT, pool, 4)];
+  const variety: RoundVariety = {
+    visitors,
+    seats: assignSeats(["dongdong"], visitors),
+    theme: themeById("green"),
+    sky: "evening",
+    lantern: "red",
+    showTheme: true,
+  };
+  return scripted(6, seed, variety, ALL_BASES, DAY6_ORDER_SALT, true);
+}
+
+function day7(seed: number): DayRound {
+  const pool = CUSTOMERS.map((customer) => customer.id).filter((id) => id !== "ale");
+  const visitors: CustomerId[] = ["ale", ...pickIds(seed, DAY7_SEAT_SALT, pool, 4)];
+  const variety: RoundVariety = {
+    visitors,
+    seats: assignSeats(["ale"], visitors),
+    theme: themeById("seafood"),
+    sky: "evening",
+    lantern: "pink",
+    showTheme: true,
+  };
+  return scripted(7, seed, variety, ALL_BASES, DAY7_ORDER_SALT, true);
+}
+
+function day8(seed: number): DayRound {
+  const pool = CUSTOMERS.map((customer) => customer.id);
+  const visitors: CustomerId[] = pickIds(seed, DAY8_SEAT_SALT, pool, 5);
+  const host = visitors[0]!;
+  const variety: RoundVariety = {
+    visitors,
+    seats: assignSeats([host, host], visitors),
+    theme: roundVariety(seed ^ DAY8_SEAT_SALT).theme,
+    sky: "evening",
+    lantern: "pink",
+    showTheme: true,
+    chef: true,
+  };
+  return scripted(8, seed, variety, ALL_BASES, DAY8_ORDER_SALT);
+}
+
+/** 第 1–8 天的一輪。第 4 天的訂單跟 buildOrders(seed, "normal") 同一份。 */
 export function buildDayRound(day: number, seed: number): DayRound {
   if (day === 1) return day1(seed);
   if (day === 2) return day2(seed);
@@ -177,5 +255,9 @@ export function buildDayRound(day: number, seed: number): DayRound {
     const { orders, tray } = buildOrders(seed, "normal");
     return { day: 4, tray, orders, variety: roundVariety(seed), allowedBases: ALL_BASES };
   }
+  if (day === 5) return day5(seed);
+  if (day === 6) return day6(seed);
+  if (day === 7) return day7(seed);
+  if (day === 8) return day8(seed);
   throw new Error(`day ${day} is not playable yet`);
 }

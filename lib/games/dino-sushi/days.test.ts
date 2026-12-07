@@ -107,8 +107,8 @@ describe("八天開店", () => {
   });
 });
 
-describe("第 1–4 天每一單都是真實配方，托盤做得出來", () => {
-  it.each([1, 2, 3, 4])("第 %i 天：seed 1–1000", (dayNo) => {
+describe("第 1–8 天每一單都是真實配方，托盤做得出來", () => {
+  it.each([1, 2, 3, 4, 5, 6, 7, 8])("第 %i 天：seed 1–1000", (dayNo) => {
     for (let seed = 1; seed <= 1000; seed++) {
       const day = buildDayRound(dayNo, seed);
       expect(new Set(day.tray).size).toBe(8);
@@ -118,6 +118,28 @@ describe("第 1–4 天每一單都是真實配方，托盤做得出來", () => 
         for (const id of order.toppings) expect(day.tray).toContain(id);
       }
       for (let i = 1; i < day.orders.length; i++) expect(samePlate(day.orders[i - 1]!, day.orders[i]!), `seed ${seed}`).toBe(false);
+    }
+  });
+
+  it("第 5–7 天每一單都帶當天主題料，第 8 天同一位朋友連點兩盤且標今日推薦", () => {
+    const themes = {
+      5: ["tamago", "corn"],
+      6: ["cucumber", "avocado"],
+      7: ["shrimp", "crab", "tuna", "salmon", "ikura", "unagi", "scallop"],
+    } as const;
+    for (const dayNo of [5, 6, 7] as const) {
+      for (let seed = 1; seed <= 200; seed++) {
+        const day = buildDayRound(dayNo, seed);
+        for (const order of day.orders) {
+          const theme = themes[dayNo] as readonly string[];
+          expect(order.toppings.some((id) => theme.includes(id)), `day ${dayNo} seed ${seed}`).toBe(true);
+        }
+      }
+    }
+    for (let seed = 1; seed <= 200; seed++) {
+      const finale = buildDayRound(8, seed);
+      expect(finale.variety.chef).toBe(true);
+      expect(finale.orders[0]!.customerId).toBe(finale.orders[1]!.customerId);
     }
   });
 });
@@ -138,20 +160,21 @@ describe("八天進度", () => {
     expect(suggestedDay(days, 0)).toBe(2);
   });
 
-  it("舊的 3 星留在第 4 天，資料上開到第 5 天，但第 5 天還不能玩", () => {
+  it("舊的 3 星留在第 4 天，資料上開到第 5 天且第 5–8 天可玩", () => {
     const days = emptyDayFlags();
     expect(flagsForDay(4, days, 7)).toBe(7);
     expect(isDayCleared(flagsForDay(4, days, 7))).toBe(true);
     expect(isDayUnlocked(4, days, 1)).toBe(true);
     expect(isDayUnlocked(5, days, 1)).toBe(true);
     expect(isDayUnlocked(6, days, 1)).toBe(false);
-    expect(isDayPlayable(5)).toBe(false);
-    expect(isDayPlayable(4)).toBe(true);
+    expect(isDayPlayable(5)).toBe(true);
+    expect(isDayPlayable(8)).toBe(true);
+    expect(isDayPlayable(9)).toBe(false);
     expect(suggestedDay(days, 7)).toBe(1);
   });
 
-  it("第 1–4 天都通關就再玩第 4 天", () => {
-    expect(suggestedDay([1, 1, 1, 0, 0, 0, 0, 0], 1)).toBe(4);
-    expect(suggestedDay([1, 1, 1, 0, 0, 0, 0, 0], 7)).toBe(4);
+  it("第 1–4 天都通關時建議第 5 天；全 8 天通關就再玩第 8 天", () => {
+    expect(suggestedDay([1, 1, 1, 0, 0, 0, 0, 0], 1)).toBe(5);
+    expect(suggestedDay([1, 1, 1, 0, 1, 1, 1, 1], 7)).toBe(8);
   });
 });

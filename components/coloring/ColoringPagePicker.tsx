@@ -106,7 +106,20 @@ export function ColoringPagePicker({
   return (
     <div className={styles.root}>
       {/* G-M7：「← 回封面」拿掉——唯一出口是抬頭的「← 回遊樂園」，封面只是入口 splash */}
-      <p ref={heading} tabIndex={-1} className={styles.lead}>{COLORING_PICKER_LEAD}</p>
+      <div className={styles.leadRow}>
+        <p ref={heading} tabIndex={-1} className={styles.lead}>{COLORING_PICKER_LEAD}</p>
+        <p className={styles.progress} aria-label={`著色進度：已塗完 ${colored.size} 頁，共 ${characters.length + scenes.length} 頁`}>
+          <span className={styles.progressText}>
+            已塗完 {colored.size} / {characters.length + scenes.length} 頁
+          </span>
+          <span className={styles.progressTrack} aria-hidden>
+            <span
+              className={styles.progressFill}
+              style={{ width: `${Math.round((colored.size / Math.max(1, characters.length + scenes.length)) * 100)}%` }}
+            />
+          </span>
+        </p>
+      </div>
       {error ? <p role="status">{error}</p> : null}
       {artworks.length > 0 || hasMore ? (
         <section className={styles.gallery} aria-label="作品收藏">

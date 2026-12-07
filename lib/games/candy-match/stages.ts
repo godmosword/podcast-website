@@ -108,7 +108,7 @@ export function stagePalette(stage: Pick<CandyStage, "pieceKinds" | "palette">):
 const CLASSIC4 = [RED, TAXI, BUS, BELL] as const;
 /** 輕鬆第 1 關維持原本四台，後面各關輪進新車，同場仍是 4 種。 */
 const EASY: readonly CandyStageSet[] = [
-  pack(CLASSIC4, { id: "e1-any-50", goals: [{ kind: "collect-any", count: 50 }], moves: 0, pieceKinds: 4, efficiency: 6 }, [
+  pack(CLASSIC4, { id: "e1-any-30", goals: [{ kind: "collect-any", count: 30 }], moves: 0, pieceKinds: 4, efficiency: 6 }, [
     { id: "e1-red-13", label: "小紅收藏家", goals: [collect(RED, 13)], moves: 0, pieceKinds: 4, efficiency: 6 },
     { id: "e1-taxi-13", label: "計程車收藏家", goals: [collect(TAXI, 13)], moves: 0, pieceKinds: 4, efficiency: 6 },
     { id: "e1-bus-13", label: "小巴士收藏家", goals: [collect(BUS, 13)], moves: 0, pieceKinds: 4, efficiency: 6 },

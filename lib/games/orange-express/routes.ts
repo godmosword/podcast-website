@@ -7,6 +7,7 @@ import type {
   LevelId,
   Passenger,
   PointTask,
+  RouteId,
   ScenicEventKind,
   ScenicSection,
   SceneId,
@@ -18,10 +19,14 @@ import type {
 const BONBON: Passenger = { id: "bonbon", name: "Bonbon" };
 const MAMI: Passenger = { id: "mami", name: "馬米" };
 const XIAONAN: Passenger = { id: "xiaonan", name: "小南" };
-/** 小站長多接的一位：節目裡沒有這個角色，卡上只放頭像，不印佔位名字。 */
-const DOT: Passenger = { id: "dot", name: "一位朋友", showName: false };
-/** 小站長第二站多接的另一位（原本回家站又接一次 Bonbon、馬米，同一個人上車兩次）。 */
-const SPROUT: Passenger = { id: "sprout", name: "一位朋友", showName: false };
+/** 小站長多接的兩位故事朋友（保留既有頭像 id dot／sprout），任務卡會念出名字。 */
+const DOT: Passenger = { id: "dot", name: "小藍巴士" };
+const SPROUT: Passenger = { id: "sprout", name: "鈴鈴" };
+
+export const ORANGE_ROUTES: readonly { id: RouteId; label: string }[] = [
+  { id: "orange", label: "橘色小線" },
+  { id: "seaside", label: "海邊森林線" },
+];
 
 export function courseFor(level: LevelId, driver: DriverId): CourseId {
   if (level === "drive") return driver;
@@ -264,16 +269,32 @@ function station(
   };
 }
 
-/** 橘色小線。站名都是虛構的，不借用真實路線。seed：沿途事件的排法（只有旅程的規則組用得到）。 */
-export function stationsFor(level: LevelId, driver: DriverId = "big", seed = 0): readonly Station[] {
+/** 橘色小線／海邊森林線。站名都是虛構的，不借用真實路線。seed：沿途事件的排法（只有旅程的規則組用得到）。 */
+export function stationsFor(
+  level: LevelId,
+  driver: DriverId = "big",
+  seed = 0,
+  route: RouteId = "orange",
+): readonly Station[] {
   const course = courseFor(level, driver);
   const plan = COURSE_RULES[course].journey ? eventPlan(seed) : [];
+  if (route === "seaside") {
+    if (course === "look") {
+      return [station(course, "orange-park", "森之樂園", [BONBON, MAMI])];
+    }
+    const many = course === "captain";
+    return [
+      station(course, "orange-home", "海邊小屋", many ? [MAMI, DOT] : [MAMI], 0, plan),
+      station(course, "orange-park", "森之樂園", many ? [BONBON, SPROUT] : [BONBON], 1, plan),
+      station(course, "orange-slope", "橘子山坡", [XIAONAN], 2, plan),
+    ];
+  }
   if (course === "look") {
     return [station(course, "orange-home", "回家", [MAMI, BONBON])];
   }
   const many = course === "captain";
   return [
-    // 有名字的朋友跟大司機同站（任務那句一樣）；小站長前兩站各多接一位不具名的朋友。
+    // 小站長前兩站各多接一位故事朋友，任務卡會一起念。
     station(course, "orange-park", "遊樂園", many ? [BONBON, DOT] : [BONBON], 0, plan),
     station(course, "orange-slope", "橘子坡", many ? [XIAONAN, SPROUT] : [XIAONAN], 1, plan),
     station(course, "orange-home", "回家", [MAMI], 2, plan),

@@ -118,6 +118,7 @@ export const COLORING_PAGES: readonly ColoringPage[] = [
   {
     id: "scene-ep-3-05",
     storySlug: "ep-3",
+    activity: "幫小紅的練習場和旗子塗上繽紛的顏色！",
     lineArtRevision: 3,
     title: "小紅賽車的練習場",
     kind: "scene",
@@ -143,6 +144,7 @@ export const COLORING_PAGES: readonly ColoringPage[] = [
   {
     id: "scene-ep-6-05",
     storySlug: "ep-6",
+    activity: "安安出任務囉！幫救護車和路上的風景塗上顏色吧！",
     lineArtRevision: 3,
     title: "安安救護車出任務",
     kind: "scene",
@@ -155,6 +157,7 @@ export const COLORING_PAGES: readonly ColoringPage[] = [
   {
     id: "scene-ep-16-05",
     storySlug: "ep-16",
+    activity: "幫噗噗豬的水上樂園塗上清涼的顏色！",
     lineArtRevision: 4,
     title: "噗噗豬的水上樂園",
     kind: "scene",
@@ -167,6 +170,7 @@ export const COLORING_PAGES: readonly ColoringPage[] = [
   {
     id: "scene-ep-4-05",
     storySlug: "ep-4",
+    activity: "幫鈴鈴掃過的乾淨大街塗上你喜歡的顏色！",
     lineArtRevision: 1,
     title: "鈴鈴清潔車掃大街",
     kind: "scene",
@@ -179,6 +183,7 @@ export const COLORING_PAGES: readonly ColoringPage[] = [
   {
     id: "scene-ep-8-05",
     storySlug: "ep-8",
+    activity: "猛猛慢慢開！幫猛猛和大樹小花塗上顏色吧！",
     lineArtRevision: 2,
     title: "猛猛輕輕開",
     kind: "scene",
@@ -191,6 +196,7 @@ export const COLORING_PAGES: readonly ColoringPage[] = [
   {
     id: "scene-ep-12-07",
     storySlug: "ep-12",
+    activity: "幫亮亮警車和小藍巴士換上閃亮的新顏色！",
     lineArtRevision: 1,
     title: "亮亮警車護送小巴士",
     kind: "scene",

@@ -40,10 +40,14 @@ describe("遊樂園海報招牌", () => {
     }
   });
 
-  test("熱區至少 48px、透明、鍵盤焦點有環", () => {
+  test("熱區至少 48px、透明、鍵盤焦點有環，手機圓牌下移、桌機小橘不超出右緣", () => {
     const css = readFileSync(join(import.meta.dirname, "HubSigns.module.css"), "utf8");
     expect(css).toMatch(/width:\s*max\(48px,\s*19%\)/);
     expect(css).toMatch(/background:\s*transparent/);
     expect(css).toMatch(/\.sign:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--focus-ring\)/);
+    expect(css).toMatch(/data-sign="orange-express"\]\s*\{[^}]*left:\s*88%[^}]*width:\s*max\(48px,\s*16%\)/);
+    const mobile = css.slice(css.indexOf("@media (max-width: 640px)"));
+    expect(mobile).toContain("top: 57%");
+    expect(mobile).toMatch(/data-sign="orange-express"\]\s*\{[^}]*left:\s*84%/);
   });
 });

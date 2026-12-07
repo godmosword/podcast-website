@@ -16,6 +16,8 @@ export type AdultHoldGateProps = {
   onOpen: () => void;
   triggerRef?: Ref<HTMLButtonElement>;
   label?: string;
+  /** 可選的短字標（如「家長」），與頂欄純齒輪「遊戲設定」視覺區隔。 */
+  caption?: string;
 };
 
 /**
@@ -23,7 +25,7 @@ export type AdultHoldGateProps = {
  * 在齒輪下方冒「大人請按住」，免得看起來像按鈕壞掉；只用字，不用動畫示範「按久一點」，
  * 不然等於教孩子怎麼打開。右下角的小鎖跟抬頭「遊戲設定」齒輪（點一下就開）分開。
  */
-export function AdultHoldGate({ className, open, onOpen, triggerRef, label = "家長工具" }: AdultHoldGateProps) {
+export function AdultHoldGate({ className, open, onOpen, triggerRef, label = "家長工具", caption }: AdultHoldGateProps) {
   const [holding, setHolding] = useState(false);
   const [hinting, setHinting] = useState(false);
   const hintId = useId();
@@ -103,7 +105,12 @@ export function AdultHoldGate({ className, open, onOpen, triggerRef, label = "�
         openNow();
       }}
     >
-      <Icon name="settings" size={24} />
+      <Icon name="settings" size={caption ? 20 : 24} />
+      {caption ? (
+        <span className={styles.caption} aria-hidden>
+          {caption}
+        </span>
+      ) : null}
       <svg className={styles.lock} viewBox="0 0 16 16" aria-hidden focusable="false">
         <circle cx="8" cy="8" r="8" />
         <rect x="4.5" y="7.2" width="7" height="5.3" rx="1.2" />

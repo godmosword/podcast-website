@@ -268,6 +268,7 @@ export function DinoSushiKitchen({
               index={round.index}
               total={round.orders.length}
               onReplay={speech.voiceOn ? speech.replay : undefined}
+              note={round.variety.chef && round.index === 0 ? "今日推薦" : undefined}
             />
           ) : null}
           {/* 客人吃的時候多多不說話（表情就是回饋），文字交給客人的謝謝 */}

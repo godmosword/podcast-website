@@ -1,6 +1,7 @@
 import { AmbiencePlayer } from "./ambience";
 import { ChiptuneBgmPlayer } from "./chiptune-bgm";
 import { scheduleVoice, type SynthVoice } from "./synth";
+import type { BgmTheme } from "./chiptune-bgm";
 import type { GameKitGameId } from "../types";
 
 /**
@@ -59,6 +60,8 @@ export class GameKitAudioBus {
   /** 遊戲暫停中：重新開聲音時不要在暫停畫面底下把音樂與環境音開回來。 */
   private bgmPaused = false;
   private activeGame: GameKitGameId | null = null;
+  /** 著色本這類不在 Game Kit 名單裡的循環。關掉再打開時用它接回來。 */
+  private looseTheme: BgmTheme | null = null;
 
   private config: AudioBusConfig = {
     musicVolume: DEFAULT_MUSIC_VOLUME,
@@ -133,6 +136,8 @@ export class GameKitAudioBus {
       this.ambience?.stop();
     } else if (!this.config.musicMuted && this.activeGame && !this.bgmPaused) {
       this.playBgm(this.activeGame);
+    } else if (this.looseTheme && !this.bgmPaused) {
+      this.playTheme(this.looseTheme);
     }
   }
 
@@ -151,6 +156,8 @@ export class GameKitAudioBus {
     }
     if (!this.config.muted && this.activeGame && !this.bgmPaused) {
       this.playBgm(this.activeGame);
+    } else if (this.looseTheme && !this.bgmPaused) {
+      this.playTheme(this.looseTheme);
     }
   }
 
@@ -195,8 +202,22 @@ export class GameKitAudioBus {
     }
   }
 
+  /** 著色本等沒有 Game Kit id 的頁面，播一支指定的輕柔循環。 */
+  playTheme(theme: BgmTheme): void {
+    const ctx = this.ensureContext();
+    const music = this.nodes?.music;
+    if (!ctx || !music || this.config.muted) return;
+    this.activeGame = null;
+    this.looseTheme = theme;
+    this.bgmPaused = false;
+    if (!this.bgm) this.bgm = new ChiptuneBgmPlayer(ctx, music);
+    this.bgm.playTheme(theme);
+    this.ambience?.stop();
+  }
+
   playBgm(gameId: GameKitGameId): void {
     this.activeGame = gameId;
+    this.looseTheme = null;
     this.bgmPaused = false;
     const ctx = this.ensureContext();
     const music = this.nodes?.music;
@@ -223,6 +244,7 @@ export class GameKitAudioBus {
 
   stopBgm(): void {
     this.activeGame = null;
+    this.looseTheme = null;
     this.bgmPaused = false;
     this.bgm?.stop();
     this.ambience?.stop();

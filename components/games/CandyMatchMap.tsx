@@ -117,7 +117,7 @@ function ParentChallengeGate({
 
   return (
     <>
-      <AdultHoldGate className={styles.adultGate} open={open} onOpen={() => setOpen(true)} triggerRef={trigger} />
+      <AdultHoldGate className={styles.adultGate} open={open} onOpen={() => setOpen(true)} triggerRef={trigger} caption="家長" />
       {open
         ? createPortal(
             <div

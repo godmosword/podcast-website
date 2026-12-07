@@ -166,6 +166,38 @@
   font-weight: 900;
 }
 
+.routeTabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+}
+
+.routeTab,
+.routeTabOn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-label);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.routeTabOn {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--c-yellow) 45%, var(--card));
+}
+
+.routeTab:focus-visible,
+.routeTabOn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 /* 路線名與沿途見聞同一行（PR-I3）：見聞靠右，不多一列。 */
 .routeRow {
   display: flex;
@@ -194,6 +226,31 @@
 .journal:focus-visible {
   outline: 3px solid var(--accent-ink);
   outline-offset: 3px;
+}
+
+/* 320 寬：兩條路線各佔半列，見聞列換到下一行。膠囊維持 44px 分頁，不改成深墨主鈕。
+   放在 .routeRow 之後，直向排法才不會被同一列的規則蓋掉。 */
+@media (max-width: 359.98px) {
+  .routeRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .routeTabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .routeTab,
+  .routeTabOn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 8px;
+  }
+
+  .journal {
+    justify-content: flex-end;
+  }
 }
 
 .journalGap {

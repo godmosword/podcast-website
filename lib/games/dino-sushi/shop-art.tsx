@@ -10,7 +10,4 @@ export const BELT_PLATES: readonly { tone: PlateTone; sushi: Sushi }[] = [
   { tone: "pink", sushi: { base: "nigiri", toppings: ["salmon"] } },
   { tone: "mint", sushi: { base: "gunkan", toppings: ["corn"] } },
   { tone: "lavender", sushi: { base: "nigiri", toppings: ["tamago"] } },
-  { tone: "pink", sushi: { base: "temaki", toppings: ["cucumber"] } },
-  { tone: "mint", sushi: { base: "nigiri", toppings: ["shrimp"] } },
-  { tone: "lavender", sushi: { base: "gunkan", toppings: ["floss"] } },
 ];

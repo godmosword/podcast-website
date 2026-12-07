@@ -103,6 +103,8 @@ type PickContext = {
   prev: Recipe | undefined;
   picked: readonly Recipe[];
   theme: readonly ToppingId[];
+  /** 有主題料的配方優先到不能再退；沒有這種配方才退回一般偏好。 */
+  themeRequired: boolean;
   favorites: readonly ToppingId[];
   rng: () => number;
 };
@@ -113,15 +115,17 @@ type PickContext = {
  * 再沒有才放寬容量（托盤會超過 7 樣；目前的配方表與腳本走不到這裡，days／orders 測試掃 1000 個 seed 守著）。
  */
 function pickRecipe(ctx: PickContext): Recipe {
-  const { slot, used, prev, picked, theme, favorites, rng } = ctx;
+  const { slot, used, prev, picked, theme, themeRequired, favorites, rng } = ctx;
   const fit = RECIPES.filter((r) => slot.bases.includes(r.base) && r.toppings.length === slot.size);
   const room = fit.filter((r) => new Set([...used, ...r.toppings]).size <= TRAY_SAVORY);
   const onTray = fit.filter((r) => r.toppings.every((id) => used.has(id)));
   const reuse = picked.filter((r) => fit.includes(r));
   const base = [room, onTray, reuse, fit].find((list) => list.length > 0)!;
+  const themed = (r: Recipe) => r.toppings.some((id) => theme.includes(id));
   const pool = prefer(base, [
+    ...(themeRequired ? [themed] : []),
     (r) => !sameRecipe(prev, r),
-    (r) => r.toppings.some((id) => theme.includes(id)),
+    ...(themeRequired ? [] : [themed]),
     (r) => r.toppings.some((id) => favorites.includes(id)),
   ]);
   return pool[pickIndex(pool.length, rng)]!;
@@ -141,7 +145,13 @@ function trayFor(used: ReadonlySet<ToppingId>, bases: readonly BaseId[], rng: ()
  */
 export function buildRecipeRound(
   seed: number,
-  script: { slots: readonly OrderSlot[]; seats: readonly CustomerId[]; theme: readonly ToppingId[]; salt: number },
+  script: {
+    slots: readonly OrderSlot[];
+    seats: readonly CustomerId[];
+    theme: readonly ToppingId[];
+    salt: number;
+    themeRequired?: boolean;
+  },
 ): { orders: Order[]; tray: ToppingId[] } {
   const rng = seededRng((seed ^ script.salt) >>> 0);
   const picked: Recipe[] = [];
@@ -154,6 +164,7 @@ export function buildRecipeRound(
       prev: picked.at(-1),
       picked,
       theme: script.theme,
+      themeRequired: script.themeRequired === true,
       favorites: customerById(customerId).favorites,
       rng,
     });

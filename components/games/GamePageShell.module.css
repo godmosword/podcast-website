@@ -445,7 +445,9 @@
 }
 
 /* 窄手機同時容納返回、遊戲工具與主題切換時，標題改成第二行完整呈現，
- * 不用省略號把兒童看不懂的遊戲名截掉；430px 以下仍保留足夠的 44px 觸控區。 */
+ * 不用省略號把兒童看不懂的遊戲名截掉。
+ * 430px 是抬頭換行的局部條件，不是全站 480 切版：改成 480 會讓較寬的手機也把標題打到第二行。
+ * 這一層不把工具鈕收到 44px；320 寬仍維持 48px，見下方 max-width: 359.98px。 */
 @media (max-width: 430px) {
   .playHeader {
     flex-wrap: wrap;
@@ -462,7 +464,8 @@
   }
 
   /* 標題換到按鈕列下一行時，row-gap: 0 會讓遊戲名貼著「回遊樂園」。
-     只拉開這三款的標題面；局內改成單列後沒有第二行，間距不會再出現。 */
+     四款現役遊戲（含著色本）都拉開間距；局內改成單列後沒有第二行，間距不會再出現。 */
+  .main[data-game-id="coloring-book"] .playHeader,
   .main[data-game-id="candy-match"] .playHeader,
   .main[data-game-id="dino-sushi"] .playHeader,
   .main[data-game-id="orange-express"] .playHeader {

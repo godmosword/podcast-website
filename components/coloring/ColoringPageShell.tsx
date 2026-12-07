@@ -7,6 +7,7 @@ import {
   GamePlayHeader,
 } from "@/components/games/GamePlayChromeSlot";
 import shell from "@/components/games/GamePageShell.module.css";
+import { ColoringSoundControl } from "./ColoringSoundControl";
 import styles from "./ColoringPageShell.module.css";
 
 type ColoringPageShellProps = {
@@ -37,6 +38,7 @@ export function ColoringPageShell({
           跳到著色區域
         </a>
         <GamePlayHeader playTitle={title} iconBack />
+        <ColoringSoundControl />
         <div id="coloring-play">{children}</div>
       </main>
     </GamePlayChromeProvider>

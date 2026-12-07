@@ -146,7 +146,32 @@
   white-space: nowrap;
 }
 
-/* 拿到幾顆星：圖＋數字 */
+.titleStarRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+/* 卡片窄於 480px（DESIGN 標題頁上下滿寬）：兩顆星數膠囊維持同一列，不換成兩列把「開始」往下推。
+   白底是資訊膠囊，不是頁底；頁底與棋盤的夜間規則不在這裡改。 */
+@container candy-title (max-width: 479px) {
+  .titleStarRow {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .titleStars {
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+    padding: 4px 8px;
+    font-size: var(--fs-label);
+  }
+}
+
+/* 拿到幾顆星：圖＋數字。輕鬆與挑戰各一顆，標題頁同時看得到兩條。 */
 .titleStars {
   display: inline-flex;
   align-items: center;
@@ -276,6 +301,15 @@
     font-size: 1.75rem;
   }
 
+  .titleStarRow {
+    flex-wrap: nowrap;
+  }
+
+  .titleStars {
+    padding: 4px 8px;
+    font-size: var(--fs-label);
+  }
+
   .titleStart {
     --start-size: 76px;
   }
@@ -299,6 +333,23 @@
   .titleStart {
     --start-size: 72px;
     gap: 4px;
+  }
+}
+
+/* 直式再矮到 520 以下（例如 320×480）：22vh 封面仍把「開始冒險」推出首屏。
+   只再收封面與直向間距，約 40px；星膠囊、頁底、夜間卡面不動。
+   放在上面那條 520 規則之後，直式間距才不會被蓋回 10px。 */
+@media (max-height: 520px) and (orientation: portrait) {
+  .titleArt {
+    max-height: 64px;
+  }
+
+  .titleScreen {
+    gap: 8px;
+  }
+
+  .titlePanel {
+    gap: 6px;
   }
 }
 
@@ -364,6 +415,7 @@
 /*
  * 寬螢幕與橫向手機：任務在左、棋盤在中、道具直排在右（與 View 的 WIDE_LAYOUT_QUERY 一致）。
  * 三欄都垂直置中，棋盤兩側不再空一大片。
+ * 900px 是這款棋盤的側欄條件（還含橫向高 ≤520），不是全站 980 桌面切版，不要併進去。
  */
 @media (min-width: 900px), (min-width: 640px) and (orientation: landscape) and (max-height: 520px) {
   .playLayout {

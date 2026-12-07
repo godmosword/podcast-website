@@ -18,6 +18,8 @@ type Props = {
   total: number;
   /** 點泡泡再聽一次這單。音效關著時不給（不留點了沒聲音的按鈕）。 */
   onReplay?: () => void;
+  /** 第 8 天第一單：今日推薦。 */
+  note?: string;
 };
 
 function Check() {
@@ -61,7 +63,7 @@ function Star() {
  * 客人整單坐在泡泡下面（2026-11-08 起客人自己吃），泡泡裡不再放頭像；尾巴指向客人。
  * 整顆泡泡可以點，再聽一次；左上角的小喇叭是提示。
  */
-export function DinoSushiOrderBubble({ order, sushi, flash, index, total, onReplay }: Props) {
+export function DinoSushiOrderBubble({ order, sushi, flash, index, total, onReplay, note }: Props) {
   const checks = orderChecks(sushi, order);
   const customer = customerById(order.customerId);
   const ready = checks.base && checks.toppings.every((item) => item.done);
@@ -70,10 +72,11 @@ export function DinoSushiOrderBubble({ order, sushi, flash, index, total, onRepl
       <div
         className={styles.bubble}
         role="img"
-        aria-label={`第 ${index + 1} 單，共 ${total} 單。${orderAnnouncement(order)}`}
+        aria-label={`${note ? `${note}。` : ""}第 ${index + 1} 單，共 ${total} 單。${orderAnnouncement(order)}`}
         data-customer={customer.id}
       >
         <span className={styles.guest} data-ready={ready ? "true" : undefined}>
+          {note ? <span className={styles.chefNote}>{note}</span> : null}
           <span className={styles.guestName}>{customer.name}想吃</span>
           {ready ? <Heart /> : null}
         </span>

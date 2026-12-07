@@ -8,6 +8,9 @@ export type DriverId = "little" | "big";
 /** 實際跑的規則組：慢慢看、小小司機、大司機、小站長。 */
 export type CourseId = "look" | "little" | "big" | "captain";
 
+/** 路線：橘色小線（預設）與海邊森林線。 */
+export type RouteId = "orange" | "seaside";
+
 /** 動力 P0–P4。 */
 export type PowerNotch = 0 | 1 | 2 | 3 | 4;
 

@@ -20,7 +20,8 @@
   outline-offset: 3px;
 }
 
-/* 桌機海報與原圖同比例（object-fit: contain），百分比直接對原圖。 */
+/* 桌機海報與原圖同比例（object-fit: contain），百分比直接對原圖。
+   最右側小橘縮窄並往左，右緣才不會超出圓角容器。 */
 .sign[data-sign="coloring-book"] {
   left: 10.5%;
   top: 30%;
@@ -34,11 +35,12 @@
   top: 29%;
 }
 .sign[data-sign="orange-express"] {
-  left: 91.2%;
+  left: 88%;
   top: 32%;
+  width: max(48px, 16%);
 }
 
-/* 手機把直式海報裁成 16:9、對準 42% 高。招牌在裁切後的畫面裡偏中。 */
+/* 手機把直式海報裁成 16:9、對準 42% 高。圓牌中心落在裁切後約 57% 高。 */
 @media (max-width: 640px) {
   .sign {
     width: max(48px, 24%);
@@ -46,18 +48,19 @@
 
   .sign[data-sign="coloring-book"] {
     left: 14%;
-    top: 48%;
+    top: 57%;
   }
   .sign[data-sign="candy-match"] {
     left: 38%;
-    top: 48%;
+    top: 57%;
   }
   .sign[data-sign="dino-sushi"] {
     left: 62%;
-    top: 48%;
+    top: 57%;
   }
   .sign[data-sign="orange-express"] {
-    left: 86%;
-    top: 48%;
+    left: 84%;
+    top: 57%;
+    width: max(48px, 22%);
   }
 }

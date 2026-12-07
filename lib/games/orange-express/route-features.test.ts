@@ -86,6 +86,15 @@ describe("路線：四組規則", () => {
     expect(stationsFor("look")[0]!.scene).toBe("sea");
   });
 
+  it("海邊森林線走海邊→田野→城市不同順序，且小站長乘客具故事角色名", () => {
+    const seaside = stationsFor("captain", "big", 0, "seaside");
+    expect(seaside.map((s) => s.name)).toEqual(["海邊小屋", "森之樂園", "橘子山坡"]);
+    expect(seaside.map((s) => s.scene)).toEqual(["sea", "field", "city"]);
+    expect(seaside[0]!.passengers.map((p) => p.name)).toEqual(["馬米", "小藍巴士"]);
+    expect(seaside[1]!.passengers.map((p) => p.name)).toEqual(["Bonbon", "鈴鈴"]);
+    expect(stationsFor("look", "big", 0, "seaside")[0]!.name).toBe("森之樂園");
+  });
+
   it("小小司機：停進月台哪裡都是綠區", () => {
     const station = stationsFor("drive", "little")[0]!;
     expect(station.target - station.greenHalf).toBeLessThanOrEqual(station.window.start);

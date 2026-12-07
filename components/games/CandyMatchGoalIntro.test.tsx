@@ -30,7 +30,7 @@ describe("CandyMatchGoalIntro", () => {
 
   it("任意圖案、特殊糖、髒格、禮物都用圖和一句話", () => {
     renderIntro(0);
-    expect(screen.getByText("收集 50 台車車")).toBeTruthy();
+    expect(screen.getByText("收集 30 台車車")).toBeTruthy();
     cleanup();
 
     renderIntro(3);

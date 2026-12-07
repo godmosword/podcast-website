@@ -11,7 +11,7 @@
 /* 玩法列：打開後中間是葉子／腳印，右邊齒輪給家長。沒打開時只留齒輪。 */
 .modeRow {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  grid-template-columns: minmax(48px, auto) minmax(0, 1fr) minmax(48px, auto);
   align-items: center;
   min-height: 48px;
 }
@@ -68,11 +68,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
+  gap: 5px;
+  width: auto;
   height: 48px;
   min-width: 48px;
   min-height: 48px;
-  padding: 0;
+  padding: 0 10px;
   border: 1.5px solid rgba(93, 74, 103, 0.16);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.92);

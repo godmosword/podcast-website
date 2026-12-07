@@ -25,6 +25,7 @@ import {
   type OrangeExpressHook,
   type PointTask,
   type PowerNotch,
+  type RouteId,
   type RunAction,
   type RunState,
   type SpeedSign,
@@ -213,8 +214,8 @@ export function pointTotal(state: RunState): number {
 }
 
 /** seed：沿途事件的排法（只有大司機的旅程用得到；測試預設 0 固定排法）。 */
-export function createRun(level: LevelId, driver: DriverId = "big", seed = 0): RunState {
-  const stations = stationsFor(level, driver, seed);
+export function createRun(level: LevelId, driver: DriverId = "big", seed = 0, route: RouteId = "orange"): RunState {
+  const stations = stationsFor(level, driver, seed, route);
   return {
     level,
     course: courseFor(level, driver),

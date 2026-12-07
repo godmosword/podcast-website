@@ -7,8 +7,10 @@
 
 .hero {
   position: relative;
-  width: 100%;
+  width: min(100%, calc(min(44svh, 360px) * 4 / 3));
+  justify-self: center;
   aspect-ratio: 4 / 3;
+  max-height: min(44svh, 360px);
   border-radius: var(--radius-xl);
   overflow: hidden;
   background: color-mix(

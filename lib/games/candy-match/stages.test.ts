@@ -42,10 +42,10 @@ describe("Candy 十關 × 兩種玩法配置", () => {
     }
   });
 
-  it("挑戰前五關放寬到普通三連清得掉，輕鬆第 1 關不動", () => {
+  it("挑戰前五關放寬到普通三連清得掉，輕鬆第 1 關縮短為 30 台", () => {
     const easy = CANDY_STAGES.easy[0]!.main;
     expect(easy.moves).toBe(0);
-    expect(easy.goals).toContainEqual({ kind: "collect-any", count: 50 });
+    expect(easy.goals).toContainEqual({ kind: "collect-any", count: 30 });
     const first = CANDY_STAGES.challenge[0]!.main;
     const any = first.goals.find((goal) => goal.kind === "collect-any");
     expect(any && any.count / first.moves).toBeLessThanOrEqual(2.5);

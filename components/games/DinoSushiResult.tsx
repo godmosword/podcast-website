@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefOb
 import { GameEndStation } from "@/components/games/GameEndStation";
 import { IconChevronLeft } from "@/components/games/ClayIcons";
 import { ResultStars, type ResultStarHint } from "@/components/games/ResultStars";
-import { PlateArt } from "@/lib/games/dino-sushi/art";
+import { PlateArt, SushiArt } from "@/lib/games/dino-sushi/art";
 import { DuoDuoSticker } from "@/lib/games/dino-sushi/duoduo-sticker";
 import { dayOpenedLine } from "@/lib/games/dino-sushi/day-progress";
 import { freshLayout } from "@/lib/games/dino-sushi/fresh-layout";
@@ -71,16 +71,22 @@ function missedRules(medals: RoundMedals): ResultStarHint[] {
   return missed;
 }
 
-/** 疊好的盤子：做了幾個一眼看得出來；一個接一個彈出來（減少動態時直接出現）。 */
+/** 疊好的盤子：做了幾個一眼看得出來；一個接一個彈出來（減少動態時直接出現）。自由做再把最近五盤壽司畫在盤上。 */
 function PlateRow({ outcome, reducedMotion }: { outcome: DinoSushiOutcome; reducedMotion: boolean }) {
+  const made = outcome.mode === "free" ? outcome.plates.filter((plate) => plate.sushi.base).slice(-5) : outcome.plates.slice(-10);
+  const label =
+    outcome.mode === "free"
+      ? `這一輪做了 ${outcome.plates.length} 盤，回顧最近 ${made.length} 盤`
+      : `吃了 ${outcome.plates.length} 盤`;
   return (
     <p
       className={styles.resultPlates}
       role="img"
-      aria-label={`吃了 ${outcome.plates.length} 盤`}
+      aria-label={label}
       data-reduced={reducedMotion ? "true" : undefined}
+      data-review={outcome.mode === "free" ? "true" : undefined}
     >
-      {outcome.plates.slice(-10).map((p, i) => (
+      {made.map((p, i) => (
         <span
           key={i}
           className={styles.resultPlate}
@@ -89,6 +95,11 @@ function PlateRow({ outcome, reducedMotion }: { outcome: DinoSushiOutcome; reduc
           aria-hidden
         >
           <PlateArt gold={p.gold} />
+          {outcome.mode === "free" ? (
+            <span className={styles.resultSushi}>
+              <SushiArt sushi={p.sushi} size="100%" />
+            </span>
+          ) : null}
         </span>
       ))}
     </p>

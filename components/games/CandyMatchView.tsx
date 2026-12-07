@@ -148,8 +148,11 @@ export function CandyMatchView({
     return () => window.removeEventListener(GAMEKIT_PROGRESS_EVENT, refreshMedals);
   }, [refreshMedals]);
   const maxCleared = medals.reduce((m, f, i) => (medalCount(f) > 0 ? Math.max(m, i + 1) : m), 0);
-  const starsGot = CANDY_MATCH_LEVELS.reduce((sum, _, i) => sum + medalCount(medals[i] ?? 0), 0);
   const starsTotal = CANDY_MATCH_LEVELS.length * 3;
+  const starCount = (track: CandyMode) =>
+    CANDY_MATCH_LEVELS.reduce((sum, _, i) => sum + medalCount(candyModeMedals(loadPlayerProfile(), track)[i] ?? 0), 0);
+  const easyStars = starCount("easy");
+  const challengeStars = starCount("challenge");
 
   /**
    * 下一局的配置：地圖預覽與開始用同一份（pendingRef 快取，抽一次就固定）；
@@ -335,12 +338,20 @@ export function CandyMatchView({
             {/* 頁面唯一 h1 屬 GamePageShell；此處為關卡畫面標題，降為 h2 避免重複 h1。 */}
             <h2 className={styles.titleHeading}>車車排排，出發！</h2>
             {/* 拿到幾顆星：圖＋數字，不寫「完成小任務，就有星星」這種要讀的句子 */}
-            <p className={styles.titleStars} role="img" aria-label={`${mode === "easy" ? "輕鬆" : "挑戰"}冒險，已經拿到 ${starsGot} 顆星，全部 ${starsTotal} 顆`}>
-              <span aria-hidden>{mode === "easy" ? "輕鬆" : "挑戰"}</span>
-              <IconStar size={22} />
-              <b aria-hidden>{starsGot}</b>
-              <span aria-hidden>/ {starsTotal}</span>
-            </p>
+            <div className={styles.titleStarRow}>
+              <p className={styles.titleStars} role="img" aria-label={`輕鬆冒險，已經拿到 ${easyStars} 顆星，全部 ${starsTotal} 顆`}>
+                <span aria-hidden>輕鬆</span>
+                <IconStar size={22} />
+                <b aria-hidden>{easyStars}</b>
+                <span aria-hidden>/ {starsTotal}</span>
+              </p>
+              <p className={styles.titleStars} role="img" aria-label={`挑戰冒險，已經拿到 ${challengeStars} 顆星，全部 ${starsTotal} 顆`}>
+                <span aria-hidden>挑戰</span>
+                <IconStar size={22} />
+                <b aria-hidden>{challengeStars}</b>
+                <span aria-hidden>/ {starsTotal}</span>
+              </p>
+            </div>
             <CandyMatchTitleSteps />
             {/* 只留一顆大圓「開始」；「怎麼玩」改在第 1 站棋盤上用手指示範 */}
             <div className={styles.titleStart}>

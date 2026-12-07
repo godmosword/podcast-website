@@ -49,6 +49,8 @@ export type RoundVariety = {
   lantern: LanternTone;
   /** false：第 1 單不念主題、托盤也不換色。沒寫＝要念、要換色。 */
   showTheme?: boolean;
+  /** 第 8 天第一單：泡泡標「今日推薦」。 */
+  chef?: boolean;
 };
 
 function shuffled<T>(items: readonly T[], rng: () => number): T[] {

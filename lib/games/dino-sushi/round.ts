@@ -4,6 +4,7 @@
  */
 
 import type { CustomerId } from "./customers";
+import { SUSHI_PLAYABLE_DAY } from "./day-progress";
 import { buildDayRound } from "./days";
 import type { OrderTier } from "./difficulty";
 import { buildOrders, buildTray, type Order } from "./orders";
@@ -21,7 +22,7 @@ export type RoundState = {
   seed: number;
   /**
    * 八天裡的第幾天。0＝沒有指定天（舊的檔位路徑、自由做）。
-   * 第 1–4 天會蓋過 tier，料數跟那天的表走。
+   * 第 1–8 天會蓋過 tier，料數跟那天的表走。
    */
   day: number;
   /** 難度檔位。指定了天之後固定 normal；沒指定天才沿用 easy／advanced。 */
@@ -60,7 +61,7 @@ export type RoundAction =
 const ALL_BASES: readonly BaseId[] = BASES.map((base) => base.id);
 
 export function createRound(mode: Mode, seed: number, tier: OrderTier = "normal", day?: number): RoundState {
-  const scripted = mode === "order" && day !== undefined && day >= 1 && day <= 4;
+  const scripted = mode === "order" && day !== undefined && day >= 1 && day <= SUSHI_PLAYABLE_DAY;
   const built = scripted ? buildDayRound(day, seed) : null;
   const unscripted = !built && mode === "order" ? buildOrders(seed, tier) : null;
   const tray = built?.tray ?? unscripted?.tray ?? buildTray(seed);

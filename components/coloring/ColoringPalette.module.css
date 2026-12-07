@@ -74,6 +74,15 @@
   }
 }
 
+/* 中寬度（340–700px）固定 6×2 對稱兩列，避免 12 色折成 9+3 或 10+2 落單。
+   700px 只限制色盤容器寬度，不是全站 640／768 切版；<340px 的 44px 例外在下一條。 */
+@media (min-width: 340px) and (max-width: 700px) {
+  .wrap {
+    max-width: calc(6 * 48px + 5 * var(--space-2));
+    margin-inline: auto;
+  }
+}
+
 .name {
   display: block;
   width: 48px;

@@ -35,8 +35,7 @@ describe("沿途事件：文案", () => {
 
   it("任務卡那句", () => {
     expect(missionLine(["Bonbon", "小南", "馬米"])).toBe("今天要去接Bonbon、小南、馬米回家");
-    // 小站長有名字的朋友跟大司機同站，那句一樣；多接的兩位不印名字、不念。
-    expect(missionLine(missionNames(stationsFor("captain")))).toBe("今天要去接Bonbon、小南、馬米回家");
+    expect(missionLine(missionNames(stationsFor("captain")))).toBe("今天要去接Bonbon、小藍巴士、小南、鈴鈴、馬米回家");
   });
 
   it("結算一句話優先說事件：小動物過鐵軌每次都做到時說它；都沒做到就照舊", () => {

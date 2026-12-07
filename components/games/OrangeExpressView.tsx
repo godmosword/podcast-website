@@ -73,7 +73,7 @@ import {
 } from "@/lib/games/orange-express/journal";
 import { activeEvent, cheerFor, doneCount, eventPending } from "@/lib/games/orange-express/events";
 import { isSmoothStop, medalsFor, starMissReason } from "@/lib/games/orange-express/medals";
-import { COURSE_RULES } from "@/lib/games/orange-express/routes";
+import { COURSE_RULES, ORANGE_ROUTES } from "@/lib/games/orange-express/routes";
 import { eventSpeech, nextSpeech, type SpeechItem } from "@/lib/games/orange-express/notice";
 import {
   clampPower,
@@ -89,7 +89,7 @@ import {
 } from "@/lib/games/orange-express/reducer";
 import { DriveSound, driveMix, jointsCrossed } from "@/lib/games/orange-express/sound";
 import { NO_SWAY, decayBump, swayAt } from "@/lib/games/orange-express/sway";
-import { EMERGENCY, type LevelId, type RunState } from "@/lib/games/orange-express/types";
+import { EMERGENCY, type LevelId, type RouteId, type RunState } from "@/lib/games/orange-express/types";
 import { speakText } from "@/lib/games/shared/speech";
 import { gameBySlug } from "@/data/games";
 import styles from "./orange-express.module.css";
@@ -229,6 +229,7 @@ export function OrangeExpressView({
     setSaveTick((tick) => tick + 1);
   }, [instance]);
   const [level, setLevel] = useState<LevelId>("look");
+  const [route, setRoute] = useState<RouteId>("orange");
   const [run, setRun] = useState<RunState | null>(null);
   const [shake, setShake] = useState(false);
   const [arrivalNod, setArrivalNod] = useState(false);
@@ -250,6 +251,7 @@ export function OrangeExpressView({
   const { mission, start: startMission, dismiss: dismissMission, clear: clearMission } = useOrangeExpressMission();
   const runRef = useRef<RunState | null>(null);
   const levelRef = useRef(level);
+  const routeRef = useRef(route);
   const screenRef = useRef(screen);
   const phaseRef = useRef<RunState["phase"] | null>(null);
   const picked = useRef(false);
@@ -293,6 +295,7 @@ export function OrangeExpressView({
   const driverRef = useRef(driver);
   const voiceRef = useRef(false);
   levelRef.current = level;
+  routeRef.current = route;
   screenRef.current = screen;
   driverRef.current = driver;
   voiceRef.current = soundOn && voiceEnabled && gameVolume > 0;
@@ -396,7 +399,7 @@ export function OrangeExpressView({
     const nextDriver = hook?.driver ?? driverRef.current;
     // 沿途事件每趟換排法；掛鉤在時固定（測試與基準要穩定），可用 eventSeed 指定。
     const seed = hook ? (hook.eventSeed ?? 0) : Math.floor(Math.random() * 1_000_000);
-    const next = withHook(createRun(nextLevel, nextDriver, seed), hook);
+    const next = withHook(createRun(nextLevel, nextDriver, seed, routeRef.current), hook);
     phaseRef.current = next.phase;
     spoken.current = new Set();
     pendingAnnounce.current = null;
@@ -959,7 +962,20 @@ export function OrangeExpressView({
       >
         <TitleHero onStart={onStart} />
         <div className={styles.routeRow}>
-          <p className={styles.route}>{COPY.routeName}</p>
+          <div className={styles.routeTabs} role="radiogroup" aria-label="選擇路線">
+            {ORANGE_ROUTES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={route === item.id}
+                className={route === item.id ? styles.routeTabOn : styles.routeTab}
+                onClick={() => setRoute(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
           <OrangeExpressJournalRow
             journal={journal}
             fresh={fresh}

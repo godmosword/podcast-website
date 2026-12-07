@@ -13,8 +13,10 @@ describe("nextDayAfter：結算的主鈕要不要前進", () => {
     expect(nextDayAfter(3, cleared(1, 2, 3), 0)).toBe(4);
   });
 
-  it("第 4 天是目前最後一天：沒有下一天（第 5 天資料上開著也一樣）", () => {
-    expect(nextDayAfter(4, cleared(1, 2, 3), 1)).toBeNull();
+  it("第 4–7 天會往下一天前進，第 8 天才是最後一天", () => {
+    expect(nextDayAfter(4, cleared(1, 2, 3), 1)).toBe(5);
+    expect(nextDayAfter(7, cleared(1, 2, 3, 5, 6, 7), 1)).toBe(8);
+    expect(nextDayAfter(8, cleared(1, 2, 3, 5, 6, 7, 8), 1)).toBeNull();
   });
 
   it("重玩舊的天、下一天已經通關：留在重玩", () => {

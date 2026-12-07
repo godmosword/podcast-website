@@ -37,6 +37,43 @@
   padding-bottom: max(6px, var(--safe-bottom, 0px));
 }
 
+/* 跟遊戲抬頭工具鈕同一套（GamePageShell .themeSlot > button）：48px、天藍混色底、1.5px 框、4px 硬底邊。
+   這是工具鈕，不是著色主行動（主行動維持磚紅）。320 寬仍是 48px，不收到 44px。 */
+.soundBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 12%, var(--line));
+  background: color-mix(in srgb, var(--card) 90%, var(--c-sky));
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.soundBtn:active {
+  transform: scale(0.98);
+}
+
+.soundBtn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soundBtn:active {
+    transform: none;
+  }
+}
+
 .main[data-coloring-stage="canvas"] :global(#coloring-play) {
   flex: 1 1 0px;
   min-height: 0;

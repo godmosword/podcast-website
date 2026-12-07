@@ -22,23 +22,19 @@ export function ShopWall({ sky = "sunny", lantern = "red" }: Mood = {}) {
   return (
     <div className={styles.wall} data-sky={sky} aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element -- 原檔店面，不走 next/image */}
-      <img className={styles.wallPhoto} src={SHOP_SRC.wall} alt="" draggable={false} decoding="sync" />
+      <img className={styles.wallPhoto} src={SHOP_SRC.wall} alt="" draggable={false} decoding="async" />
       <span className={styles.skyWash} />
       <span className={styles.window} data-sky={sky}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={SHOP_SRC.window} alt="" draggable={false} decoding="sync" />
+        <img src={SHOP_SRC.window} alt="" draggable={false} decoding="async" />
       </span>
       <span className={styles.awningWrap}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.awning} src={SHOP_SRC.awning} alt="" draggable={false} decoding="sync" />
+        <img className={styles.awning} src={SHOP_SRC.awning} alt="" draggable={false} decoding="async" />
       </span>
       <span className={`${styles.lantern} ${styles.lanternLeft}`} data-tone={lantern}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={SHOP_SRC.lantern} alt="" draggable={false} decoding="sync" />
-      </span>
-      <span className={`${styles.lantern} ${styles.lanternRight}`} data-tone={lantern}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={SHOP_SRC.lantern} alt="" draggable={false} decoding="sync" />
+        <img src={SHOP_SRC.lantern} alt="" draggable={false} decoding="async" />
       </span>
     </div>
   );
@@ -96,7 +92,7 @@ export function ShopBelt({
               ) : null}
               <span className={styles.dome} data-open={open ? "true" : undefined}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={SHOP_SRC.dome} alt="" draggable={false} decoding="sync" />
+                <img src={SHOP_SRC.dome} alt="" draggable={false} decoding="async" />
               </span>
             </span>
             );
@@ -105,7 +101,7 @@ export function ShopBelt({
       </span>
       <span className={styles.counterFront}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={SHOP_SRC.counter} alt="" draggable={false} decoding="sync" />
+        <img src={SHOP_SRC.counter} alt="" draggable={false} decoding="async" />
       </span>
       <span className={styles.shopName}>多多壽司</span>
       {pop ? (
@@ -121,7 +117,7 @@ export function ShopBelt({
           </span>
           <span className={styles.domePopLid}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={SHOP_SRC.dome} alt="" draggable={false} decoding="sync" />
+            <img src={SHOP_SRC.dome} alt="" draggable={false} decoding="async" />
           </span>
           <span className={styles.domePopSpark} />
           <span className={styles.domePopSpark} />

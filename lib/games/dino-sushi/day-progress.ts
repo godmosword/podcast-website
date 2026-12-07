@@ -1,13 +1,13 @@
 /**
  * 《多多壽司屋》八天開店的進度。純函數，不讀存檔。
  * 第 4 天的星星仍是舊的 medals["dino-sushi"][0]，不抄進 dinoSushiDays。
- * 第 5–8 天這一階段還不能玩，標題也不顯示；就算舊檔已經通關、資料上開到第 5 天也一樣。
+ * 八天都可以玩。第 4 天的星星仍走舊獎牌。
  */
 
 export const SUSHI_DAY_COUNT = 8;
-/** 這一階段玩得到的最後一天。 */
-export const SUSHI_PLAYABLE_DAY = 4;
-/** 舊檔已經通關時，資料上開到第 5 天（玩法還在後面的階段）。 */
+/** 第 1–8 天全部開放遊玩。 */
+export const SUSHI_PLAYABLE_DAY = 8;
+/** 舊檔第 4 天已通關時，第 1–5 天直接開著；第 6 天起仍要前一天通關。 */
 export const CLASSIC_UNLOCK_THROUGH = 5;
 
 const MEDAL_MASK = 7;
