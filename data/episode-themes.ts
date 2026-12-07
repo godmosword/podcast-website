@@ -66,6 +66,8 @@ export const EPISODE_THEMES: readonly EpisodeThemeRow[] = [
   { ep: 37, slug: "ep-37", title: "收割機後面的小鳥在做什麼？", theme: "思考與創造" },
   { ep: 38, slug: "ep-38", title: "【音樂篇】Bonbon 與小鳥的啾啾歌", theme: "思考與創造" },
   { ep: 39, slug: "ep-39", title: "雙胞胎消防車吵架後的救援任務", theme: "交友與合作助人" },
+  { ep: 40, slug: "ep-40", title: "挖土機東東的礦山大冒險", theme: "交友與合作助人" },
+  { ep: 41, slug: "ep-41", title: "汽車是怎麼做出來的？", theme: "思考與創造" },
 ];
 
 const themeSet = new Set<string>(STORY_FINDER_THEMES);

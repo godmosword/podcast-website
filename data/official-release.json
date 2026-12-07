@@ -1,9 +1,9 @@
 {
   "version": 1,
   "id": "2026-11-17-live-catalog",
-  "sourceCommit": "9f0197f00fcdb18429be7f1a60d081906dfe19a2",
+  "sourceCommit": "bba4a6a5526d6746ad0e93772670ea04127e1991",
   "humanApproved": true,
-  "approvedAt": "2026-11-18",
+  "approvedAt": "2026-12-08",
   "qualityCheck": {
     "status": "not-run",
     "command": "npm run verify:release-content",
@@ -49,7 +49,9 @@
     "ep-36",
     "ep-37",
     "ep-38",
-    "ep-39"
+    "ep-39",
+    "ep-40",
+    "ep-41"
   ],
   "parentArticles": [
     "vision-care-1",
