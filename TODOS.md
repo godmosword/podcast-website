@@ -64,6 +64,7 @@
 - **R1 ep-40、ep-41 上官網**：歸主題、校對、`release:approve`（#376）。`content · S`
 - **P1 量測基準**：`measure:mobile` 加 390×844／CPU 4×／4 Mbps／100 ms 條件，`measure:mobile:official` 對官網量修前基準。`eng · S`
 - **P2 播放器先顯示封面**（看板 3-1）：伺服器端先輸出封面，播放器載入前就有圖、不跳版。`eng · M`
+  - 2026-12-08 PR 開出：骨架先畫第一張插圖（字幕帶、夜間底色跟播放器一樣）。本機同條件交錯 5 輪：390×844／CPU 4×／4 Mbps／100 ms 的 LCP 2320→1412 ms，1.6 Mbps 慢網路 5160→3416 ms，CLS 0。推 release 後跑 `npm run measure:mobile:official` 對照 [官網基準](./docs/qa/mobile-performance/official/REPORT.md)（播放頁 2412／5404 ms）；iPhone 真機看接手那一下有沒有空一幀。
 - **P3 壽司屋閒置預載**（3-2）：標題頁畫完、瀏覽器閒置才預載；保留「素材沒好不進可操作畫面」。`eng · S`
 - **S1 分享圖與文案**：另外 14 頁改用 `pageSocialMetadata`；樂園地圖「通知我開幕」改「寫信許願」（2-3）。`eng · S`
 - **O1 Sentry 收緊後開 DSN**：先做下面「Sentry 送出前再收緊」四項，再由負責人在官網專案設兩個 DSN。`eng · S · 使用者手動`

@@ -75,6 +75,7 @@ import {
   PauseGlyph,
 } from "./decor/PlayerIcon";
 import decor from "./decor/decor.module.css";
+import { hasStoryCaptionContent } from "@/lib/story-caption-band";
 import styles from "./StoryPlayer.module.css";
 
 export type StoryPlayerProps = {
@@ -258,7 +259,7 @@ export default function StoryPlayer({
   const canPage = total > 1;
   const hasSubtitles = Array.isArray(subtitles) && subtitles.length > 0;
   /** 有任何字幕可顯示（逐句字幕或場景字幕）；都沒有時不讓出字幕帶，免得留一條空的。 */
-  const hasCaptionContent = hasSubtitles || (captions?.some((line) => line.trim().length > 0) ?? false);
+  const hasCaptionContent = hasStoryCaptionContent(subtitles, captions);
   const hasCueTimes =
     Array.isArray(captionTimes) && captionTimes.length === total;
   // 有側車字幕時逐句顯示；無字幕時用 captions（每幕一句摘要）＋ captionTimes 換頁。

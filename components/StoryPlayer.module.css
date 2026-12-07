@@ -117,10 +117,10 @@
   }
 }
 
-.playerNight {
-  --ken-burns-scale: 1.04;
-  --ken-burns-shift: 0.8%;
-  background:
+/* 夜間底色：播放器（.playerNight）與載入前骨架共用一份。
+   不能把兩個選擇器寫成同一條規則：lightningcss 依瀏覽器目標合併規則時會把骨架那個選擇器丟掉。 */
+.player {
+  --player-night-background:
     radial-gradient(
       120% 85% at 50% 100%,
       color-mix(in srgb, var(--ambient) 42%, #000000) 0%,
@@ -132,6 +132,17 @@
       transparent 58%
     ),
     #050505;
+}
+
+.playerNight {
+  --ken-burns-scale: 1.04;
+  --ken-burns-shift: 0.8%;
+  background: var(--player-night-background);
+}
+
+/* 載入前的骨架沒有 React 主題狀態，夜間底色直接看 <html data-theme>（主題腳本在第一次繪製前設好）。 */
+:global(html[data-theme="night"]) .playerSkeleton {
+  background: var(--player-night-background);
 }
 
 .imageFrame {
@@ -180,7 +191,21 @@
   align-items: center;
   justify-content: center;
   background: color-mix(in srgb, var(--ambient) 18%, #111111);
-  animation: pulse 1.2s ease-in-out infinite;
+  /* 先藏一下再出現：圖已在快取（伺服器骨架先載過第一張）時 onLoad 很快就到，
+     播放器接手不會先蓋一層遮罩再掀開；真的慢時才看到轉圈。 */
+  --skeleton-reveal-delay: 160ms;
+  animation:
+    skeletonReveal var(--skeleton-reveal-delay) step-end both,
+    pulse 1.2s ease-in-out var(--skeleton-reveal-delay) infinite;
+}
+
+@keyframes skeletonReveal {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
 }
 
 .skeletonImage {
@@ -210,8 +235,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* 只關閃爍；延遲出現不是動態，保留。 */
   .skeleton {
-    animation: none;
+    animation: skeletonReveal var(--skeleton-reveal-delay) step-end both;
   }
 
   .imageKenBurns .image {
