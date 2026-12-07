@@ -89,3 +89,6 @@ next-env.d.ts
 # QA 截圖與錄影（體積大，人工判讀用；文字報告與 JSON 量測仍入庫）
 /docs/qa/**/*.png
 /docs/qa/**/*.webm
+
+# 官網量測的原始 JSON 每份 4 MB 上下，只提交 REPORT.md（before.json 留在本機當基準）
+docs/qa/mobile-performance/official/*.json

@@ -76,6 +76,7 @@
     "build:dino-sushi-customers": "tsx scripts/build-dino-sushi-customer-stickers.ts",
     "optimize:dino-sushi-assets": "tsx scripts/optimize-dino-sushi-assets.ts",
     "measure:mobile": "node scripts/measure-mobile-performance.mjs",
+    "measure:mobile:official": "MOBILE_PERF_BASE=https://carcarplayground.com MOBILE_PERF_OUT=docs/qa/mobile-performance/official node scripts/measure-mobile-performance.mjs",
     "optimize:lcp-images": "tsx scripts/optimize-lcp-images.ts",
     "generate:story-blurs": "tsx scripts/generate-story-blurs.ts",
     "generate:character-blurs": "tsx scripts/generate-character-blurs.ts",
