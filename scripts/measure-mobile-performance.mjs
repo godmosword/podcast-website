@@ -12,7 +12,8 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 
-const OUT = resolve("docs/qa/mobile-performance");
+// MOBILE_PERF_OUT 讓量部署中的站（例如官網）時另存一份，不覆蓋本機 build 的基準。
+const OUT = resolve(process.env.MOBILE_PERF_OUT ?? "docs/qa/mobile-performance");
 const RUNS = 3;
 const BASE_FROM_ENV = process.env.MOBILE_PERF_BASE ?? "";
 const INTRO_GATE_KEY = "cheche:intro-seen-v1";
@@ -23,6 +24,8 @@ const PAGES = [
   { id: "landing", label: "Landing", path: "/", bypassIntro: true },
   { id: "stories", label: "Stories", path: "/stories", bypassIntro: true },
   { id: "story-detail", label: "Story detail", path: "/story/ep-6", bypassIntro: true },
+  // 看板 3-1：播放器只在瀏覽器端載入，首圖要等 JS；P2 修前修後比這頁。
+  { id: "story-play", label: "Story player", path: "/story/ep-39/play", bypassIntro: true },
   {
     id: "interactive",
     label: "Interactive main page",
@@ -61,6 +64,14 @@ const PROFILES = [
     dpr: 2,
     cpuThrottle: 6,
   },
+  // 2026-11-29 正式站改善計畫（看板 3-4）的條件：iPhone 尺寸＋CPU 4 倍。
+  {
+    id: "iphone-cpu4",
+    label: "iPhone-like CPU 4x",
+    viewport: { width: 390, height: 844 },
+    dpr: 3,
+    cpuThrottle: 4,
+  },
 ];
 
 const NETWORKS = [
@@ -78,13 +89,25 @@ const NETWORKS = [
     uploadThroughput: 750_000 / 8,
     latency: 150,
   },
+  // 看板 3-4 只定了 100 ms；頻寬取一般 4G 的保守值，寫在報告裡。
+  {
+    id: "4g-100ms",
+    label: "4 Mbps down / 1.5 Mbps up / 100 ms",
+    downloadThroughput: 4_000_000 / 8,
+    uploadThroughput: 1_500_000 / 8,
+    latency: 100,
+  },
 ];
+
+const profileById = (id) => PROFILES.find((profile) => profile.id === id);
+const networkById = (id) => NETWORKS.find((network) => network.id === id);
 
 const CASES = [
   { profile: PROFILES[0], network: NETWORKS[0] },
   { profile: PROFILES[1], network: NETWORKS[0] },
   { profile: PROFILES[2], network: NETWORKS[0] },
   { profile: PROFILES[0], network: NETWORKS[1] },
+  { profile: profileById("iphone-cpu4"), network: networkById("4g-100ms") },
 ];
 
 const sleep = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
@@ -554,7 +577,7 @@ async function runRepresentativeInteraction(page, pageDef, beforeSnapshot) {
   if (pageDef.id === "intro") {
     candidates.push(page.getByRole("link", { name: "略過動畫" }));
   }
-  if (pageDef.id === "story-detail") {
+  if (pageDef.id === "story-detail" || pageDef.id === "story-play") {
     candidates.push(page.getByRole("button", { name: /播放|play/i }).first());
   }
   candidates.push(page.getByRole("button").first());
@@ -1175,7 +1198,9 @@ function buildReport(report) {
     "",
     "Status: **" + report.gate.status + "**",
     "",
-    "測試為 production build + next start 的 headless Chromium lab/simulated 結果；不是實體 iPhone Safari、Android Chrome 或 CrUX field metrics。",
+    report.meta.remote
+      ? "測試對部署中的 " + report.meta.base + " 跑 headless Chromium lab/simulated（含真實 CDN 與網路波動）；不是實體 iPhone Safari、Android Chrome 或 CrUX field metrics。"
+      : "測試為 production build + next start 的 headless Chromium lab/simulated 結果；不是實體 iPhone Safari、Android Chrome 或 CrUX field metrics。",
     "",
     "Build: " + report.meta.buildId + "  · 測量時間: " + report.meta.measuredAt,
     "",
@@ -1280,6 +1305,33 @@ function buildReport(report) {
   }
   if (!report.gate.longTaskSources.length) lines.push("| n/a | n/a | n/a | n/a | n/a | none |", "");
   else lines.push("");
+  const boardCases = report.cases.filter(
+    (item) => item.profile === "iphone-cpu4" && item.network === "4g-100ms",
+  );
+  if (boardCases.length) {
+    lines.push(
+      "## 看板 3-4 條件（390×844、CPU 4×、4 Mbps／100 ms）",
+      "",
+      "效能批次（P2–P4）修前修後都比這張表的 median。",
+      "",
+      "| Page | LCP ms | FCP ms | CLS | longest task ms | transfer | JS | images |",
+      "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    );
+    for (const item of boardCases) {
+      const m = item.summary.median;
+      lines.push(
+        "| " + item.pageLabel +
+        " | " + mdNumber(m.lcp) +
+        " | " + mdNumber(m.fcp) +
+        " | " + mdNumber(m.cls, 4) +
+        " | " + mdNumber(m.longestTask) +
+        " | " + formatBytes(m.totalBytes) +
+        " | " + formatBytes(m.jsBytes) +
+        " | " + formatBytes(m.imageBytes) + " |",
+      );
+    }
+    lines.push("");
+  }
   lines.push(
     "## Image audit",
     "",
@@ -1295,10 +1347,19 @@ function buildReport(report) {
   return lines.join("\n");
 }
 
+async function resolveBuildId(base) {
+  if (!BASE_FROM_ENV) return (await readFile(".next/BUILD_ID", "utf8")).trim();
+  // 量部署中的站時，本機 .next 跟被量的版本無關；改讀站上的 build-info。
+  const response = await fetch(base + "/build-info.json");
+  if (!response.ok) throw new Error("讀不到 " + base + "/build-info.json（HTTP " + response.status + "）");
+  const info = await response.json();
+  return String(info.commit ?? "unknown") + (info.edition ? " (" + info.edition + ")" : "");
+}
+
 async function main() {
   await mkdir(OUT, { recursive: true });
   const server = await startProductionServer();
-  const buildId = (await readFile(".next/BUILD_ID", "utf8")).trim();
+  const buildId = await resolveBuildId(server.base);
   const browser = await chromium.launch({
     headless: true,
     ...(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}),
@@ -1343,6 +1404,7 @@ async function main() {
         browser: "Chromium " + browser.version() + " (Playwright headless)",
         simulated: true,
         productionServer: true,
+        remote: Boolean(BASE_FROM_ENV),
         measuredAt: startedAt,
         completedAt: new Date().toISOString(),
         coldRunsPerCase: RUNS,

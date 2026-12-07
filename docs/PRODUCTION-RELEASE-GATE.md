@@ -151,3 +151,26 @@ SITE_EDITION=official NEXT_PUBLIC_SITE_URL=https://carcarplayground.com \
 `verify:episodes` 的 warning 不等於 release blocker：Apple sync 可保留已知的
 `illustrate-pending` MVP warning；正式內容發布前則用 `verify:release-content` 分類，
 目前沒有 `subtitle-unproofread` blocker（`ep-27` 已 `--mark`），日後新集未校對時仍必須先處理。
+
+## 官網持續改善節奏
+
+2026-12-08 起的固定巡檢。目的是讓問題在例行檢查裡被看到，不必等臨時審核。
+
+**每次推 `release`**
+
+1. `.githooks/pre-push` 視覺閘門：這次推的範圍裡有改到 `app/`、`components/` 卻沒附基準時會擋。先跑 `npm run test:visual:trusted` 全綠，再由負責人自己帶 `SKIP_VISUAL_GATE=1` 推。
+2. `live-domain` 自動跑：等 build-info 換上、`verify:geo-live`、IndexNow。
+3. 手動抽查三項：播放最新一集、貼一個單集網址看分享預覽、`/subscribe` 的登記關閉畫面。
+4. 測試矩陣：各 PR 只跑受影響的瀏覽器／尺寸／日夜組合；推 `release` 前完整跑一次。
+
+**每週（跟著新集）**
+
+- sync 後 7 天內：歸主題、字幕校對與 `--mark`，`npm run release:approve -- <slug>`，合併後推 `release`。`content-pending` Issue 會提醒。
+- Search Console 對新集網址「要求建立索引」（負責人手動）。
+
+**每月第一週**
+
+- `npm run measure:mobile:official`：對 carcarplayground.com 量，結果在 `docs/qa/mobile-performance/official/REPORT.md`（原始 JSON 太大、不進 git，`before.json` 留在量的那台機器當基準）。和上個月的「看板 3-4 條件」表比對。量的是部署中的站，含真實 CDN 與網路波動，差幾十 ms 不算數。
+- `npm audit`、外連與分享圖抽查。
+- Search Console「網頁」報表的已收錄數，對照 `sitemap.xml` 筆數，未收錄的原因交給 agent 一起看（負責人手動）。
+- 開一張新的審核看板（逐項判定＋官網實測表），排出下一輪批次。

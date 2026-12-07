@@ -57,6 +57,19 @@
 
 - **「關於我們」頁內容待 Kaiyi 決定修改方向。**
 
+### 正式站持續改善（2026-12-08）
+
+> 接 11-29 審核看板（批次 1、2 已上官網）。固定巡檢節奏見 [PRODUCTION-RELEASE-GATE「官網持續改善節奏」](./docs/PRODUCTION-RELEASE-GATE.md#官網持續改善節奏)。留言牆「關閉」的定義（看板 2-1）先不處理。
+
+- **R1 ep-40、ep-41 上官網**：歸主題、校對、`release:approve`（#376）。`content · S`
+- **P1 量測基準**：`measure:mobile` 加 390×844／CPU 4×／4 Mbps／100 ms 條件，`measure:mobile:official` 對官網量修前基準。`eng · S`
+- **P2 播放器先顯示封面**（看板 3-1）：伺服器端先輸出封面，播放器載入前就有圖、不跳版。`eng · M`
+- **P3 壽司屋閒置預載**（3-2）：標題頁畫完、瀏覽器閒置才預載；保留「素材沒好不進可操作畫面」。`eng · S`
+- **S1 分享圖與文案**：另外 14 頁改用 `pageSocialMetadata`；樂園地圖「通知我開幕」改「寫信許願」（2-3）。`eng · S`
+- **O1 Sentry 收緊後開 DSN**：先做下面「Sentry 送出前再收緊」四項，再由負責人在官網專案設兩個 DSN。`eng · S · 使用者手動`
+- **P4 /stories 首屏**（3-3）：用 Safari 可視高度（約 660–750px）驗收「選擇主題」進首屏，依 P1 數據決定縮哪裡。`design · M · P1`
+- **Q1 發行清單寫回品質檢查**（4-2）：`release:approve` 跑官網版 `verify:release-content`，結果寫進 `qualityCheck`。碰發布閘門，L3 三審。`eng · S`
+
 ### SEO／GEO：程式項目完成，正式網域與營運檢查待辦保留（2026-11-07）
 
 > 2026-11-06 曾以 https://podcast-website-mu.vercel.app 和 main 原始碼覆核。網域仍未決，因此本次只完成不依賴網域選擇的程式項目；正式網域上線後仍須用新網址重查 canonical、sitemap、OG、robots、`llms.txt`、Search Console，以及各平台與 Linktree 的外連。
