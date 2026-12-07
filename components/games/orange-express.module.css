@@ -446,6 +446,29 @@
   font-size: var(--fs-meta);
 }
 
+/* 寬螢幕標題面收成一欄（約 520–640px，見 GamePageShell），三張卡並排每張不到 200px。
+   放在難度卡基本樣式之後，同權重才蓋得掉 text-align／align-items。
+   圖示改疊在字上面、置中，字才有整張卡的寬度：「司機：小小司機」不再拆成兩行，說明也少折幾行。
+   橫拿手機（高 ≤520）整排是全寬，維持左圖右字。 */
+@media (min-width: 720px) and (min-height: 521px) {
+  .level,
+  .levelOn {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .levelText,
+  .driverNote {
+    align-items: center;
+  }
+
+  .driverChip {
+    white-space: nowrap;
+  }
+}
+
 .primary,
 .secondary {
   min-height: 48px;
