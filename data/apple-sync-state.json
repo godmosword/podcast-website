@@ -40,9 +40,10 @@
     "34803f40-4f72-47fd-81db-57c401c40609",
     "a9898b0a-6020-4d70-8de5-e23a7ae3a0c6",
     "8f8e6cc0-f768-44c5-9396-92187a286b1c",
-    "244c6ef4-cb76-4752-acac-763b48d85b51"
+    "244c6ef4-cb76-4752-acac-763b48d85b51",
+    "40f5e455-a63b-4f1e-a11e-43ae4005a564"
   ],
-  "lastRun": "2026-12-02T17:39:06.515Z",
+  "lastRun": "2026-12-09T11:18:07.734Z",
   "guidBySlug": {
     "ep-10": "3ccfc2c9-c8e3-4a44-b0b5-e20644b8fbbe",
     "ep-11": "42c09026-1f99-4fe9-aa4d-a97ce5161d2a",
@@ -76,6 +77,7 @@
     "ep-39": "a9898b0a-6020-4d70-8de5-e23a7ae3a0c6",
     "ep-40": "8f8e6cc0-f768-44c5-9396-92187a286b1c",
     "ep-41": "244c6ef4-cb76-4752-acac-763b48d85b51",
+    "ep-42": "40f5e455-a63b-4f1e-a11e-43ae4005a564",
     "ep-7": "1cdd1d5b-f42e-4e6d-a68c-4fa059785576",
     "ep-8": "a26a07c2-a311-4237-be8e-931cb4a043e0",
     "ep-9": "c0213111-6d31-48a5-a584-9ca72156382f"
@@ -175,6 +177,14 @@
       "cover": "ok",
       "blur": "ok",
       "subtitles": "ok",
+      "subtitleAttempts": 0
+    },
+    "40f5e455-a63b-4f1e-a11e-43ae4005a564": {
+      "slug": "ep-42",
+      "metadata": "ok",
+      "cover": "ok",
+      "blur": "ok",
+      "subtitles": "pending",
       "subtitleAttempts": 0
     },
     "42c09026-1f99-4fe9-aa4d-a97ce5161d2a": {
