@@ -14,9 +14,12 @@ import {
   FEEDBACK_MESSAGE_FIELD_ID,
   FEEDBACK_MESSAGE_LABEL,
   FEEDBACK_NICKNAME_LABEL,
+  FEEDBACK_PARENT_CONSENT_LABEL,
+  FEEDBACK_PARENT_NOTE,
   FEEDBACK_SUBMIT_LABEL,
   FEEDBACK_SUCCESS,
 } from "@/lib/feedback-copy";
+import { FEEDBACK_PARENT_FIELD } from "@/lib/feedback-action";
 import { feedbackMailtoHref } from "@/lib/contact";
 
 vi.stubGlobal("React", React);
@@ -113,11 +116,27 @@ describe("FeedbackForm", () => {
     expect(screen.queryByRole("textbox", { name: "網站" })).toBeNull();
   });
 
-  test("沒有同意勾選，hydration 後即可送出", async () => {
+  test("沒勾家長確認不能送出，也不新增文字欄位", async () => {
     render(<FeedbackForm available />);
-    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
-    expect(document.body.textContent).not.toContain("我是家長／照顧者");
+    expect(document.body.textContent).toContain(FEEDBACK_PARENT_NOTE);
+    expect(screen.getByRole("link", { name: "隱私說明" }).getAttribute("href")).toBe("/privacy");
+    const box = screen.getByRole("checkbox", { name: FEEDBACK_PARENT_CONSENT_LABEL });
+    expect(box.getAttribute("required")).not.toBeNull();
+    expect(box.getAttribute("name")).toBe(FEEDBACK_PARENT_FIELD);
+    expect((box as HTMLInputElement).checked).toBe(false);
+    expect(screen.getAllByRole("textbox")).toHaveLength(3);
     expect(document.body.textContent).not.toContain("請先勾選兩項同意，才能送出。");
+
+    fireEvent.change(screen.getByRole("textbox", { name: FEEDBACK_NICKNAME_LABEL }), {
+      target: { value: "小車" },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: FEEDBACK_MESSAGE_LABEL }), {
+      target: { value: "謝謝馬米" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL }));
+    expect(submitFeedback).not.toHaveBeenCalled();
+
+    fireEvent.click(box);
     await waitFor(() => {
       expect(
         screen.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL }).hasAttribute("disabled"),
@@ -140,6 +159,7 @@ describe("FeedbackForm", () => {
     fireEvent.change(screen.getByRole("textbox", { name: FEEDBACK_MESSAGE_LABEL }), {
       target: { value: "謝謝馬米" },
     });
+    fireEvent.click(screen.getByRole("checkbox", { name: FEEDBACK_PARENT_CONSENT_LABEL }));
     fireEvent.click(screen.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL }));
 
     const link = await screen.findByRole("link", { name: FEEDBACK_MAILTO_LINK });
@@ -157,6 +177,7 @@ describe("FeedbackForm", () => {
     fireEvent.change(screen.getByRole("textbox", { name: FEEDBACK_MESSAGE_LABEL }), {
       target: { value: "謝謝馬米" },
     });
+    fireEvent.click(screen.getByRole("checkbox", { name: FEEDBACK_PARENT_CONSENT_LABEL }));
     fireEvent.click(screen.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL }));
 
     await waitFor(() => {
@@ -169,6 +190,10 @@ describe("FeedbackForm", () => {
         (screen.getByRole("textbox", { name: FEEDBACK_NICKNAME_LABEL }) as HTMLInputElement)
           .value,
       ).toBe("");
+      expect(
+        (screen.getByRole("checkbox", { name: FEEDBACK_PARENT_CONSENT_LABEL }) as HTMLInputElement)
+          .checked,
+      ).toBe(false);
     });
     expect(screen.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL })).toBeTruthy();
   });

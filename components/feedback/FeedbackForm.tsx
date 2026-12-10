@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useId, useState } from "react";
+import { useActionState, useEffect, useId, useState, type FormEvent } from "react";
 import { submitFeedback } from "@/app/feedback/actions";
 import {
   FEEDBACK_ACTION_IDLE,
   FEEDBACK_HONEYPOT_FIELD,
+  FEEDBACK_PARENT_FIELD,
   FEEDBACK_STARTED_AT_FIELD,
 } from "@/lib/feedback-action";
 import { feedbackMailtoHref } from "@/lib/contact";
@@ -17,6 +18,8 @@ import {
   FEEDBACK_MESSAGE_LABEL,
   FEEDBACK_NICKNAME_LABEL,
   FEEDBACK_PAGE_TITLE_ID,
+  FEEDBACK_PARENT_CONSENT_LABEL,
+  FEEDBACK_PARENT_NOTE,
   FEEDBACK_SUBMIT_LABEL,
 } from "@/lib/feedback-copy";
 import { FEEDBACK_MESSAGE_MAX } from "@/lib/feedback-schema";
@@ -29,6 +32,7 @@ type Props = {
 export default function FeedbackForm({ available }: Props) {
   const nicknameId = useId();
   const emailId = useId();
+  const parentId = useId();
   const messageId = FEEDBACK_MESSAGE_FIELD_ID;
   const honeypotId = useId();
 
@@ -36,6 +40,7 @@ export default function FeedbackForm({ available }: Props) {
   const [nickname, setNickname] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [parentConfirmed, setParentConfirmed] = useState(false);
   const [startedAt, setStartedAt] = useState("");
 
   const remaining = FEEDBACK_MESSAGE_MAX - message.length;
@@ -53,14 +58,24 @@ export default function FeedbackForm({ available }: Props) {
     setNickname("");
     setEmail("");
     setMessage("");
+    setParentConfirmed(false);
     setStartedAt(String(Date.now()));
   }, [state]);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    const box = event.currentTarget.elements.namedItem(FEEDBACK_PARENT_FIELD);
+    const checked = box instanceof HTMLInputElement && box.checked;
+    if (!checked) {
+      event.preventDefault();
+    }
+  }
 
   return (
     <form
       className={styles.form}
       action={formAction}
       aria-labelledby={FEEDBACK_PAGE_TITLE_ID}
+      onSubmit={handleSubmit}
     >
       <div className={styles.honeypot} aria-hidden="true">
         <label htmlFor={honeypotId}>網站</label>
@@ -132,6 +147,25 @@ export default function FeedbackForm({ available }: Props) {
           {FEEDBACK_CHAR_REMAINING(remaining)}
         </p>
       </div>
+
+      <p className={styles.parentNote}>
+        {FEEDBACK_PARENT_NOTE}{" "}
+        <Link href="/privacy">隱私說明</Link>
+      </p>
+      <label className={styles.consent} htmlFor={parentId}>
+        <input
+          id={parentId}
+          className={styles.consentCheckbox}
+          type="checkbox"
+          name={FEEDBACK_PARENT_FIELD}
+          value="on"
+          checked={parentConfirmed}
+          onChange={(event) => setParentConfirmed(event.target.checked)}
+          disabled={pending}
+          required
+        />
+        <span>{FEEDBACK_PARENT_CONSENT_LABEL}</span>
+      </label>
 
       <button
         className={styles.submit}

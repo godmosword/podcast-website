@@ -58,6 +58,46 @@
   color: var(--ink-soft);
 }
 
+.parentNote {
+  margin: 0;
+  font-size: var(--fs-label);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.parentNote a {
+  color: var(--accent-ink);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  font-size: var(--fs-control);
+  line-height: 1.5;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.consentCheckbox {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--landing-brand);
+  cursor: pointer;
+}
+
+.consentCheckbox:focus-visible,
+.parentNote a:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .submit {
   display: flex;
   align-items: center;

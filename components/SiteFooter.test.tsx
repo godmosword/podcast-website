@@ -26,9 +26,10 @@ describe("SiteFooter", () => {
     expect(html).toContain(`href="mailto:${CONTACT_EMAIL}"`);
     expect(html).toContain('href="/studio"');
     expect(html).toContain("節目數據");
-    expect(html).toContain('href="/legal"');
-    expect(html).toContain("使用條款與免責聲明");
-    expect(html).not.toContain('href="/legal#privacy"');
+    expect(html).toContain('href="/privacy"');
+    expect(html).toContain("使用條款、隱私與免責聲明");
+    expect(html).toContain("隱私");
+    expect(html).not.toContain("使用條款與免責聲明");
     expect(html).not.toContain("隱私說明");
     expect(html).not.toContain("無廣告");
     expect(html).not.toContain("不收孩子帳號");
@@ -73,6 +74,7 @@ describe("SiteFooter", () => {
     const html = renderToStaticMarkup(<SiteFooter />);
     expect(html).not.toContain('href="/studio"');
     expect(html).not.toContain("節目數據");
-    expect(html).toContain('href="/legal"');
+    expect(html).toContain('href="/privacy"');
+    expect(html).toContain("隱私");
   });
 });

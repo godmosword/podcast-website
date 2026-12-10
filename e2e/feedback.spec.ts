@@ -8,6 +8,8 @@ import {
   FEEDBACK_NICKNAME_LABEL,
   FEEDBACK_EMAIL_LABEL,
   FEEDBACK_PAGE_TITLE,
+  FEEDBACK_PARENT_CONSENT_LABEL,
+  FEEDBACK_PARENT_NOTE,
   FEEDBACK_SUBMIT_LABEL,
   FEEDBACK_WALL_HEADING,
 } from "../lib/feedback-copy";
@@ -38,6 +40,9 @@ test.describe("站內留言牆 /feedback", () => {
     expect(html).toContain('name="nickname"');
     expect(html).toContain('name="website"');
     expect(html).toContain('name="startedAt"');
+    expect(html).toContain('name="parentGuardian"');
+    expect(html).toContain(FEEDBACK_PARENT_CONSENT_LABEL);
+    expect(html).toContain(FEEDBACK_PARENT_NOTE);
 
     await expect(page).toHaveURL(/\/feedback$/);
     expect(html).toContain("/feedback/hero.avif");
@@ -79,15 +84,23 @@ test.describe("站內留言牆 /feedback", () => {
     await expect(page.getByText("還沒有公開留言")).toHaveCount(0);
   });
 
-  test("填暱稱與留言就能送；信箱可不填", async ({ page }) => {
+  test("沒勾家長確認不能送；勾了之後信箱仍可不填", async ({ page }) => {
     await page.goto("/feedback");
 
     const submit = page.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL });
+    const parent = page.getByRole("checkbox", { name: FEEDBACK_PARENT_CONSENT_LABEL });
     await expect(submit).toBeEnabled();
-    await expect(page.getByRole("checkbox")).toHaveCount(0);
+    await expect(parent).toBeVisible();
+    await expect(parent).not.toBeChecked();
+    await expect(page.getByText(FEEDBACK_PARENT_NOTE)).toBeVisible();
 
     await page.getByRole("textbox", { name: FEEDBACK_NICKNAME_LABEL }).fill("小車");
     await page.getByRole("textbox", { name: FEEDBACK_MESSAGE_LABEL }).fill("謝謝馬米");
+    await submit.click();
+    await expect(parent).toHaveJSProperty("validity.valueMissing", true);
+    await expect(page.getByRole("status")).toHaveCount(0);
+
+    await parent.check();
     await expect(submit).toBeEnabled();
 
     const mailto = page.getByRole("link", { name: FEEDBACK_MAILTO_LINK });
@@ -111,7 +124,10 @@ test.describe("站內留言牆 /feedback", () => {
     await expect(nickname).toBeVisible();
     await nickname.fill("小車");
     await expect(nickname).toHaveValue("小車");
-    await expect(page.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL })).toBeVisible();
+    const parent = page.getByRole("checkbox", { name: FEEDBACK_PARENT_CONSENT_LABEL });
+    await expect(parent).toBeVisible();
+    await expect(parent).toHaveAttribute("required", "");
+    await expect(page.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL })).toBeEnabled();
     await context.close();
   });
 

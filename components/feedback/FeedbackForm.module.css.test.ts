@@ -14,7 +14,9 @@ describe("FeedbackForm.module.css", () => {
     expect(css).not.toMatch(/\.submit\s*\{[\s\S]*?background:\s*var\(--landing-brand\)/);
     expect(css).toMatch(/\.mailtoButton\s*\{[\s\S]*?min-height:\s*44px/);
     expect(css).not.toMatch(/\.heading\s*\{/);
-    expect(css).not.toMatch(/\.consent\s*\{/);
+    expect(css).toMatch(/\.consent\s*\{[\s\S]*?min-height:\s*44px/);
+    expect(css).toMatch(/\.consentCheckbox\s*\{[\s\S]*?width:\s*22px/);
+    expect(css).toMatch(/\.parentNote\s*\{[\s\S]*?font-size:\s*var\(--fs-label\)/);
     expect(css).not.toMatch(/\.starter\s*\{/);
     expect(css).not.toMatch(/\.textarea\s*\{[\s\S]*?background-image:/);
     expect(css).not.toMatch(/repeating-linear-gradient/);

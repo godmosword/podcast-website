@@ -5,11 +5,14 @@ import { headers } from "next/headers";
 import {
   FEEDBACK_HONEYPOT_FIELD,
   FEEDBACK_MIN_FILL_MS,
+  FEEDBACK_PARENT_FIELD,
   FEEDBACK_STARTED_AT_FIELD,
+  isParentGuardianConfirmed,
   type FeedbackActionState,
 } from "@/lib/feedback-action";
 import {
   FEEDBACK_ERROR,
+  FEEDBACK_PARENT_REQUIRED,
   FEEDBACK_RATE_LIMITED,
   FEEDBACK_SUCCESS,
   FEEDBACK_TOO_FAST,
@@ -27,6 +30,10 @@ export async function submitFeedback(
   const honeypot = String(formData.get(FEEDBACK_HONEYPOT_FIELD) ?? "").trim();
   if (honeypot) {
     return { status: "success", message: FEEDBACK_SUCCESS };
+  }
+
+  if (!isParentGuardianConfirmed(formData.get(FEEDBACK_PARENT_FIELD))) {
+    return { status: "error", message: FEEDBACK_PARENT_REQUIRED };
   }
 
   const rawStarted = String(formData.get(FEEDBACK_STARTED_AT_FIELD) ?? "").trim();
