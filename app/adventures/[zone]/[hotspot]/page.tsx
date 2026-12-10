@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import { notFound } from "next/navigation";
 import HotspotModal from "@/components/universe/HotspotModal";
 import { ZONE_IDS, zoneById } from "@/data/universe";
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       found.zone.status === "open"
         ? undefined
         : { index: false, follow: true },
-    openGraph: { title, description, url },
+    ...pageSocialMetadata({ title, description, url, type: "website" }),
   };
 }
 

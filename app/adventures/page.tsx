@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import { universe } from "@/data/universe";
 import { getCarParkLinks } from "@/lib/universe-map";
-import { notifyMailto } from "@/lib/contact";
+import { wishMailto } from "@/lib/contact";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
@@ -9,11 +10,12 @@ export const metadata: Metadata = {
   description:
     "鳥瞰車車宇宙群島：車車樂園、恐龍島、英雄救援隊與未來夢想島。點島出發聽故事，更多島嶼陸續登場。",
   alternates: { canonical: "/adventures" },
-  openGraph: {
+  ...pageSocialMetadata({
     title: "車車宇宙 · 樂園地圖",
     description: "鳥瞰車車宇宙群島，點島出發探索故事與遊戲。",
     url: `${getSiteUrl()}/adventures`,
-  },
+    type: "website",
+  }),
 };
 
 /** L0 世界地圖：地圖 chrome 在 MapStage；本頁提供 SEO／a11y 文字清單。 */
@@ -49,8 +51,8 @@ export default function AdventuresPage() {
                     ))}
                   </ul>
                 ) : (
-                  <a href={notifyMailto(zone.name)} tabIndex={-1}>
-                    通知我「{zone.name}」開幕
+                  <a href={wishMailto(zone.name)} tabIndex={-1}>
+                    寫信為「{zone.name}」許願
                   </a>
                 )}
               </li>

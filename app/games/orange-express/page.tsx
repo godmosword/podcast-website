@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import OrangeExpressGameHost from "@/app/games/orange-express/OrangeExpressGameHost";
 import { GamePageShell } from "@/components/games/GamePageShell";
 import JsonLd from "@/components/JsonLd";
@@ -11,11 +12,12 @@ export const metadata: Metadata = {
   description:
     "坐上小橘的駕駛台，推左邊讓車走、拉右邊讓車停，到站開門接朋友。適合 3–7 歲。",
   alternates: { canonical: "/games/orange-express" },
-  openGraph: {
+  ...pageSocialMetadata({
     title: "小橘特快車 · 車車遊樂園",
     description: "橘色小線的駕駛台：自己決定走多快，到站停好再開門。",
     url: `${getSiteUrl()}/games/orange-express`,
-  },
+    type: "website",
+  }),
 };
 
 export default function OrangeExpressPage() {

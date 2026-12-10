@@ -7,7 +7,7 @@ import type { Hotspot } from "@/data/universe";
 import type { ZoneDef } from "@/data/universe-zones";
 import type { LandingSegmentId } from "@/data/landing-segments";
 import { getCarParkLinks } from "@/lib/universe-map";
-import { notifyMailto } from "@/lib/contact";
+import { wishMailto } from "@/lib/contact";
 import {
   trackUniverseSheetLink,
   trackUniverseWishSubmit,
@@ -118,7 +118,7 @@ export default function ZoneSheet({
 
   const isCarPark = (zone.subSegmentIds?.length ?? 0) > 0;
   const carParkLinks = isCarPark ? getCarParkLinks() : [];
-  const notifyHref = notifyMailto(zone.name);
+  const wishHref = wishMailto(zone.name);
   const parentPanelId = `${titleId}-parent`;
   const explorePanelId = `${titleId}-explore`;
   const wishPanelId = `${titleId}-wish`;
@@ -278,10 +278,10 @@ export default function ZoneSheet({
             {isLocked ? (
               <a
                 className={styles.linkBtnSecondary}
-                href={notifyHref}
-                onClick={() => trackUniverseSheetLink(zone.id, notifyHref)}
+                href={wishHref}
+                onClick={() => trackUniverseSheetLink(zone.id, wishHref)}
               >
-                通知我開幕
+                <Icon name="mail" size={18} /> 寫信許願
               </a>
             ) : null}
           </nav>
@@ -460,7 +460,7 @@ export default function ZoneSheet({
                   <p className={styles.wishHeading}>想留一句話</p>
                   <ZoneWishForm
                     zoneId={zone.id}
-                    fallbackHref={notifyHref}
+                    fallbackHref={wishHref}
                     onSubmitSuccess={({ hasEmail, category }) => {
                       trackWishSubmitted(category);
                       if (category === "feature") {

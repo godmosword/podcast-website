@@ -1,9 +1,12 @@
-/** 全站聯絡信箱（許願／通知開幕／合作邀約）。單一資料源，勿各處硬刻。 */
+/** 全站聯絡信箱（許願／合作邀約）。單一資料源，勿各處硬刻。 */
 export const CONTACT_EMAIL = "carcarplayground@gmail.com";
 
-/** 產生「通知我開幕」mailto 連結（樂園地圖未開放島用）。 */
-export function notifyMailto(label: string): string {
-  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`通知我-${label}`)}`;
+/**
+ * 產生「寫信許願」mailto 連結（樂園地圖未開放島用）。
+ * 這只是開寄信軟體，沒有登記任何通知，所以不叫「通知我開幕」（看板 2-3）。
+ */
+export function wishMailto(label: string): string {
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`許願｜${label}`)}`;
 }
 
 /** 頁尾／全站「聯絡我們」連結（表單 URL 或 mailto）。 */

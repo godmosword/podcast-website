@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import SiteFooter from "@/components/SiteFooter";
 import { ParentArticleList } from "@/components/for-parents/ParentArticleList";
 import { ParentArticlesMasthead } from "@/components/for-parents/ParentArticlesMasthead";
@@ -18,12 +19,12 @@ export const metadata: Metadata = {
   title: section.label,
   description: section.description,
   alternates: { canonical: section.href },
-  openGraph: {
+  ...pageSocialMetadata({
     title: `${section.label} · 車車遊樂園`,
     description: section.description,
     url: section.href,
     type: "website",
-  },
+  }),
 };
 
 export default function ParentArticlesPage() {
