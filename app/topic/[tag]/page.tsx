@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isRetiredTopicTag, publicTopicTags, getStoriesByTag } from "@/data/content";
@@ -34,12 +35,12 @@ export async function generateMetadata({
     description,
     alternates: { canonical: `/topic/${encodeURIComponent(tag)}` },
     other: { dateModified: collectionModifiedDate(stories) },
-    openGraph: {
+    ...pageSocialMetadata({
       title: `${tag}主題故事 · 車車遊樂園`,
       description,
       url: `/topic/${encodeURIComponent(tag)}`,
       type: "website",
-    },
+    }),
   };
 }
 

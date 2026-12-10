@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
 import JsonLd from "@/components/JsonLd";
@@ -17,13 +18,13 @@ export const metadata: Metadata = {
   description:
     "整理目前資料中達到收錄門檻的 15 個城市親子景點、6 組免費景點與 1 組室內親子景點，直接連到景點詳情與親子遊樂地圖。",
   alternates: { canonical: "/for-parents/play-map/collections" },
-  openGraph: {
+  ...pageSocialMetadata({
     title: "各地親子景點整理｜車車遊樂園",
     description:
       "依地區與需求整理的親子景點集合，連到景點詳情與親子遊樂地圖。",
     url: "/for-parents/play-map/collections",
     type: "website",
-  },
+  }),
 };
 
 function Breadcrumbs() {

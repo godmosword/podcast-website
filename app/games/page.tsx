@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import Link from "next/link";
 import { GameCardDemo } from "@/components/games/GameCardDemo";
 import { HubSigns } from "@/components/games/HubSigns";
@@ -17,11 +18,12 @@ export const metadata: Metadata = {
   description:
     "和故事裡的車車朋友一起玩小遊戲：繪本塗塗鴉、車車消消樂、多多壽司屋與小橘特快車，適合 3–7 歲親子。",
   alternates: { canonical: "/games" },
-  openGraph: {
+  ...pageSocialMetadata({
     title: "車車遊樂園 · 小遊戲",
     description: "黏土風親子小遊戲與繪本塗塗鴉，一起探索車車遊樂園。",
     url: `${getSiteUrl()}/games`,
-  },
+    type: "website",
+  }),
 };
 
 const GAME_TYPE_LABEL: Record<GameMeta["gameType"], string> = {

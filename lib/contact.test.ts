@@ -5,6 +5,7 @@ import {
   feedbackHref,
   feedbackMailtoHref,
   isContactExternal,
+  wishMailto,
 } from "./contact";
 
 describe("contactHref", () => {
@@ -69,5 +70,13 @@ describe("isContactExternal", () => {
     expect(isContactExternal("http://forms.example.com")).toBe(true);
     expect(isContactExternal(`mailto:${CONTACT_EMAIL}`)).toBe(false);
     expect(isContactExternal("/feedback")).toBe(false);
+  });
+});
+
+describe("wishMailto", () => {
+  it("主旨寫許願和島名，不寫「通知我」（只是開寄信，沒有登記通知）", () => {
+    const href = wishMailto("恐龍島");
+    expect(href.startsWith(`mailto:${CONTACT_EMAIL}?subject=`)).toBe(true);
+    expect(decodeURIComponent(href.split("subject=")[1]!)).toBe("許願｜恐龍島");
   });
 });

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import ZoneIslandPage from "@/components/universe/ZoneIslandPage";
@@ -35,11 +36,12 @@ export async function generateMetadata({
     description,
     alternates: { canonical: url },
     robots: open ? undefined : { index: false, follow: true },
-    openGraph: {
+    ...pageSocialMetadata({
       title,
       description,
       url,
-    },
+      type: "website",
+    }),
   };
 }
 
