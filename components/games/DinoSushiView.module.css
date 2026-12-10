@@ -450,6 +450,95 @@
   font-weight: 900;
 }
 
+/*
+ * 按了開始、素材還沒好（看板 3-2）：鈕本身不動，裡面的 ▶ 換成三顆跳動的點，字換成「準備中…」，
+ * 好了就自己進廚房。160ms 內就好的不換（不閃一下）。減少動態時點不跳，只留字。
+ */
+.startButton > *,
+.startCaption > * {
+  grid-area: 1 / 1;
+}
+
+.startCaption {
+  display: grid;
+  justify-items: center;
+}
+
+/* 包一層 flex，不然 svg 落在行內基線上，▶ 會比原本高一點 */
+.startPlay {
+  display: flex;
+}
+
+.startDots {
+  display: flex;
+  gap: 6px;
+  /* 抵掉 ▶ 為了看起來置中而加的左內距 */
+  margin-left: -6px;
+  visibility: hidden;
+}
+
+.startDots > span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.startCaptionBusy {
+  visibility: hidden;
+}
+
+.startButton[data-preparing] .startPlay,
+.startCaption[data-preparing] .startCaptionIdle {
+  animation: preparingHide var(--preparing-delay, 160ms) step-end both;
+}
+
+.startButton[data-preparing] .startDots,
+.startCaption[data-preparing] .startCaptionBusy {
+  animation: preparingShow var(--preparing-delay, 160ms) step-end both;
+}
+
+.startButton[data-preparing] .startDots > span {
+  animation: preparingDot 1.05s ease-in-out var(--preparing-delay, 160ms) infinite;
+}
+
+.startButton[data-preparing] .startDots > span:nth-child(2) {
+  animation-delay: calc(var(--preparing-delay, 160ms) + 0.15s);
+}
+
+.startButton[data-preparing] .startDots > span:nth-child(3) {
+  animation-delay: calc(var(--preparing-delay, 160ms) + 0.3s);
+}
+
+@keyframes preparingHide {
+  from {
+    visibility: visible;
+  }
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes preparingShow {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes preparingDot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-8px);
+  }
+}
+
 /* 自由做與貼紙書並排；窄的時候換行，兩顆都不縮小 */
 .titleActions {
   display: flex;
@@ -551,6 +640,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .startButton,
+  .startButton[data-preparing] .startDots > span,
   .freeButton,
   .bookButton,
   .resultBook,
@@ -562,6 +652,7 @@
 }
 
 .surface[data-reduced="true"] .startButton,
+.surface[data-reduced="true"] .startButton[data-preparing] .startDots > span,
 .surface[data-reduced="true"] .freeButton,
 .surface[data-reduced="true"] .bookButton,
 .surface[data-reduced="true"] .freshThumb,

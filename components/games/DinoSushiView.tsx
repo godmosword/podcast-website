@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameAudioBus, OverlayProps } from "@/lib/gamekit/adapter";
 import type { DinoSushiInstance } from "@/lib/gamekit/games/dino-sushi/adapter";
 import { medalCount, medalFlags } from "@/lib/gamekit/progress/meta";
-import { useDinoSushiClayPreload } from "@/lib/games/dino-sushi/art";
 import {
   dayStarCount,
   flagsForDay,
@@ -16,7 +15,8 @@ import {
   suggestedDay,
 } from "@/lib/games/dino-sushi/day-progress";
 import { DAY_CARDS } from "@/lib/games/dino-sushi/days";
-import { duoduoStickerSrc, useDuoDuoStickerPreload } from "@/lib/games/dino-sushi/duoduo-sticker";
+import { duoduoStickerSrc } from "@/lib/games/dino-sushi/duoduo-sticker";
+import { waitForPreload } from "@/lib/games/dino-sushi/image-preload";
 import { roundMedals, type RoundMedals } from "@/lib/games/dino-sushi/medals";
 import { SUSHI_SFX } from "@/lib/games/dino-sushi/sfx";
 import type { Mode, RoundState } from "@/lib/games/dino-sushi/round";
@@ -25,6 +25,7 @@ import { DinoSushiResult } from "./DinoSushiResult";
 import { DinoSushiStickerBook } from "./DinoSushiStickerBook";
 import { DinoSushiTitle, type SushiDayFace } from "./DinoSushiTitle";
 import { ROUND_SAVE_ERROR, storedClassicFlags, useDinoSushiDayProgress } from "./useDinoSushiDayProgress";
+import { useDinoSushiPreload } from "./useDinoSushiPreload";
 import { playVoices, useDinoSushiPlay } from "./useDinoSushiPlay";
 import { useDinoSushiStickers } from "./useDinoSushiStickers";
 import { bookStickers } from "@/lib/games/dino-sushi/stickers";
@@ -33,6 +34,9 @@ import { customerById } from "@/lib/games/dino-sushi/customers";
 import styles from "./DinoSushiView.module.css";
 
 type Screen = "title" | "kitchen" | "result";
+
+/** 按了開始、還在等素材的那一次。 */
+type PendingStart = { readonly token: number; readonly next: Mode; readonly explicitDay?: number };
 
 export type DinoSushiViewProps = OverlayProps & {
   audio?: GameAudioBus;
@@ -96,9 +100,19 @@ export function DinoSushiView({
   gameVolume,
   voiceEnabled,
 }: DinoSushiViewProps) {
-  useDuoDuoStickerPreload();
-  useDinoSushiClayPreload();
+  /** 標題封面載完才開始預載廚房素材，不跟封面搶頻寬（看板 3-2）。 */
+  const [coverLoaded, setCoverLoaded] = useState(false);
+  const preloadRef = useDinoSushiPreload(coverLoaded);
+  const onCoverLoad = useCallback(() => setCoverLoaded(true), []);
   const [screen, setScreen] = useState<Screen>("title");
+  /** 按了開始、素材還沒好：標題頁顯示準備中，好了（或等滿上限）才進廚房。 */
+  const [preparing, setPreparing] = useState(false);
+  /**
+   * 還在等素材的那次「開始」：編號＋要進哪一種。等的時候再點別天或自由做，換成最後一次點的；
+   * 回標題、開貼紙書或卸載就清掉，等完發現編號不同就不進廚房。
+   */
+  const pendingStartRef = useRef<PendingStart | null>(null);
+  const startSeqRef = useRef(0);
   const [mode, setMode] = useState<Mode>("order");
   const { dayFlags, classicFlags, saveFailed, recordDay, noteReport, retry: retryProgress } =
     useDinoSushiDayProgress(instance);
@@ -178,10 +192,8 @@ export function DinoSushiView({
     current: card.day === nextDay,
   }));
 
-  const begin = useCallback(
+  const enterKitchen = useCallback(
     (next: Mode, explicitDay?: number) => {
-      audio?.ensureAudio();
-      playVoices(audio, SUSHI_SFX.welcome);
       stickers.beginRound();
       setBook(false);
       setMode(next);
@@ -203,17 +215,78 @@ export function DinoSushiView({
       instance.notifyPlaying(next);
       syncHost();
     },
-    [actions, audio, classicFlags, dayFlags, instance, queuedSeed, stickers, syncHost],
+    [actions, classicFlags, dayFlags, instance, queuedSeed, stickers, syncHost],
   );
 
+  /* 等素材時進度或下一輪的 seed 可能變了：等完用最新的進廚房邏輯，不用按下當時的閉包。 */
+  const enterKitchenRef = useRef(enterKitchen);
+  enterKitchenRef.current = enterKitchen;
+
+  const cancelPendingStart = useCallback(() => {
+    if (pendingStartRef.current === null) return;
+    pendingStartRef.current = null;
+    setPreparing(false);
+  }, []);
+
+  /** 開始一輪。聲音要在點擊當下解鎖；素材沒好不進可操作的廚房（看板 3-2）。 */
+  const begin = useCallback(
+    (next: Mode, explicitDay?: number) => {
+      const pending = pendingStartRef.current;
+      if (pending) {
+        // 等素材時又點了（別天、自由做，或外框再叫一次開始）：以最後一次為準，不重來、不延長、不重播歡迎語。
+        pendingStartRef.current = { ...pending, next, explicitDay };
+        return;
+      }
+      audio?.ensureAudio();
+      playVoices(audio, SUSHI_SFX.welcome);
+      const preload = preloadRef.current;
+      if (!preload) {
+        enterKitchen(next, explicitDay);
+        return;
+      }
+      preload.start();
+      if (preload.isReady()) {
+        enterKitchen(next, explicitDay);
+        return;
+      }
+      startSeqRef.current += 1;
+      const token = startSeqRef.current;
+      pendingStartRef.current = { token, next, explicitDay };
+      setPreparing(true);
+      void waitForPreload(preload).then(() => {
+        // 等的時候回了標題、開了貼紙書或離開頁面：這次開始已作廢。
+        const target = pendingStartRef.current;
+        if (target?.token !== token) return;
+        pendingStartRef.current = null;
+        setPreparing(false);
+        enterKitchenRef.current(target.next, target.explicitDay);
+      });
+    },
+    [audio, enterKitchen, preloadRef],
+  );
+
+  useEffect(
+    () => () => {
+      pendingStartRef.current = null;
+    },
+    [],
+  );
+
+  const openBook = useCallback(() => {
+    // 孩子改去看貼紙書：取消還在等的開始，素材好了也不把他帶進廚房。
+    cancelPendingStart();
+    setBook(true);
+  }, [cancelPendingStart]);
+
   const goToTitle = useCallback(() => {
+    cancelPendingStart();
     actions.leave();
     setBook(false);
     setOutcome(null);
     setScreen("title");
     instance.notifyReady();
     syncHost();
-  }, [actions, instance, syncHost]);
+  }, [actions, cancelPendingStart, instance, syncHost]);
 
   const closeBook = useCallback(() => {
     stickers.markSeen();
@@ -291,7 +364,9 @@ export function DinoSushiView({
             onStart={() => begin("order")}
             onPickDay={(day) => begin("order", day)}
             onFree={() => begin("free")}
-            onBook={() => setBook(true)}
+            onBook={openBook}
+            preparing={preparing}
+            onCoverLoad={onCoverLoad}
           />
         ) : null}
 
@@ -318,7 +393,7 @@ export function DinoSushiView({
             onReplay={() => begin(outcome.mode, outcome.day >= 1 ? outcome.day : undefined)}
             onNextDay={() => begin("order", outcome.nextDay ?? undefined)}
             onTitle={goToTitle}
-            onBook={() => setBook(true)}
+            onBook={openBook}
           />
         ) : null}
       </div>

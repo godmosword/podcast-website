@@ -1242,7 +1242,8 @@ test.describe("遊戲抬頭：320 寬局內", () => {
   test("多多壽司屋局內", async ({ page }) => {
     await page.goto("/games/dino-sushi");
     await page.getByRole("button", { name: "開始幫多多做壽司" }).click();
-    await expect(page.getByTestId("dino-sushi")).toBeVisible();
+    // 素材還沒預載完時會先「準備中」（看板 3-2），等進了廚房再量局內抬頭。
+    await expect(page.getByRole("region", { name: "砧板" })).toBeVisible();
     const m = await headerFits(page);
     expect(m.count).toBeGreaterThanOrEqual(5);
     expect(m.right).toBeLessThanOrEqual(320);

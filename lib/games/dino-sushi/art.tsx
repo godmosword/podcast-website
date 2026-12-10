@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { dinoSushiSrc } from "./asset-src";
 import { layerKey, type Sushi } from "./sushi";
 import type { BaseId, ToppingId, ToppingKind } from "./toppings";
@@ -179,27 +179,13 @@ function layerSpots(base: BaseId, toppings: readonly ToppingId[]): Spot[] {
   ];
 }
 
+/** 店面與食材：標題封面載完就預載（components/games/useDinoSushiPreload），進廚房才不會閃一下。 */
 export const DINO_SUSHI_CLAY_SRCS: readonly string[] = [
   ...Object.values(SHOP_SRC),
   ...Object.values(BASE_SRC),
   TEMAKI_FRONT_SRC,
   ...Object.values(TOPPING_SRC),
 ];
-
-/** 標題頁就先解碼店面與食材，進廚房才不會閃一下。 */
-export function useDinoSushiClayPreload() {
-  useEffect(() => {
-    const images = DINO_SUSHI_CLAY_SRCS.map((src) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.src = src;
-      return img;
-    });
-    return () => {
-      for (const img of images) img.src = "";
-    };
-  }, []);
-}
 
 export function traySrc(kind: ToppingKind): string {
   if (kind === "sweet") return SHOP_SRC.traySweet;
