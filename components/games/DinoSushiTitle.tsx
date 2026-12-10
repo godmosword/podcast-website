@@ -30,6 +30,10 @@ type Props = {
   onPickDay: (day: number) => void;
   onFree: () => void;
   onBook: () => void;
+  /** 按了開始、素材還沒好：開始鈕裡換成跳動的點、字換成「準備中…」，好了自動進廚房。 */
+  preparing?: boolean;
+  /** 封面載完（或壞掉）：壽司屋這時才開始預載廚房素材。 */
+  onCoverLoad?: () => void;
 };
 
 /** 12px 下金框會蓋過米色，沒拿到的星要整顆退色，不然 0 顆看起來像 3 顆。 */
@@ -45,6 +49,8 @@ export function DinoSushiTitle({
   onPickDay,
   onFree,
   onBook,
+  preparing = false,
+  onCoverLoad,
 }: Props) {
   const bookLabel = `貼紙書，已收集 ${stickerCount} 張，共 ${stickerTotal} 張${stickerNew ? "，有新貼紙" : ""}`;
   const [wiggle, setWiggle] = useState<{ day: number; seq: number } | null>(null);
@@ -60,6 +66,8 @@ export function DinoSushiTitle({
           fetchPriority="high"
           sizes="(max-width: 799px) calc(100vw - 64px), 55vw"
           className={styles.titleCover}
+          onLoad={onCoverLoad}
+          onError={onCoverLoad}
         />
       </TapButton>
       <div className={styles.titlePanel}>
@@ -125,12 +133,29 @@ export function DinoSushiTitle({
           </ul>
         </div>
         <div className={styles.titleStart}>
-          <TapButton className={styles.startButton} onTap={onStart} aria-label="開始幫多多做壽司">
-            <IconPlay size={46} />
+          <TapButton
+            className={styles.startButton}
+            onTap={onStart}
+            aria-label="開始幫多多做壽司"
+            data-preparing={preparing || undefined}
+          >
+            <span className={styles.startPlay}>
+              <IconPlay size={46} />
+            </span>
+            <span className={styles.startDots} aria-hidden>
+              <span />
+              <span />
+              <span />
+            </span>
           </TapButton>
-          <span className={styles.startCaption} aria-hidden>
-            開始
+          <span className={styles.startCaption} data-preparing={preparing || undefined} aria-hidden>
+            <span className={styles.startCaptionIdle}>開始</span>
+            <span className={styles.startCaptionBusy}>準備中…</span>
           </span>
+          {/* 讀屏：鈕的名字不變（再按一次還是同一顆），準備中另外念一次 */}
+          <p className={styles.visuallyHidden} role="status">
+            {preparing ? "準備中，馬上開始" : ""}
+          </p>
         </div>
         <div className={styles.titleActions}>
           <TapButton className={styles.freeButton} onTap={onFree}>

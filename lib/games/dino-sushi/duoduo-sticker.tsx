@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { dinoSushiSrc } from "./asset-src";
 import type { Mood } from "./reactions";
 import styles from "./duoduo-sticker.module.css";
@@ -84,22 +84,11 @@ function fitStyle(state: DuoDuoStickerState): CSSProperties {
   };
 }
 
-const PRELOAD_SRCS = [...DUODUO_STICKER_STATES.map(duoduoStickerSrc), DUODUO_TOOTHBRUSH_SRC];
-
-/** 標題頁就先解碼，換嘴或換表情時才不會閃一下。 */
-export function useDuoDuoStickerPreload() {
-  useEffect(() => {
-    const images = PRELOAD_SRCS.map((src) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.src = src;
-      return img;
-    });
-    return () => {
-      for (const img of images) img.src = "";
-    };
-  }, []);
-}
+/** 多多各表情與牙刷：跟店面一起預載（components/games/useDinoSushiPreload），換嘴或換表情時才不會閃一下。 */
+export const DUODUO_PRELOAD_SRCS: readonly string[] = [
+  ...DUODUO_STICKER_STATES.map(duoduoStickerSrc),
+  DUODUO_TOOTHBRUSH_SRC,
+];
 
 export function DuoDuoSticker({ mouth, face }: { mouth: DuoDuoMouth; face: DuoDuoFace }) {
   const active = stickerFor(mouth, face);
