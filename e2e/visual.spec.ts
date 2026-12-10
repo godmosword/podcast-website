@@ -263,6 +263,8 @@ const COMPONENT_SHOTS: {
   path: string;
   locator: (page: Page) => Locator;
   masks?: (page: Page) => Locator[];
+  /** 進頁前寫好的本機狀態（addInitScript）；在第一次 goto 之前執行。 */
+  seed?: (page: Page) => Promise<void>;
   /** 截圖前的操作（例如打開面板）；在 stabilizeVisualPage 之後執行。 */
   prepare?: (page: Page) => Promise<void>;
   /** 預設 1280×900。**改動只在某個斷點內生效的元件必須指定**——否則拍到的是
@@ -285,7 +287,13 @@ const COMPONENT_SHOTS: {
     name: "故事卡（錨定最早一集）",
     path: "/stories",
     // ep-1 的內容永遠不會再變 → 零 mask，StoryCard 的所有視覺屬性都測得到，
-    // 包含 .marker pill 與 StoryProgressBadge。
+    // 包含 .marker pill 與 StoryProgressBadge（先寫一筆 ep-1 聽完，卡上才有星章）。
+    seed: (page) => seedCompletedStories(page, ["ep-1"]),
+    prepare: async (page) => {
+      await expect(
+        page.locator('a[href="/story/ep-1"]').first().getByRole("img", { name: "已聽完" }),
+      ).toBeVisible();
+    },
     locator: (page) => page.locator('a[href="/story/ep-1"]').first(),
   },
   {
@@ -431,6 +439,19 @@ test("visual：消消樂地圖 390 light", async ({ page }) => {
 });
 
 /** 固定棋盤 seed（只有測試會設），可預設已通關站數以直接進後期大棋盤。 */
+/** 先記下哪些集已聽完（與既有存檔合併，不蓋掉 pinTheme 寫的偏好）。 */
+async function seedCompletedStories(page: Page, slugs: readonly string[]) {
+  await page.addInitScript(
+    ({ storageKey, completed }: { storageKey: string; completed: string[] }) => {
+      const raw = localStorage.getItem(storageKey);
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.engagement = { ...(parsed.engagement ?? {}), storiesCompleted: completed };
+      localStorage.setItem(storageKey, JSON.stringify(parsed));
+    },
+    { storageKey: PROGRESS_STORAGE_KEY, completed: [...slugs] },
+  );
+}
+
 async function seedCandy(page: Page, clearedLevels = 0) {
   await page.addInitScript(
     ({ storageKey, cleared }: { storageKey: string; cleared: number }) => {
@@ -1175,6 +1196,7 @@ for (const shot of COMPONENT_SHOTS) {
   for (const theme of THEMES) {
     test(`visual：${shot.name} ${theme}`, async ({ page }) => {
       await page.setViewportSize(shot.viewport ?? { width: 1280, height: 900 });
+      await shot.seed?.(page);
       await page.goto(shot.path);
       await stabilizeVisualPage(page, { theme });
       await shot.prepare?.(page);

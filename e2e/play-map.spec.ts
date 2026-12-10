@@ -637,6 +637,84 @@ test.describe("親子遊樂地圖", () => {
     await expect(dialog.getByRole("button", { name: /^高雄市，/ })).toBeInViewport();
   });
 
+  test("桌面 1280×800 從頁首打開選縣市面板：北中南與未收錄說明都在面板裡看得到", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/for-parents/play-map");
+    await waitForPlayMapReady(page);
+    await page.getByRole("button", { name: /^選擇地點，目前：/ }).click();
+    const dialog = page.getByRole("dialog", { name: "去哪裡玩？" });
+    await expect(dialog).toBeVisible();
+    const fits = await dialog.evaluate((el) => ({
+      overflow: el.scrollHeight - el.clientHeight,
+      bottom: el.getBoundingClientRect().bottom,
+    }));
+    expect(fits.overflow, "面板內容不需要再捲").toBeLessThanOrEqual(1);
+    expect(fits.bottom).toBeLessThanOrEqual(800);
+  });
+
+  test("名單很短、捲到底再打開更多條件：黏住的位置列不會被推到導覽列底下", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/for-parents/play-map");
+    await waitForPlayMapReady(page);
+    await scenarioCard(page, "下雨也能玩").click();
+    await selectCoveredCity(page);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const bar = page.locator("[data-location-bar]");
+    await expect(bar).toHaveAttribute("data-stuck", "true");
+
+    const more = bar.getByRole("button", { name: /^更多條件/ });
+    const moreBox = await more.boundingBox();
+    if (!moreBox) throw new Error("更多條件鈕不在畫面上");
+    await page.mouse.click(moreBox.x + moreBox.width / 2, moreBox.y + moreBox.height / 2);
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    await expect
+      .poll(() =>
+        bar.evaluate((el) => el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).top)),
+      )
+      .toBeGreaterThanOrEqual(-1);
+  });
+
+  test("完整詳情捲到底：在地圖看／官網不被黏住的主出口蓋住", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/for-parents/play-map");
+    await waitForPlayMapReady(page);
+    await selectCoveredCity(page);
+    await page
+      .locator("#play-map-panel-cards")
+      .getByRole("button", { name: /查看詳情/ })
+      .first()
+      .click();
+    const sheet = page.getByRole("region", { name: /詳情$/ });
+    await expect(sheet).toBeVisible();
+    await sheet.evaluate((el) => {
+      const scroller = [el, ...el.querySelectorAll("*")].find(
+        (node) => node.scrollHeight > node.clientHeight + 1 && getComputedStyle(node).overflowY !== "visible",
+      );
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+    });
+    for (const link of [
+      sheet.getByRole("button", { name: /^在地圖上看 / }),
+      sheet.getByRole("link", { name: /官網（另開視窗）$/ }),
+    ]) {
+      if ((await link.count()) === 0) continue;
+      const box = (await link.boundingBox())!;
+      expect(Math.min(box.width, box.height), "觸控熱區").toBeGreaterThanOrEqual(44);
+      // 陰影不吃點擊，elementFromPoint 量不到「被畫蓋住」；改比對藏起連結前後的畫面。
+      // 藏起來之後 getByRole 會找不到，所以用同一顆 element handle 改樣式。
+      const handle = await link.elementHandle();
+      if (!handle) throw new Error("文字連結不在畫面上");
+      const withLink = await page.screenshot({ clip: box });
+      await handle.evaluate((el) => {
+        (el as HTMLElement).style.visibility = "hidden";
+      });
+      const withoutLink = await page.screenshot({ clip: box });
+      await handle.evaluate((el) => {
+        (el as HTMLElement).style.visibility = "";
+      });
+      expect(withLink.equals(withoutLink), "文字連結被蓋住，畫面上看不到").toBe(false);
+    }
+  });
+
   test("網址同時帶多個情境：不亮卡，結果列下方列出每個條件", async ({ page }) => {
     await page.goto("/for-parents/play-map?free=1&rain=1");
     await waitForPlayMapReady(page);
