@@ -5,6 +5,17 @@ import {
   SENTRY_DATA_COLLECTION,
   sentryEnvironment,
 } from "./sentry-options";
+import { sanitizeSentryBreadcrumb } from "./sentry-redact";
+
+/**
+ * 瀏覽器 session（每次開頁送一筆「這個人來過」）：沒設 release 時本來就不會送，
+ * 這裡直接拿掉，之後補 release 也不會突然開始送。
+ */
+const DROPPED_BROWSER_INTEGRATIONS = new Set(["BrowserSession"]);
+
+export function withoutBrowserSession<T extends { name: string }>(defaults: T[]): T[] {
+  return defaults.filter((integration) => !DROPPED_BROWSER_INTEGRATIONS.has(integration.name));
+}
 
 /**
  * Client init uses `@sentry/browser` instead of `@sentry/nextjs`.
@@ -40,7 +51,11 @@ export function createClientSentryOptions(): BrowserOptions {
     enabled: Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN),
     environment: sentryEnvironment(),
     dataCollection: SENTRY_DATA_COLLECTION,
+    // 不開效能追蹤；就算之後開，也不在對外 fetch 帶 sentry-trace／baggage。
+    tracePropagationTargets: [],
+    integrations: withoutBrowserSession,
     beforeSend: beforeSendClientEvent,
+    beforeBreadcrumb: sanitizeSentryBreadcrumb,
   };
 }
 

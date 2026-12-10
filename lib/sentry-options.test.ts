@@ -7,6 +7,7 @@ import {
   SENTRY_DATA_COLLECTION,
   sentryEnvironment,
 } from "./sentry-options";
+import { REDACTED_EMAIL, sanitizeSentryBreadcrumb } from "./sentry-redact";
 
 function asErrorEvent(event: object): ErrorEvent {
   return event as unknown as ErrorEvent;
@@ -39,6 +40,104 @@ describe("sanitizeSentryEvent", () => {
       request: { url: "not a url" },
     }));
     expect(sanitized.request?.url).toBe("(redacted)");
+  });
+
+  it("錯誤訊息、log 訊息與 transaction 去網址參數與 Email", () => {
+    const sanitized = sanitizeSentryEvent(asErrorEvent({
+      message: "send to a@b.co failed",
+      logentry: { message: "GET /api/x?token=1 by %s", params: ["c@d.io", 3] },
+      transaction: "/u/kid.parent@example.com?from=line",
+      exception: { values: [{ type: "Error", value: "fetch https://x.io/a?k=1 failed" }, { type: "Error" }] },
+    }));
+    expect(sanitized.message).toBe(`send to ${REDACTED_EMAIL} failed`);
+    expect(sanitized.logentry).toEqual({ message: "GET /api/x by %s", params: [REDACTED_EMAIL, 3] });
+    expect(sanitized.transaction).toBe(`/u/${REDACTED_EMAIL}`);
+    expect(sanitized.exception?.values).toEqual([
+      { type: "Error", value: "fetch https://x.io/a failed" },
+      { type: "Error" },
+    ]);
+  });
+
+  it("tags 的字串值清理，contexts 只留診斷用的幾類", () => {
+    const sanitized = sanitizeSentryEvent(asErrorEvent({
+      tags: { boundary: "route", hint: "/p?x=1", count: 2 },
+      contexts: { os: { name: "iOS" }, family: { child: "小明" } },
+    }));
+    expect(sanitized.tags).toEqual({ boundary: "route", hint: "/p", count: 2 });
+    expect(sanitized.contexts).toEqual({ os: { name: "iOS" } });
+  });
+
+  it("事件上已有的 breadcrumbs 也過同一道：console 拿掉、網址去參數", () => {
+    const sanitized = sanitizeSentryEvent(asErrorEvent({
+      breadcrumbs: [
+        { category: "console", message: "a@b.co" },
+        { category: "fetch", data: { url: "/api?x=1" } },
+      ],
+    }));
+    expect(sanitized.breadcrumbs).toEqual([{ category: "fetch", data: { url: "/api" } }]);
+  });
+
+  it("request 只留網址與方法：Node 的 env（REMOTE_ADDR）等其他欄位不送", () => {
+    const sanitized = sanitizeSentryEvent(asErrorEvent({
+      request: {
+        url: "https://x.io/a?k=1",
+        method: "POST",
+        env: { REMOTE_ADDR: "203.0.113.9" },
+        headers: { cookie: "sid=1" },
+      },
+    }));
+    expect(sanitized.request).toEqual({ url: "https://x.io/a", method: "POST" });
+  });
+
+  it("例外的 mechanism.data 清理，堆疊不送區域變數、檔案網址去參數", () => {
+    const sanitized = sanitizeSentryEvent(asErrorEvent({
+      exception: {
+        values: [
+          {
+            type: "Error",
+            value: "boom",
+            mechanism: { type: "onunhandledrejection", handled: false, data: { reason: "x@y.io at /p?q=1" } },
+            stacktrace: {
+              frames: [
+                {
+                  filename: "https://carcarplayground.com/_next/static/chunks/a.js?dpl=abc",
+                  abs_path: "https://carcarplayground.com/_next/static/chunks/a.js?dpl=abc",
+                  function: "save",
+                  lineno: 1,
+                  vars: { email: "x@y.io" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    }));
+    const value = sanitized.exception?.values?.[0];
+    expect(value?.mechanism).toEqual({
+      type: "onunhandledrejection",
+      handled: false,
+      data: { reason: `${REDACTED_EMAIL} at /p` },
+    });
+    expect(JSON.parse(JSON.stringify(value?.stacktrace?.frames))).toEqual([
+      {
+        filename: "https://carcarplayground.com/_next/static/chunks/a.js",
+        abs_path: "https://carcarplayground.com/_next/static/chunks/a.js",
+        function: "save",
+        lineno: 1,
+      },
+    ]);
+  });
+
+  it("回傳新物件，不改 SDK 傳進來的那份", () => {
+    const event = asErrorEvent({
+      request: { url: "https://x.io/a?k=1" },
+      user: { id: "1" },
+      tags: { hint: "/p?x=1" },
+    });
+    const before = structuredClone(event);
+    const sanitized = sanitizeSentryEvent(event);
+    expect(sanitized).not.toBe(event);
+    expect(event).toEqual(before);
   });
 });
 
@@ -105,6 +204,26 @@ describe("sanitizeSentrySpan", () => {
     expect(cleaned.attributes).toEqual({ "http.links": ["/a", "/b"], "x.sizes": [1, 2] });
   });
 
+  it("巢狀屬性與 span links 的屬性也清", () => {
+    const cleaned = sanitizeSentrySpan({
+      ...span,
+      attributes: { "x.nested": { url: "/a?q=1", who: "a@b.co" } },
+      links: [{ context: { traceId: "t", spanId: "s" }, attributes: { "url.full": "/b?x=1", "url.query": "x=1" } }],
+    } as unknown as StreamedSpanJSON);
+    expect(cleaned.attributes).toEqual({ "x.nested": { url: "/a", who: REDACTED_EMAIL } });
+    expect(cleaned.links?.[0]?.attributes).toEqual({ "url.full": "/b" });
+  });
+
+  it("名稱與屬性裡的 Email 也換掉", () => {
+    const cleaned = sanitizeSentrySpan({
+      ...span,
+      name: "POST /api/subscribe a@b.co",
+      attributes: { "x.note": "sent to c@d.io" },
+    });
+    expect(cleaned.name).toBe(`POST /api/subscribe ${REDACTED_EMAIL}`);
+    expect(cleaned.attributes).toEqual({ "x.note": `sent to ${REDACTED_EMAIL}` });
+  });
+
   it("不改到傳進來的 span", () => {
     const before = structuredClone(span);
     sanitizeSentrySpan(span);
@@ -122,6 +241,8 @@ describe("createServerSentryOptions", () => {
       dataCollection: SENTRY_DATA_COLLECTION,
       beforeSend: sanitizeSentryEvent,
       beforeSendSpan: sanitizeSentrySpan,
+      beforeBreadcrumb: sanitizeSentryBreadcrumb,
+      tracePropagationTargets: [],
     });
     process.env.SENTRY_DSN = "https://public@127.0.0.1/1";
     expect(createServerSentryOptions().enabled).toBe(true);

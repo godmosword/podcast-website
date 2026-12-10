@@ -182,7 +182,7 @@ NEXT_PUBLIC_SITE_URL=https://你的網域
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | 公開表單與審核登入的分散式節流；production 未設時 POST／登入 fail-closed 503，GET 牆仍可空狀態 |
 | `RESEND_API_KEY` / `SUBSCRIBE_FROM_EMAIL` | 名單確認信（只用來驗證信箱；目前不寄新集上線信）；任一未設時訂閱 API 安全降級為不可用 |
 | `OPENAI_API_KEY` | 僅本機 `illustrate`／地圖資產生成；**CI 不放** |
-| `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` | 可選錯誤上報。不收使用者資料（`SENTRY_DATA_COLLECTION`）；瀏覽器走 `@sentry/browser`（無 BrowserTracing）；未設則不上報 |
+| `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` | 可選錯誤上報。不收使用者資料（`SENTRY_DATA_COLLECTION`）；送出前再清錯誤訊息、tags、contexts、breadcrumbs 裡的網址參數與 Email，console 不送（`lib/sentry-redact.ts`）；對外請求不帶 `sentry-trace`；瀏覽器走 `@sentry/browser`（無 BrowserTracing、無 session）；未設則不上報 |
 | `SYNC_ISSUE_*` | GHA 同步後 GitHub Issue 通知（見 `.env.example`） |
 | `NOTION_TOKEN` / `NOTION_NEWSLETTER_DB_ID` | 電子報頁的訂閱表單寫入 Notion。**不要設進 Vercel production。** 未設時表單仍在，送出後顯示「暫時沒有開放」。資料庫欄位：`Email`（email）、`訂閱時間`（date）、`來源`（rich text） |
 
@@ -321,6 +321,7 @@ lib/
   story-geo.ts、for-parents.ts  GEO／家長端 resolver
   story-play-image.ts         播放頁插圖 AVIF／WebP 路徑與 CACHE_STORY idle 清單
   sentry-client.ts            瀏覽器 Sentry 輕量 init
+  sentry-redact.ts            Sentry 送出前清網址參數、Email、console
   progress-store.ts           localStorage 收藏、繼續收聽、遊戲進度
   platform-utm.ts             收聽平台外連 UTM 歸因
   zone-wish-*.ts              許願 schema／DB／rate limit
