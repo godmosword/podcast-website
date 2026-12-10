@@ -98,7 +98,7 @@ Sentry 負責 client/server exception 與 request error；演練應在本機或 
 - SDK 自己收的：使用者、cookie、標頭、內文、網址參數、區域變數一律不收（`SENTRY_DATA_COLLECTION`）。
 - 錯誤事件：`request` 只留去參數的網址與方法（Node 的 `env` 會放 IP，不送）；`user`、`extra` 拿掉；錯誤訊息、`mechanism.data`、log、transaction、tags 的字串去網址參數與 Email（超過 8 KB 先截）；堆疊不送區域變數、檔案網址去參數；contexts 只留裝置、執行環境、追蹤編號這幾類。
 - breadcrumbs：console 整類不送；`data` 只留方法、網址、狀態與大小，網址去參數；點擊只留選擇器。
-- 不在對外請求帶 `sentry-trace`／`baggage`（`tracePropagationTargets: []`）；瀏覽器不送 session。
+- 不在對外請求帶 `sentry-trace`／`baggage`（`tracePropagationTargets: []`）；瀏覽器與伺服器都不送單一 session（session 會帶使用者的 `did` 與 IP，而且不經過 `beforeSend`），伺服器只留請求計數。
 - 回歸：`lib/sentry-client.envelope.test.ts`（jsdom）、`lib/sentry-server.envelope.test.ts`（Node）用假收件端塞金絲雀字串走一次 SDK，收到的資料裡一個都不能出現。
 - 範圍限制：Email 與網址是用規則比對，只是補強，不能保證抓到所有自由文字；不要把孩子或家長填的內容寫進錯誤訊息。Replay、User Feedback、attachments 不走 `beforeSend`，目前都沒開；要開之前先補對應的假收件端測試。伺服器 HTML 會帶 `sentry-trace`／`baggage` meta（追蹤編號、環境、取樣率，沒有使用者資料），讓瀏覽器接續同一條追蹤。
 

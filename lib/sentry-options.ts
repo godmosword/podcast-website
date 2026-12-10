@@ -28,6 +28,17 @@ export const SENTRY_DATA_COLLECTION = {
   frameContextLines: 5,
 } satisfies Required<DataCollection>;
 
+/**
+ * 伺服器不送單一 session：`ProcessSession` 會把 scope 上的使用者寫進 session 的 `did` 與 `ip_address`，
+ * 而且 session 不經過 `beforeSend`。只要有 release（Vercel、CI 都會自動帶上）就會送出。
+ * 請求層級的 session 只送計數，不受影響。edge 沒有這個整合，過濾不會出錯。
+ */
+const DROPPED_SERVER_INTEGRATIONS = new Set(["ProcessSession"]);
+
+export function withoutProcessSession<T extends { name: string }>(defaults: T[]): T[] {
+  return defaults.filter((integration) => !DROPPED_SERVER_INTEGRATIONS.has(integration.name));
+}
+
 /** node 與 edge 的 `Sentry.init` 共用。 */
 export function createServerSentryOptions() {
   return {
@@ -38,6 +49,7 @@ export function createServerSentryOptions() {
     tracesSampleRate: 0.1,
     // 對外請求不帶 sentry-trace／baggage：別人的伺服器不需要知道我們的追蹤編號。
     tracePropagationTargets: [],
+    integrations: withoutProcessSession,
     beforeSend: sanitizeSentryEvent,
     beforeSendSpan: sanitizeSentrySpan,
     beforeBreadcrumb: sanitizeSentryBreadcrumb,

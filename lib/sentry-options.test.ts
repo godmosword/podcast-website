@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ErrorEvent, StreamedSpanJSON } from "@sentry/core";
 import {
   createServerSentryOptions,
+  withoutProcessSession,
   sanitizeSentryEvent,
   sanitizeSentrySpan,
   SENTRY_DATA_COLLECTION,
@@ -243,6 +244,7 @@ describe("createServerSentryOptions", () => {
       beforeSendSpan: sanitizeSentrySpan,
       beforeBreadcrumb: sanitizeSentryBreadcrumb,
       tracePropagationTargets: [],
+      integrations: withoutProcessSession,
     });
     process.env.SENTRY_DSN = "https://public@127.0.0.1/1";
     expect(createServerSentryOptions().enabled).toBe(true);
@@ -251,6 +253,14 @@ describe("createServerSentryOptions", () => {
     } else {
       process.env.SENTRY_DSN = dsn;
     }
+  });
+});
+
+describe("withoutProcessSession", () => {
+  it("拿掉 ProcessSession（session 會帶使用者的 did 與 IP），其他整合照留", () => {
+    const defaults = [{ name: "Http" }, { name: "ProcessSession" }, { name: "Console" }];
+    expect(withoutProcessSession(defaults).map((i) => i.name)).toEqual(["Http", "Console"]);
+    expect(defaults).toHaveLength(3);
   });
 });
 

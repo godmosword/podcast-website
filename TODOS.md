@@ -121,7 +121,7 @@
 - ✅ **`vitest.config.ts` 改成 `.mts`：** `__dirname` 換成 `import.meta.dirname`，`tsconfig.json` 補 `**/*.mts`，Vite 的 native loader 警告消失。`42ccc916`
 - ✅ **`podcast-website-official.vercel.app` 可被收錄：** Vercel 文件沒寫網域設定能轉 vercel.app，改在 `next.config.ts` 用完整 host 比對整站 308 轉到正式網域（`lib/official-alias-redirects.ts`）。單次部署、分支網址、實驗站都不轉。快轉 `release` 後用 `curl -I https://podcast-website-official.vercel.app/` 確認回 308。`413c0c94`
 - **Sentry 沒有 DSN：** 2026-11-24 查，官網前端 bundle 沒有 `NEXT_PUBLIC_SENTRY_DSN`，目前不回報前端錯誤；伺服器端的 `SENTRY_DSN` 從外面看不到。要開就在官網專案設兩個 DSN（build 時要有 `NEXT_PUBLIC_SENTRY_DSN`），再到 Sentry 確認前端與伺服器各收得到一筆錯誤。`ops · S · 使用者手動`
-- ✅ **Sentry 送出前再收緊**（2026-12-10，O1）：console breadcrumbs 不送，其他 breadcrumbs 網址去參數、文字去 Email；錯誤訊息、log、transaction、tags 去網址參數與 Email，contexts 只留 app／browser／cloud_resource／culture／device／nextjs／os／react／runtime／trace；伺服器與瀏覽器都設 `tracePropagationTargets: []`；瀏覽器拿掉 `BrowserSession`。request 只留網址與方法、堆疊不送區域變數、breadcrumb `data` 只留白名單鍵。假收件端比對做成 `lib/sentry-client.envelope.test.ts`（jsdom）與 `lib/sentry-server.envelope.test.ts`（Node），在 main 的設定上會紅。`eng · S`
+- ✅ **Sentry 送出前再收緊**（2026-12-10，O1）：console breadcrumbs 不送，其他 breadcrumbs 網址去參數、文字去 Email；錯誤訊息、log、transaction、tags 去網址參數與 Email，contexts 只留 app／browser／cloud_resource／culture／device／nextjs／os／react／runtime／trace；伺服器與瀏覽器都設 `tracePropagationTargets: []`；瀏覽器拿掉 `BrowserSession`、伺服器拿掉 `ProcessSession`（有 release 就會送帶 `did`／IP 的 session，CI 抓到的）。request 只留網址與方法、堆疊不送區域變數、breadcrumb `data` 只留白名單鍵。假收件端比對做成 `lib/sentry-client.envelope.test.ts`（jsdom）與 `lib/sentry-server.envelope.test.ts`（Node），在 main 的設定上會紅。`eng · S`
 
 ### pending
 

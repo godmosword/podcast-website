@@ -23,6 +23,8 @@ describe("假收件端（伺服器）：送出去的資料沒有個人資料", (
       ...createServerSentryOptions(),
       dsn: "https://public@127.0.0.1/1",
       enabled: true,
+      // 有 release 才會送 session（Vercel、CI 都會自動帶上）；沒設的話這條測試看不到 session 外洩。
+      release: "o1-canary-release",
       tracesSampleRate: 0,
       transport: () => ({
         send: async (envelope) => {
@@ -58,5 +60,8 @@ describe("假收件端（伺服器）：送出去的資料沒有個人資料", (
     expect(serialized).toContain("https://feeds.example.com/rss");
     expect(serialized).toContain("route_hint");
     expect(serialized).toContain('"transaction":"/u/[email]"');
+    // 用的是自己設的 release，不是剛好偵測到 CI 的版本號；而且整個不送 session（裡面會帶 did 與 IP）。
+    expect(serialized).toContain('"release":"o1-canary-release"');
+    expect(serialized).not.toContain('{"type":"session"}');
   });
 });
