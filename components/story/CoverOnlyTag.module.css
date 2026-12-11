@@ -8,5 +8,9 @@
   font-weight: 700;
   line-height: 1.5;
   color: var(--ink-soft);
-  white-space: nowrap;
+  /* 短標籤仍是一行。字被拉長時改在晶片裡換行，不要頂出卡片。 */
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

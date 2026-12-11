@@ -464,6 +464,13 @@ body:has(main[data-deferred-brand-font][data-brand-fonts="ready"]) {
 html {
   /* clip 不建立額外 scroll container，避免 iOS Safari 上 sticky 合成跑版 */
   overflow-x: clip;
+  /* Tab／頁內錨點捲到 sticky 頂欄底下時，整顆控制要露出來。 */
+  scroll-padding-top: calc(var(--nav-h) + 8px);
+}
+
+:focus-visible {
+  scroll-margin-top: calc(var(--nav-h) + 8px);
+  scroll-margin-bottom: 8px;
 }
 
 html,

@@ -4,7 +4,8 @@ import type { FaqItem } from "@/lib/json-ld";
 import { getSiteUrl } from "@/lib/site-url";
 
 const DEFAULT_AGE_RANGE = "約 3–7 歲";
-const SOCIAL_COPY_PATTERN = /(👶|🚗|希望大家|也可許願|留言告訴我們|IG|threads|FB).*/i;
+const SOCIAL_COPY_PATTERN =
+  /(\uD83D\uDC76|\uD83D\uDE97|希望大家|也可許願|留言告訴我們|IG|threads|FB).*/i;
 
 function chars(text: string): string[] {
   return Array.from(text);
