@@ -76,8 +76,13 @@ next-env.d.ts
 /docs/metrics/*.csv
 /docs/metrics/weekly-*.md
 
-# Cursor 本機計畫檔（編輯器產物，勿入庫）
-/.cursor/
+# Cursor 本機計畫檔（編輯器產物，勿入庫）。
+# skills 要進版控，給 Cursor 載入審查技能；其餘未追蹤檔仍忽略。
+/.cursor/*
+!/.cursor/skills/
+
+# renderlint 試用產物（報告與截圖，不進版控）
+/.renderlint/
 
 # Blender 自動備份（每次存檔重產，勿入庫）
 *.blend1
