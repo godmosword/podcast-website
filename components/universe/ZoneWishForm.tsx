@@ -26,6 +26,8 @@ export default function ZoneWishForm({ zoneId, fallbackHref, onSubmitSuccess }: 
   const [message, setMessage] = useState("");
   const [parentConsent, setParentConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  /** 送出時有留 Email：只有這樣開幕時才寄得到信。 */
+  const [leftEmail, setLeftEmail] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -84,6 +86,7 @@ export default function ZoneWishForm({ zoneId, fallbackHref, onSubmitSuccess }: 
         return;
       }
 
+      setLeftEmail(Boolean(parsed.email));
       setState("success");
       onSubmitSuccess?.({ hasEmail: Boolean(parsed.email), category });
     } catch {
@@ -99,8 +102,8 @@ export default function ZoneWishForm({ zoneId, fallbackHref, onSubmitSuccess }: 
 
   if (state === "mailto") {
     return (
-      <a className={styles.notifyBtn} href={fallbackHref}>
-        <Icon name="bell" size={16} /> 通知我開幕
+      <a className={styles.mailtoBtn} href={fallbackHref}>
+        <Icon name="mail" size={16} /> 寫信許願
       </a>
     );
   }
@@ -110,7 +113,9 @@ export default function ZoneWishForm({ zoneId, fallbackHref, onSubmitSuccess }: 
       <p className={styles.success}>
         {category === "story"
           ? "收到你的故事許願！"
-          : "收到你的許願！開幕時通知你"}
+          : leftEmail
+            ? "收到你的許願！開幕時寄信告訴你"
+            : "收到你的許願！"}
       </p>
     );
   }
@@ -206,7 +211,7 @@ export default function ZoneWishForm({ zoneId, fallbackHref, onSubmitSuccess }: 
           <Link href="/legal#privacy" aria-label="閱讀隱私說明">
             隱私說明
           </Link>
-          ，同意提供以上資料以接收開幕通知與需求統計
+          ，同意提供以上資料以接收開幕通知（留 Email 才收得到）與需求統計
         </span>
       </label>
 
@@ -220,9 +225,7 @@ export default function ZoneWishForm({ zoneId, fallbackHref, onSubmitSuccess }: 
         ) : isStory ? (
           "送出故事許願"
         ) : (
-          <>
-            <Icon name="bell" size={16} /> 通知我開幕
-          </>
+          "送出島嶼許願"
         )}
       </button>
       <p className={styles.privacyNote}>
@@ -233,9 +236,9 @@ export default function ZoneWishForm({ zoneId, fallbackHref, onSubmitSuccess }: 
       </p>
       {state === "error" ? (
         <p className={styles.error} role="alert">
-          送出失敗，請再試一次；或改用{" "}
+          送出失敗，請再試一次；或直接{" "}
           <a className={styles.fallbackLink} href={fallbackHref}>
-            Email 通知
+            寫信許願
           </a>
         </p>
       ) : null}

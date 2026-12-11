@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   FEEDBACK_ERROR,
+  FEEDBACK_PARENT_REQUIRED,
   FEEDBACK_RATE_LIMITED,
   FEEDBACK_SUCCESS,
   FEEDBACK_TOO_FAST,
@@ -11,6 +12,7 @@ import {
   FEEDBACK_ACTION_IDLE,
   FEEDBACK_HONEYPOT_FIELD,
   FEEDBACK_MIN_FILL_MS,
+  FEEDBACK_PARENT_FIELD,
   FEEDBACK_STARTED_AT_FIELD,
 } from "@/lib/feedback-action";
 import { submitFeedback } from "./actions";
@@ -38,6 +40,7 @@ function filledForm(overrides: Record<string, string | null> = {}): FormData {
   data.set("nickname", "Bonbon");
   data.set("email", "parent@example.com");
   data.set("message", "謝謝馬米");
+  data.set(FEEDBACK_PARENT_FIELD, "on");
   data.set(FEEDBACK_HONEYPOT_FIELD, "");
   data.set(FEEDBACK_STARTED_AT_FIELD, String(Date.now() - FEEDBACK_MIN_FILL_MS - 50));
 
@@ -83,6 +86,19 @@ describe("submitFeedback", () => {
     expect(state).toEqual({ status: "success", message: FEEDBACK_SUCCESS });
     expect(createFeedbackMessage).not.toHaveBeenCalled();
     expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("未勾選家長確認不收件，也不寫庫", async () => {
+    await mockDbAvailable(true);
+    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+
+    const state = await submitFeedback(
+      FEEDBACK_ACTION_IDLE,
+      filledForm({ [FEEDBACK_PARENT_FIELD]: null }),
+    );
+
+    expect(state).toEqual({ status: "error", message: FEEDBACK_PARENT_REQUIRED });
+    expect(createFeedbackMessage).not.toHaveBeenCalled();
   });
 
   it("未填暱稱退件", async () => {

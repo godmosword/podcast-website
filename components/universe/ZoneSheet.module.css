@@ -231,6 +231,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-height: 48px;
   padding: 0.55rem 0.8rem;
   border-radius: var(--radius-sm);
@@ -759,22 +760,3 @@
   outline-offset: 2px;
 }
 
-.notifyBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  padding: 0.65rem 1rem;
-  border-radius: var(--radius-sm);
-  font-size: var(--fs-body);
-  font-weight: 800;
-  text-decoration: none;
-  color: var(--landing-brand-ink);
-  background: var(--landing-brand);
-  box-shadow: var(--shadow-sm);
-}
-
-.notifyBtn:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-}

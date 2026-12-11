@@ -27,6 +27,7 @@ const PUBLIC_ROUTES = [
   "/for-parents/play-map/collections",
   "/subscribe",
   "/legal",
+  "/privacy",
   "/story/ep-3",
   "/story/ep-3/play",
   "/adventures",
@@ -66,6 +67,20 @@ async function expectPublicRoute(page: Page, path: string): Promise<void> {
 }
 
 test.describe("public production smoke", () => {
+  test("/privacy 轉到法律頁的隱私段落", async ({ page }) => {
+    const response = await page.goto("/privacy", { waitUntil: "domcontentloaded" });
+    expect(response?.ok()).toBeTruthy();
+    await expect(page).toHaveURL(/\/legal#privacy$/);
+    const privacy = page.locator("#privacy");
+    await expect(privacy).toBeVisible();
+    await expect(privacy.getByRole("heading", { name: "資料收集與隱私" })).toBeVisible();
+    const footerLink = page.locator("footer").getByRole("link", {
+      name: "使用條款、隱私與免責聲明",
+    });
+    await footerLink.scrollIntoViewIfNeeded();
+    await expect(footerLink).toHaveAttribute("href", "/privacy");
+  });
+
   test("public routes render without app errors or same-origin failed resources", async ({ page }) => {
     for (const path of PUBLIC_ROUTES) {
       await expectPublicRoute(page, path);

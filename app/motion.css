@@ -38,11 +38,9 @@
   animation: pop-in var(--motion-pop) both;
 }
 
-/* 按下實體感 */
+/* 按下只動 transform。陰影若跟著過渡，每一幀都要重繪。 */
 .press-squash {
-  transition:
-    transform var(--motion-press),
-    box-shadow var(--motion-press);
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .press-squash:active {

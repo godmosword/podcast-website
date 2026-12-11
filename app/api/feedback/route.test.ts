@@ -19,6 +19,7 @@ const validBody = {
   nickname: "馬米",
   email: FIXTURE_EMAIL,
   message: "很喜歡垃圾車那集！",
+  parentGuardian: true,
 };
 
 function postRequest(body: unknown, ip = "203.0.113.20", raw?: string): Request {
@@ -143,6 +144,22 @@ describe("POST /api/feedback", () => {
 
     expect(res.status).toBe(400);
     await expect(res.json()).resolves.toEqual({ ok: false, reason: "invalid_json" });
+  });
+
+  it("沒有家長確認回 400，不寫庫", async () => {
+    await mockDbAvailable(true);
+    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const withoutParent = {
+      nickname: validBody.nickname,
+      email: validBody.email,
+      message: validBody.message,
+    };
+
+    const res = await POST(postRequest(withoutParent));
+
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ ok: false, reason: "validation_error" });
+    expect(createFeedbackMessage).not.toHaveBeenCalled();
   });
 
   it("缺少暱稱回 400 validation_error", async () => {

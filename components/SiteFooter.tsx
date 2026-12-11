@@ -103,8 +103,8 @@ export default function SiteFooter({
           )}
           {/* 美術審 L1：法律連結獨立一段，≤480 自成一行（不再讓「·」孤懸在行尾）；
               >480 的分隔點由 CSS ::before 掛在它自己身上，不會被換行拆開。 */}
-          <Link href="/legal" className={`${styles.metaLink} ${styles.metaLegal}`}>
-            使用條款與免責聲明
+          <Link href="/privacy" className={`${styles.metaLink} ${styles.metaLegal}`}>
+            使用條款、隱私與免責聲明
           </Link>
         </nav>
         <p className={styles.copyright}>© 車車遊樂園™ · Bonbon &amp; 馬米</p>

@@ -16,6 +16,7 @@ Bonbon & 馬米的親子 podcast「看圖聽故事」網站（Next.js App Router
 - `/agent-action`：已有 Approved Plan，或內容 SOP 明確要求落地與驗證時使用。
 - 內容 SOP（字幕、scenes、illustrate）：依 Domain 與 Episode workflow 直接處理或使用 `/agent-action`。
 - QA、review、design、ship 等命令只在使用者明確要求或任務風險達到相應門檻時使用。
+- 外來動畫審查 skill 在 `.claude/skills/` 與 `.cursor/skills/`（`review-animations`、`remove-animations`、`improve-animations`）。只供審查，不授權新增或改動動態。與 [`docs/STYLE-BIBLE.md`](docs/STYLE-BIBLE.md) 衝突時以風格聖經為準（約 5 歲受眾；減少動態時停掉位移動畫）。
 
 命令檔是環境適配層；風險分級、審查門檻、Bootstrap 與完成邊界以 `docs/AGENT-WORKFLOW.md` 為準。
 

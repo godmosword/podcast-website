@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isParentGuardianConfirmed } from "@/lib/feedback-action";
 import { isFeedbackDbConfigured, type FeedbackPublicDto } from "@/lib/feedback-db";
 import { listPublishedFeedback } from "@/lib/feedback-query";
 import { persistFeedbackSubmission } from "@/lib/feedback-submit";
@@ -58,6 +59,17 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const parsed = feedbackBodySchema.safeParse(body);
   if (!parsed.success) {
+    return NextResponse.json(
+      { ok: false, reason: "validation_error" },
+      { status: 400, headers: NO_STORE },
+    );
+  }
+
+  const parentGuardian =
+    body !== null && typeof body === "object" && "parentGuardian" in body
+      ? body.parentGuardian
+      : undefined;
+  if (!isParentGuardianConfirmed(parentGuardian)) {
     return NextResponse.json(
       { ok: false, reason: "validation_error" },
       { status: 400, headers: NO_STORE },

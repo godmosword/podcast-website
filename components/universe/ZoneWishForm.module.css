@@ -45,10 +45,11 @@
   outline-offset: 2px;
 }
 
-.notifyBtn {
+.mailtoBtn {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-height: 52px;
   padding: 0.65rem 1rem;
   border-radius: var(--radius-sm);
@@ -60,7 +61,7 @@
   box-shadow: var(--shadow-sm);
 }
 
-.notifyBtn:focus-visible {
+.mailtoBtn:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }

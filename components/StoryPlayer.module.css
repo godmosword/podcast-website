@@ -161,7 +161,8 @@
 }
 
 .imageKenBurns .image {
-  animation: kenBurnsDrift 26s ease-in-out infinite alternate;
+  /* 播到定點就停。不再 26 秒來回，避免整段故事都在慢慢漂。減少動態仍是 animation: none。 */
+  animation: kenBurnsDrift 8s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 @keyframes kenBurnsDrift {

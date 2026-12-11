@@ -12,8 +12,8 @@ export const STATIC_PAGE_MODIFIED_DATES: Record<string, string> = {
   "/games/dino-sushi": "2026-10-15T11:38:11+08:00",
   "/games/orange-express": "2026-10-26T04:42:20+00:00",
   "/games/coloring-book": "2026-10-12T11:32:58+08:00",
-  "/legal": "2026-10-16T22:23:32+08:00",
-  "/feedback": "2026-10-10T19:20:51+08:00",
+  "/legal": "2026-12-10T12:53:50+00:00",
+  "/feedback": "2026-12-10T12:53:50+00:00",
 };
 
 /** 對應日期的 git commit 與來源檔，供追溯。 */
@@ -27,6 +27,6 @@ export const STATIC_PAGE_MODIFIED_DATE_SOURCE: Record<string, string> = {
   "/games/dino-sushi": "6e4c991b app/games/dino-sushi/page.tsx",
   "/games/orange-express": "a8545f44 app/games/orange-express/page.tsx",
   "/games/coloring-book": "a5088f15 app/games/coloring-book/page.tsx, components/coloring/ColoringBook.tsx, components/coloring/ColoringPageShell.module.css, data/coloring-pages.ts",
-  "/legal": "16072d62 app/legal/page.tsx, app/legal/page.module.css",
-  "/feedback": "fba25703 app/feedback/page.tsx, app/feedback/page.module.css, lib/feedback-copy.ts, public/feedback/hero.jpg",
+  "/legal": "8c4c4c77 app/legal/page.tsx, app/legal/page.module.css",
+  "/feedback": "8c4c4c77 app/feedback/page.tsx, app/feedback/page.module.css, lib/feedback-copy.ts, public/feedback/hero.jpg",
 };

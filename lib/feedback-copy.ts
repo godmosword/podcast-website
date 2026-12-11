@@ -30,6 +30,14 @@ export const FEEDBACK_MESSAGE_LABEL = "留言";
 
 export const FEEDBACK_SUBMIT_LABEL = "我要留言";
 
+export const FEEDBACK_PARENT_CONSENT_LABEL = "我是家長／監護人並代為填寫";
+
+export const FEEDBACK_PARENT_NOTE =
+  "請不要填孩子的真實姓名、學校或聯絡方式。暱稱和留言通過審核後可能公開；信箱不會公開，只用來聯絡和防止濫用。";
+
+export const FEEDBACK_PARENT_REQUIRED =
+  "請先勾選「我是家長／監護人並代為填寫」，才能送出。";
+
 export const FEEDBACK_SUCCESS =
   "馬米收到了。看過以後會貼上牆，不會馬上出現喔。";
 

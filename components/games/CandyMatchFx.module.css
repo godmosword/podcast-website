@@ -172,7 +172,7 @@
   width: 8px;
   height: 12px;
   border-radius: 2px;
-  animation: candyConfetti 1200ms ease-in both;
+  animation: candyConfetti 1200ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 .particles {

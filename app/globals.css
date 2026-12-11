@@ -169,9 +169,9 @@ details[open] > summary .icon-disclosure {
 
   /* 動效 */
   --motion-press: 0.12s ease;
-  --motion-page: 0.4s ease;
+  --motion-page: 0.24s cubic-bezier(0.23, 1, 0.32, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --motion-pop: 0.32s var(--ease-spring);
+  --motion-pop: 0.24s var(--ease-spring);
   --motion-float: 6s ease-in-out;
 
   /* 安全區域（瀏海 / 圓角螢幕） */
@@ -374,9 +374,9 @@ body:has(main[data-deferred-brand-font][data-brand-fonts="ready"]) {
   --surface-elevated: var(--card);
   --surface-glass: color-mix(in srgb, var(--card) 72%, transparent);
 
-  --motion-press: 0.18s ease;
-  --motion-page: 0.6s ease;
-  --motion-pop: 0.48s var(--ease-spring);
+  --motion-press: 0.16s ease;
+  --motion-page: 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-pop: 0.28s var(--ease-spring);
   --motion-float: 9s ease-in-out;
 
   --mix-base: #272422;
@@ -464,6 +464,13 @@ body:has(main[data-deferred-brand-font][data-brand-fonts="ready"]) {
 html {
   /* clip 不建立額外 scroll container，避免 iOS Safari 上 sticky 合成跑版 */
   overflow-x: clip;
+  /* Tab／頁內錨點捲到 sticky 頂欄底下時，整顆控制要露出來。 */
+  scroll-padding-top: calc(var(--nav-h) + 8px);
+}
+
+:focus-visible {
+  scroll-margin-top: calc(var(--nav-h) + 8px);
+  scroll-margin-bottom: 8px;
 }
 
 html,

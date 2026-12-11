@@ -1,3 +1,7 @@
+# 車車遊樂園
+
+外來動畫審查 skill 在 `.claude/skills/` 與 `.cursor/skills/`（`review-animations`、`remove-animations`、`improve-animations`）。只供審查，不授權新增或改動動態。與 `docs/STYLE-BIBLE.md` 衝突時以風格聖經為準（約 5 歲受眾；減少動態時停掉位移動畫）。
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
