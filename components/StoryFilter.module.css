@@ -27,6 +27,10 @@
   font-size: var(--fs-h4);
   font-weight: 700;
   letter-spacing: 0.01em;
+  /* /stories 先用系統字、品牌字型載完才換（globals.css data-deferred-brand-font）。
+     沒寫行高時兩套字的 normal 行高不同，換字那一刻標題從 24px 變 20px，
+     下面的選單與列表整排上移 4px（找故事進第一屏後算進 CLS）。寫死成換字後的高度。 */
+  line-height: 1.2;
   color: var(--ink);
 }
 
@@ -52,6 +56,8 @@
 .count {
   margin: 0;
   font-size: var(--fs-meta);
+  /* 同 .filterTitle：換字型時行高不跟著變。 */
+  line-height: 1.25;
   font-weight: 600;
   color: var(--ink-soft);
 }

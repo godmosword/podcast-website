@@ -71,6 +71,29 @@ describe("StoryFilter", () => {
     expect(html).toContain("1 則故事");
   });
 
+  test("常聽的故事（beforeList）排在選單和目錄之間；篩選時收起，結果直接接在選單下", () => {
+    const props = {
+      stories,
+      vehicles: ["警車", "賽車"],
+      tags: ["合作", "勇氣"],
+      beforeList: <p data-testid="favorites">常聽的故事</p>,
+    };
+    const idle = renderToStaticMarkup(<StoryFilter {...props} vehicle={null} tag={null} query="" />);
+    const bar = idle.indexOf("則故事");
+    const favorites = idle.indexOf('data-testid="favorites"');
+    const list = idle.indexOf("<ul");
+    expect(bar).toBeGreaterThan(-1);
+    expect(favorites).toBeGreaterThan(bar);
+    expect(list).toBeGreaterThan(favorites);
+    for (const filtered of [
+      { vehicle: "警車", tag: null, query: "" },
+      { vehicle: null, tag: "合作", query: "" },
+      { vehicle: null, tag: null, query: "ep" },
+    ]) {
+      expect(renderToStaticMarkup(<StoryFilter {...props} {...filtered} />)).not.toContain('data-testid="favorites"');
+    }
+  });
+
   test("q 搜尋顯示目前關鍵字", () => {
     const html = renderToStaticMarkup(
       <StoryFilter
