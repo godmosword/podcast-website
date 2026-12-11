@@ -102,7 +102,8 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  /* 相鄰可點至少 8px（VISUAL-ACCEPTANCE）。320 寬換行後上下也留這段。 */
+  gap: 8px;
   max-width: min(100%, 520px);
 }
 
@@ -110,8 +111,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 8px 6px;
+  /* 兒童可點目標 48px（全站標準）。舊的 44px 在 320 寬會被判太矮、又跟隔壁擠在一起。 */
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px 8px;
   font-size: var(--fs-meta);
   font-weight: 500;
   color: var(--ink);
@@ -121,10 +124,16 @@
 .metaSep {
   font-size: var(--fs-meta);
   font-weight: 600;
+  /* 日間 --ink-soft 全不透明對白底約 4.7:1。0.55 會被底色沖淡到約 2.1:1。 */
   color: var(--ink-soft);
-  opacity: 0.55;
+  opacity: 1;
   user-select: none;
   line-height: 1;
+}
+
+/* 夜間 --ink-soft 本身約 8:1。0.8 合成後仍過 4.8:1，分隔點仍比正文淡。 */
+:global([data-theme="night"]) .metaSep {
+  opacity: 0.8;
 }
 
 @media (hover: hover) {
@@ -143,15 +152,19 @@
 /* 法律連結：>480 與前面三個連結同一行，分隔點掛在自己身上（換行時一起走）；≤480 獨立一行置中。 */
 .metaLegal::before {
   content: "·";
-  margin-right: 6px;
+  margin-right: 8px;
   font-weight: 600;
   color: var(--ink-soft);
-  opacity: 0.55;
+  opacity: 1;
+}
+
+:global([data-theme="night"]) .metaLegal::before {
+  opacity: 0.8;
 }
 
 @media (max-width: 480px) {
   .metaStrip {
-    row-gap: 0;
+    row-gap: 8px;
   }
 
   .metaLegal {
