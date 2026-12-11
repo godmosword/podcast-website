@@ -28,11 +28,14 @@ function renderSection(id: HomeSectionId, props: HomeSectionProps) {
   switch (id) {
     case "latestHero":
       return props.latest ? <LatestHero story={props.latest} priority={props.latestPriority} /> : null;
-    case "favorites":
-      return <FavoritesSection />;
     case "storyFilter": {
       const filterProps = storyFilterProps(props);
-      return <StoryFilterHost {...filterProps} />;
+      return (
+        <StoryFilterHost
+          {...filterProps}
+          beforeList={<FavoritesSection catalogHeading={`全部 ${props.listStories.length} 則故事`} />}
+        />
+      );
     }
     default:
       return null;

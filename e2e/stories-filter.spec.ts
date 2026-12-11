@@ -192,3 +192,46 @@ test.describe("/stories 可分享篩選", () => {
     await expect(bar.getByText("主題", { exact: true })).toHaveCount(0);
   });
 });
+
+// 看板 3-3：iPhone Safari 扣掉網址列與工具列後約 390×664。最新一集改成封面在左、文案在右，
+// 「找故事」兩個選單要在第一屏，不用捲就能選主題。這裡跑的是 Chromium，Safari 以真機驗收為準。
+test.describe("/stories 手機第一屏", () => {
+  test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
+
+  // /stories 先用系統字、品牌字型載完才換（main[data-brand-fonts="ready"]）；換完再量，版面才是最終的。
+  async function gotoStoriesSettled(page: import("@playwright/test").Page) {
+    await page.goto("/stories");
+    await expect(page.locator('main[data-brand-fonts="ready"]')).toHaveCount(1, { timeout: 15_000 });
+    await page.evaluate(() => document.fonts.ready);
+  }
+
+  test("不捲動就看得到最新一集的「立即看故事」與「選擇主題」", async ({ page }) => {
+    await gotoStoriesSettled(page);
+    await expect(page.getByText("立即看故事")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "選擇車車" })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "選擇主題" })).toBeInViewport({ ratio: 1 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  // 收藏是 hydration 後才讀 localStorage 插進來的；排在選單下面，才不會把已經看到的選單推走。
+  test("有收藏時，「常聽的故事」排在選單下面，選單仍在第一屏，目錄有自己的標題", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("chechecar-favorites", JSON.stringify(["ep-1", "ep-5"]));
+    });
+    await gotoStoriesSettled(page);
+    const favorites = page.getByRole("heading", { name: "常聽的故事" });
+    await expect(favorites).toBeVisible();
+    await expect(page.getByRole("button", { name: "選擇主題" })).toBeInViewport({ ratio: 1 });
+    const topic = await page.getByRole("button", { name: "選擇主題" }).boundingBox();
+    const favoritesBox = await favorites.boundingBox();
+    expect((favoritesBox?.y ?? 0) - (topic?.y ?? 0)).toBeGreaterThan(0);
+    await expect(page.getByRole("heading", { name: /^全部 \d+ 則故事$/ })).toHaveCount(1);
+
+    // 一篩選就收起來，結果直接接在選單下。
+    await page.getByRole("button", { name: "選擇主題" }).click();
+    await page.getByRole("option").nth(1).click();
+    await expect(page).toHaveURL(/tag=/);
+    await expect(favorites).toHaveCount(0);
+  });
+});

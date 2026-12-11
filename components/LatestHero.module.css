@@ -122,10 +122,51 @@
     margin-bottom: var(--space-4);
   }
 
-  /* .title 不再覆寫：--fs-h2 的 clamp() 已負責縮放（390px → 下限 1.45rem）。
-     此處硬寫 1.15rem 會蓋掉 token，等於抵銷字階升級。 */
+  /* ≤480 封面與文字並置（見下方 <768 區塊）後文字欄只剩約 170px：--fs-h2 一行只放得下 7 個字，
+     改用卡片字階，仍比 ≤480 列表卡的 --fs-h3-compact 大一階。481–767 文字欄夠寬，維持 --fs-h2 與 3 行摘要。
+     不加 keep-all：沒有標點的標題會變成一整個字，只能硬斷在最後一個字前，balance 也救不了。 */
+  .title {
+    font-size: var(--fs-h3);
+  }
+
   .summary {
     font-size: var(--fs-label);
+    -webkit-line-clamp: 2;
+  }
+
+  /* 320px 文字欄約 140px，「立即看故事」縮左右內距才放得下。 */
+  .cta {
+    margin-top: var(--space-3);
+    padding-inline: var(--space-4);
+  }
+}
+
+/* 手機（<768）也把封面與文案並置（看板 3-3）：原本 1:1 滿寬封面約 570px 高，一張卡就佔滿
+   Safari 第一屏，「找故事」的選擇主題要捲到 835px 才看得到。並置後 390px 卡高約 230px，
+   390×664 時兩個選單都在第一屏。封面欄 58% − 44px：和文字欄差不多高（390px 約 145px、375px 約 136px），
+   卡高不變、圖面最大，仍比列表縮圖 120px 大；320px 落在下限 104px。767 不寫 768，避免剛好 768 時和桌面規則疊在一起。 */
+@media (max-width: 767px) {
+  .hero {
+    display: grid;
+    grid-template-columns: clamp(104px, calc(58% - 44px), 200px) minmax(0, 1fr);
+    column-gap: var(--space-3);
+    align-items: center;
+  }
+
+  .topRow {
+    grid-column: 1 / -1;
+  }
+
+  .coverWrap {
+    margin-bottom: 0;
+  }
+
+  /* 22px 的星星在 140px 封面上太搶，會壓到插圖。 */
+  .sparkle {
+    top: 6px;
+    right: 6px;
+    width: 16px;
+    height: 16px;
   }
 }
 

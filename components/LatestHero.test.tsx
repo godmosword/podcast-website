@@ -24,8 +24,8 @@ vi.mock("next/link", () => ({
 }));
 
 vi.mock("./StoryImage", () => ({
-  default: ({ priority }: { priority?: boolean }) => (
-    <span data-priority={priority ? "high" : "auto"} />
+  default: ({ priority, sizes }: { priority?: boolean; sizes?: string }) => (
+    <span data-priority={priority ? "high" : "auto"} data-sizes={sizes} />
   ),
 }));
 
@@ -58,6 +58,13 @@ describe("LatestHero", () => {
     ).not.toContain("封面＋字幕");
   });
 
+  test("封面 sizes 跟版面走：手機並置時只佔約四成寬，不下載整個螢幕寬的圖", async () => {
+    const { default: LatestHero, LATEST_HERO_COVER_SIZES } = await import("./LatestHero");
+    expect(LATEST_HERO_COVER_SIZES).toBe("(max-width: 767px) 40vw, (max-width: 979px) 50vw, 640px");
+    const html = renderToStaticMarkup(<LatestHero story={story} />);
+    expect(html).toContain(`data-sizes="${LATEST_HERO_COVER_SIZES}"`);
+  });
+
   test("priority：封面是第一屏最大的圖時優先下載（/stories）", async () => {
     const { default: LatestHero } = await import("./LatestHero");
     const html = renderToStaticMarkup(<LatestHero story={story} priority />);
@@ -75,5 +82,20 @@ describe("LatestHero.module.css 摘要 clamp 契約", () => {
     expect(css).toMatch(/display:\s*-webkit-box/);
     expect(css).toMatch(/-webkit-line-clamp:\s*3|line-clamp:\s*3/);
     expect(css).toMatch(/overflow:\s*hidden/);
+  });
+
+  test("手機（<768）封面與文案並置；≤480 才縮字階與摘要（看板 3-3：找故事要進第一屏）", () => {
+    const block = (query: string) =>
+      (css.match(new RegExp(`@media \\(${query}\\) \\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "").replace(/\/\*[\s\S]*?\*\//g, "");
+    const mobile = block("max-width: 767px");
+    expect(mobile).toMatch(/\.hero \{[^}]*display:\s*grid/);
+    expect(mobile).toMatch(/grid-template-columns:\s*clamp\(104px, calc\(58% - 44px\), 200px\) minmax\(0, 1fr\)/);
+    expect(mobile).toMatch(/\.topRow \{[^}]*grid-column:\s*1 \/ -1/);
+    expect(mobile).not.toMatch(/\.title|\.summary/);
+    const narrow = block("max-width: 480px");
+    expect(narrow).toMatch(/\.title \{[^}]*font-size:\s*var\(--fs-h3\)/);
+    expect(narrow).toMatch(/\.summary \{[^}]*-webkit-line-clamp:\s*2/);
+    // 沒有標點的標題加 keep-all 會只斷在最後一個字前。
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/keep-all/);
   });
 });

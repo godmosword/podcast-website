@@ -386,13 +386,12 @@ Hero 圖走 `images.edit` + `public/characters/` 定裝照參考圖，與單集�
 
 ### 全部故事（`/stories`）
 
-順序（2026-11-15 起）：**標題「全部故事」→ 最新一集 → 精選 → 找故事 → 品牌大圖 → 頁尾**。回訪的家長與孩子第一屏就看到最新一集與「立即看故事」，不用先捲過看過的品牌大圖。同一頁只有一張優先下載的大圖：最新一集封面 `priority`（`latestPriority`），品牌大圖 `SiteHeader deferred`（`loading="lazy"`、不設 `fetchPriority`）。其他頁的 `SiteHeader` 預設仍在第一屏、優先下載。
+順序（2026-12-11 起）：**標題「全部故事」→ 最新一集 → 找故事選單 → 常聽的故事（有收藏、沒在篩選時）→ 目錄 → 品牌大圖 → 頁尾**。常聽的故事原本排在選單上面；它在 hydration 後才讀 localStorage 插進來，最新一集縮小、選單進第一屏之後，排在上面會把已經看到的選單整排推走（慢網實測 CLS 0.19–0.44）。改成 `StoryFilter` 的 `beforeList`，只推動目錄；有收藏時後面接「全部 N 則故事」標題，目錄第一張卡才不會看起來像收藏的下一張；一篩選就收起，結果直接接在選單下。回訪的家長與孩子第一屏就看到最新一集與「立即看故事」，不用先捲過看過的品牌大圖。同一頁只有一張優先下載的大圖：最新一集封面 `priority`（`latestPriority`），品牌大圖 `SiteHeader deferred`（`loading="lazy"`、不設 `fetchPriority`）。其他頁的 `SiteHeader` 預設仍在第一屏、優先下載。
 
-1. **LatestHero** 最新一集（elevated surface，`--elev-2` resting；無盒子描邊／1px 色環）。≥768 封面在左、文字在右：標籤（NEW · EP）與標題是同一組，相距 `--space-3`，整組對齊封面中線。768–979 封面與文字對半（右欄 1.2:0.8 時只有約 275px，標題被 balance 切在詞中間），980 起回到 1.2:0.8
-   LatestHero 說明最多 3 行（`StoryCard` 一律 2 行）；來源摘要於 Apple／SoundOn ingest 階段即截斷至約 68 字（CJK），clamp 為保險層。
-2. **FavoritesSection** 精選
-3. **StoryFilter** 找故事（車種／主題下拉，不另放「車車」「主題」欄位副標；觸發鈕 `aria-label` 已足夠）；`filterBar` 用 `--surface-elevated` + `--hairline` + `--elev-1`。目錄每個 `li` 有 `content-visibility: auto`，會裁掉超出 `li` 的繪製，所以 `li` 用 `--space-4`／`--space-8` 內距把卡片陰影包進來、再用等量負外距抵銷（卡片位置不變）；拿掉其中一邊，陰影就會被切成直角色帶
-4. **桌機列表顯示（僅 ≥768）**：預設「縮圖」——≥768 兩欄、≥1280 三欄直式卡（封面在上、標題最多 2 行、tag 靠底）。「完整」維持橫式一列，列表 `max-width: 56rem` 置中。切換鈕文案「縮圖／完整」，群組 `aria-label="故事列表顯示方式"`，`<768` `display: none`。旗標掛 `<html data-stories-view="list">`（有＝完整，沒有＝縮圖）；偏好 `localStorage` key `cheche:stories-view`。卡片 markup 共用，**不**用 React `variant` 切換。1280 只決定目錄欄數，不是新的全站 viewport 層。
+1. **LatestHero** 最新一集（elevated surface，`--elev-2` resting；無盒子描邊／1px 色環）。≥768 封面在左、文字在右：標籤（NEW · EP）與標題是同一組，相距 `--space-3`，整組對齊封面中線。768–979 封面與文字對半（右欄 1.2:0.8 時只有約 275px，標題被 balance 切在詞中間），980 起回到 1.2:0.8。**<768 也是封面在左、文字在右**（2026-12-11，看板 3-3）：封面欄 `clamp(104px, calc(58% - 44px), 200px)`，和文字欄差不多高（390px 約 145px，比列表縮圖 120px 大），標籤列橫跨兩欄，封面角落的星星縮成 16px。≤480 文字欄只剩約 170px，標題改 `--fs-h3`（仍比 ≤480 列表卡的 `--fs-h3-compact` 大一階；不加 `keep-all`，否則沒有標點的標題只會斷在最後一個字前）、說明 2 行、「立即看故事」左右內距收成 `--space-4`（320px 也放得下）；481–767 維持 `--fs-h2` 與 3 行。原本 1:1 滿寬封面讓卡高約 570px、一張卡佔滿 Safari 第一屏；並置後 390px 約 230px，390×664 時「找故事」兩個選單都在第一屏（`e2e/stories-filter.spec.ts` 守）。封面 `sizes` 用 `LATEST_HERO_COVER_SIZES`（手機 40vw），手機不抓整個螢幕寬的圖。
+   LatestHero 說明最多 3 行（≤480 兩行；`StoryCard` 一律 2 行）；來源摘要於 Apple／SoundOn ingest 階段即截斷至約 68 字（CJK），clamp 為保險層。
+2. **StoryFilter** 找故事（車種／主題下拉，不另放「車車」「主題」欄位副標；觸發鈕 `aria-label` 已足夠）；`filterBar` 用 `--surface-elevated` + `--hairline` + `--elev-1`。目錄每個 `li` 有 `content-visibility: auto`，會裁掉超出 `li` 的繪製，所以 `li` 用 `--space-4`／`--space-8` 內距把卡片陰影包進來、再用等量負外距抵銷（卡片位置不變）；拿掉其中一邊，陰影就會被切成直角色帶
+3. **桌機列表顯示（僅 ≥768）**：預設「縮圖」——≥768 兩欄、≥1280 三欄直式卡（封面在上、標題最多 2 行、tag 靠底）。「完整」維持橫式一列，列表 `max-width: 56rem` 置中。切換鈕文案「縮圖／完整」，群組 `aria-label="故事列表顯示方式"`，`<768` `display: none`。旗標掛 `<html data-stories-view="list">`（有＝完整，沒有＝縮圖）；偏好 `localStorage` key `cheche:stories-view`。卡片 markup 共用，**不**用 React `variant` 切換。1280 只決定目錄欄數，不是新的全站 viewport 層。
 5. **SiteHeader** 品牌大圖（置中、`max-width: 420px`，`deferred`），在列表之後、頁尾之前
 
 Landing segment hero 生圖：`npm run generate:landing-art -- --dry-run --only <id>`（橫版）；直版加 `--portrait`。核准必須帶該次印出的 `--run <run-id>` 與 `--only`，只覆蓋那一批對得上 sha256 的段落。

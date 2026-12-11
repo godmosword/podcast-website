@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Story } from "@/data/content";
 import StoriesViewToggle from "./StoriesViewToggle";
@@ -20,6 +20,11 @@ export type StoryFilterDataProps = {
   stories: Story[];
   vehicles: string[];
   tags: string[];
+  /**
+   * 排在選單與目錄之間（/stories 放「常聽的故事」）。只在沒有篩選時顯示，篩選結果直接接在選單下。
+   * 它在 hydration 後才出現，放這裡只會推動目錄，不會推動已經在第一屏的選單（看板 3-3）。
+   */
+  beforeList?: ReactNode;
 };
 
 type StoryFilterProps = StoryFilterDataProps & {
@@ -31,6 +36,7 @@ type StoryFilterProps = StoryFilterDataProps & {
 export function StoryFilter({
   stories,
   vehicles,
+  beforeList,
   vehicle,
   tag,
   query,
@@ -110,6 +116,8 @@ export function StoryFilter({
           )}
         </div>
       </div>
+
+      {hasFilter ? null : beforeList}
 
       {filtered.length > 0 ? (
         <ul className={`${styles.list} ${styles.catalog}`}>

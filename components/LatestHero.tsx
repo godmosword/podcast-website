@@ -11,6 +11,12 @@ import CoverOnlyTag from "@/components/story/CoverOnlyTag";
 import Icon from "@/components/ui/Icon";
 import styles from "./LatestHero.module.css";
 
+/**
+ * 封面實際寬度：手機（<768）並置時 `clamp(104px, calc(58% - 44px), 200px)`，320／390／430px 約
+ * 104／145／168px，都不超過 40vw；768–979 對半、≥980 約 600px。預設的 100vw 會讓 390px 手機抓 1200 寬的圖。
+ */
+export const LATEST_HERO_COVER_SIZES = "(max-width: 767px) 40vw, (max-width: 979px) 50vw, 640px";
+
 type LatestHeroProps = {
   story: Story;
   /** 這張封面是頁面第一屏最大的圖（/stories）時設 true，讓它優先下載。 */
@@ -32,6 +38,7 @@ export default function LatestHero({ story, priority = false }: LatestHeroProps)
         {/* 同一頁只能有一張優先下載的大圖：由頁面決定是這張還是 SiteHeader 的品牌大圖。 */}
         <StoryImage
           priority={priority}
+          sizes={LATEST_HERO_COVER_SIZES}
           src={storyCoverPath(story.slug)}
           alt={`${storyDisplayTitle(story)} 封面`}
           fill

@@ -147,7 +147,7 @@ details[open] > summary .icon-disclosure {
      不用 clamp() + vw：內容欄固定 max-width 640px，字隨 viewport 長大而欄寬
      不變會使每行字數在桌面反而變少（量測基準錯配）。定值較誠實。
      階梯須與同頁既有標題共存：SiteHeader 2.3rem > --fs-h1 1.85rem >
-     --fs-h2 1.35rem > FavoritesSection h2 1.15rem > --fs-h3 1.25rem（卡片）。 */
+     --fs-h2 1.35rem > --fs-h3 1.25rem（卡片；/stories 的「常聽的故事」「全部 N 則故事」也用這階）。 */
   --fs-h1: 1.85rem; /* 頁標題（/stories h1） */
   --fs-h2: 1.35rem; /* 頁內 hero（LatestHero，注意其為 span 非 heading） */
   --fs-h3: 1.25rem; /* 卡片標題（StoryCard 列表） */

@@ -1,4 +1,7 @@
+/* /stories 排在「找故事」選單之後：上下都留 32px（和選單的 24px 外距重疊取大），
+   標題才不會貼著選單、被讀成篩選結果。 */
 .section {
+  margin-top: var(--space-8);
   margin-bottom: var(--space-8);
 }
 
@@ -12,7 +15,16 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--fs-h3-compact);
+  /* 和卡片標題同一階：比 ≤480 的列表卡標題大，>480 時不比它小。 */
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  margin: 0 0 var(--space-4);
+  color: var(--ink);
+}
+
+/* 收藏之後的目錄標題（/stories）：和「常聽的故事」同一階，沒有圖示。 */
+.catalogHeading {
+  font-size: var(--fs-h3);
   font-weight: 700;
   margin: 0 0 var(--space-4);
   color: var(--ink);
