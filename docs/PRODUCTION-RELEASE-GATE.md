@@ -85,11 +85,31 @@ Sentry 負責 client/server exception 與 request error；演練應在本機或 
 
 - GitHub required checks：已完成並以實際拒絕 direct push／成功 merge 驗證。
 - Vercel production deployment protection：尚未能由 repository 或本機 CLI 驗證。
-- Sentry DSN：程式碼與 PII scrubber 已就緒；Production DSN、通知規則與告警收件人
-  尚未有可驗證的 repository 證據。
+- Sentry DSN：程式碼與 PII scrubber 已就緒（2026-12-10 O1 收緊，見下方「Sentry 開 DSN」）；
+  Production DSN、通知規則與告警收件人尚未有可驗證的 repository 證據。
 - Upstash Redis：production fail-closed 行為與測試已完成；Production REST URL/token
   尚未有可驗證的 repository 證據。
 - Uptime monitor：尚未配置。
+
+## Sentry 開 DSN
+
+送出前會清掉的東西（`lib/sentry-options.ts`、`lib/sentry-redact.ts`）：
+
+- SDK 自己收的：使用者、cookie、標頭、內文、網址參數、區域變數一律不收（`SENTRY_DATA_COLLECTION`）。
+- 錯誤事件：`request` 只留去參數的網址與方法（Node 的 `env` 會放 IP，不送）；`user`、`extra` 拿掉；錯誤訊息、`mechanism.data`、log、transaction、tags 的字串去網址參數與 Email（超過 8 KB 先截）；堆疊不送區域變數、檔案網址去參數；contexts 只留裝置、執行環境、追蹤編號這幾類。
+- breadcrumbs：console 整類不送；`data` 只留方法、網址、狀態與大小，網址去參數；點擊只留選擇器。
+- 不在對外請求帶 `sentry-trace`／`baggage`（`tracePropagationTargets: []`）；瀏覽器與伺服器都不送單一 session（session 會帶使用者的 `did` 與 IP，而且不經過 `beforeSend`），伺服器只留請求計數。
+- 回歸：`lib/sentry-client.envelope.test.ts`（jsdom）、`lib/sentry-server.envelope.test.ts`（Node）用假收件端塞金絲雀字串走一次 SDK，收到的資料裡一個都不能出現。
+- 範圍限制：Email 與網址是用規則比對，只是補強，不能保證抓到所有自由文字；不要把孩子或家長填的內容寫進錯誤訊息。Replay、User Feedback、attachments 不走 `beforeSend`，目前都沒開；要開之前先補對應的假收件端測試。伺服器 HTML 會帶 `sentry-trace`／`baggage` meta（追蹤編號、環境、取樣率，沒有使用者資料），讓瀏覽器接續同一條追蹤。
+
+開 DSN（負責人在 Vercel 官網專案 `podcast-website-official` 的 Production 環境做）：
+
+1. 在 Sentry 建一個 Next.js 專案，拿 DSN。
+2. 設 `SENTRY_DSN`、`NEXT_PUBLIC_SENTRY_DSN`（同一個 DSN 即可）、`SENTRY_ENVIRONMENT=production`。
+3. 重新部署：`NEXT_PUBLIC_` 開頭的變數是 build 時寫進去的，不重 build 瀏覽器端不會送。
+4. 瀏覽器演練：開官網，DevTools Console 執行 `setTimeout(() => { throw new Error("sentry-drill-client") })`，Sentry 應在一分鐘內出現一筆；點進去確認沒有 Email、網址參數、console 紀錄。
+5. 伺服器演練：不對 production 打人為 500。等第一筆真的伺服器錯誤，或在 Preview 環境設同一組變數後演練。
+6. 在 Sentry 設告警規則與收件人，填入維運紀錄。
 
 ## Operator checklist before release
 

@@ -4,8 +4,10 @@ import {
   beforeSendClientEvent,
   createClientSentryOptions,
   isNextRedirectError,
+  withoutBrowserSession,
 } from "./sentry-client";
 import { SENTRY_DATA_COLLECTION } from "./sentry-options";
+import { sanitizeSentryBreadcrumb } from "./sentry-redact";
 
 function asErrorEvent(event: object): ErrorEvent {
   return event as unknown as ErrorEvent;
@@ -26,10 +28,22 @@ describe("createClientSentryOptions", () => {
     const options = createClientSentryOptions();
     expect(options).not.toHaveProperty("tracesSampleRate");
     expect(options).not.toHaveProperty("replaysSessionSampleRate");
-    expect(options).not.toHaveProperty("integrations");
     expect(options).not.toHaveProperty("defaultIntegrations");
+    expect(options.integrations).toBe(withoutBrowserSession);
     expect(options.dataCollection).toBe(SENTRY_DATA_COLLECTION);
     expect(options.beforeSend).toBe(beforeSendClientEvent);
+    expect(options.beforeBreadcrumb).toBe(sanitizeSentryBreadcrumb);
+    expect(options.tracePropagationTargets).toEqual([]);
+  });
+
+  it("預設整合只拿掉瀏覽器 session，抓未處理錯誤的 GlobalHandlers 還在", async () => {
+    const { getDefaultIntegrations } = await import("@sentry/browser");
+    const defaults = getDefaultIntegrations({});
+    const names = withoutBrowserSession(defaults).map((integration) => integration.name);
+    expect(defaults.map((integration) => integration.name)).toContain("BrowserSession");
+    expect(names).not.toContain("BrowserSession");
+    expect(names).toContain("GlobalHandlers");
+    expect(names).toHaveLength(defaults.length - 1);
   });
 
   it("enables the client only when a public DSN is present", () => {
