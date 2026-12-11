@@ -619,7 +619,7 @@
  * 滑完原位冒出綠勾。減少動態（系統或遊戲內設定）時不滑，直接換勾。
  */
 .riders li[data-boarded="true"] .riderSeat > svg:first-child {
-  animation: riderBoard 600ms ease-in forwards;
+  animation: riderBoard 600ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
 .riderCheck {
@@ -635,10 +635,12 @@
 
 @keyframes riderCheck {
   from {
-    transform: scale(0);
+    opacity: 0;
+    transform: scale(0.92);
   }
 
   to {
+    opacity: 1;
     transform: scale(1);
   }
 }

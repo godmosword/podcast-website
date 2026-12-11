@@ -55,13 +55,13 @@ describe("LandingSegment.module.css touch targets", () => {
     expect(css).toMatch(/@keyframes moreHintDriftUp/);
   });
 
-  it("底列 chrome 與 CTA／圓鈕／嘟嘟佔位同一列", () => {
+  it("底列 chrome 與 CTA／圓鈕／嘟嘟同一組；列內放不下時圓鈕換行", () => {
     const chrome = extractBlocks(".chrome")[0] ?? "";
     const row = extractBlocks(".ctaRow")[0] ?? "";
     const slot = extractBlocks(".duduSlot")[0] ?? "";
     expect(chrome).toMatch(/align-items:\s*flex-end/);
     expect(chrome).toMatch(/justify-content:\s*space-between/);
-    expect(row).toMatch(/flex-wrap:\s*nowrap/);
+    expect(row).toMatch(/flex-wrap:\s*wrap/);
     expect(row).toMatch(/align-items:\s*flex-end/);
     expect(slot).toMatch(/width:\s*var\(--landing-dudu-slot\)/);
     expect(css).toMatch(/--landing-dudu-slot:\s*clamp\(80px,\s*11vw,\s*118px\)/);

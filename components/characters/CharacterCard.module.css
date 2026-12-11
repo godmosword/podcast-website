@@ -132,11 +132,15 @@
 }
 
 .vehicle {
-  flex: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   color: var(--warm-highlight);
   font-size: var(--fs-control);
   font-weight: 800;
+  /* 車種很長、中間沒有空格時在卡片裡斷行，不靠 overflow:hidden 切掉。 */
+  overflow-wrap: anywhere;
 }
 
 .personality {
@@ -183,7 +187,26 @@
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   text-decoration: none;
+  /* 「聽 EP 11」維持一行。箭頭改跟字同一列，不再用拉滿高度的絕對定位
+     （那個盒子的頂緣和字不同高，會被當成換了兩行）。 */
+  white-space: nowrap;
+  padding-right: 12px;
+  overflow: hidden;
+}
+
+.episodeLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.episodeLink .episodeSelectArrow {
+  position: static;
+  height: 1em;
+  flex: none;
 }
 
 .episodeSelectArrow {
