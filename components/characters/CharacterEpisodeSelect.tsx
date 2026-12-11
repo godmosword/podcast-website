@@ -36,7 +36,7 @@ export default function CharacterEpisodeSelect({
           title={label}
           onClick={() => playSfx("tap")}
         >
-          聽 EP {episode.ep}
+          <span className={styles.episodeLabel}>聽 EP {episode.ep}</span>
           <span className={styles.episodeSelectArrow} aria-hidden>
             <Icon name="chevron-right" size={16} />
           </span>

@@ -112,6 +112,7 @@
   justify-content: space-between;
   gap: 10px;
   width: 100%;
+  min-width: 0;
 }
 
 .duduSlot {
@@ -165,10 +166,13 @@
 
 .ctaRow {
   display: flex;
-  flex-wrap: nowrap;
+  /* 放得下就同一列。標籤被拉長時圓鈕換到下一列，不要推出畫面，也不要把字裁掉。 */
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 10px;
+  flex: 1 1 auto;
   min-width: 0;
+  max-width: 100%;
 }
 
 .cta {
@@ -190,7 +194,8 @@
   font-size: var(--fs-h2);
   letter-spacing: 0.02em;
   text-decoration: none;
-  /* 最窄 320px 長句若換行，尾端箭頭會孤行；nowrap 讓鈕維持單行 56px */
+  /* 最窄 320px 長句若在鈕內換行，尾端箭頭會孤行；nowrap 讓鈕維持單行 56px。
+     整列放不下時由 .ctaRow 換行，圓鈕掉到下一列。 */
   white-space: nowrap;
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--landing-brand-ink) 55%, #000),
