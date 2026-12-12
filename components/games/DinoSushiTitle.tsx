@@ -39,7 +39,7 @@ type Props = {
 /** 12px 下金框會蓋過米色，沒拿到的星要整顆退色，不然 0 顆看起來像 3 顆。 */
 const EMPTY_STAR = { filter: "grayscale(1)", opacity: 0.45 } as const;
 
-/** 標題：封面、玩得到的那幾天、一顆大圓「開始」。第 5–8 天還沒做，不顯示。 */
+/** 標題：封面、八天、一顆大圓「開始」。鎖住的天仍顯示。 */
 export function DinoSushiTitle({
   days,
   stickerCount,

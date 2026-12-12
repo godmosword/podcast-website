@@ -123,10 +123,15 @@ describe("G2 小站長紅燈等對向列車", () => {
 
   it("紅燈的站先預告對向列車，再報站名", () => {
     const [, slope] = stationsFor("captain");
-    const item = nextStationAnnouncement(slope!);
+    const item = nextStationAnnouncement(slope!, "orange");
     expect(item.text).toBe(`${COPY.redWaitAnnounce}。下一站，橘子坡站`);
-    expect(item.id).toBe("next-orange-slope-wait");
-    expect(nextStationAnnouncement(stationsFor("drive", "big")[1]!).text).toBe("下一站，橘子坡站");
+    expect(item.id).toBe("next-orange-orange-slope-wait");
+    expect(nextStationAnnouncement(stationsFor("drive", "big")[1]!, "orange").text).toBe("下一站，橘子坡站");
+    const seasideSlope = stationsFor("captain", "big", 0, "seaside").find((station) => station.id === "orange-slope");
+    expect(nextStationAnnouncement(seasideSlope!, "seaside")).toMatchObject({
+      id: "next-seaside-orange-slope-wait",
+      text: `${COPY.redWaitAnnounce}。下一站，橘子山坡站`,
+    });
   });
 
   it("紅燈時停車預測就是原地（出站處）", () => {

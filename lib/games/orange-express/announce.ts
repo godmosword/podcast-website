@@ -1,6 +1,6 @@
 import { speakText } from "@/lib/games/shared/speech";
 import { COPY } from "@/lib/games/orange-express/copy";
-import type { Station } from "@/lib/games/orange-express/types";
+import type { RouteId, Station } from "@/lib/games/orange-express/types";
 
 /**
  * 車內廣播。現在用瀏覽器朗讀（zh-TW）暫代；之後家人或小橘錄好音檔，
@@ -9,7 +9,7 @@ import type { Station } from "@/lib/games/orange-express/types";
  */
 
 export type Announcement = {
-  /** 錄音檔對照用的 id，例如 next-orange-park。 */
+  /** 錄音檔對照用的 id，含路線，例如 next-orange-orange-park。 */
   id: string;
   text: string;
 };
@@ -37,13 +37,20 @@ export function speechMs(text: string): number {
   return 600 + text.length * 300;
 }
 
-/** 紅燈的站先預告要等對向列車，再報站名；錄音另用一個 id。 */
+/**
+ * 紅燈的站先預告要等對向列車，再報站名。
+ * 錄音鍵帶路線：兩條線共用站 id，站名不同，不能共用同一段音檔。
+ */
 export function nextStationAnnouncement(
   station: Pick<Station, "id" | "name"> & Partial<Pick<Station, "holdAtStart">>,
+  route: RouteId,
 ): Announcement {
   const next = `下一站，${station.name}站`;
-  if (station.holdAtStart) return { id: `next-${station.id}-wait`, text: `${COPY.redWaitAnnounce}。${next}` };
-  return { id: `next-${station.id}`, text: next };
+  const wait = station.holdAtStart ? "-wait" : "";
+  return {
+    id: `next-${route}-${station.id}${wait}`,
+    text: station.holdAtStart ? `${COPY.redWaitAnnounce}。${next}` : next,
+  };
 }
 
 function browserCanSpeak(): boolean {

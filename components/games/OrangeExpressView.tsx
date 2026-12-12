@@ -378,7 +378,7 @@ export function OrangeExpressView({
     (state: RunState) => {
       clearAnnounce();
       audio?.voices?.(ANNOUNCE_CHIME);
-      const item = nextStationAnnouncement(currentStation(state));
+      const item = nextStationAnnouncement(currentStation(state), routeRef.current);
       // 「下一站」永遠先念：叮咚加整句念完之前，前窗提示先等。
       voiceBusyUntil.current = performance.now() + ANNOUNCE_DELAY_MS + speechMs(item.text);
       announceTimer.current = window.setTimeout(() => {

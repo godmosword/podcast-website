@@ -182,7 +182,7 @@ export function DinoSushiView({
   }, []);
   const unseen = stickers.state.unlocked.filter((id) => !stickers.state.seen.includes(id));
   const nextDay = suggestedDay(dayFlags, classicFlags);
-  /* 第 5–8 天還沒做，先不顯示：鎖頭會讓孩子以為是自己沒達標。 */
+  /* 八天都顯示。舊檔通關解到第 5 天；第 6 天起要前一天通關，鎖住的天仍看得到。 */
   const titleDays: SushiDayFace[] = DAY_CARDS.filter((card) => isDayPlayable(card.day)).map((card) => ({
     day: card.day,
     name: card.name,

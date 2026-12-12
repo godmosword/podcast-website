@@ -615,7 +615,7 @@ Kaiyi 看完第二輪覺得有模擬器感了，再拍板 3B、6B、7B、8B。�
 ### 車內廣播（7B）
 
 - 每站出發時：原創兩音到站提示（`ANNOUNCE_CHIME`）＋廣播「下一站，○○站」。停好時一段原創短旋律（`ARRIVAL_MELODY`，三角波三音）。不使用 JR 發車旋律或任何真實到站音樂。
-- 先用瀏覽器朗讀（zh-TW，沿用 `lib/games/shared/speech.ts`）暫代。之後家人或小橘錄好音檔，放到 `public/games/v2/orange-express/voice/<id>.m4a`，在 `announce.ts` 的 `ANNOUNCE_CLIPS` 登記 `next-<站 id>` 就改播錄音；錄音播放失敗時退回朗讀。
+- 先用瀏覽器朗讀（zh-TW，沿用 `lib/games/shared/speech.ts`）暫代。之後家人或小橘錄好音檔，放到 `public/games/v2/orange-express/voice/<id>.m4a`，在 `announce.ts` 的 `ANNOUNCE_CLIPS` 登記 `next-<路線>-<站 id>`（例如 `next-orange-orange-park`；海邊線是 `next-seaside-…`）就改播錄音；錄音播放失敗時退回朗讀。
 - 沒有朗讀功能（舊瀏覽器、無語音）時安靜略過，不影響遊戲。
 - 抬頭音效關掉、遊戲音量 0、或遊戲設定「念出來」關掉時都不念。
 
