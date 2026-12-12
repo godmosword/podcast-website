@@ -7,10 +7,10 @@ describe("公開留言牆 legal 契約", () => {
   const legal = readFileSync(join(import.meta.dirname, "page.tsx"), "utf8");
   const disclaimer = readFileSync(join(process.cwd(), "DISCLAIMER.md"), "utf8");
 
-  it("政策版本記的是留言須家長勾選的這一版", () => {
-    expect(LEGAL_POLICY_VERSION).toBe("2026-12-10");
-    expect(LEGAL_POLICY_UPDATED_AT).toBe("2026-12-10");
-    expect(LEGAL_POLICY_VERSION).not.toBe("2026-09-10");
+  it("政策版本記的是揭露錯誤回報的這一版", () => {
+    expect(LEGAL_POLICY_VERSION).toBe("2026-12-12");
+    expect(LEGAL_POLICY_UPDATED_AT).toBe("2026-12-12");
+    expect(LEGAL_POLICY_VERSION).not.toBe("2026-12-10");
     expect(disclaimer).toContain(`政策版本：${LEGAL_POLICY_VERSION}`);
   });
 
@@ -23,13 +23,22 @@ describe("公開留言牆 legal 契約", () => {
     expect(legal).toMatch(/不會[\s\S]*顯示在公開頁面/);
   });
 
-  it("留言要家長勾選，隱私頁不寫成有在收集錯誤回報", () => {
+  it("留言要家長勾選", () => {
     expect(legal).toContain("家長或監護人勾選確認");
     expect(legal).toContain('id="privacy"');
     expect(disclaimer).toContain("家長或監護人勾選確認");
-    expect(legal).not.toContain("Sentry");
-    expect(legal).not.toContain("錯誤回報");
-    expect(disclaimer).not.toContain("Sentry");
-    expect(disclaimer).not.toContain("錯誤回報");
+  });
+
+  // 官網 Production 已設 Sentry DSN（2026-12-12）。拿掉 DSN 前別刪這段揭露；要停用就兩邊一起改。
+  it("隱私頁與 DISCLAIMER 揭露錯誤回報送到 Sentry、送什麼、不存 IP", () => {
+    const privacy = legal.slice(legal.indexOf('id="privacy"'), legal.indexOf('id="providers"'));
+    const providers = legal.slice(legal.indexOf('id="providers"'), legal.indexOf('id="children"'));
+    expect(privacy).toContain("錯誤回報");
+    expect(privacy).toContain("Sentry");
+    expect(privacy).toContain("不含網址參數");
+    expect(privacy).toContain("不儲存 IP 位址");
+    expect(providers).toContain("Sentry");
+    expect(disclaimer).toContain("錯誤回報");
+    expect(disclaimer).toContain("Sentry");
   });
 });
