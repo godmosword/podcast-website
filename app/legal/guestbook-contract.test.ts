@@ -37,8 +37,10 @@ describe("公開留言牆 legal 契約", () => {
     expect(privacy).toContain("Sentry");
     expect(privacy).toContain("不含網址參數");
     expect(privacy).toContain("不儲存 IP 位址");
+    expect(privacy).toContain("大略所在城市");
     expect(providers).toContain("Sentry");
     expect(disclaimer).toContain("錯誤回報");
     expect(disclaimer).toContain("Sentry");
+    expect(disclaimer).toContain("大略所在城市");
   });
 });
