@@ -122,7 +122,7 @@ Sentry 負責 client/server exception 與 request error；演練應在本機或 
 | Sentry | 設定 Production DSN 與 environment，建立 client/server exception、unhandled rejection 告警；確認 scrubber 不送 email、token、家庭資料、進度 | 一筆 staging/local 演練事件與告警通知 |
 | Upstash | 在 Vercel Production 設定 `UPSTASH_REDIS_REST_URL`、`UPSTASH_REDIS_REST_TOKEN`；確認公開表單限流在 Redis 失敗時回 503，而非 memory fallback | Upstash key/TTL 觀測或 staging 契約測試 |
 | Uptime | 每 5 分鐘 GET canonical `/robots.txt`，預期 HTTP 200 與 `text/plain`，通知送至團隊告警通道 | Monitor 設定與一次成功探測 |
-| Episode content | 目前沒有 `subtitle-unproofread` 集；若再出現，人工校對後執行 `npm run proofread:subtitles -- <slug> --mark`，再確認 `npm run verify:release-content` 無 blocker。此列刻意維持 `<slug>` 模板、不列當下 live slug，避免 Apple sync 新集時 vitest 擋下 sync | proofread marker、release-content exit 0 |
+| Episode content | 官網清單裡目前沒有 `subtitle-unproofread` 集；若再出現，人工校對後執行 `npm run proofread:subtitles -- <slug> --mark`，再跑 `npm run release:approve -- <slug>`：它會跑官網版 `verify:release-content`，有 blocker 就不寫清單。此列刻意維持 `<slug>` 模板、不列當下 live slug，避免 Apple sync 新集時 vitest 擋下 sync | proofread marker、approve exit 0、清單 `qualityCheck.status` 為 `passed` |
 | Physical device QA | 依 `GAME_PHYSICAL_DEVICE_QA.md` 在真實 iPhone、iPad 執行 Safari、旋轉、切 app、畫線、音效與 mute 檢查 | QA checklist 與裝置/OS/日期紀錄 |
 
 P2 的 stories/play-map URL state cache 調查不列入本次 release gate；若日後實作，必須
@@ -143,7 +143,7 @@ npm run audit:production
 npm run typecheck
 npm test
 npm run verify:episodes
-npm run verify:release-content   # 目前無未校對字幕；有新集未 --mark 或未歸主題時會列為內容 blocker
+SITE_EDITION=official npm run verify:release-content   # 只看官網清單裡的集；不帶 SITE_EDITION 會連還沒上官網的新集一起檢查（新集未 --mark 或未歸主題會列為 blocker）
 npm run build
 PW_REUSE_SERVER=1 npm run test:e2e:public
 PW_REUSE_SERVER=1 npm run test:e2e:ci   # 兒童主路徑；非 ruleset required check
@@ -170,7 +170,43 @@ SITE_EDITION=official NEXT_PUBLIC_SITE_URL=https://carcarplayground.com \
 
 `verify:episodes` 的 warning 不等於 release blocker：Apple sync 可保留已知的
 `illustrate-pending` MVP warning；正式內容發布前則用 `verify:release-content` 分類，
-目前沒有 `subtitle-unproofread` blocker（`ep-27` 已 `--mark`），日後新集未校對時仍必須先處理。
+官網清單裡目前沒有 `subtitle-unproofread` blocker（`ep-27` 已 `--mark`），日後新集未校對時仍必須先處理。
+
+## 發行清單的內容檢查
+
+`npm run release:approve -- <slug>` 寫清單前，會對「加進這集後的官網集數」跑 `verify:release-content` 同一套檢查（`scripts/lib/release-quality.ts`）。上官網由負責人決定；agent 經同意後才代跑。
+
+- 有 blocker：分成「這次要核准的集」和「已在官網上的集」兩組列出，每條附下一步，結束碼 2；清單、素材表、`sw.js` 都不寫。
+- 檢查本身出錯（讀檔權限、壞掉的 JSON）：結束碼 1，也不寫檔。
+- approve 沒過不會改任何檔；過了就直接寫進清單，等於核准。還沒決定上官網的集，不要拿 approve 來試。
+- 官網上已有的集有 blocker 時，哪一集都不能核准：先修那一集；修不了的話，由負責人決定要不要 `release:revoke` 拿下。
+- 沒有略過檢查的選項。
+- 印出「這次檢查算進了這些還沒提交的改動」時，那些檔要和清單在同一個 commit。
+
+`npm run release:revoke -- <slug>` 不會被檢查擋住：清單照樣拿下該集，剩下集數的檢查結果一起記進清單；檢查程式本身出錯也只記 `not-run`。清單拿下不等於官網已下架：要提交、合併進 `main`，再由負責人快轉 `release`，官網下次 build 才會刪素材。下架也由負責人決定。
+
+`qualityCheck` 欄位：
+
+| 欄位 | 意思 |
+| --- | --- |
+| `status` | `passed`：檢查當下清單裡的集 0 blocker。`failed`：下架後剩下的集有 blocker（清單照樣拿下該集）。`not-run`：沒檢查或檢查沒跑完 |
+| `command` | 重跑同一份檢查的命令，固定是 `SITE_EDITION=official npm run verify:release-content` |
+| `storyCount`、`blockerCount`、`acceptedWarningCount`、`blockerSlugs` | 檢查當下的集數與結果；有問題的集全列 |
+| `note` | 哪個動作、哪一集觸發；檢查沒跑完時只寫錯誤種類（例如 `EACCES`），原文只印在終端機 |
+
+`passed` 是那一次檢查的紀錄，不保證之後沒人改過內容；現況由下面的守門測試在每次 `npm test` 重驗。
+
+兩種 `verify:release-content`：不帶 `SITE_EDITION` 檢查全目錄（含還沒上官網的新集）；帶 `SITE_EDITION=official` 只看 `data/official-release.json` 現在列的集（讀檔案，不管有沒有提交）。
+
+守門測試（`lib/official-release.test.ts`，在 `npm test` 裡）：
+
+- 不看 `qualityCheck.status`，每次都對清單裡的集重跑檢查。改壞已上官網的集（例如拿掉主題、先提交插圖做到一半的場景檔）會紅。
+- 清單和素材表要對得上：沒走 revoke 就手改 `stories` 拿掉一集，素材表還留著那集，也會紅。
+- 要完整故事目錄，帶 `VISUAL_FIXTURE=1` 跑會直接失敗。
+- 紅了就修內容；這集要不要先拿下由負責人決定。不要手改 `data/official-release.json`（`qualityCheck`、`stories`）讓它變綠。
+- 緊急下架的 PR 若碰上別集讓它紅，由負責人 bypass CI 閘門合併。
+
+要刷新紀錄（例如 `failed` 的問題修好了），重新核准剛修好的那一集（例如 `npm run release:approve -- ep-40`）；`sourceCommit`、`approvedAt` 會跟著更新。不要隨便挑別集：approve 會把那集現在的素材雜湊一起寫進素材表。
 
 ## 官網持續改善節奏
 

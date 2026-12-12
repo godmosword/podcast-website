@@ -14,9 +14,10 @@ SoundOn 上架後，新集會自己出現在站上，字幕、封面格式也會
 | 4 | 人／agent，字幕進來後 | 讀字幕，歸一個主題（見下方「歸主題」） | `data/episode-themes.ts` 多一列 | 找故事的主題篩選找不到這集；`verify:episodes` 列 `theme-pending`；`--strict`、字幕 `--mark` 後的測試會擋 |
 | 5 | 人／agent | 字幕校對到 `--mark`（[SUBTITLE-PROOFREAD.md](./SUBTITLE-PROOFREAD.md)） | `data/subtitles/_proofread/<slug>.json` | 不能生圖；站上一直是草稿字幕 |
 | 6 | 人／agent | 改寫 stub：反思提問、FAQ，確認 zone | `data/reflection-prompts.ts`、`data/episode-faqs.ts`、`data/story-zones.ts` | 站上是模板句 |
-| 7 | 人（生圖付費，先取得同意） | 切場景 → 一輪生圖 → 審圖 → `--approve`（見下方「標準步驟」） | 全幕插圖、`captions`、`captionTimes` | 維持單張封面的 MVP；`verify:episodes` 每次列 warn |
+| 7 | 人（生圖付費，先取得同意） | 切場景 → 一輪生圖 → 審圖 → `--approve`（見下方「標準步驟」）。已上官網的集：場景檔和插圖要同一個 commit，只提交場景檔會讓 `npm test` 紅、`release:approve` 被擋 | 全幕插圖、`captions`、`captionTimes` | 維持單張封面的 MVP；`verify:episodes` 每次列 warn |
 | 8 | 人／agent | 驗證、commit、push、`npm run sync:notify` | — | 「待生圖」Issue 不會更新 |
-| 9 | 營運（選用） | YouTube 影片、SoundOn show notes 回鏈 | — | — |
+| 9 | 負責人決定上官網；agent 經同意後代跑（第 4、5 步做完後） | 上官網：`npm run release:approve -- <slug>`，和改動一起 commit，合併後由負責人推 `release`（[PRODUCTION-RELEASE-GATE.md](./PRODUCTION-RELEASE-GATE.md#發行清單的內容檢查)）。核准前會檢查官網上的全部集數，沒過不改任何檔，照訊息修好再跑 | `data/official-release.json` 多一集，`qualityCheck` 記檢查結果 | 官網看不到這集（實驗站照常有） |
+| 10 | 營運（選用） | YouTube 影片、SoundOn show notes 回鏈 | — | — |
 
 第 1～3 步的 PR 只跑 `sync-validate`、不等 CI，全站單元測試要到下一個人 push 才會跑。
 
@@ -120,6 +121,9 @@ npm run proofread:subtitles -- <slug> --mark   # 通過後標記（illustrate �
 
 # 2. 切場景（可先審、不生圖）
 npm run illustrate -- <slug> --segment-only
+# 已上官網的單圖集：不要先單獨提交 data/scenes/<slug>.json。場景在、插圖還沒 --approve 是
+# illustrate-incomplete，npm test 的發行守門測試會紅，release:approve 也會被擋。
+# 做完 --approve 再一起提交；要暫停先問負責人，再照 docs/illustration-paused/README.md 搬走。
 
 # 3. 生圖 → staging + contact.html（需 OPENAI_API_KEY）— 整集只跑一輪
 OPENAI_API_KEY=sk-... npm run illustrate -- <slug>
@@ -174,10 +178,11 @@ npm run export:video -- <slug>
 
 ```bash
 npm run verify:episodes              # error 才 exit 1，warn 列出待辦
-npm run verify:episodes -- --strict  # warn 也視為失敗（approve 前最後把關）
+npm run verify:episodes -- --strict  # warn 也視為失敗（illustrate --approve 前最後把關）
 npm run --silent verify:episodes -- --json  # 給 agent/evaluator 的純 JSON report
 npm run --silent verify:episodes -- --json --strict  # 純 JSON，且 warn 也影響 exit code
-npm run verify:release-content       # 發布前分開檢查 release blocker 與 accepted MVP warning
+npm run verify:release-content       # 全目錄（含還沒上官網的新集）分開列 release blocker 與 accepted MVP warning；
+                                     # 加 SITE_EDITION=official 只看官網清單。release:approve 會自動跑官網版
 npm run verify:browse-index          # 找車車／主題索引與目錄一致（warn 不擋 CI）
 npm run check                        # test + verify + build，與 CI 同一套
 ```
@@ -190,8 +195,9 @@ npm run check                        # test + verify + build，與 CI 同一套
 
 `verify:release-content` 不改變 Apple sync 的 warning 語意：`pageCount = 1` 且只有
 `illustrate-pending` 會列為 accepted MVP warning；未校對字幕、缺資產、未完成場景與
-其他 warning 會列為 release blocker。這個檢查適合正式內容發布前執行，不綁進每次
-Apple sync 的工程 CI。
+其他 warning 會列為 release blocker。Apple sync 的工程 CI 不跑它；`release:approve`
+核准前會對核准後的官網集數跑同一套，有 blocker 就不寫清單。`npm test` 另有守門測試：
+官網清單裡的集一有 blocker 就紅（見 [PRODUCTION-RELEASE-GATE.md](./PRODUCTION-RELEASE-GATE.md#發行清單的內容檢查)）。
 
 ### CI 行為（每次 sync 一致）
 

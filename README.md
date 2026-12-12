@@ -151,9 +151,9 @@ npm run dev
 
 `SITE_EDITION=official` 卻沒有 `NEXT_PUBLIC_SITE_URL` 時，build 會失敗。官網 build 會依 [data/official-release.json](./data/official-release.json) 刪掉節目數據頁和未核准的故事素材；留言審核頁留著。實驗站的 `npm run build` 不刪檔。
 
-新集上官網：`npm run release:approve -- ep-N`，commit 到 `main`，再由管理員把 `release` 快轉到那個 commit。`release` 只放 `main` 上有的 commit；直接在 `release` 上做的 commit 要馬上讓 `main` 快轉跟上，否則下次沒辦法快轉。GitHub ruleset `official-release` 只讓管理員建立或更新這個分支，sync 用的 `GITHUB_TOKEN` 不能推。
+新集上官網：`npm run release:approve -- ep-N`，commit 到 `main`，再由管理員把 `release` 快轉到那個 commit。寫清單前會檢查加進這集後官網的全部集數，有 blocker 就不寫清單，照訊息修好再跑（見 [發行清單的內容檢查](./docs/PRODUCTION-RELEASE-GATE.md#發行清單的內容檢查)）。`release` 只放 `main` 上有的 commit；直接在 `release` 上做的 commit 要馬上讓 `main` 快轉跟上，否則下次沒辦法快轉。GitHub ruleset `official-release` 只讓管理員建立或更新這個分支，sync 用的 `GITHUB_TOKEN` 不能推。
 
-下架用 `npm run release:revoke -- ep-N`：官網下次 build 會刪掉該集素材，並把它寫進 `public/sw.js` 的 `REVOKED_STORY_SLUGS`。名單一變 `sw.js` 就跟著變，回訪者的瀏覽器下次檢查到新的 `sw.js` 時重裝，只清這幾集的快取，之後這幾集也不會再寫回快取，`CACHE_NAME` 不升，其他離線故事留著。重新核准同一集時，`release:approve` 會把它從名單拿掉。
+下架用 `npm run release:revoke -- ep-N`，不會被內容檢查擋住，檢查結果記在清單的 `qualityCheck`。官網下次 build 會刪掉該集素材，並把它寫進 `public/sw.js` 的 `REVOKED_STORY_SLUGS`。名單一變 `sw.js` 就跟著變，回訪者的瀏覽器下次檢查到新的 `sw.js` 時重裝，只清這幾集的快取，之後這幾集也不會再寫回快取，`CACHE_NAME` 不升，其他離線故事留著。重新核准同一集時，`release:approve` 會把它從名單拿掉。
 
 單集 RSS GUID 固定為 `https://carcarplayground.com/story/ep-N`，官網和實驗站的 feed 都一樣，同一集在 App 裡不會重複。頻道 `podcast:guid` 維持既有 UUID。
 
