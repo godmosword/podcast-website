@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { getCatalogStories } from "../../data/content";
 import {
   applySafeAutoFixes,
   lintSubtitles,
@@ -55,6 +56,20 @@ describe("verifySubtitleProofread", () => {
 
   it("無側車檔略過", () => {
     expect(verifySubtitleProofread("ep-999", false)).toBeNull();
+  });
+
+  // release:approve 檢查的是「核准後的清單」，新集還不在模組載入時讀進的舊清單裡。
+  // 若這裡跟著官網版過濾，帶 SITE_EDITION=official 核准新集時，未校對字幕會被靜默放過。
+  it("結果不受官網發行清單影響", () => {
+    const singleImage = getCatalogStories().filter((story) => story.pageCount === 1);
+    const current = singleImage.map((story) => verifySubtitleProofread(story.slug, false));
+    vi.stubEnv("NEXT_PUBLIC_SITE_EDITION", "official");
+    try {
+      const official = singleImage.map((story) => verifySubtitleProofread(story.slug, false));
+      expect(official).toEqual(current);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 

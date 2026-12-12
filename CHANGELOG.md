@@ -23,6 +23,8 @@
 - **平台標誌**：YouTube 改用官方 YouTube Icon（紅底白三角），頂欄「頻道」、頁尾、訂閱頁和 /studio 一致，旁邊顯示「YouTube」，跟 Apple Podcasts、Spotify、KKBOX 同一套排法；頁尾的 YouTube 膠囊改回圓章。YouTube 品牌規範要求和其他平台並排時用圖示、不用完整字標。
 - **繪本**：首頁「聽聽看繪本」拿掉副標「一邊聽、一邊看圖」，只留標題與「看繪本故事」。`/picture-books` 導言與搜尋摘要改成「適合約 3–7 歲親子共聽」，`llms.txt` 的繪本說明改成「可以左右翻頁的全幕繪本」。
 
+- **官網發行清單**：`release:approve` 寫清單前，對核准後的官網集數跑 `verify:release-content` 同一套檢查；有 blocker 就不寫檔，分「這次核准的集」和「已在官網上的集」列出問題與下一步。結果記進清單的 `qualityCheck`（集數、問題數、有問題的集）。`release:revoke` 也記結果，但不會被擋。`npm test` 加守門測試：官網清單裡的集一有 blocker 就紅。字幕校對檢查改用完整目錄（新集還不在清單裡時，官網版查不到它，未校對字幕會被放過）。
+
 ### Added
 
 - **官網發行**：同一個 repo 用 `release` 分支與 `SITE_EDITION` 分開實驗站和官網。未設定時站的行為不變。官網 build 會依發行清單拿掉節目數據頁和未核准素材，留言審核留著。單集 RSS GUID 固定指向 carcarplayground.com。網域還沒改掛。

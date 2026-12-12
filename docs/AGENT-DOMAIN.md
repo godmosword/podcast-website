@@ -73,6 +73,7 @@ Skill／Agent 發現只掃描 repository 受版本控制的檔案；排除 `node
 | **全幕集對齊 ep-9／ep-10** | `pageCount`、`captions`、`captionTimes`、插圖數、scenes 幕數必須一致；不得跳步 |
 | **保留 Apple 封面** | 重抽單幕時勿用 `--approve` 覆蓋 `01.jpg`；單張 `cp` 進 `public/stories/<slug>/` |
 | **禁止 `git add -A`** | 只 stage 本次相關檔（曾混入無關 WIP） |
+| **發行檢查不能繞** | 不得為了讓 `release:approve` 或發行守門測試通過，對沒做完校對流程的字幕 `--mark`，也不得手改 `data/official-release.json` 的 `qualityCheck`／`stories`；要修內容。上官網（`release:approve`）與拿下某集（`release:revoke`）都先取得負責人同意 |
 | **Production URL** | 正式環境須設 `NEXT_PUBLIC_SITE_URL`（OG、RSS、絕對連結） |
 
 ---

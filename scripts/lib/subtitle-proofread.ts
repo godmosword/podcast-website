@@ -7,7 +7,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { getStory } from "../../data/content";
+import { getCatalogStories, getStory } from "../../data/content";
 import {
   ROOT,
   subtitleSidecarPath,
@@ -291,7 +291,8 @@ export function verifySubtitleProofread(slug: string, hasScenes: boolean): {
   if (!existsSync(subtitleSidecarPath(slug))) return null;
   if (hasProofreadMarker(slug)) return null;
 
-  const story = getStory(slug);
+  // 用未過濾的目錄：官網版的 getStory 只看模組載入時的清單，新核准的集會查不到而被放過。
+  const story = getCatalogStories().find((item) => item.slug === slug);
   if (story && story.pageCount > 1) return null;
 
   if (story?.pageCount === 1 || hasScenes) {
