@@ -262,6 +262,12 @@ export default function LegalPage() {
               收集孩子姓名、年齡或其他可識別個人身分的欄位；亦不在播放器內嵌入第三方廣告追蹤。
             </li>
             <li>
+              <strong>錯誤回報</strong>：為了找出並修正網站問題（例如播放器載不出來、遊戲當掉），網站出錯時會把錯誤資訊送到{" "}
+              <a href="https://sentry.io/">Sentry</a>
+              （Functional Software, Inc.，資料存放於美國）。送出的只有：錯誤訊息與出錯的程式位置、出錯的頁面路徑（不含網址參數）、出錯前的幾個操作紀錄（點了哪個元件、載入了哪個網址，網址同樣不含參數）、瀏覽器與作業系統版本、時間；伺服器另送少量效能統計（約一成的請求，只記頁面路徑與耗時）。
+              <strong>不</strong>送：姓名、Email（送出前會遮蔽）、cookie、表單或留言內容、網址參數、本機儲存的收藏與進度；Sentry 端已設定<strong>不儲存 IP 位址</strong>。這些資料只用於修正問題，不用於廣告或行銷，也不用來辨識個人。
+            </li>
+            <li>
               點選收聽平台等外連將離開本站，各平台依其隱私政策處理資料。家長可透過瀏覽器清除網站資料，刪除本機{" "}
               <code>localStorage</code> 中的偏好紀錄。
             </li>
@@ -280,6 +286,9 @@ export default function LegalPage() {
           <ul className={styles.list}>
             <li>
               網站託管、網站分析與部署可能使用 Vercel；匿名頁面瀏覽與事件依 Vercel Web Analytics 服務處理。
+            </li>
+            <li>
+              錯誤回報使用 Sentry（Functional Software, Inc.，美國），只接收上方「錯誤回報」所列的資料，並依其政策與資料處理條款處理。
             </li>
             <li>
               若環境設定啟用許願或訂閱功能，資料庫可能使用 Neon Postgres；新集通知確認信可能使用 Resend。它們只接收完成該功能所必要的資料，並依各自政策與合約處理。

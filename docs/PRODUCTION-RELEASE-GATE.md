@@ -86,7 +86,9 @@ Sentry 負責 client/server exception 與 request error；演練應在本機或 
 - GitHub required checks：已完成並以實際拒絕 direct push／成功 merge 驗證。
 - Vercel production deployment protection：尚未能由 repository 或本機 CLI 驗證。
 - Sentry DSN：程式碼與 PII scrubber 已就緒（2026-12-10 O1 收緊，見下方「Sentry 開 DSN」）；
-  Production DSN、通知規則與告警收件人尚未有可驗證的 repository 證據。
+  2026-12-12 官網專案 Production 已設 DSN 並重部署（Sentry 專案 US 區、已開「不儲存 IP」），
+  隱私頁同步揭露（`/legal#privacy`、`DISCLAIMER.md`，政策版本 2026-12-12）。瀏覽器演練、
+  告警規則與收件人尚未有可驗證的 repository 證據。
 - Upstash Redis：production fail-closed 行為與測試已完成；Production REST URL/token
   尚未有可驗證的 repository 證據。
 - Uptime monitor：尚未配置。
