@@ -55,6 +55,20 @@ describe("scripts/agent-review.sh", () => {
     return result.status ?? 1;
   }
 
+  /**
+   * 先把假程式各跑一次。macOS 第一次執行內容沒看過的腳本要先掃描（實測約 0.5 秒），
+   * 假程式內容帶著每次不同的暫存路徑，每個測試都會碰到；caffeinate 加 codex 兩支
+   * 就超過 1 秒的時間上限，逾時觸發時審查者的子程序還沒生出來，收不到、成了孤兒。
+   * 掃描成本先在這裡付掉，計時才只量到 wrapper 本身。
+   */
+  function warmUp(...names: string[]): void {
+    for (const name of names) {
+      const args = name === "caffeinate" ? ["-i", "true"] : [];
+      spawnSync(path.join(dir, name), args, { stdio: "ignore" });
+    }
+    rmSync(path.join(dir, "calls.log"), { force: true });
+  }
+
   function calls(): string[] {
     return readFileSync(path.join(dir, "calls.log"), "utf8").trim().split("\n");
   }
@@ -115,6 +129,7 @@ describe("scripts/agent-review.sh", () => {
 
   it.each(["timeout", "perl"])("逾時連審查者開的子程序一起收掉（%s）", (impl) => {
     const marker = path.join(dir, "grandchild-survived");
+    warmUp("caffeinate", "codex");
     const status = run(["engineering", prompt, out], {
       AGENT_REVIEW_TIMEOUT: "1",
       AGENT_REVIEW_TIMEOUT_IMPL: impl,
