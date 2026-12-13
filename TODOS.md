@@ -7,7 +7,7 @@
 
 > 格式：每項一段，行末標 `優先序 · 工時(人工) · 依賴`。工時 S/M/L。
 > **紀律：** 條目打 ✅ 時必須附 commit hash。收斂時只核對到檔案、沒有新 commit 的，寫「2026-12-13 核對」，不要編 hash。
-> **資料基準（2026-12-13 核對）：** 官網清單 `data/official-release.json` 的 stories 為 **ep-1–ep-41**（`approvedAt` 2026-12-08，`qualityCheck.status` 仍是 `not-run`）。倉庫已同步 **ep-42**（2026-12-09《恐龍車多多不想睡覺》），`data/story-zones.ts` 有島，沒有 `data/subtitles/_proofread/ep-42.json`，不在官網清單。
+> **資料基準（2026-12-13 核對）：** 官網清單 `data/official-release.json` 的 stories 為 **ep-1–ep-42**（`approvedAt` 2026-12-13，`qualityCheck.status` 為 `passed`：0 blocker、15 集單張封面屬允許警告）。ep-42 由 f552daaf（#403）核准，release 102d9622（#406）上官網。
 > **插圖：** 暫停。EP28 已手切的 17 幕在 `docs/illustration-paused/ep-28.scenes.json`。恢復時一次一集，先列幕號、原因、張數，等明確准許才生圖。
 >
 > **現役遊戲（對齊 `data/games.ts`）：** `candy-match` 車車消消樂 · `dino-sushi` 多多壽司屋 · `coloring-book` 繪本塗塗鴉 · `orange-express` 小橘特快車。`block-drop` 已下架，程式本體已刪，存檔 id、`GAMEKIT_GAME_IDS` 與 `/games/block-drop` 轉址保留。`kart`／`pirate-kart`／`car-star`／`car-mission` 已退役；方塊、大冒險、卡丁車精進票於 2026-12-13 丟棄。
@@ -24,12 +24,12 @@
 
 - **平台與 Linktree 補上本站：** Apple、Spotify 單集說明與 https://linktr.ee/bonboncarstory 加上 `https://carcarplayground.com`。2026-11-24 重看時 Linktree 仍沒有。`ops · S · 使用者手動`
 - **Search Console 與 Bing 看一次：** 在 Search Console「網址審查」對首頁、`/about`、最新已上架單集各按一次「要求建立索引」（`/for-parents` 已轉到 `/about`，不用送）。到「網頁」報表看收錄了多少，對照 sitemap。Bing Webmaster 的 IndexNow 頁籤看有沒有自動送出的紀錄。這一次做完就收，不另立每週量測專案。步驟見 `docs/GEO.md` §6。`ops · S · 使用者手動`
-- **Sentry 開兩個 DSN：** 程式端收緊已完成（2026-12-10）。由負責人在官網專案設 `NEXT_PUBLIC_SENTRY_DSN` 與 `SENTRY_DSN`（build 時要有前端那顆），再到 Sentry 確認前端與伺服器各收得到一筆錯誤。見 [PRODUCTION-RELEASE-GATE](./docs/PRODUCTION-RELEASE-GATE.md#sentry-開-dsn)。`ops · S · 使用者手動`
+- ✅ **Sentry 開兩個 DSN：** 負責人已設 DSN，前後端演練收得到、不含 IP／網址參數；隱私頁揭露 0a7a40fd（#394）、城市層級補揭露 42115458（#395）；告警規則已設，記在 5ebfce38（#396）。原條目：程式端收緊已完成（2026-12-10）。由負責人在官網專案設 `NEXT_PUBLIC_SENTRY_DSN` 與 `SENTRY_DSN`（build 時要有前端那顆），再到 Sentry 確認前端與伺服器各收得到一筆錯誤。見 [PRODUCTION-RELEASE-GATE](./docs/PRODUCTION-RELEASE-GATE.md#sentry-開-dsn)。`ops · S · 使用者手動`
 - **聽 ep-15、ep-16、ep-17 補回的開頭：** 這幾句由轉錄稿補上，上架後還沒有人聽過。特別聽：`ep-15` 20.7 秒「長病毒了」、約 30 秒有一句聽不出來先留空、40 秒「我有聽到」；`ep-16` 約 26 秒 Bonbon 的回答先留空；`ep-17` 34.6 秒「然後深呼吸吐氣」、36 秒「我想要找爸爸媽媽」、42.8 秒「可以請爸爸媽媽幫忙」、70.4 秒「貓貓在敲門」。改完重新 `--mark`。沒有清單的通則「字幕人名校對」本季不做。`content · S · 需聽音檔`
 
 ### 內容
 
-- **ep-42 上官網：** 《恐龍車多多不想睡覺》（2026-12-09 同步）。歸主題、校對、`npm run release:approve -- ep-42`。ep-40、ep-41 已在官網清單，且有 `data/subtitles/_proofread/ep-40.json`、`ep-41.json`（2026-12-13 核對），R1 收掉。清單 `qualityCheck` 仍是 `not-run`，用這一次核准寫進去。`content · S`
+- ✅ **ep-42 上官網：** f552daaf（#403）歸「生活好習慣」、字幕校對 `--mark`、`release:approve` 寫入 `qualityCheck` passed；release 102d9622（#406）上官網，不確定的 6 句負責人已聽過。原條目：《恐龍車多多不想睡覺》（2026-12-09 同步）。歸主題、校對、`npm run release:approve -- ep-42`。ep-40、ep-41 已在官網清單，且有 `data/subtitles/_proofread/ep-40.json`、`ep-41.json`（2026-12-13 核對），R1 收掉。清單 `qualityCheck` 仍是 `not-run`，用這一次核准寫進去。`content · S`
 - **共讀指南先補五集：** `data/parent-guides.ts` 與 `data/family-activities.ts` 目前只有 ep-1、ep-5（2026-12-13 核對）。先補五集旗艦，由創作者確認劇情與用語。一次寫完全集、每週三集，都丟棄。對應品牌計畫 E03。`content · M`
 - **車種顯示「其他」時隱藏 chip：** 單集頁不要把資料 fallback「其他」畫出來。ep-41 的車種就是這個值。`content · S`
 - **一集社群腳本：** 挑一集寫一頁 SOP（預告、上線貼含官網單集網址、平台訂閱提醒、短內容再導回）。不寫程式、不生圖、不對外發布。對應品牌計畫 F03，取代舊的「每集上線社群貼文腳本」長條。`growth · S · 不寫程式`
