@@ -175,7 +175,10 @@ export function storyZoneMapShowNote(story: Story): string | null {
   return `📍 在樂園地圖上看：${getSiteUrl()}/adventures/${story.zoneId}`;
 }
 
-/** 併入 FAQPage JSON-LD 的親子延伸 Q&A；無 familyActivity 回傳 null。 */
+/**
+ * 聽完可以聊什麼。以前會併進單集 FAQPage；單集頁已不再輸出看不到的 FAQPage。
+ * 可見內容在「給爸媽：一起聊聊」。無 familyActivity 回傳 null。
+ */
 export function familyActivityFaq(story: Story): FaqItem | null {
   const fa = story.familyActivity;
   if (!fa) return null;
@@ -210,9 +213,9 @@ function genericStoryFaqs(story: Story): FaqItem[] {
 }
 
 /**
- * 單集 FAQ 清單：可見文字與 FAQPage JSON-LD 共用同一份資料（見
- * app/story/[slug]/page.tsx）。有 `episodeFaq`（sidecar，見
- * data/episode-faqs.ts）時放在最前面，其餘 3 題通用 FAQ 順序不變。
+ * 單集問答資料。單集頁不再把它輸出成 FAQPage（頁面上看不到這些題）。
+ * 有 `episodeFaq`（sidecar，見 data/episode-faqs.ts）時放在最前面，
+ * 其餘 3 題通用問答順序不變。`episodeFaq` 仍可進 llms-full。
  */
 export function storyFaqs(story: Story): FaqItem[] {
   const generic = genericStoryFaqs(story);

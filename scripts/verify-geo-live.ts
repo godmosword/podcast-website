@@ -506,14 +506,10 @@ async function main(): Promise<void> {
       }
     }
     const faq = types.find((t) => t["@type"] === "FAQPage");
-    if (!faq) {
-      fail("最新單集含 FAQPage", latest.slug);
-    } else if (!latest.episodeFaq) {
-      fail("最新單集含 episodeFaq 可見問題", "本地最新故事缺少 episodeFaq");
-    } else if (!storyHtml.includes(latest.episodeFaq.question)) {
-      fail("最新單集含 episodeFaq 可見問題", latest.episodeFaq.question);
+    if (faq) {
+      fail("最新單集不含不可見 FAQPage", latest.slug);
     } else {
-      pass("最新單集含 episodeFaq 可見問題", latest.slug);
+      pass("最新單集不含不可見 FAQPage", latest.slug);
     }
     const canonical = extractCanonicalHref(storyHtml);
     const expectedSuffix = storyPath;

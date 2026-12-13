@@ -41,7 +41,7 @@ export default function RelatedStories({
       {nextStory ? (
         <div className={styles.nextCard}>
           {/* 整張封面卡可點；accent 只留給卡上既有的 EP／箭頭淡底，不拿來當文字色。 */}
-          <StoryCard story={nextStory} hideMeta sharedCoverMorph={false} />
+          <StoryCard story={nextStory} hideMeta sharedCoverMorph={false} scrollEnter={false} />
         </div>
       ) : null}
 
@@ -62,7 +62,7 @@ export default function RelatedStories({
         >
           {stories.map((story, i) => (
             <li key={story.slug}>
-              <StoryCard story={story} index={i} hideMeta />
+              <StoryCard story={story} index={i} hideMeta scrollEnter={false} />
             </li>
           ))}
         </ul>

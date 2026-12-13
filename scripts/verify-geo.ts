@@ -325,12 +325,14 @@ function checkStoryPage(
   }
 
   const faq = types.find((t) => t["@type"] === "FAQPage");
-  if (!faq) {
-    fail(`story/${story.slug} FAQPage`, "JSON-LD 缺 FAQPage");
-    return;
+  if (faq) {
+    fail(
+      `story/${story.slug} FAQPage`,
+      "單集頁沒有對應的可見問答，不得輸出 FAQPage JSON-LD",
+    );
+  } else {
+    coverage.storyJsonLdValid += 1;
   }
-
-  coverage.storyJsonLdValid += 1;
 
   if (episode.name !== story.title) {
     fail(`story/${story.slug} name`, `JSON-LD「${String(episode.name)}」≠ 資料層 title`);

@@ -44,7 +44,7 @@ export default function SubscribePage() {
         <SubscribeForm source="subscribe_page" />
       </section>
 
-      <SiteFooter compact />
+      <SiteFooter compact showPlatformSubscribe={false} />
     </main>
   );
 }

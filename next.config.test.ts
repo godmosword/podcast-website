@@ -1,4 +1,14 @@
+import { createRequire } from "node:module";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+const require = createRequire(import.meta.url);
+const { pathToRegexp } = require("next/dist/compiled/path-to-regexp") as {
+  pathToRegexp: (path: string) => RegExp;
+};
+import {
+  PUBLIC_AUDIO_CACHE_CONTROL,
+  PUBLIC_IMAGE_CACHE_CONTROL,
+} from "./lib/public-asset-cache";
 import nextConfig from "./next.config";
 
 describe("next security headers", () => {
@@ -21,6 +31,38 @@ describe("next security headers", () => {
         { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
       ]),
     );
+  });
+
+  it("public 音檔與圖片可快取，HTML 與 /_next 雜湊檔不套用這組", async () => {
+    const groups = (await nextConfig.headers?.()) ?? [];
+    const image = groups.find((group) => group.source.includes("webp"));
+    const audio = groups.find((group) => group.source.includes("mp3"));
+    expect(image?.headers).toEqual([
+      { key: "Cache-Control", value: PUBLIC_IMAGE_CACHE_CONTROL },
+    ]);
+    expect(audio?.headers).toEqual([
+      { key: "Cache-Control", value: PUBLIC_AUDIO_CACHE_CONTROL },
+    ]);
+    expect(image?.source).toContain("(?!_next/)");
+    expect(audio?.source).toContain("(?!_next/)");
+
+    const imageRe = pathToRegexp(image!.source);
+    const audioRe = pathToRegexp(audio!.source);
+    expect(imageRe.test("/landing/segment-stories.jpg")).toBe(true);
+    expect(imageRe.test("/mascot.png")).toBe(true);
+    expect(imageRe.test("/hero-home-v2.avif")).toBe(true);
+    expect(audioRe.test("/stories/ep-41/audio.mp3")).toBe(true);
+    expect(imageRe.test("/legal")).toBe(false);
+    expect(imageRe.test("/story/ep-41")).toBe(false);
+    expect(audioRe.test("/feed.xml")).toBe(false);
+    expect(imageRe.test("/_next/static/media/foo.png")).toBe(false);
+    expect(audioRe.test("/_next/static/media/foo.mp3")).toBe(false);
+
+    const security = groups.find((group) => group.source === "/:path*");
+    expect(security?.headers.some((header) => header.key === "X-Content-Type-Options")).toBe(
+      true,
+    );
+    expect(security?.headers.some((header) => header.key === "Cache-Control")).toBe(false);
   });
 });
 
