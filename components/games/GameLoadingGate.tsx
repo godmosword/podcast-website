@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { GameKitGameId } from "@/lib/gamekit/types";
 import { useGameAssetPreload } from "@/hooks/useGameAssetPreload";
+import { isGameAssetsReady } from "@/lib/gamekit/runtime/preload";
 import { GAMES } from "@/data/games";
 import { GameLoadOverlay } from "@/components/games/GameLoadOverlay";
 import styles from "./GameLoadingGate.module.css";
@@ -29,13 +30,15 @@ export function GameLoadingGate({
   const { ready, phase, start, retry } = useGameAssetPreload(gameId, {
     manualStart,
   });
+  // 沒有要預載的圖表時，標題畫面就是第一屏。不要等瀏覽器 effect 才把封面放進 HTML。
+  const showGame = ready || (!manualStart && isGameAssetsReady(gameId));
   const title =
     LABELS[gameId] ??
     GAMES.find((game) => game.slug === gameId)?.title ??
     "小遊戲";
   const game = GAMES.find((item) => item.slug === gameId);
 
-  if (!ready) {
+  if (!showGame) {
     return (
       <div className={styles.wrap}>
         <GameLoadOverlay

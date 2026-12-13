@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import JsonLd from "@/components/JsonLd";
+import SiteFooter from "@/components/SiteFooter";
 import LandingScrollView from "@/components/landing/LandingScrollView";
 import LandingSegment from "@/components/landing/LandingSegment";
 import DuduCompanion from "@/components/landing/DuduCompanion";
@@ -62,6 +63,13 @@ export default function LandingHub() {
         <Suspense fallback={null}>
           <DuduCompanion items={duduItems} />
         </Suspense>
+        <div
+          id="site-footer"
+          className={scrollStyles.footerPanel}
+          data-landing-footer=""
+        >
+          <SiteFooter layout="home" />
+        </div>
       </LandingScrollView>
     </>
   );

@@ -25,7 +25,7 @@
 - [ ] Schema.org Validator：`/characters` CreativeWork + Person 無 error。
 - [ ] `curl -L https://<domain>/story/ep-16` 原始 HTML：
   - [ ] 可見區有 **本集介紹一段**（定義式摘要，預設可見、不在 `<details>`），無第二段完整 `plainSummary`。
-  - [ ] 有 `story.captions` 時，故事大綱在 `<details>` 內（DOM 仍有全文，預設不展開）。沒有場景字幕時，頁面不出現模板大綱。
+  - [ ] 有 `story.captions` 時，故事大綱在 `<details>` 內（DOM 仍有全文，預設不展開）。沒有場景字幕時，頁面不出現模板大綱（「本集主題」那一套）。有完整逐字稿時可收合「重點場景」，文案不得把這些片段稱為完整逐字稿，也不放「下載逐字稿」。
   - [ ] 有出場角色時，角色條預設可見，不收進 `<details>`。沒有角色時不渲染「出場角色」。
   - [ ] 家長共讀長文不在單集頁；單集只留「給爸媽：一起聊聊 →」。
   - [ ] `<script type="application/ld+json">` 仍含完整 FAQPage。

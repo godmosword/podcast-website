@@ -198,6 +198,7 @@ function ZoneIsland({
                 reduced={reduced}
                 nightArtSrc={nightArtSrc}
                 night={night}
+                priority={zone.id === "car-park"}
               />
               <IslandRoamerLayer
                 zoneId={zone.id}

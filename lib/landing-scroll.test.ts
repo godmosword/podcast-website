@@ -14,6 +14,7 @@ import {
   normalizeLandingWheelDelta,
   planLandingWheelEvent,
   resetLandingScrollTransition,
+  landingFooterWheelAction,
   resolveLandingNeighborAnchor,
   resolveLandingWheelDirection,
   scrollLandingToFirstSegment,
@@ -251,6 +252,22 @@ describe("resolveLandingNeighborAnchor", () => {
     expect(resolveLandingNeighborAnchor(-1, { root })).toBe("segment-bedtime");
   });
 
+  it("有頁尾時，最後一段往下到頁尾，頁尾往上回到最後一段", () => {
+    const { root, first, last } = mountThree();
+    const footer = document.createElement("div");
+    footer.id = "site-footer";
+    footer.setAttribute("data-landing-footer", "");
+    root.append(footer);
+    mockRect(first, -1800);
+    mockRect(last, 64);
+    mockRect(footer, 800);
+    expect(resolveLandingNeighborAnchor(1, { root })).toBe("site-footer");
+    mockRect(last, -800);
+    mockRect(footer, 64);
+    expect(resolveLandingNeighborAnchor(-1, { root })).toBe("segment-health");
+    expect(resolveLandingNeighborAnchor(1, { root })).toBeNull();
+  });
+
   it("wrap 時最後一段往下回到第一屏", () => {
     const { root, first, last } = mountThree();
     mockRect(first, -1300);
@@ -258,6 +275,35 @@ describe("resolveLandingNeighborAnchor", () => {
     expect(resolveLandingNeighborAnchor(1, { root, wrap: true })).toBe(
       LANDING_FIRST_ANCHOR_ID,
     );
+  });
+});
+
+describe("landingFooterWheelAction", () => {
+  it("頁尾中段先自己捲，到頂才回上一段，到底就停", () => {
+    expect(
+      landingFooterWheelAction({
+        deltaY: 40,
+        scrollTop: 20,
+        clientHeight: 100,
+        scrollHeight: 400,
+      }),
+    ).toBe("inner");
+    expect(
+      landingFooterWheelAction({
+        deltaY: -40,
+        scrollTop: 0,
+        clientHeight: 100,
+        scrollHeight: 400,
+      }),
+    ).toBe("previous");
+    expect(
+      landingFooterWheelAction({
+        deltaY: 40,
+        scrollTop: 300,
+        clientHeight: 100,
+        scrollHeight: 400,
+      }),
+    ).toBe("stay");
   });
 });
 

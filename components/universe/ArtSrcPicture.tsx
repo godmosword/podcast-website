@@ -11,6 +11,9 @@ type Props = {
   onError?: () => void;
   draggable?: boolean;
   decoding?: "async" | "auto" | "sync";
+  /** 首屏主島用 high；其餘島降低優先，避免跟主視覺搶頻寬。 */
+  fetchPriority?: "high" | "low" | "auto";
+  loading?: "eager" | "lazy";
 };
 
 /** 島 tile / 遮罩：WebP 優先，PNG fallback。 */
@@ -22,6 +25,8 @@ export default function ArtSrcPicture({
   onError,
   draggable = false,
   decoding = "async",
+  fetchPriority,
+  loading,
 }: Props) {
   return (
     <picture>
@@ -36,6 +41,8 @@ export default function ArtSrcPicture({
         style={style}
         draggable={draggable}
         decoding={decoding}
+        fetchPriority={fetchPriority}
+        loading={loading}
         onLoad={onLoad}
         onError={onError}
       />

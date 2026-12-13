@@ -361,6 +361,13 @@
   color: var(--accent-ink);
 }
 
+.outlineNote {
+  margin: 0 0 var(--space-3);
+  color: var(--ink-soft);
+  font-size: var(--fs-label);
+  line-height: 1.6;
+}
+
 /* ≥980 左欄只有一個對齊軸（CTA 左緣）：單圖集說明跟著靠左；手機維持置中，和分享列一致。 */
 @media (min-width: 980px) {
   .coverOnlyNote {

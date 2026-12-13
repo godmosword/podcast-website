@@ -4,6 +4,7 @@ import {
   isStoryPlayRaster,
   storyIdleCacheUrls,
   storyPlaybackProtectUrls,
+  storyPlayCoverPreload,
   storyPlayImageSources,
 } from "./story-play-image";
 
@@ -19,6 +20,18 @@ describe("story-play-image", () => {
     expect(isStoryPlayRaster("/stories/ep-3/02.jpg")).toBe(true);
     expect(isStoryPlayRaster("/stories/ep-23/26.jpg")).toBe(true);
     expect(isStoryPlayRaster("/games/v2/hub/hero-desktop.webp")).toBe(false);
+  });
+
+  it("播放頁封面預載指向 AVIF，非圖檔不預載", () => {
+    expect(storyPlayCoverPreload("/stories/ep-39/01.jpg")).toEqual({
+      href: "/stories/ep-39/01.avif",
+      type: "image/avif",
+    });
+    expect(storyPlayCoverPreload("/stories/ep-41/01.jpg")?.href).toBe(
+      "/stories/ep-41/01.avif",
+    );
+    expect(storyPlayCoverPreload(undefined)).toBeNull();
+    expect(storyPlayCoverPreload("/games/cover.webp")).toBeNull();
   });
 
   it("封面來源對齊同目錄 avif／webp", () => {

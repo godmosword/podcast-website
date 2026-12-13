@@ -21,6 +21,14 @@ export function storyPlayImageSources(src: string): ModernRasterPaths {
   return modernRasterPaths(src);
 }
 
+/** 播放頁第一張插圖的預載：現代格式，讓手機在解析 HTML 時就開始抓封面。 */
+export function storyPlayCoverPreload(
+  src: string | undefined,
+): { href: string; type: "image/avif" } | null {
+  if (!src || !isStoryPlayRaster(src)) return null;
+  return { href: storyPlayImageSources(src).avif, type: "image/avif" };
+}
+
 /** LRU 保護清單：正在播的音檔與插圖路徑。不代表立刻下載。 */
 export function storyPlaybackProtectUrls(
   audio: string,
