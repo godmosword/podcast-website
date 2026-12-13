@@ -35,7 +35,6 @@ function round(partial: Partial<RoundFactSource> = {}): RoundFactSource {
   return {
     mode: "order",
     done: false,
-    brushUsed: false,
     sushi: { toppings: [] },
     plates: [],
     firstTries: [],
@@ -121,17 +120,18 @@ describe("貼紙解鎖", () => {
     expect(eaten.unlocked).toEqual(["topping-corn", "base-gunkan", "mood-love"]);
   });
 
-  it("好吃、噴火各一張；甜甜、刷牙已退役，就算條件成立也不再發", () => {
+  it("好吃、噴火各一張；甜甜、刷牙已退役，不再發", () => {
     const earned = collectStickers(
       [],
       factsFromRound(
         round({
-          brushUsed: true,
-          plates: [plate("nigiri", "yum"), plate("nigiri", "sweet", ["shrimp"]), plate("temaki", "puff", ["wasabi"])],
+          plates: [plate("nigiri", "yum", ["shrimp"]), plate("temaki", "puff", ["wasabi"])],
         }),
       ),
     );
     expect(earned.unlocked).toEqual(["topping-shrimp", "topping-wasabi", "base-nigiri", "base-temaki", "mood-yum", "mood-puff"]);
+    expect(earned.unlocked).not.toContain("mood-sweet");
+    expect(earned.unlocked).not.toContain("mood-brush");
   });
 
   it("點餐送完一輪、連續 5 盤一次做對、自由做吃飽、第一次來", () => {

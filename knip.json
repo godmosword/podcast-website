@@ -1,9 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "scripts/block-drop-sim.ts",
     "scripts/candy-match-sim.ts",
-    "scripts/capture-intro-evidence.mjs"
+    "scripts/capture-intro-evidence.mjs",
+    "scripts/cut-dino-sushi-front.ts",
+    "scripts/ensure-sync-sidecars.ts",
+    "renderlint.config.mjs"
   ],
   "ignore": [
     "lib/podcast-apple.ts",
@@ -67,7 +69,8 @@
     "lib/universe/zone-art-tile.ts",
     "lib/universe/zone-deep-link.ts",
     "lib/zone-wish-rate-limit.ts",
-    "public/sw.js"
+    "public/sw.js",
+    "public/vendor/**"
   ],
   "ignoreBinaries": ["ffmpeg", "ffprobe", "gh", "python3", "which"],
   "ignoreDependencies": ["openai", "sharp", "eslint-config-next", "@testing-library/dom"]

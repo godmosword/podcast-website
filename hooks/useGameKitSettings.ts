@@ -2,8 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  type BlockDropDifficulty,
-  type BlockDropSpecialMode,
   GAMEKIT_SETTINGS_EVENT,
   loadGameKitSettings,
   saveGameKitSettings,
@@ -26,18 +24,6 @@ export function useGameKitSettings() {
 
   const setKidsMode = useCallback(
     (enabled: boolean) => update({ kidsMode: enabled }),
-    [update],
-  );
-
-  const setBlockDropDifficulty = useCallback(
-    (difficulty: BlockDropDifficulty) =>
-      update({ blockDropDifficulty: difficulty }),
-    [update],
-  );
-
-  const setBlockDropSpecialMode = useCallback(
-    (specialMode: BlockDropSpecialMode) =>
-      update({ blockDropSpecialMode: specialMode }),
     [update],
   );
 
@@ -75,8 +61,6 @@ export function useGameKitSettings() {
   return {
     settings,
     kidsMode: settings?.kidsMode ?? true,
-    blockDropDifficulty: settings?.blockDropDifficulty ?? "relaxed",
-    blockDropSpecialMode: settings?.blockDropSpecialMode ?? "classic",
     gameVolume: settings?.gameVolume ?? 1,
     voiceEnabled: settings?.voiceEnabled ?? true,
     musicEnabled: settings?.musicEnabled ?? true,
@@ -84,8 +68,6 @@ export function useGameKitSettings() {
     refresh,
     update,
     setKidsMode,
-    setBlockDropDifficulty,
-    setBlockDropSpecialMode,
     setGameVolume,
     setVoiceEnabled,
     setMusicEnabled,

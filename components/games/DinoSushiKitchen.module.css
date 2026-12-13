@@ -27,8 +27,7 @@
     "board"
     "tray";
   /* 直向：多多區吃掉剩下的高度，廚房上下不留大片空白 */
-  /* --duo-brush：牙刷出現時舞台至少 132px，平常是 0，不把高舞台壓矮 */
-  grid-template-rows: minmax(max(var(--duo-h), var(--duo-brush, 0px)), 1fr) auto auto;
+  grid-template-rows: minmax(var(--duo-h), 1fr) auto auto;
   gap: 8px;
   width: min(100%, 560px);
   margin-inline: auto;
@@ -711,11 +710,6 @@
   outline-offset: 5px;
 }
 
-/* 牙刷出現時是下一步：小喇叭跟燈籠一樣讓位（窄舞台會疊到牙刷一角）。泡泡照樣可以點 */
-.duoArea[data-brush="true"] .replayBadge {
-  visibility: hidden;
-}
-
 .replayBadge {
   position: absolute;
   top: -14px;
@@ -1164,12 +1158,6 @@
     0 8px 18px rgba(90, 60, 30, 0.18);
 }
 
-.caption[data-mood="sweet"] {
-  box-shadow:
-    0 0 0 2.5px #ffd34d,
-    0 8px 18px rgba(90, 60, 30, 0.18);
-}
-
 .caption[data-mood="look"] {
   box-shadow:
     0 0 0 2.5px #ff9a3d,
@@ -1445,65 +1433,6 @@
 
   .duoArea[data-mode="free"] .plate:nth-last-child(5) {
     display: block;
-  }
-}
-
-.foam {
-  position: absolute;
-  z-index: 2;
-  left: 38%;
-  top: 48%;
-  width: 40%;
-  height: 30%;
-  background:
-    radial-gradient(circle at 20% 40%, #fff 0 9%, transparent 10%),
-    radial-gradient(circle at 50% 20%, #fff 0 11%, transparent 12%),
-    radial-gradient(circle at 75% 55%, #fff 0 8%, transparent 9%),
-    radial-gradient(circle at 40% 75%, #e6f7ff 0 9%, transparent 10%);
-  pointer-events: none;
-}
-
-/* 左上角雨棚下：不擋多多的臉；只晃 3 次 */
-/* 牙刷是「下一步」：跟其他下一步一樣的黃光暈；出現時燈籠讓位（DinoSushiShop data-brush） */
-.brushButton {
-  position: absolute;
-  z-index: 6;
-  left: 8px;
-  top: calc(var(--awning-h) + 4px);
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 80px;
-  height: 80px;
-  padding: 8px;
-  border: 3px solid #8ddff0;
-  border-radius: 50%;
-  background: #fff;
-  cursor: pointer;
-  box-shadow:
-    0 4px 0 rgba(61, 127, 214, 0.25),
-    0 0 0 4px #ffd34d,
-    0 0 16px 6px rgba(255, 211, 77, 0.6);
-  animation: sushiWiggle 1.2s ease-in-out 3;
-}
-
-.brushButton > img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  /* 牙刷在 1024 畫布裡偏下、畫得比較小，放大並上移，讓刷頭落在圓鈕裡。 */
-  transform: translateY(-14%) scale(1.85);
-  pointer-events: none;
-}
-
-
-@keyframes sushiWiggle {
-  0%,
-  100% {
-    transform: rotate(-8deg);
-  }
-  50% {
-    transform: rotate(8deg);
   }
 }
 
@@ -2335,7 +2264,6 @@
 .sushiButton:focus-visible,
 .baseButton:focus-visible,
 .serveButton:focus-visible,
-.brushButton:focus-visible,
 .fullButton:focus-visible {
   outline: 3px solid var(--focus-ring, #34302b);
   outline-offset: 3px;
@@ -2502,11 +2430,6 @@
   .trayArt {
     width: min(100%, calc(var(--tray-art) * 858 / 480));
   }
-}
-
-/* 牙刷 80px 要比平常的矮舞台高，出現時才不會被舞台裁掉 */
-.kitchen:has([data-brush="true"]) {
-  --duo-brush: 132px;
 }
 
 /* 一般直向手機：皿拉滿後多出的高度給圖 */
@@ -2863,7 +2786,6 @@
   .boardMain[data-shake],
   .bubbleItem[data-flash="true"],
   .finger,
-  .brushButton,
   .bubbleWrap,
   .check,
   .caption,
@@ -2959,7 +2881,6 @@
 .kitchen[data-reduced="true"] [data-hint="true"],
 .kitchen[data-reduced="true"] .badge,
 .kitchen[data-reduced="true"] .finger,
-.kitchen[data-reduced="true"] .brushButton,
 .kitchen[data-reduced="true"] .bubbleWrap,
 .kitchen[data-reduced="true"] .check,
 .kitchen[data-reduced="true"] .caption,

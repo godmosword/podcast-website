@@ -89,7 +89,12 @@ describe("GamePageShell.module.css 夜間鎖奶油", () => {
     }
   });
 
-  it("夜間灰紫外框不套在鎖奶油的四款", () => {
-    expect(css).toMatch(/\.main:not\(\[data-game-id="candy-match"\], \[data-game-id="dino-sushi"\], \[data-game-id="coloring-book"\], \[data-game-id="orange-express"\]\) \.playArea/);
+  it("夜間灰紫外框已隨方塊轉轉刪除，四款的奶油底規則還在", () => {
+    expect(css).not.toMatch(/\.main:not\(\[data-game-id="candy-match"\]/);
+    expect(css).not.toMatch(/color-mix\(in srgb, var\(--card\) 82%, var\(--c-lilac\)\)/);
+    expect(css).toMatch(/\[data-game-id="candy-match"\]/);
+    expect(css).toMatch(/\[data-game-id="dino-sushi"\]/);
+    expect(css).toMatch(/\[data-game-id="coloring-book"\]/);
+    expect(css).toMatch(/\[data-game-id="orange-express"\]/);
   });
 });

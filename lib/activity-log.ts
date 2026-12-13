@@ -51,8 +51,6 @@ export type PlaybackClock = {
   lastMediaTime: number | null;
 };
 
-const listeners = new Set<() => void>();
-
 export function emptyActivityLog(deviceKey = ""): ActivityLogV1 {
   return { schemaVersion: 1, deviceKey, days: {} };
 }
@@ -119,12 +117,6 @@ function isClient(): boolean {
 function emitChange(): void {
   if (!isClient()) return;
   window.dispatchEvent(new CustomEvent(ACTIVITY_CHANGE_EVENT));
-  for (const cb of listeners) cb();
-}
-
-export function subscribeActivity(cb: () => void): () => void {
-  listeners.add(cb);
-  return () => listeners.delete(cb);
 }
 
 function createDeviceKey(): string {

@@ -22,7 +22,6 @@ describe("多多貼紙對應", () => {
   it("反應用表情貼紙；芥末改成噴火，不再用白煙 puff", () => {
     expect(stickerFor("closed", "love")).toBe("love");
     expect(stickerFor("closed", "yum")).toBe("yum");
-    expect(stickerFor("closed", "sweet")).toBe("sweet");
     expect(stickerFor("closed", "look")).toBe("look");
     expect(stickerFor("laugh", "puff")).toBe("fire");
     expect(stickerFor("closed", "puff")).toBe("fire");
@@ -40,7 +39,6 @@ describe("多多貼紙對應", () => {
       "laugh",
       "love",
       "yum",
-      "sweet",
       "fire",
       "look",
     ]);
@@ -65,7 +63,7 @@ describe("貼紙對齊（換表情不上下沉浮）", () => {
     }
   });
 
-  it("縮放夾在 0.95–1.05（甜點不能看起來比最愛還興奮）；不做水平平移", () => {
+  it("縮放夾在 0.95–1.05；不做水平平移", () => {
     for (const state of DUODUO_STICKER_STATES) {
       const fit = STICKER_FIT[state];
       expect(fit.scale, state).toBeGreaterThanOrEqual(0.95);

@@ -38,10 +38,6 @@ const HARDCODED_COLOR_ALLOWLIST = [
   "components/games/CandyMatchFx.module.css",
   "components/games/GameLoadOverlay.module.css",
   "components/games/GameEndStation.module.css",
-  // 方塊轉轉標題頁、地圖、任務列：同一張馬卡龍奶油卡面（原為 inline style，見 blockDropTheme），夜間不反轉
-  "components/games/BlockDropTitle.module.css",
-  "components/games/BlockDropMap.module.css",
-  "components/games/BlockDropTaskBar.module.css",
   // 多多壽司屋：廚房、托盤、砧板與結算同一張奶油卡面＋天藍多多舞台（程式畫的黏土美術），
   // 卡面夜間不反轉，墨色、CTA 與焦點環都釘在日間值，改吃主題 token 會在夜間變成淺字疊淺底
   "components/games/DinoSushiView.module.css",
@@ -51,7 +47,7 @@ const HARDCODED_COLOR_ALLOWLIST = [
   "components/games/GameChrome.module.css",
   // 壽司屋店面（雨棚、木牆、燈籠、迴轉帶）：舞台美術色，同一張卡面日夜不反轉
   "components/games/DinoSushiShop.module.css",
-  // 結算星星與小籤：消消樂、方塊轉轉共用，疊在固定淺色的結算卡面上（日夜不反轉）
+  // 結算星星與小籤：消消樂結算卡面（日夜不反轉）
   "components/games/ResultStars.module.css",
   // 著色畫布：底必須是純白，否則蠟筆顏色會被主題染色
   "components/coloring/ColoringPageShell.module.css",
@@ -88,14 +84,6 @@ const HARDCODED_COLOR_SOURCE_ALLOWLIST = [
   "components/for-parents/scene-art/ExhibitScene.tsx",
   "components/for-parents/scene-art/FreeScene.tsx",
   "components/for-parents/scene-art/RainyScene.tsx",
-  "components/games/BlockDropControls.tsx",
-  "components/games/BlockDropHud.tsx",
-  "components/games/BlockDropIcons.tsx",
-  "components/games/BlockDropMap.tsx",
-  "components/games/BlockDropOverlay.tsx",
-  "components/games/BlockDropResult.tsx",
-  "components/games/BlockDropView.tsx",
-  "components/games/BlockDropWell.tsx",
   "components/games/CandyMatchBoard.tsx",
   "components/games/CandyMatchFx.tsx",
   "components/games/CandyMatchIcons.tsx",
@@ -110,7 +98,6 @@ const HARDCODED_COLOR_SOURCE_ALLOWLIST = [
   "components/games/GameEndStation.tsx",
   "components/games/GamePlayChromeSlot.tsx",
   "components/games/ResultStars.tsx",
-  "components/games/blockDropTheme.ts",
   "components/ui/TapHand.tsx",
   "components/universe/MapBridgeLayer.tsx",
   "components/universe/MapDecorLayer.tsx",

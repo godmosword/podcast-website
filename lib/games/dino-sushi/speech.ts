@@ -11,4 +11,3 @@ export {
   isSpeaking,
   speakText,
 } from "@/lib/games/shared/speech";
-export type { SpeakOptions } from "@/lib/games/shared/speech";

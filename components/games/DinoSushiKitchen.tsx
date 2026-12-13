@@ -101,7 +101,6 @@ export function DinoSushiKitchen({
     caption,
     choosingBase,
     shake,
-    brushing,
     hint,
     teaching,
     locked,
@@ -192,10 +191,6 @@ export function DinoSushiKitchen({
     flySeq.current = key;
     setFlies((list) => [...list, { key, id, from, to }]);
   };
-  /* 吃完才出牙刷，不擋嘴；出現時店面道具讓位，牙刷才看得出是下一步 */
-  const brushShown =
-    ((round.pending?.brush ?? false) || round.brushReady) && !brushing && (phase === "react" || phase === "idle");
-
   return (
     <div
       ref={rootRef}
@@ -208,7 +203,6 @@ export function DinoSushiKitchen({
         className={styles.duoArea}
         aria-label="多多"
         data-mode={round.mode}
-        data-brush={brushShown ? "true" : undefined}
       >
         <ShopWall sky={variety?.sky} lantern={variety?.lantern} />
         {/* 點餐才排隊，而且只排還沒輪到的人。正在點或坐著吃的這位不在雨棚下。 */}
@@ -220,10 +214,6 @@ export function DinoSushiKitchen({
           phase={phase}
           caption={caption}
           serving={eating ? sushi : null}
-          brushing={brushing}
-          brushShown={brushShown}
-          disabled={inputPaused}
-          onBrush={actions.brush}
         />
         <ShopBelt
           domeOpen={domeOpen}

@@ -11,34 +11,13 @@ import {
 
 export const GAMEKIT_SETTINGS_EVENT = "cheche:gamekit-settings-changed";
 
-export type BlockDropDifficulty = BlockDropDifficultyPreference;
-export type BlockDropSpecialMode = BlockDropSpecialModePreference;
-
-export const BLOCK_DROP_DIFFICULTIES: {
-  id: BlockDropDifficulty;
-  label: string;
-  hint: string;
-}[] = [
-  { id: "relaxed", label: "慢慢", hint: "慢一點，到頂先救援一次" },
-  { id: "standard", label: "一般", hint: "正常節奏，適合挑戰高分" },
-  { id: "challenge", label: "快快", hint: "速度更快，分數倍率更高" },
-];
-
-export const BLOCK_DROP_SPECIAL_MODES: {
-  id: BlockDropSpecialMode;
-  label: string;
-  hint: string;
-}[] = [
-  { id: "classic", label: "經典", hint: "純粹落下方塊" },
-  { id: "rainbow", label: "彩虹消除", hint: "連續消行會觸發額外彩虹分" },
-];
-
 export type GameKitSettings = {
   version: 3;
   /** 預設開啟：較慢節奏、減少 Game Over 壓力 */
   kidsMode: boolean;
-  blockDropDifficulty: BlockDropDifficulty;
-  blockDropSpecialMode: BlockDropSpecialMode;
+  /** 方塊轉轉已下架。欄位留著，舊存檔讀寫仍正規化，不再有設定畫面。 */
+  blockDropDifficulty: BlockDropDifficultyPreference;
+  blockDropSpecialMode: BlockDropSpecialModePreference;
   gameVolume: number;
   /** 「念出來」：關掉只停朗讀，音效照常。 */
   voiceEnabled: boolean;
@@ -47,10 +26,6 @@ export type GameKitSettings = {
   motionPreference: MotionPreference;
 };
 
-// UX-P2-1：kidsMode 預設開啟時，Block Drop 新局的預設難度需為 relaxed，
-// 故兩者預設值在此刻意保持一致。使用者一旦透過 setBlockDropDifficulty 明確
-// 選過其他難度，該選擇會持久化並在之後的每一局被沿用（不受 kidsMode 影響），
-// 詳見 lib/progress-store.ts 的 normalizeBlockDropDifficulty。
 const DEFAULT_SETTINGS: GameKitSettings = {
   version: 3,
   kidsMode: true,

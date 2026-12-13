@@ -36,8 +36,8 @@ const synth = {
 
 const texts = () => synth.spoken.map((u) => u.text);
 
-const look: Reaction = { mood: "look", line: "還想要蟹肉棒！", sfx: "look", eats: false, brush: false };
-const yum: Reaction = { mood: "yum", line: "蟹肉棒，好好吃！", sfx: "yum", eats: true, brush: false };
+const look: Reaction = { mood: "look", line: "還想要蟹肉棒！", sfx: "look", eats: false };
+const yum: Reaction = { mood: "yum", line: "蟹肉棒，好好吃！", sfx: "yum", eats: true };
 
 type Props = Parameters<typeof useDinoSushiSpeech>[0];
 

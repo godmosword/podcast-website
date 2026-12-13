@@ -32,10 +32,10 @@ afterEach(() => {
 });
 
 describe("useDinoSushiPreload（看板 3-2）", () => {
-  it("必要的是店面、食材與多多一開始的表情；其他表情與牙刷晚點用", () => {
+  it("必要的是店面、食材與多多一開始的表情；其他局內表情晚點用。甜甜與牙刷不進廚房預載", () => {
     expect(DINO_SUSHI_ESSENTIAL_SRCS[0]).toContain("/shop/sm/");
     expect(DINO_SUSHI_ESSENTIAL_SRCS.at(-1)).toContain("/duoduo/sm/");
-    expect(DINO_SUSHI_EXTRA_SRCS.some((src) => src.includes("toothbrush"))).toBe(true);
+    expect(DINO_SUSHI_EXTRA_SRCS.some((src) => src.includes("toothbrush") || src.includes("sticker-sweet"))).toBe(false);
     expect(DINO_SUSHI_EXTRA_SRCS).not.toContain(DINO_SUSHI_ESSENTIAL_SRCS.at(-1));
     expect(new Set(ALL).size).toBe(ALL.length);
   });

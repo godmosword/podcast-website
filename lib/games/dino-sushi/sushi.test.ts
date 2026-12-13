@@ -16,10 +16,9 @@ describe("食材表", () => {
     expect(new Set(TOPPINGS.map((t) => t.id)).size).toBe(13);
   });
 
-  it("點餐只用家常料：芥末不在 SAVORY_TOPPINGS；甜點已下架（2026-11-08）", () => {
+  it("點餐只用家常料：芥末不在 SAVORY_TOPPINGS", () => {
     expect(SAVORY_TOPPINGS).toHaveLength(12);
     for (const t of SAVORY_TOPPINGS) expect(t.kind).toBe("savory");
-    expect(TOPPINGS.filter((t) => t.kind === "sweet")).toEqual([]);
     expect(TOPPINGS.filter((t) => t.kind === "wasabi").map((t) => t.id)).toEqual(["wasabi"]);
   });
 

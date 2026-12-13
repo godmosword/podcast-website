@@ -100,18 +100,14 @@ describe("點偏了立刻亮下一步", () => {
     expect(result.current.message).not.toMatch(/錯了|不對|再試一次/);
   });
 
-  it("芥末、甜點是彩蛋：放了不亮提示，也不會收掉點偏留下的光暈", () => {
+  it("芥末是彩蛋：放了不亮提示，也不會收掉點偏留下的光暈", () => {
     const { result } = setup();
     finishFirstOrder(result);
     const second = result.current.round!.orders[1]!;
     act(() => result.current.actions.pickBase(second.base));
-    const sweet = result.current.round!.tray.find((id) => toppingById(id).kind === "sweet")!;
     act(() => result.current.actions.add("wasabi"));
     expect(result.current.hint).toBeNull();
-    act(() => result.current.actions.add(sweet));
-    expect(result.current.hint).toBeNull();
 
-    act(() => result.current.actions.remove(1));
     act(() => result.current.actions.remove(0));
     act(() => result.current.actions.add(offOrderSavory(result)));
     expect(result.current.hint).toEqual({ kind: "topping", id: second.toppings[0] });

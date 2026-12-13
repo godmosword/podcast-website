@@ -56,7 +56,6 @@ const LOOK_DONE_MS = 1200;
 const LOOK_DONE_MS_REDUCED = 600;
 /** 字卡在反應結束後再留一下，孩子才看得到。 */
 const CAPTION_LINGER_MS = 1800;
-const BRUSH_MS = 1400;
 /** 閒置這麼久才亮下一個要點的東西（約 4.5 秒；進階檔 7 秒，見 difficulty）。新訂單出現時重新起算，不是從按「給多多吃」那一刻算。 */
 export const IDLE_HINT_MS = BASE_IDLE_HINT_MS;
 
@@ -167,7 +166,6 @@ export function useDinoSushiPlay({ audio, reducedMotion, inputPaused, onServed, 
   const [caption, setCaption] = useState<Reaction | null>(null);
   const [choosingBase, setChoosingBase] = useState(false);
   const [shake, setShake] = useState(0);
-  const [brushing, setBrushing] = useState(false);
   const [idle, setIdle] = useState(false);
   /** 點偏了：不用等閒置，馬上亮下一步。 */
   const [guide, setGuide] = useState(false);
@@ -275,7 +273,6 @@ export function useDinoSushiPlay({ audio, reducedMotion, inputPaused, onServed, 
       setPhase("idle");
       setCaption(null);
       setChoosingBase(false);
-      setBrushing(false);
       setThanks(null);
       dispatch({ type: "init", mode, seed: seed ?? nextSeed(), tier: applied, day });
       touch();
@@ -368,7 +365,6 @@ export function useDinoSushiPlay({ audio, reducedMotion, inputPaused, onServed, 
     setChoosingBase(false);
     setCaption(null);
     setThanks(null);
-    setBrushing(false);
     clearTimers();
     touch();
     if (!reaction.eats) {
@@ -431,15 +427,6 @@ export function useDinoSushiPlay({ audio, reducedMotion, inputPaused, onServed, 
     }
   }, [clearTimers, later, locked, reducedMotion, round, sfx, touch]);
 
-  const brush = useCallback(() => {
-    if (inputPaused || !round || round.brushUsed) return;
-    dispatch({ type: "brush" });
-    setBrushing(true);
-    sfx(SUSHI_SFX.brush);
-    setMessage("刷刷牙，牙齒亮晶晶！");
-    later(reducedMotion ? BRUSH_MS / 2 : BRUSH_MS, () => setBrushing(false));
-  }, [inputPaused, later, reducedMotion, round, sfx]);
-
   const finish = useCallback(() => {
     if (locked) return;
     dispatch({ type: "finish" });
@@ -499,14 +486,13 @@ export function useDinoSushiPlay({ audio, reducedMotion, inputPaused, onServed, 
     caption,
     choosingBase: choosingBase || (round !== null && round.sushi.base === null),
     shake,
-    brushing,
     message,
     hint,
     /** 首單手指示範（做對第一單才收起）；之後只在閒置時亮。 */
     thanks,
     teaching: !taught,
     locked,
-    actions: { start, leave, pickBase, add, remove, serve, brush, finish, reopenBase, remindBase },
+    actions: { start, leave, pickBase, add, remove, serve, finish, reopenBase, remindBase },
   };
 }
 

@@ -40,11 +40,11 @@
 | 故事插畫、Landing、角色、宇宙、封面、多多與六位客人、壽司食物與店面 | 暖色粉彩黏土照片／貼紙（WebP） | `DESIGN.md`、`lib/games/dino-sushi/art.tsx`（食物與店面是黏土 WebP，不是向量 SVG） |
 | 著色頁 | 純黑粗線稿＋白底 | `scripts/lib/coloring-ai-prompts.ts` |
 | 消消樂棋子、親子遊樂地圖情境 | 向量黏土 SVG | `CandyMatchPieceArt.tsx`、`components/for-parents/scene-art/` |
-| 方塊轉轉（隱藏） | CSS 圓角色塊，`borderRadius: 7`，不是像素風 | `BlockDropWell.tsx`、`blockDropTheme.ts`。路由轉回 `/games`，這輪不改它的程式 |
+| 方塊轉轉（已下架） | 程式本體已刪。封面等原檔還在 `public/games/v2/block-drop/` | 路由轉回 `/games`。存檔 id `block-drop` 仍在 `GAMEKIT_GAME_IDS` |
 
 公開遊樂園是四款：著色本、車車消消樂、多多壽司屋、小橘特快車，卡片 2×2 排。頂端大海報的四塊招牌照同一個順序，框色依序是粉、黃、綠、藍（生圖紀錄見 `docs/art-prompts/games-hub-hero-*.txt`）。方塊轉轉不是公開卡。
 
-方塊轉轉的 adapter 沒有 `fixedUpdate`。`GameHost` 的 `image-rendering: pixelated` 畫布只在有 `fixedUpdate` 時出現，所以上線畫面不會走那條路。`lib/gamekit/runtime/palette.ts` 與 `procedural-sheets.ts` 仍在程式裡，沒有上線遊戲在用。像素規格的適用範圍寫在 Game Kit 美術聖經開頭。
+`GameHost` 的 `image-rendering: pixelated` 畫布只在有 `fixedUpdate` 時出現。現役遊戲都沒有實作 `fixedUpdate`，所以上線畫面不會走那條路。方塊轉轉的 sprite sheet（`procedural-sheets.ts`）已隨程式本體刪除。像素規格的適用範圍寫在 Game Kit 美術聖經開頭。
 
 遊戲內字：公開遊戲用 `--font-stack-body`／`--font-stack-display`（消消樂可以先用 route subset 覆寫這兩個變數）。`--font-sans` 沒有定義；方塊轉轉 HUD 仍寫著它（隱藏、這輪不動），會落到蘋方／微軟正黑體。留言投稿與審核維持系統黑體。字級用 `--fs-*`。
 

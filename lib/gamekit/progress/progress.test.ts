@@ -8,8 +8,6 @@ import {
 } from "@/lib/gamekit/progress/save";
 import { reportGameSession } from "@/lib/gamekit/progress/session";
 import {
-  BLOCK_DROP_DIFFICULTIES,
-  BLOCK_DROP_SPECIAL_MODES,
   loadGameKitSettings,
   saveGameKitSettings,
 } from "@/lib/gamekit/progress/settings";
@@ -95,15 +93,6 @@ describe("gamekit progress settings", () => {
   it("繽紛方塊預設使用輕鬆難度與經典模式", () => {
     const settings = loadGameKitSettings();
 
-    expect(BLOCK_DROP_DIFFICULTIES.map((d) => d.id)).toEqual([
-      "relaxed",
-      "standard",
-      "challenge",
-    ]);
-    expect(BLOCK_DROP_SPECIAL_MODES.map((m) => m.id)).toEqual([
-      "classic",
-      "rainbow",
-    ]);
     expect(settings.blockDropDifficulty).toBe("relaxed");
     expect(settings.blockDropSpecialMode).toBe("classic");
     expect(settings.gameVolume).toBe(1);

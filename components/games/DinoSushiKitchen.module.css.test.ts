@@ -88,14 +88,12 @@ describe("DinoSushiKitchen.module.css 動畫", () => {
     expect(css).toContain('.trayButton:active:not(:disabled):not([aria-disabled="true"])');
   });
 
-  it("料位、托盤、給多多吃、刷牙、吃飽了的觸控下限", () => {
+  it("料位、托盤、給多多吃、吃飽了的觸控下限", () => {
     expect(block(".slot,\n.slotEmpty {")).toMatch(/width:\s*64px/);
     expect(block(".slot,\n.slotEmpty {")).toMatch(/height:\s*64px/);
     expect(css).not.toMatch(/--slot:\s*48px/);
     expect(block(".trayButton {")).toMatch(/min-height:\s*64px/);
     expect(block(".trayButton {")).toMatch(/min-width:\s*64px/);
-    expect(block(".brushButton {")).toMatch(/width:\s*80px/);
-    expect(block(".brushButton {")).toMatch(/height:\s*80px/);
     expect(block(".fullButton {")).toMatch(/min-height:\s*64px/);
     expect(css).toMatch(/min-height:\s*80px/);
     expect(block(".kitchen button {")).toMatch(/touch-action:\s*manipulation/);

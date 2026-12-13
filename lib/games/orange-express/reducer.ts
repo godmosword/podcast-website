@@ -35,15 +35,10 @@ import {
 
 export {
   AUTO_BRAKE_DECEL,
-  AUTO_BRAKE_MARGIN,
-  BLEED,
   BRAKE_ACCEL,
-  COAST_DRAG,
   CRUISE_LIMIT,
   LOOK_CREEP,
   POWER_ACCEL,
-  PROGRESS_RATE,
-  limitAt,
 } from "@/lib/games/orange-express/physics";
 
 export const DT_CAP = 0.1;

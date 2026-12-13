@@ -1,7 +1,6 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { RETIRED_BLOCK_DROP_BGM } from "@/lib/games/block-drop/retired-bgm";
 import { gamePlaysBackgroundMusic } from "./chiptune-bgm";
 
 const ROOT = join(import.meta.dirname, "../../..");
@@ -32,26 +31,13 @@ describe("哪些遊戲有背景音樂", () => {
   });
 });
 
-describe("方塊轉轉旋律不上公開 bundle", () => {
-  it("播放器原始碼不含那段開頭", () => {
-    const source = readFileSync(
-      join(import.meta.dirname, "chiptune-bgm.ts"),
-      "utf8",
-    );
-    expect(source).not.toContain(FORBIDDEN);
-    expect(source).not.toContain("retired-bgm");
-  });
-
-  it("旋律只存在未掛上網頁的檔案", () => {
-    expect(RETIRED_BLOCK_DROP_BGM.melody[0]?.slice(0, 4)).toEqual([
-      659, 494, 523, 587,
-    ]);
-    const shippedRoots = ["app", "components", "lib/gamekit"].map((dir) =>
-      join(ROOT, dir),
-    );
-    const hits = shippedRoots
-      .flatMap((dir) => walk(dir))
-      .filter((path) => readFileSync(path, "utf8").includes("retired-bgm"));
+describe("方塊轉轉旋律不上公開程式", () => {
+  it("播放器與現役程式都不含那段開頭", () => {
+    const roots = ["app", "components", "lib"].map((dir) => join(ROOT, dir));
+    const hits = roots.flatMap((dir) => walk(dir)).filter((path) => {
+      const source = readFileSync(path, "utf8");
+      return source.includes(FORBIDDEN) || source.includes("retired-bgm");
+    });
     expect(hits).toEqual([]);
   });
 });

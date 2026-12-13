@@ -76,9 +76,8 @@ describe("壽司黏土圖", () => {
     }
   });
 
-  it("托盤依甜鹹芥末換底", () => {
+  it("托盤依家常與芥末換底", () => {
     expect(traySrc("savory")).toContain("tray-neutral.webp");
-    expect(traySrc("sweet")).toContain("tray-sweet.webp");
     expect(traySrc("wasabi")).toContain("tray-wasabi.webp");
   });
 
@@ -96,7 +95,8 @@ describe("壽司黏土圖", () => {
     );
     expect(new Set(DINO_SUSHI_CLAY_SRCS).size).toBe(DINO_SUSHI_CLAY_SRCS.length);
     expect(DINO_SUSHI_CLAY_SRCS).toContain("/games/v2/dino-sushi/shop/sm/plate-gold.webp");
-    expect(DINO_SUSHI_CLAY_SRCS).toHaveLength(13 + 3 + 1 + 13);
+    expect(DINO_SUSHI_CLAY_SRCS).toHaveLength(12 + 3 + 1 + 13);
+    expect(DINO_SUSHI_CLAY_SRCS.some((src) => src.includes("tray-sweet"))).toBe(false);
     // 直式招牌已改成刻在櫃台前板的文字，不再預載
     expect(DINO_SUSHI_CLAY_SRCS.some((src) => src.includes("sign.webp"))).toBe(false);
     // 一律載縮小副本，不載原檔

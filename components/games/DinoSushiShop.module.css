@@ -503,11 +503,6 @@
   pointer-events: none;
 }
 
-/* 牙刷出現時，左上的燈籠讓位 */
-:global([data-brush="true"]) .lantern {
-  visibility: hidden;
-}
-
 /* ── 依舞台大小加減道具 ───────────────────────────────── */
 /* 矮舞台（320×568）：燈籠收起；櫃台前板只剩約 13px，店名也收起。 */
 @container duo-stage (max-height: 190px) {

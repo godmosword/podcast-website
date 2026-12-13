@@ -17,7 +17,6 @@ const read = (path: string) =>
 
 const CASES: readonly { file: string; glyphs: readonly string[]; icon: string }[] = [
   { file: "components/landing/SubscribeMenu.tsx", glyphs: ["▾"], icon: "chevron-down" },
-  { file: "components/games/BlockDropHud.tsx", glyphs: ["✕"], icon: "close" },
   { file: "components/games/CandyMatchPropBar.tsx", glyphs: ["✕"], icon: "close" },
   { file: "lib/gamekit/react/TutorialOverlay.tsx", glyphs: ["✕"], icon: "close" },
   { file: "components/universe/UniverseMap.tsx", glyphs: ["✕", "×"], icon: "close" },

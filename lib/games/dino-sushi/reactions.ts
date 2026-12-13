@@ -1,6 +1,6 @@
 /**
  * 《多多壽司屋》多多吃到壽司的反應：表情、看得到的字卡、音型。純函數。
- * 優先序：缺料（不吃）＞芥末＞甜點＞一次做對／最愛＞普通好吃。甜點反應不能是最高級。
+ * 優先序：缺料（不吃）＞芥末＞一次做對／最愛＞普通好吃。
  */
 
 import { pickIndex, seededRng } from "@/lib/games/candy-match/rng";
@@ -8,15 +8,14 @@ import { matchOrder, type Order, type OrderMatch } from "./orders";
 import type { Sushi } from "./sushi";
 import { baseById, SAVORY_TOPPINGS, toppingById, type ToppingId } from "./toppings";
 
-export type Mood = "love" | "yum" | "sweet" | "puff" | "look";
+export type Mood = "love" | "yum" | "puff" | "look";
 
 /** 數字越大越開心；love 是唯一最高級。 */
 export const MOOD_RANK: Readonly<Record<Mood, number>> = {
   look: 0,
   puff: 1,
-  sweet: 2,
-  yum: 3,
-  love: 4,
+  yum: 2,
+  love: 3,
 };
 
 export type Reaction = {
@@ -26,8 +25,6 @@ export type Reaction = {
   sfx: Mood;
   /** false＝多多先不吃，看泡泡。 */
   eats: boolean;
-  /** 吃到甜點，可以點牙刷幫多多刷牙。 */
-  brush: boolean;
   /** 點餐模式才有：缺料時 View 用來閃泡泡上缺的那一樣。 */
   match?: OrderMatch;
 };
@@ -76,31 +73,29 @@ export function favoriteFor(seed: number, tray: readonly ToppingId[]): ToppingId
   return pool[pickIndex(pool.length, rng)]!;
 }
 
-function react(mood: Mood, line: string, brush: boolean, match?: OrderMatch): Reaction {
-  return { mood, line, sfx: mood, eats: mood !== "look", brush, ...(match ? { match } : {}) };
+function react(mood: Mood, line: string, match?: OrderMatch): Reaction {
+  return { mood, line, sfx: mood, eats: mood !== "look", ...(match ? { match } : {}) };
 }
 
 function treatReaction(sushi: Sushi, match?: OrderMatch): Reaction | null {
-  const kinds = new Set(sushi.toppings.map((t) => toppingById(t).kind));
-  const brush = kinds.has("sweet");
-  if (kinds.has("wasabi")) return react("puff", "噗～辣辣的，哈哈！", brush, match);
-  if (brush) return react("sweet", "甜甜的！", true, match);
+  const hasWasabi = sushi.toppings.some((id) => toppingById(id).kind === "wasabi");
+  if (hasWasabi) return react("puff", "噗～辣辣的，哈哈！", match);
   return null;
 }
 
 export function reactionFor(sushi: Sushi, ctx: OrderContext | FreeContext): Reaction {
   if ("order" in ctx) {
     const match = matchOrder(sushi, ctx.order);
-    if (!match.ok) return react("look", missingLine(ctx.order, match), false, match);
+    if (!match.ok) return react("look", missingLine(ctx.order, match), match);
     return (
       treatReaction(sushi, match) ??
-      react(ctx.firstTry ? "love" : "yum", servingLine(sushi), false, match)
+      react(ctx.firstTry ? "love" : "yum", servingLine(sushi), match)
     );
   }
   const treat = treatReaction(sushi);
   if (treat) return treat;
   if (sushi.toppings.includes(ctx.favorite)) {
-    return react("love", `最愛${toppingById(ctx.favorite).label}了！`, false);
+    return react("love", `最愛${toppingById(ctx.favorite).label}了！`);
   }
-  return react("yum", servingLine(sushi), false);
+  return react("yum", servingLine(sushi));
 }

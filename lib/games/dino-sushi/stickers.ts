@@ -137,7 +137,6 @@ export type PlateFact = {
 export type RoundFactSource = {
   mode: "order" | "free";
   done: boolean;
-  brushUsed: boolean;
   sushi: { toppings: readonly ToppingId[] };
   plates: readonly PlateFact[];
   firstTries: readonly boolean[];
@@ -146,8 +145,7 @@ export type RoundFactSource = {
 export type StickerFacts = {
   placed: readonly ToppingId[];
   servedBases: readonly BaseId[];
-  moods: ReadonlyArray<"love" | "yum" | "sweet" | "puff">;
-  brushed: boolean;
+  moods: ReadonlyArray<"love" | "yum" | "puff">;
   orderRoundDone: boolean;
   perfectRound: boolean;
   freeDone: boolean;
@@ -160,7 +158,6 @@ const EMPTY_FACTS: StickerFacts = {
   placed: [],
   servedBases: [],
   moods: [],
-  brushed: false,
   orderRoundDone: false,
   perfectRound: false,
   freeDone: false,
@@ -184,12 +181,10 @@ export function factsFromRound(
 ): StickerFacts {
   const placed = rememberPlaced(remembered, round);
   const eaten = round.plates.filter((plate) => plate.mood !== "look");
-  const moods: Array<"love" | "yum" | "sweet" | "puff"> = [];
+  const moods: Array<"love" | "yum" | "puff"> = [];
   const servedCustomers: CustomerId[] = [];
   for (const plate of eaten) {
-    if (plate.mood === "love" || plate.mood === "yum" || plate.mood === "sweet" || plate.mood === "puff") {
-      moods.push(plate.mood);
-    }
+    if (plate.mood !== "look") moods.push(plate.mood);
     if (plate.customerId && !servedCustomers.includes(plate.customerId)) servedCustomers.push(plate.customerId);
   }
   const perfect =
@@ -198,7 +193,6 @@ export function factsFromRound(
     placed,
     servedBases: eaten.flatMap((plate) => (plate.sushi.base ? [plate.sushi.base] : [])),
     moods,
-    brushed: round.brushUsed,
     orderRoundDone: round.mode === "order" && round.done,
     perfectRound: perfect,
     freeDone: round.mode === "free" && round.done,
@@ -262,9 +256,7 @@ export function collectStickers(
   for (const base of BASES) grant(`base-${base.id}`, facts.servedBases.includes(base.id));
   grant("mood-love", facts.moods.includes("love"));
   grant("mood-yum", facts.moods.includes("yum"));
-  grant("mood-sweet", facts.moods.includes("sweet"));
   grant("mood-puff", facts.moods.includes("puff"));
-  grant("mood-brush", facts.brushed);
   grant("surprise-round", facts.orderRoundDone);
   grant("surprise-perfect", facts.perfectRound);
   grant("surprise-free", facts.freeDone);

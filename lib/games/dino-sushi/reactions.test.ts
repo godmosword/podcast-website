@@ -94,7 +94,6 @@ describe("shortCaption：矮舞台的短字卡", () => {
     line,
     sfx: mood,
     eats: mood !== "look",
-    brush: false,
   });
 
   it("吃下去的句子只留最後一段", () => {
@@ -103,7 +102,6 @@ describe("shortCaption：矮舞台的短字卡", () => {
   });
 
   it("本來就短的句子不變", () => {
-    expect(shortCaption(reaction("sweet", "甜甜的！"))).toBe("甜甜的！");
     expect(shortCaption(reaction("yum", "白飯香香的！"))).toBe("白飯香香的！");
     expect(shortCaption(reaction("love", "最愛蝦了！"))).toBe("最愛蝦了！");
   });

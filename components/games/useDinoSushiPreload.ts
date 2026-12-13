@@ -14,7 +14,7 @@ const DUODUO_FIRST_FACE = duoduoStickerSrc("closed");
 /** 進廚房第一屏就要畫的：店面、飯底、食材，加上多多一開始的表情。沒好不進廚房。 */
 export const DINO_SUSHI_ESSENTIAL_SRCS: readonly string[] = [...DINO_SUSHI_CLAY_SRCS, DUODUO_FIRST_FACE];
 
-/** 多多其他表情與牙刷：做壽司做到一半才會換上，一起開抓但不等。 */
+/** 多多其他局內表情：做壽司做到一半才會換上，一起開抓但不等。 */
 export const DINO_SUSHI_EXTRA_SRCS: readonly string[] = DUODUO_PRELOAD_SRCS.filter((src) => src !== DUODUO_FIRST_FACE);
 
 /**

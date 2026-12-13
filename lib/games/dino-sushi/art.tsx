@@ -25,7 +25,6 @@ export const SHOP_SRC = {
   dome: dinoSushiSrc("shop/dome.webp"),
   prepplate: dinoSushiSrc("shop/prepplate.webp"),
   trayNeutral: dinoSushiSrc("shop/tray-neutral.webp"),
-  traySweet: dinoSushiSrc("shop/tray-sweet.webp"),
   trayWasabi: dinoSushiSrc("shop/tray-wasabi.webp"),
 } as const;
 
@@ -188,7 +187,6 @@ export const DINO_SUSHI_CLAY_SRCS: readonly string[] = [
 ];
 
 export function traySrc(kind: ToppingKind): string {
-  if (kind === "sweet") return SHOP_SRC.traySweet;
   if (kind === "wasabi") return SHOP_SRC.trayWasabi;
   return SHOP_SRC.trayNeutral;
 }

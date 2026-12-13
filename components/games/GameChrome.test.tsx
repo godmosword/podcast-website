@@ -75,7 +75,7 @@ describe("GameChrome settings by gameId", () => {
     expect(wrap.hasAttribute("data-settings-open")).toBe(false);
   });
 
-  it("方塊轉轉沒有朗讀，不顯示「念出來」", () => {
+  it("方塊轉轉已下架：設定不顯示難度、彩虹模式，也沒有朗讀", () => {
     render(
       <GameChrome gameId="block-drop">
         <GameChromeToolbar />
@@ -83,16 +83,7 @@ describe("GameChrome settings by gameId", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "遊戲設定" }));
     expect(screen.queryByRole("checkbox", { name: /念出來/ })).toBeNull();
-  });
-
-  it("block-drop 設定顯示難度與彩虹模式", () => {
-    render(
-      <GameChrome gameId="block-drop">
-        <GameChromeToolbar />
-      </GameChrome>,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "遊戲設定" }));
-    expect(screen.getByRole("radiogroup", { name: "方塊轉轉難度" })).toBeTruthy();
-    expect(screen.getByRole("radiogroup", { name: "方塊轉轉特殊模式" })).toBeTruthy();
+    expect(screen.queryByRole("radiogroup", { name: "方塊轉轉難度" })).toBeNull();
+    expect(screen.queryByRole("radiogroup", { name: "方塊轉轉特殊模式" })).toBeNull();
   });
 });

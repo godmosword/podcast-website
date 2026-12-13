@@ -22,14 +22,14 @@ export const DUODUO_STICKER_STATES = [
   "laugh",
   "love",
   "yum",
-  "sweet",
   "fire",
   "look",
 ] as const;
 
 export type DuoDuoStickerState = (typeof DUODUO_STICKER_STATES)[number];
 
-export function duoduoStickerSrc(state: DuoDuoStickerState): string {
+/** `sweet` 只給貼紙書裡已收集的「甜甜」，局內表情不會再換成這張。 */
+export function duoduoStickerSrc(state: DuoDuoStickerState | "sweet"): string {
   return dinoSushiSrc(`duoduo/sticker-${state}.webp`);
 }
 
@@ -38,7 +38,6 @@ export const DUODUO_TOOTHBRUSH_SRC = dinoSushiSrc("duoduo/sticker-toothbrush.web
 const FACE_STICKER: Partial<Record<DuoDuoFace, DuoDuoStickerState>> = {
   love: "love",
   yum: "yum",
-  sweet: "sweet",
   look: "look",
   puff: "fire",
 };
@@ -67,7 +66,6 @@ export const STICKER_FIT: Record<DuoDuoStickerState, { cx: number; wheel: number
   laugh: { cx: 508 / 1024, wheel: 933 / 1024, ty: 9 / 1024, scale: 1 },
   love: { cx: 524 / 1024, wheel: 933 / 1024, ty: 9 / 1024, scale: 1 },
   yum: { cx: 511 / 1024, wheel: 943 / 1024, ty: -1 / 1024, scale: 0.955 },
-  sweet: { cx: 516 / 1024, wheel: 942 / 1024, ty: 0, scale: 1.04 },
   fire: { cx: 383 / 1024, wheel: 906 / 1024, ty: 36 / 1024, scale: 1 },
   look: { cx: 513 / 1024, wheel: 929 / 1024, ty: 13 / 1024, scale: 1 },
 };
@@ -84,11 +82,8 @@ function fitStyle(state: DuoDuoStickerState): CSSProperties {
   };
 }
 
-/** 多多各表情與牙刷：跟店面一起預載（components/games/useDinoSushiPreload），換嘴或換表情時才不會閃一下。 */
-export const DUODUO_PRELOAD_SRCS: readonly string[] = [
-  ...DUODUO_STICKER_STATES.map(duoduoStickerSrc),
-  DUODUO_TOOTHBRUSH_SRC,
-];
+/** 局內會換上的表情。甜甜與牙刷只在貼紙書畫已收集的，不跟廚房一起預載。 */
+export const DUODUO_PRELOAD_SRCS: readonly string[] = DUODUO_STICKER_STATES.map(duoduoStickerSrc);
 
 export function DuoDuoSticker({ mouth, face }: { mouth: DuoDuoMouth; face: DuoDuoFace }) {
   const active = stickerFor(mouth, face);
@@ -108,12 +103,5 @@ export function DuoDuoSticker({ mouth, face }: { mouth: DuoDuoMouth; face: DuoDu
         />
       ))}
     </span>
-  );
-}
-
-export function ToothbrushSticker() {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- 原檔貼紙，不走 next/image 轉檔
-    <img src={DUODUO_TOOTHBRUSH_SRC} alt="" decoding="sync" draggable={false} />
   );
 }

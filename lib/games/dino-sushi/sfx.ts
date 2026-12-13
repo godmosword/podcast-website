@@ -99,20 +99,6 @@ export const SUSHI_SFX = {
     { wave: "sine", freq: 520, freqEnd: 860, at: 0.22, dur: 0.09, vol: 0.06, glide: 0.06 },
     { wave: "sine", freq: 700, freqEnd: 1120, at: 0.3, dur: 0.09, vol: 0.05, glide: 0.06 },
   ],
-  /** 刷牙：唰唰唰唰＋牙齒亮晶晶。 */
-  brush: [
-    ...[0, 0.15, 0.3, 0.45].map(
-      (at, i): SynthVoice => ({
-        wave: "noise",
-        at,
-        dur: 0.1,
-        vol: 0.05,
-        attack: 0.02,
-        filter: { type: "bandpass", freq: i % 2 ? 4600 : 3400, q: 0.9 },
-      }),
-    ),
-    ...sparkle(0.66, 0.035),
-  ],
   /** 一輪結束：小小的「噹噹噹——噹！」。 */
   fanfare: [
     ...mallet(C5, 0, 0.08),
@@ -124,13 +110,10 @@ export const SUSHI_SFX = {
   ],
 } satisfies Record<string, Voices>;
 
-export type SushiSfxKey = keyof typeof SUSHI_SFX;
-
-/** 多多的反應音：好吃＝木琴三連音、最愛＝再高一個 Do＋閃光、甜＝音樂盒、芥末＝排氣管噗＋嘻嘻笑、缺料＝疑問的「嗯？」。 */
+/** 多多的反應音：好吃＝木琴三連音、最愛＝再高一個 Do＋閃光、芥末＝排氣管噗＋嘻嘻笑、缺料＝疑問的「嗯？」。 */
 export const MOOD_SFX: Readonly<Record<Mood, Voices>> = {
   yum: [...mallet(C5, 0), ...mallet(E5, 0.1), ...mallet(G5, 0.2, 0.09, 0.45)],
   love: [...mallet(C5, 0), ...mallet(E5, 0.09), ...mallet(G5, 0.18), ...mallet(C6, 0.27, 0.09, 0.55), ...sparkle(0.42)],
-  sweet: [...bell(G6, 0, 0.04, 0.5), ...bell(E6, 0.14, 0.04, 0.5), ...bell(G6, 0.28, 0.04, 0.5), ...bell(C7, 0.42, 0.035, 0.8)],
   puff: [
     { wave: "noise", dur: 0.5, vol: 0.16, attack: 0.02, filter: { type: "lowpass", freq: 1600, freqEnd: 260, q: 0.8 } },
     { wave: "sine", freq: 140, freqEnd: 70, dur: 0.3, vol: 0.08 },

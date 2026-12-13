@@ -11,10 +11,6 @@ import {
   type ReactNode,
 } from "react";
 import { useGameKitSettings } from "@/hooks/useGameKitSettings";
-import {
-  BLOCK_DROP_DIFFICULTIES,
-  BLOCK_DROP_SPECIAL_MODES,
-} from "@/lib/gamekit/progress/settings";
 import { gamePlaysBackgroundMusic } from "@/lib/gamekit/runtime/chiptune-bgm";
 import type { GameKitGameId } from "@/lib/gamekit/types";
 import Icon from "@/components/ui/Icon";
@@ -124,15 +120,11 @@ function SettingsDialog({
 }) {
   const {
     kidsMode,
-    blockDropDifficulty,
-    blockDropSpecialMode,
     gameVolume,
     voiceEnabled,
     musicEnabled,
     motionPreference,
     setKidsMode,
-    setBlockDropDifficulty,
-    setBlockDropSpecialMode,
     setGameVolume,
     setVoiceEnabled,
     setMusicEnabled,
@@ -176,7 +168,6 @@ function SettingsDialog({
 
   if (!open) return null;
 
-  const showBlockDrop = gameId === "block-drop";
   const voiceNote = gameId ? VOICE_NOTE[gameId] : undefined;
 
   return (
@@ -205,30 +196,6 @@ function SettingsDialog({
             className={styles.checkbox}
           />
         </label>
-        {showBlockDrop ? (
-        <div className={styles.settingBlock}>
-          <div className={styles.settingHeading}>
-            <strong>自由堆疊速度</strong>
-            <small>只影響自由堆疊：落下速度、鎖定時間與結算加分。</small>
-          </div>
-          <div className={styles.segmented} role="radiogroup" aria-label="方塊轉轉難度">
-            {BLOCK_DROP_DIFFICULTIES.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className={styles.segmentBtn}
-                role="radio"
-                aria-checked={blockDropDifficulty === option.id}
-                data-active={blockDropDifficulty === option.id}
-                onClick={() => setBlockDropDifficulty(option.id)}
-                title={option.hint}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        ) : null}
         {gameId && gamePlaysBackgroundMusic(gameId) ? (
           <label className={styles.settingRow}>
             <span>
@@ -310,35 +277,6 @@ function SettingsDialog({
             ))}
           </div>
         </div>
-        {showBlockDrop ? (
-        <div className={styles.settingBlock}>
-          <div className={styles.settingHeading}>
-            <strong>特殊模式</strong>
-            <small>彩虹消除會在連續消行時給額外回饋。</small>
-          </div>
-          <div className={styles.segmented} role="radiogroup" aria-label="方塊轉轉特殊模式">
-            {BLOCK_DROP_SPECIAL_MODES.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className={styles.segmentBtn}
-                role="radio"
-                aria-checked={blockDropSpecialMode === option.id}
-                data-active={blockDropSpecialMode === option.id}
-                onClick={() => setBlockDropSpecialMode(option.id)}
-                title={option.hint}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        ) : null}
-        {showBlockDrop ? (
-        <p className={styles.settingNote}>
-          鍵盤：方向鍵／WASD 操作 · P 或 Esc 暫停 · 手把 D-pad／搖桿亦可操作（若瀏覽器支援）。
-        </p>
-        ) : null}
         <button type="button" className={styles.primaryBtn} onClick={onClose}>
           完成
         </button>

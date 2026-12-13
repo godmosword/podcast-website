@@ -6,7 +6,6 @@
  * 只會加上、不會收回：以前用 24 張換到的那張還留著。
  */
 
-import { stickerLabel } from "@/lib/gamekit/progress/stickers";
 import {
   getGameKitSettingsFromStore,
   loadGameProfileFromStore,
@@ -130,9 +129,4 @@ export function markDinoSushiStickersSeen(): DinoSushiStickerState {
   if (current.seen.length === current.unlocked.length) return current;
   const saved = saveDinoSushiStickerState({ ...current, seen: [...current.unlocked] });
   return saved.ok ? saved.state : current;
-}
-
-/** 給測試確認儀表板看得到中文名，不會露出英文 id。 */
-export function dinoSushiBookStickerLabel(): string {
-  return stickerLabel(DINO_SUSHI_BOOK_STICKER);
 }

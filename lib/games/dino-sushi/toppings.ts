@@ -21,8 +21,7 @@ export type ToppingId =
   | "scallop"
   | "wasabi";
 
-/** sweet 只留給下架的甜點貼紙與舊反應型別；托盤上已經沒有甜點。 */
-export type ToppingKind = "savory" | "sweet" | "wasabi";
+export type ToppingKind = "savory" | "wasabi";
 
 export type BaseMeta = { id: BaseId; label: string };
 

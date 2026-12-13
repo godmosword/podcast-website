@@ -43,9 +43,6 @@ export type RoundState = {
   pending: Reaction | null;
   /** 正在播的這一盤是不是一次做對。 */
   pendingFirstTry: boolean;
-  /** 吃到甜點後可以刷牙：反應播完仍保留，直到刷過或下一盤送出。 */
-  brushReady: boolean;
-  brushUsed: boolean;
   done: boolean;
 };
 
@@ -55,7 +52,6 @@ export type RoundAction =
   | { type: "remove"; slot: number }
   | { type: "serve" }
   | { type: "reaction-done" }
-  | { type: "brush" }
   | { type: "finish" };
 
 const ALL_BASES: readonly BaseId[] = BASES.map((base) => base.id);
@@ -82,8 +78,6 @@ export function createRound(mode: Mode, seed: number, tier: OrderTier = "normal"
     favorite: favoriteFor(seed, tray),
     pending: null,
     pendingFirstTry: false,
-    brushReady: false,
-    brushUsed: false,
     done: false,
   };
 }
@@ -106,8 +100,7 @@ function serve(state: RoundState): RoundState {
   return {
     ...state,
     attempts: state.attempts + 1,
-    pending: { ...reaction, brush: reaction.brush && !state.brushUsed },
-    brushReady: false,
+    pending: reaction,
     pendingFirstTry: firstTry,
   };
 }
@@ -115,7 +108,7 @@ function serve(state: RoundState): RoundState {
 function reactionDone(state: RoundState): RoundState {
   const { pending } = state;
   if (!pending) return state;
-  if (!pending.eats) return { ...state, pending: null, brushReady: false };
+  if (!pending.eats) return { ...state, pending: null };
   const isOrder = state.mode === "order";
   const gold = isOrder && state.pendingFirstTry;
   const index = isOrder ? state.index + 1 : state.index;
@@ -123,7 +116,6 @@ function reactionDone(state: RoundState): RoundState {
   return {
     ...state,
     pending: null,
-    brushReady: pending.brush,
     sushi: EMPTY_SUSHI,
     attempts: 0,
     plates: [
@@ -141,14 +133,6 @@ export function roundReducer(state: RoundState, action: RoundAction): RoundState
   switch (action.type) {
     case "reaction-done":
       return reactionDone(state);
-    case "brush":
-      if (state.brushUsed || !(state.pending?.brush || state.brushReady)) return state;
-      return {
-        ...state,
-        brushUsed: true,
-        brushReady: false,
-        pending: state.pending ? { ...state.pending, brush: false } : null,
-      };
     default:
       break;
   }

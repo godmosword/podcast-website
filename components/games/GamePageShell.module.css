@@ -350,24 +350,6 @@
   }
 }
 
-/* G-H4：360×640 的垂直空間只為方塊井（ready swap 防 CLS）保留；
- * 消消樂是 DOM 版面、標題面 480px，套同一 min-height 會在下方留 200+px 空白。 */
-.main[data-game-id="block-drop"] .playArea {
-  min-height: min(684px, calc((100vw - 24px) * 16 / 9 + 44px));
-}
-
-/* 夜間外框只給沒鎖奶油底的遊戲（方塊轉轉）；四款鎖奶油的維持日間的無框樣子，不出灰紫底 */
-:global([data-theme="night"]) .main:not([data-game-id="candy-match"], [data-game-id="dino-sushi"], [data-game-id="coloring-book"], [data-game-id="orange-express"]) .playArea {
-  padding: var(--space-3);
-  border: 1px solid var(--hairline);
-  background: color-mix(in srgb, var(--card) 82%, var(--c-lilac));
-}
-
-/* 夜間就寢時段（自動 night）方塊局內把框內距收到 4px：12px 內距會讓 390×664 的格子掉到 24.6px（<25 驗收線） */
-:global([data-theme="night"]) .main[data-game-id="block-drop"]:has([data-status="playing"], [data-status="paused"]) .playArea {
-  padding: 4px;
-}
-
 /* 壽司屋矮橫向（iPhone 橫拿約 340px 高）：抬頭與卡片的間距收小，托盤第四列才放得下 */
 @media (orientation: landscape) and (max-height: 400px) {
   .main[data-game-id="dino-sushi"]:has([data-screen="kitchen"]) .playHeader {
@@ -601,30 +583,24 @@
   }
 }
 
-/* 繽紛樂園橫向手機局內（計劃 §2）：抬頭收成 44px 一列、外框與提示讓位，
- * 井與兩側鍵欄同屏、不整頁捲動。只限 block-drop 局內，不影響其他遊戲與標題面。
- * 小橘特快車開車時同一套：兩根桿夾著前窗，整個駕駛台要在一屏內。 */
+/* 小橘特快車開車時（橫向矮螢幕）：兩根桿夾著前窗，整個駕駛台要在一屏內。 */
 @media (orientation: landscape) and (max-height: 520px) {
-  .main[data-game-id="block-drop"]:has([data-status="playing"], [data-status="paused"]),
   .main[data-game-id="orange-express"]:has([data-testid="orange-express-drive"]) {
     --main-pad-top: calc(2px + var(--safe-top));
     padding-top: var(--main-pad-top);
     padding-bottom: 4px;
   }
 
-  .main[data-game-id="block-drop"]:has([data-status="playing"], [data-status="paused"]) .playHeader,
   .main[data-game-id="orange-express"]:has([data-testid="orange-express-drive"]) .playHeader {
     flex-wrap: nowrap;
     min-height: calc(44px + var(--main-pad-top) + var(--edge-ramp));
     margin-bottom: 2px;
   }
 
-  .main[data-game-id="block-drop"]:has([data-status="playing"], [data-status="paused"]) .back,
   .main[data-game-id="orange-express"]:has([data-testid="orange-express-drive"]) .back {
     min-height: 44px;
   }
 
-  .main[data-game-id="block-drop"]:has([data-status="playing"], [data-status="paused"]) .playTitle,
   .main[data-game-id="orange-express"]:has([data-testid="orange-express-drive"]) .playTitle {
     position: absolute;
     width: 1px;
@@ -636,16 +612,7 @@
     white-space: nowrap;
   }
 
-  .main[data-game-id="block-drop"]:has([data-status="playing"], [data-status="paused"]) .headerActions,
   .main[data-game-id="orange-express"]:has([data-testid="orange-express-drive"]) .headerActions {
     margin-left: auto;
-  }
-
-  .main[data-game-id="block-drop"] .playArea {
-    min-height: 0;
-  }
-
-  :global([data-theme="night"]) .main[data-game-id="block-drop"]:has([data-status="playing"], [data-status="paused"]) .playArea {
-    padding: 2px;
   }
 }
