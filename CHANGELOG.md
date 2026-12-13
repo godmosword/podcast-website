@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **單集分享圖**：EP19 之後的集分享到 LINE、Facebook 時只出現寫著「CAR」的佔位框，因為分享圖的封面是手寫的每集一行表，只寫到 EP18。改成照集數讀 `public/stories/<集>/01.jpg`（只收 `ep-數字`），新集有了封面就會用上；用到才讀，不在載入時把全部讀進記憶體。路徑不接 `process.cwd()`，build 後分享圖 function 追蹤到的 public 檔案仍是 0；分享圖照舊在 build 時預先產生。`verify:function-size` 另加一道檢查：分享圖的 trace 只准帶各集的 `01.jpg`，多出其他 public 檔就擋下。
+
 ### Security
 
 - **留言審核頁**：官網沒設審核密語時 `/studio/feedback` 回 404，不再把環境變數名稱和設定方式印給訪客看。實驗站照舊顯示說明。
