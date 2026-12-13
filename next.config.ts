@@ -7,6 +7,7 @@ import { retiredGameRedirects } from "./lib/retired-game-redirects";
 import { retiredPageRedirects } from "./lib/retired-page-redirects";
 import { legacyStoryRedirects } from "./lib/story-slug-aliases";
 import { travelAbroadLocationRedirects } from "./lib/parent-travel-abroad";
+import { contentSecurityPolicyReportOnly } from "./lib/content-security-policy";
 import {
   PUBLIC_AUDIO_CACHE_CONTROL,
   PUBLIC_IMAGE_CACHE_CONTROL,
@@ -95,6 +96,11 @@ const nextConfig: NextConfig = {
           // 允許本站的遊戲 iframe，但禁止第三方網站嵌入整個網站。
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          // 觀察模式：先記錄違反，不阻擋現有腳本、地圖與分析。
+          {
+            key: "Content-Security-Policy-Report-Only",
+            value: contentSecurityPolicyReportOnly(),
+          },
           ...(process.env.VERCEL_ENV === "production"
             ? [
                 {

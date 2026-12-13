@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import Link from "next/link";
+import SiteFooter from "@/components/SiteFooter";
 import { GameCardDemo } from "@/components/games/GameCardDemo";
 import { HubSigns } from "@/components/games/HubSigns";
 import { GamePlayIcon } from "@/components/games/GamePlayIcon";
@@ -157,6 +158,7 @@ export default function GamesHubPage() {
           <GameCard key={game.slug} game={game} eager={index === 0} />
         ))}
       </ul>
+      <SiteFooter layout="home" />
     </main>
   );
 }
