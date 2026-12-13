@@ -15,71 +15,33 @@ const INK = "#34302b";
 const INK_SOFT = "#7a7268";
 const BG = "#fffdf8";
 
-/**
- * Read only the first illustration for each story through literal paths.
- * Dynamic filesystem paths make NFT trace all of public/ into the Vercel
- * Function, including audio and game binaries.
- */
-const STORY_COVER_DATA: Record<string, string> = {
-  "ep-1":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-1/01.jpg").toString("base64"),
-  "ep-2":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-2/01.jpg").toString("base64"),
-  "ep-3":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-3/01.jpg").toString("base64"),
-  "ep-4":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-4/01.jpg").toString("base64"),
-  "ep-5":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-5/01.jpg").toString("base64"),
-  "ep-6":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-6/01.jpg").toString("base64"),
-  "ep-7":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-7/01.jpg").toString("base64"),
-  "ep-8":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-8/01.jpg").toString("base64"),
-  "ep-9":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-9/01.jpg").toString("base64"),
-  "ep-10":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-10/01.jpg").toString("base64"),
-  "ep-11":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-11/01.jpg").toString("base64"),
-  "ep-12":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-12/01.jpg").toString("base64"),
-  "ep-13":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-13/01.jpg").toString("base64"),
-  "ep-14":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-14/01.jpg").toString("base64"),
-  "ep-15":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-15/01.jpg").toString("base64"),
-  "ep-16":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-16/01.jpg").toString("base64"),
-  "ep-17":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-17/01.jpg").toString("base64"),
-  "ep-18":
-    "data:image/jpeg;base64," +
-    readFileSync("public/stories/ep-18/01.jpg").toString("base64"),
-};
+/** 只收 ep-數字，路徑裡不會混進其他字元。 */
+const STORY_SLUG_RE = /^ep-\d+$/;
 
-function loadCoverData(story: Story): string | null {
+/**
+ * 每集分享圖封面＝第 1 張插圖。檔案由 next.config.ts 的
+ * outputFileTracingIncludes（每集的 `public/stories/<集>/01.jpg`）放進 function。
+ *
+ * 路徑寫成相對專案根目錄的字串，不要接 `process.cwd()`／`join(…, "public", …)`：
+ * output file tracing 看到那種寫法會把整個 public/（音檔、遊戲素材）打進
+ * Vercel Function（見 0c8f013e、verify:no-public-fs、verify:function-size）。
+ * 以前用手寫的每集字面路徑表，只寫到 ep-18，之後的集分享圖都只剩佔位框。
+ */
+export function storyOgCoverFile(slug: string): string | null {
+  return STORY_SLUG_RE.test(slug) ? `public/stories/${slug}/01.jpg` : null;
+}
+
+/** 用到哪集才讀哪集；讀不到就回 null，分享圖改用佔位框。 */
+export function storyOgCoverSrc(story: Story): string | null {
   if (story.pageCount <= 0) return null;
-  return STORY_COVER_DATA[story.slug] ?? null;
+  const file = storyOgCoverFile(story.slug);
+  if (!file) return null;
+  try {
+    return `data:image/jpeg;base64,${readFileSync(file).toString("base64")}`;
+  } catch (error) {
+    console.warn(`story og: 讀不到 ${story.slug} 的封面，改用佔位框`, error);
+    return null;
+  }
 }
 
 export { storyOgImagePath } from "@/lib/story-og-path";
@@ -268,7 +230,7 @@ function buildStoryOgMarkup({
 export async function createStoryOgImage(story: Story) {
   const [fontData, coverSrc] = await Promise.all([
     loadOgFont(),
-    loadCoverData(story),
+    storyOgCoverSrc(story),
   ]);
 
   return new ImageResponse(
