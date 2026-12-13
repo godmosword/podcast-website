@@ -44,3 +44,18 @@
     scroll-snap-type: none;
   }
 }
+
+/* 三段主題之後的家長頁尾。第一屏仍是故事插畫；頁尾自己成一段，內容比一屏高時在段內捲。 */
+.footerPanel {
+  height: var(--landing-pane-h, calc(100svh - var(--nav-h)));
+  min-height: var(--landing-pane-h, calc(100svh - var(--nav-h)));
+  flex: none;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overscroll-behavior-y: contain;
+  background: var(--bg);
+  -webkit-overflow-scrolling: touch;
+}

@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     title: "車車遊樂園",
     description: HOME_PAGE_META_DESCRIPTION,
     url: "/",
+    locale: "zh_TW",
     // 子頁面的 openGraph 會整段取代版面預設，沒寫 images 時分享預覽就沒有圖。
     images: [defaultOgImage()],
   },

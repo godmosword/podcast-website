@@ -1,9 +1,11 @@
 {
+  "id": "/",
   "name": "車車遊樂園",
   "short_name": "車車遊樂園",
   "description": "給孩子看圖聽故事的小天地",
   "lang": "zh-Hant",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
@@ -13,13 +15,41 @@
       "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/landing/segment-stories-portrait.webp",
+      "sizes": "1024x1536",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "車車遊樂園首頁"
+    },
+    {
+      "src": "/landing/segment-stories.webp",
+      "sizes": "1536x864",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "車車遊樂園首頁"
     }
   ]
 }

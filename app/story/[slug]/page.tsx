@@ -8,6 +8,13 @@ import { lineShareUrl, storyLineShareText, storyShareUrl } from "@/lib/share-sto
 import { storyDefinitionSummary } from "@/lib/story-geo";
 import { isCoverOnlyStory } from "@/lib/story-format";
 import { storyDetailMetadata } from "@/lib/story-metadata";
+import {
+  HIGHLIGHT_SCENE_LABEL,
+  HIGHLIGHT_SCENE_NOTE,
+  SCENE_OUTLINE_LABEL,
+  storyDetailOutline,
+} from "@/lib/story-key-scenes";
+import { getSubtitles } from "@/lib/subtitles";
 import { hasFullTranscript } from "@/lib/transcript";
 import { storyDisplayTitle, storySubtitle } from "@/lib/story-title";
 import { StoryTitleText } from "@/components/story/StoryTitleText";
@@ -65,7 +72,11 @@ export default async function StoryDetailPage({
   // 「接著聽」那一集已經有自己的封面卡，相關故事不再重複它。
   const related = getRelated(slug, 3, nextStory ? [nextStory.slug] : []);
   const definitionSummary = storyDefinitionSummary(story);
-  const sceneCaptions = (story.captions ?? []).filter((line) => line.trim().length > 0);
+  const trimmedCaptions = (story.captions ?? []).filter((line) => line.trim().length > 0);
+  const outline = storyDetailOutline({
+    captions: trimmedCaptions,
+    cues: trimmedCaptions.length > 0 ? null : getSubtitles(story.slug),
+  });
   const characters = getCharactersForStory(story.slug);
   const storyHasFullTranscript = hasFullTranscript(story);
   const hasParentCoListen = hasStoryCoListen(story);
@@ -147,14 +158,14 @@ export default async function StoryDetailPage({
           <p className={styles.definition}>{definitionSummary}</p>
         </section>
 
-        {sceneCaptions.length > 0 ? (
+        {outline.kind === "captions" ? (
           <details className={`${styles.contentSection} ${styles.outline}`}>
             <summary className={styles.outlineSummary}>
               <Icon name="chevron-right" size={18} className={`icon-lead icon-disclosure ${styles.outlineIcon}`} />
-              故事大綱
+              {SCENE_OUTLINE_LABEL}
             </summary>
             <ol className={styles.lines}>
-              {sceneCaptions.map((line, i) => (
+              {outline.lines.map((line, i) => (
                 <li key={`${story.slug}-caption-${i}`}>{line}</li>
               ))}
             </ol>
@@ -166,6 +177,21 @@ export default async function StoryDetailPage({
                 下載逐字稿
               </Link>
             ) : null}
+          </details>
+        ) : null}
+
+        {outline.kind === "highlights" ? (
+          <details className={`${styles.contentSection} ${styles.outline}`}>
+            <summary className={styles.outlineSummary}>
+              <Icon name="chevron-right" size={18} className={`icon-lead icon-disclosure ${styles.outlineIcon}`} />
+              {HIGHLIGHT_SCENE_LABEL}
+            </summary>
+            <p className={styles.outlineNote}>{HIGHLIGHT_SCENE_NOTE}</p>
+            <ol className={styles.lines}>
+              {outline.lines.map((line, i) => (
+                <li key={`${story.slug}-highlight-${i}`}>{line}</li>
+              ))}
+            </ol>
           </details>
         ) : null}
 

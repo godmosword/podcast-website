@@ -35,6 +35,11 @@ import {
 import { clockDurationSeconds } from "@/lib/clock-duration";
 import { takeLandingPlayback } from "@/lib/landing-playback";
 import {
+  playbackHasFutureData,
+  shouldHoldAudioBusyOnPlayRequest,
+  shouldMarkBusyOnStalled,
+} from "@/lib/player-buffer";
+import {
   PLAYER_BLOCKED_LABEL,
   PLAYER_IMAGE_ERROR_LABEL,
   PLAYER_LOAD_ERROR_LABEL,
@@ -635,6 +640,17 @@ export default function StoryPlayer({
     const markAudioWaiting = () => {
       if (wantsPlayRef.current && !el.paused) setAudioBusy(true);
     };
+    const markAudioStalled = () => {
+      if (
+        shouldMarkBusyOnStalled({
+          wantsPlay: wantsPlayRef.current,
+          paused: el.paused,
+          readyState: el.readyState,
+        })
+      ) {
+        setAudioBusy(true);
+      }
+    };
     const handleAudioError = () => {
       setMediaError("audio");
       setAudioBusy(false);
@@ -649,7 +665,7 @@ export default function StoryPlayer({
     el.addEventListener("canplay", handleCanPlay);
     el.addEventListener("loadstart", handleLoadStart);
     el.addEventListener("waiting", markAudioWaiting);
-    el.addEventListener("stalled", markAudioWaiting);
+    el.addEventListener("stalled", markAudioStalled);
     el.addEventListener("error", handleAudioError);
 
     return () => {
@@ -662,7 +678,7 @@ export default function StoryPlayer({
       el.removeEventListener("canplay", handleCanPlay);
       el.removeEventListener("loadstart", handleLoadStart);
       el.removeEventListener("waiting", markAudioWaiting);
-      el.removeEventListener("stalled", markAudioWaiting);
+      el.removeEventListener("stalled", markAudioStalled);
       el.removeEventListener("error", handleAudioError);
     };
   }, [
@@ -755,17 +771,35 @@ export default function StoryPlayer({
     wantsPlayRef.current = true;
     applyUserPlayAudible(el, isSfxEnabled(), setSfxEnabled);
     setPlayBlocked(false);
-    setAudioBusy(true);
+    // 插圖失敗時「重新嘗試」也會走這裡。音檔若已在播且緩衝夠，
+    // play() 不會再發 play／canplay，載入提示不能無條件打開。
+    setAudioBusy(
+      shouldHoldAudioBusyOnPlayRequest({
+        paused: el.paused,
+        readyState: el.readyState,
+      }),
+    );
     const result = el.play();
-    if (result && typeof result.catch === "function") {
-      void result.catch((err: unknown) => {
-        const name = err instanceof DOMException ? err.name : "";
-        // load() 打斷上一次 play() 時會丟 AbortError，不是真的被擋住。
-        if (name === "AbortError") return;
-        setIsPlaying(false);
-        setAudioBusy(false);
-        setPlayBlocked(true);
-      });
+    if (result && typeof result.then === "function") {
+      void result.then(
+        () => {
+          if (
+            wantsPlayRef.current &&
+            !el.paused &&
+            playbackHasFutureData(el.readyState)
+          ) {
+            setAudioBusy(false);
+          }
+        },
+        (err: unknown) => {
+          const name = err instanceof DOMException ? err.name : "";
+          // load() 打斷上一次 play() 時會丟 AbortError，不是真的被擋住。
+          if (name === "AbortError") return;
+          setIsPlaying(false);
+          setAudioBusy(false);
+          setPlayBlocked(true);
+        },
+      );
     }
   }
 

@@ -33,8 +33,8 @@ export function pageSocialMetadata({
       : [{ url: image, alt }];
   const openGraph =
     type === "article"
-      ? { title, description, url, type, publishedTime, images }
-      : { title, description, url, type, images };
+      ? { title, description, url, type, locale: "zh_TW" as const, publishedTime, images }
+      : { title, description, url, type, locale: "zh_TW" as const, images };
 
   return {
     openGraph,

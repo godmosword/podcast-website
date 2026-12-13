@@ -81,16 +81,12 @@ export default function LandingSegment({
                   type="image/webp"
                   srcSet={heroSources.portrait.webp}
                 />
-                <source
-                  media="(max-width: 768px)"
-                  srcSet={heroSources.portrait.jpg}
-                />
               </>
             ) : null}
             <source type="image/avif" srcSet={heroSources.landscape.avif} />
             <source type="image/webp" srcSet={heroSources.landscape.webp} />
             <img
-              src={heroSources.landscape.jpg}
+              src={heroSources.landscape.webp}
               alt=""
               aria-hidden="true"
               loading={imgProps.loading}

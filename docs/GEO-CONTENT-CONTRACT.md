@@ -7,7 +7,7 @@
 ## 原則
 
 1. **一個意圖、一個欄位、一個主通路** — 同一句親子提問不要同時寫進 `familyActivity` 與 `parentGuide`。
-2. **可見層短、機器層全** — 頁面預設少字；完整語意走 JSON-LD、`llms-full`、VTT、RSS（見 `docs/geo-checklist.md`）。首頁與故事／主題／車種**聚合索引**的 answer-first 長導言以 `sr-only` 保留 SSR HTML；**單集 `definitionSummary`（本集介紹）仍預設可見**，不收進 `<details>`、不改 `sr-only`。沒有 `story.captions` 時不渲染模板「故事大綱」。有場景字幕時，大綱預設收合，全文在 `<details>` 內。
+2. **可見層短、機器層全** — 頁面預設少字；完整語意走 JSON-LD、`llms-full`、VTT、RSS（見 `docs/geo-checklist.md`）。首頁與故事／主題／車種**聚合索引**的 answer-first 長導言以 `sr-only` 保留 SSR HTML；**單集 `definitionSummary`（本集介紹）仍預設可見**，不收進 `<details>`、不改 `sr-only`。沒有 `story.captions` 時不渲染模板「故事大綱」（「本集主題／適合年齡／親子延伸」那一套）。有場景字幕時，大綱預設收合，全文在 `<details>` 內。沒有場景字幕、但有完整逐字稿時，可另外收合「重點場景」：從逐字稿抽出的劇情片段，預設收合，文案必須說明這是重點、完整內容要聽故事，不得標成「完整逐字稿」或「WebVTT」，也不放「下載逐字稿」連結（機器層仍走 JSON-LD／RSS／VTT）。
 3. **互動與 SEO 分離** — 播放器／結束畫面的互動提示，不另做成 FAQ。單集頁不輸出 FAQPage：結構化資料必須對得上看得見的內容。關於頁、角色頁、主題頁、車種頁若有看得見的問答，仍可輸出 FAQPage。
 
 ## 場景字幕 vs 完整逐字稿（P0 契約）
@@ -15,6 +15,7 @@
 | 種類 | 資料來源 | 粒度 | 允許對外稱「完整逐字稿」 | 主要通路 |
 |------|----------|------|--------------------------|----------|
 | **場景字幕** | `story.captions` + `captionTimes` | 每翻頁一幕一句（看圖提示／故事大綱） | **否** | 有內容時才出現在故事頁「故事大綱」`<details>`（預設收合）；播放器翻頁輔助 |
+| **重點場景** | 僅在沒有場景字幕時，由 `data/subtitles/<slug>.json` 抽出數句 | 沿時間軸的劇情片段，不是逐句全文 | **否** | 故事頁「重點場景」`<details>`（預設收合）。不得稱完整逐字稿，不放 VTT 下載連結 |
 | **完整逐字稿** | `data/subtitles/<slug>.json`（`getSubtitles`） | 音檔逐句 `{ t, text }` | **是** | `/story/<slug>/transcript.vtt`、RSS `podcast:transcript`、JSON-LD `MediaObject`（`text/vtt`）、`llms-full`「完整逐字稿」行 |
 
 **程式錨點（單一真相）：** [`lib/transcript.ts`](../lib/transcript.ts) — `hasSceneCaptions`、`hasFullTranscript`／`validateFullTranscript`、`hasTranscriptVtt`、`buildFullTranscriptVtt`；字幕側車由 [`lib/subtitles.ts`](../lib/subtitles.ts) 驗證非空文字、非負且單調時間，build gate 另以 `data/scenes/<slug>.json` 的 `audioDuration` 檢查 cue 不超出音檔；舊名 `hasVtt`／`buildStoryVtt` 語意已對齊完整逐字稿。
@@ -138,6 +139,7 @@ type ParentGuide = {
 
 ## 變更紀錄
 
+- **2026-12-13：** 沒有場景字幕的單集頁可收合「重點場景」（從完整逐字稿抽出，不標成逐字稿、不放下載連結）。模板「故事大綱」仍然不渲染。共讀問題維持 1 題。
 - **2026-12-13：** 單集頁移除 FAQPage JSON-LD。模板問答與 `episodeFaq` 沒有對應的可見區塊，不符合「結構化資料必須和看得見的內容一致」。`PodcastEpisode`、`BreadcrumbList`、`llms-full` 的 `❓` 行維持。關於頁等有可見問答的頁面仍可輸出 FAQPage。
 - **2026-10-18：** `/for-parents` 併進 `/about` 並永久轉址；每集共讀／親子活動／家長指引從 `/for-parents#co-listen` 總表搬回各集故事頁 `#co-listen`（預設收合，頂部 CTA 跳過去自動展開）。家長 FAQ 與代表集數在關於頁「給家長的常見問題」，FAQPage JSON-LD 跟著搬。
 - **2026-07-25：** 開放島 `/adventures/<zone>` 納入 sitemap、`llms-full`「車車宇宙島嶼」、`verify:geo` `checkStaticPage`；路由列舉仍在 verify 腳本，不進本契約常數檔。

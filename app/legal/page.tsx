@@ -28,6 +28,18 @@ export default function LegalPage() {
         <p className={styles.updated}>
           最後更新：{LEGAL_POLICY_UPDATED_AT} · 政策版本：{LEGAL_POLICY_VERSION}
         </p>
+        <aside className={styles.summary} aria-label="三句話重點">
+          <h2 className={styles.summaryTitle}>先看這三句</h2>
+          <ol className={styles.summaryList}>
+            <li>這個網站沒有廣告，也不用追蹤來認識你和孩子。</li>
+            <li>
+              如果網站出錯，我們只會收到匿名的錯誤回報，用來把問題修好，不會記下孩子的名字。
+            </li>
+            <li>
+              故事、圖和聲音是原創內容。歡迎家人一起聽、分享這個網站的連結；想另外使用，請看下面的授權說明。
+            </li>
+          </ol>
+        </aside>
         <nav className={styles.toc} aria-label="本頁章節">
           <a href="#copyright">智慧財產權</a>
           <a href="#takedown">侵權通知</a>

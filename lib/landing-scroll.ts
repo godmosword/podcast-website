@@ -48,8 +48,16 @@ function prefersLandingReducedMotion(): boolean {
   );
 }
 
+function landingSnapPanels(root: HTMLElement): HTMLElement[] {
+  return [
+    ...root.querySelectorAll<HTMLElement>(
+      "section[id^='segment-'], [data-landing-footer]",
+    ),
+  ];
+}
+
 function landingActivePanel(root: HTMLElement): HTMLElement | null {
-  const panels = root.querySelectorAll<HTMLElement>("section[id^='segment-']");
+  const panels = landingSnapPanels(root);
   const rootTop = root.getBoundingClientRect().top;
   let best: HTMLElement | null = null;
   let bestDist = Infinity;
@@ -195,6 +203,24 @@ export function normalizeLandingWheelDelta(
   return event.deltaY;
 }
 
+/**
+ * 頁尾比一屏高時，滾輪先捲頁尾自己；捲到頂再往上才回到上一個主題段。
+ * 已經在底部還往下，就停住，不要跳回第一屏。
+ */
+export function landingFooterWheelAction(input: {
+  deltaY: number;
+  scrollTop: number;
+  clientHeight: number;
+  scrollHeight: number;
+}): "inner" | "previous" | "stay" {
+  const atTop = input.scrollTop <= 0;
+  const atBottom = input.scrollTop + input.clientHeight >= input.scrollHeight - 1;
+  if (input.deltaY < 0 && atTop) return "previous";
+  if (input.deltaY > 0 && atBottom) return "stay";
+  if (input.deltaY !== 0) return "inner";
+  return "stay";
+}
+
 export function resolveLandingWheelDirection(accumulatedPx: number): 1 | -1 | 0 {
   if (accumulatedPx >= LANDING_WHEEL_THRESHOLD_PX) return 1;
   if (accumulatedPx <= -LANDING_WHEEL_THRESHOLD_PX) return -1;
@@ -251,7 +277,7 @@ export function resolveLandingNeighborAnchor(
 ): string | null {
   const root = options.root ?? landingScrollRoot();
   if (!root) return null;
-  const panels = [...root.querySelectorAll<HTMLElement>("section[id^='segment-']")];
+  const panels = landingSnapPanels(root);
   if (panels.length === 0) return null;
   const current = landingActivePanel(root);
   if (!current) return null;
@@ -295,6 +321,30 @@ export function bindLandingWheel(
   };
 
   const onWheel = (event: WheelEvent) => {
+    const footer =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>("[data-landing-footer]")
+        : null;
+    if (footer && root.contains(footer)) {
+      const action = landingFooterWheelAction({
+        deltaY: event.deltaY,
+        scrollTop: footer.scrollTop,
+        clientHeight: footer.clientHeight,
+        scrollHeight: footer.scrollHeight,
+      });
+      if (action === "inner") return;
+      event.preventDefault();
+      if (action === "stay") return;
+      const anchor = resolveLandingNeighborAnchor(-1, { root });
+      if (!anchor) return;
+      locked = true;
+      accumulatedPx = 0;
+      void transitionLandingToAnchor(anchor).finally(() => {
+        scheduleUnlock();
+      });
+      return;
+    }
+
     const pending = isLandingScrollTransitionPending();
     if (pending) locked = true;
     const plan = planLandingWheelEvent({
