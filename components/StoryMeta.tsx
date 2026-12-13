@@ -1,4 +1,5 @@
 import type { Story } from "@/data/content";
+import { isFallbackVehicle } from "@/lib/story-vehicle";
 import { TagChip } from "./Chip";
 import styles from "./StoryMeta.module.css";
 
@@ -16,6 +17,10 @@ export default function StoryMeta({
   showTags = true,
   className,
 }: StoryMetaProps) {
+  const showVehicle = !isFallbackVehicle(story.vehicle);
+  const topicTags = story.tags ?? [];
+  const hasTagRow = showTags && (showVehicle || topicTags.length > 0);
+
   return (
     <>
       <div
@@ -40,14 +45,17 @@ export default function StoryMeta({
         )}
       </div>
 
-      {showTags && (
+      {hasTagRow && (
         <div
           className={`${styles.tags} ${align === "left" ? styles.tagsLeft : ""}`}
+          data-testid="story-meta-tags"
         >
-          <TagChip variant="vehicle" color={story.color}>
-            {story.vehicle}
-          </TagChip>
-          {story.tags?.map((tag) => (
+          {showVehicle && (
+            <TagChip variant="vehicle" color={story.color}>
+              {story.vehicle}
+            </TagChip>
+          )}
+          {topicTags.map((tag) => (
             <TagChip key={tag}>{tag}</TagChip>
           ))}
         </div>
