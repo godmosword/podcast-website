@@ -64,11 +64,10 @@ export default function LegalPage() {
               <strong>未經權利人書面同意，禁止</strong>以本網站或儲存庫內之節目素材進行再製、公開傳輸、散布、販售，或暗示官方代言之商業用途。
             </li>
             <li>
-              網站<strong>程式碼</strong>於公開儲存庫依 MIT 授權；
-              <strong>節目內容不在</strong>
-              該授權範圍內，即使取得程式碼，亦<strong>不</strong>
-              表示取得節目內容之使用授權。維護者於私人儲存庫內另備{" "}
-              <code>LICENSE</code>、<code>DISCLAIMER.md</code> 全文。
+              網站的<strong>程式碼</strong>以 MIT 授權公開；節目的聲音、插圖、字幕與文案
+              <strong>不在</strong>
+              這份授權裡。即使取得程式碼，也<strong>不</strong>
+              表示可以再用節目內容。
             </li>
           </ul>
         </section>
@@ -83,7 +82,7 @@ export default function LegalPage() {
               不得下載、抓取、批量複製、重新上傳、改作、出售、訓練資料集收錄或以任何方式讓第三方誤認為獲得官方授權；不得移除著作權、商標或來源標示。
             </li>
             <li>
-              自動化取用以本站 <code>robots.txt</code>、<code>llms.txt</code> 與本頁為準；檢索型摘要僅限必要的短摘錄並附來源，訓練型資料集不獲授權。
+              搜尋引擎或自動工具若要摘錄本站內容，只能做必要的短摘錄並附上來源，不得收進訓練用的資料集。自動化擷取以本頁與本站公開的擷取規則為準。
             </li>
           </ul>
         </section>
@@ -132,22 +131,19 @@ export default function LegalPage() {
         </section>
 
         <section className={styles.section} id="illustrations">
-          <h2 className={styles.heading}>插圖與 AI 生圖</h2>
+          <h2 className={styles.heading}>插圖與繪圖工具</h2>
           <p className={styles.text}>
-            部分劇情插圖由營運團隊以工具輔助產生；產出先進暫存目錄，維護者以{" "}
-            <code>contact.html</code> 審圖清單<strong>逐張人工審稿</strong>
-            ，通過後才發佈至網站。未通過審核之暫存圖不對外提供。
+            有些故事插圖是營運團隊用繪圖工具輔助做出來的。每一張都會先由人看過，確認適合孩子之後，才放到網站上。還沒看過、或決定不採用的圖，不會出現在網站上。
           </p>
           <p className={styles.text}>
-            遊戲畫面也可能由工具輔助產生，不限於劇情插圖。多多壽司屋是恐龍車多多的小遊戲，封面、角色貼紙、店面與食材都先經人工挑選與修改，核准後才放上網站。未核准的候選圖不對外提供。提示詞與候選圖不在本儲存庫；已上線圖的逐檔來源見{" "}
-            <code>public/games/v2/dino-sushi/SOURCES.md</code>。
+            遊戲裡的圖也一樣。多多壽司屋是恐龍車多多的小遊戲，封面、角色貼紙、店面和食材都先經過人工挑選與修改，確認後才放上網站。沒有採用的圖，以及製作時用的提示文字，都不會公開。
           </p>
         </section>
 
         <section className={styles.section} id="age">
           <h2 className={styles.heading}>建議年齡</h2>
           <p className={styles.text}>
-            各集若顯示「建議年齡」（ageRange），僅供家長參考，不構成教育、醫療或發展評估之專業意見；請依孩子狀況自行判斷是否適合收聽。
+            各集若顯示「建議年齡」，只供家長參考，不構成教育、醫療或發展評估。請依孩子的狀況，自行判斷是否適合收聽。
           </p>
         </section>
 
@@ -156,13 +152,10 @@ export default function LegalPage() {
           <ul className={styles.list}>
             <li>
               Apple Podcasts、Spotify、YouTube、Instagram、Threads、Facebook
-              的名稱與畫面上的標誌，使用各權利人公開品牌資源裡的官方檔（見{" "}
-              <code>public/brand/</code> 與 <code>public/brand/SOURCES.md</code>
-              ），依其規範以原色、原比例呈現。Spotify 日間放在純白底上，使用官方綠色標誌；夜間底不是純黑，改用官方白色標誌。僅作<strong>指示性連結</strong>
-              （導向官方頁面），不代表與上述公司之合作或代言關係。
+              的名稱與畫面上的標誌，使用各公司公開提供的官方標誌，並依照他們的規範，以原本的顏色與比例呈現。Spotify 在淺色底用官方綠色標誌；深色底不是純黑時，改用官方白色標誌。這些標誌只是用來帶您前往官方頁面，不代表本站與上述公司有合作或代言。
             </li>
             <li>
-              KKBOX 名稱為其商標。站上字標沿用公開典藏的 KKBOX 字標路徑，並換成淺色青／黑與深色白，不是向 KKBOX 索取的正式套件，也不代表合作。
+              KKBOX 這個名稱是 KKBOX 的商標。站上的字樣參考公開看得到的 KKBOX 字標，淺色用青黑色、深色用白色。這不是向 KKBOX 取得的正式識別套件，也不代表合作。
             </li>
             <li>
               「以 LINE 分享」只使用 LINE 這個名稱與本站自繪的分享圖示，沒有使用 LINE 官方標誌。
@@ -174,7 +167,7 @@ export default function LegalPage() {
               點選連結將離開本網站；第三方服務之條款、隱私政策與內容由該平台負責。
             </li>
             <li>
-              RSS（<code>/feed.xml</code>）供訂閱本網站彙整之節目資訊；完整收聽體驗仍以各平台與權利人公告為準。
+              本站提供 RSS 訂閱，方便在收聽軟體裡接收節目更新。完整的收聽方式，仍以各平台與權利人的公告為準。
             </li>
           </ul>
         </section>
@@ -183,24 +176,27 @@ export default function LegalPage() {
           <h2 className={styles.heading}>字型授權</h2>
           <ul className={styles.list}>
             <li>
-              中文圓體：<a href="https://github.com/justfont/open-huninn-font">jf-open
-              粉圓（huninn）</a> 之子集檔（SIL Open Font License 1.1）。完整條款見儲存庫{" "}
-              <code>app/fonts/OFL-huninn.txt</code> 與{" "}
-              <code>THIRD_PARTY_NOTICES.md</code>。
+              中文內文使用{" "}
+              <a href="https://github.com/justfont/open-huninn-font">
+                jf-open 粉圓（huninn）
+              </a>
+              ，授權是 SIL Open Font License 1.1。授權全文在粉圓的公開頁面。
             </li>
             <li>
-              中文標題：源泉圓體（TW Bold）子集，SIL OFL 1.1，條款見{" "}
-              <code>app/fonts/OFL-gensen-rounded.txt</code>。來源見{" "}
-              <a href="https://github.com/ButTaiwan/gensen-font">源泉圓體</a>。
+              中文標題使用{" "}
+              <a href="https://github.com/ButTaiwan/gensen-font">源泉圓體</a>
+              （TW Bold），授權是 SIL Open Font License 1.1。授權全文在源泉圓體的公開頁面。
             </li>
             <li>
-              拉丁字母與數字：<a href="https://fonts.google.com/specimen/Fredoka">Fredoka</a>、<a href="https://fonts.google.com/specimen/Gochi+Hand">Gochi Hand</a>（SIL
-              Open Font License 1.1，經 Google Fonts 自託管）。條款全文見{" "}
-              <code>app/fonts/OFL-fredoka.txt</code>、<code>app/fonts/OFL-gochi-hand.txt</code>。
+              英文字母與數字使用{" "}
+              <a href="https://fonts.google.com/specimen/Fredoka">Fredoka</a>、
+              <a href="https://fonts.google.com/specimen/Gochi+Hand">Gochi Hand</a>
+              ，授權是 SIL Open Font License 1.1。字型檔放在本站，閱讀頁面時不會再向 Google 下載。授權全文在上述公開頁面。
             </li>
             <li>
-              分享圖用的 <a href="https://fonts.google.com/noto/specimen/Noto+Sans+TC">Noto Sans TC</a>（<code>app/fonts/noto-sans-tc-og.ttf</code>）同為 SIL OFL 1.1，條款全文見{" "}
-              <code>app/fonts/OFL-noto-sans-tc.txt</code>。
+              分享圖使用{" "}
+              <a href="https://fonts.google.com/noto/specimen/Noto+Sans+TC">Noto Sans TC</a>
+              ，授權同樣是 SIL Open Font License 1.1。授權全文在 Noto Sans TC 的公開頁面。
             </li>
           </ul>
         </section>
@@ -227,8 +223,7 @@ export default function LegalPage() {
           <h2 className={styles.heading}>資料收集與隱私</h2>
           <ul className={styles.list}>
             <li>
-              網站可能在瀏覽器 <code>localStorage</code>{" "}
-              儲存收藏、繼續播放進度、遊戲最佳分數、完播紀錄與平台連結點擊次數等偏好。這些資料<strong>留在您的裝置上</strong>；本站無登入功能，不建立使用者帳號。
+              網站可能在瀏覽器的本機儲存裡記住收藏、繼續播放進度、遊戲最佳分數、完播紀錄與平台連結點擊次數。這些資料<strong>只留在您的裝置上</strong>；本站無登入功能，不建立使用者帳號。
             </li>
             <li>
               <strong>許願／開幕通知表單</strong>：若您使用樂園地圖的許願表單，本站會收集您填寫的
@@ -268,12 +263,11 @@ export default function LegalPage() {
               <strong>不</strong>送：姓名、Email（送出前會遮蔽）、cookie、表單或留言內容、網址參數、本機儲存的收藏與進度；Sentry 端已設定<strong>不儲存 IP 位址</strong>。這些資料只用於修正問題，不用於廣告或行銷，也不用來辨識個人。
             </li>
             <li>
-              點選收聽平台等外連將離開本站，各平台依其隱私政策處理資料。家長可透過瀏覽器清除網站資料，刪除本機{" "}
-              <code>localStorage</code> 中的偏好紀錄。
+              點選收聽平台等外連將離開本站，各平台依其隱私政策處理資料。家長可透過瀏覽器清除網站資料，刪除留在這台裝置上的偏好紀錄。
             </li>
             <li>
-              製作團隊後台（<code>/studio</code>）可讀取<strong>同一台裝置</strong>
-              的本機互動摘要，僅供內部驗收，非全站統計報表。
+              製作團隊只能在自己正在使用的那一台裝置上，查看<strong>這台裝置</strong>
+              的本機互動摘要，僅供內部檢查，不是全站的統計報表。
             </li>
             <li>
               <strong>同意留痕</strong>：每次表單送出會以伺服器時間記錄家長同意的政策版本，僅用於證明告知版本與資料治理；不會因此建立使用者帳號或跨裝置識別。

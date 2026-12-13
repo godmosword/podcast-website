@@ -93,4 +93,20 @@ describe("StoryCard", () => {
     expect(html).toContain(`sizes="${STORIES_CATALOG_COVER_SIZES}"`);
     expect(html).not.toContain("cardGrid");
   });
+
+  test("目錄卡顯示時長，和單集頁一樣用「時長」", async () => {
+    const { default: StoryCard } = await import("./StoryCard");
+    const html = renderToStaticMarkup(
+      <StoryCard story={{ ...listStory, duration: "9:38" }} catalog hideMeta />,
+    );
+    expect(html).toContain("時長 9:38");
+  });
+
+  test("單集接著聽關掉捲動進場，避免透明卡片變成空白", async () => {
+    const { default: StoryCard } = await import("./StoryCard");
+    const html = renderToStaticMarkup(
+      <StoryCard story={listStory} scrollEnter={false} />,
+    );
+    expect(html).not.toContain("scrollEnter");
+  });
 });

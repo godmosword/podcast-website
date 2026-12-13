@@ -3,13 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCharactersForStory } from "@/data/characters";
 import { getStory, getRelated, getNextStory, getStories } from "@/data/content";
-import { breadcrumbListJsonLd, faqPageJsonLd, podcastEpisodeJsonLd } from "@/lib/json-ld";
+import { breadcrumbListJsonLd, podcastEpisodeJsonLd } from "@/lib/json-ld";
 import { lineShareUrl, storyLineShareText, storyShareUrl } from "@/lib/share-story";
-import {
-  familyActivityFaq,
-  storyDefinitionSummary,
-  storyFaqs,
-} from "@/lib/story-geo";
+import { storyDefinitionSummary } from "@/lib/story-geo";
 import { isCoverOnlyStory } from "@/lib/story-format";
 import { storyDetailMetadata } from "@/lib/story-metadata";
 import { hasFullTranscript } from "@/lib/transcript";
@@ -71,11 +67,7 @@ export default async function StoryDetailPage({
   const definitionSummary = storyDefinitionSummary(story);
   const sceneCaptions = (story.captions ?? []).filter((line) => line.trim().length > 0);
   const characters = getCharactersForStory(story.slug);
-  const faqs = storyFaqs(story);
   const storyHasFullTranscript = hasFullTranscript(story);
-  // GEO：familyActivity 以 Q&A 併入 FAQPage（可見文案改掛家長指南）
-  const activityFaq = familyActivityFaq(story);
-  const jsonLdFaqs = activityFaq ? [...faqs, activityFaq] : faqs;
   const hasParentCoListen = hasStoryCoListen(story);
 
   const subtitle = storySubtitle(story);
@@ -83,7 +75,6 @@ export default async function StoryDetailPage({
   return (
     <main className={styles.main} data-deferred-brand-font="story-detail">
       <JsonLd data={podcastEpisodeJsonLd(story)} />
-      <JsonLd data={faqPageJsonLd(jsonLdFaqs)} />
       <JsonLd
         data={breadcrumbListJsonLd([
           { name: "車車遊樂園", url: "/" },

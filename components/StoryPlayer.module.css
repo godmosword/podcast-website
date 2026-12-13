@@ -917,21 +917,46 @@
   box-shadow: none;
 }
 
-.errorBanner {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--controls-block, 156px) + 14px + env(safe-area-inset-bottom, 0px));
-  z-index: 6;
-  transform: translateX(-50%);
-  max-width: min(92vw, 420px);
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  background: rgba(0, 0, 0, 0.78);
+.playbackStatus {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  text-align: center;
+}
+
+.playbackStatusText {
+  margin: 0;
   color: #fff;
   font-size: var(--fs-control);
+  font-weight: 700;
   line-height: 1.45;
-  text-align: center;
-  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+.retryBtn {
+  min-height: 48px;
+  min-width: 8rem;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  background: var(--cta-solid-bg);
+  color: var(--cta-solid-fg);
+  font-size: var(--fs-control);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.retryBtn:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retryBtn,
+  .retryBtn:active {
+    transform: none;
+  }
 }
 
 @media (max-width: 640px) {

@@ -7,6 +7,10 @@ import { retiredGameRedirects } from "./lib/retired-game-redirects";
 import { retiredPageRedirects } from "./lib/retired-page-redirects";
 import { legacyStoryRedirects } from "./lib/story-slug-aliases";
 import { travelAbroadLocationRedirects } from "./lib/parent-travel-abroad";
+import {
+  PUBLIC_AUDIO_CACHE_CONTROL,
+  PUBLIC_IMAGE_CACHE_CONTROL,
+} from "./lib/public-asset-cache";
 
 /**
  * 視覺回歸用的凍結資料（見 lib/visual-fixture.ts）。這份產物只給本機截圖用：
@@ -100,6 +104,16 @@ const nextConfig: NextConfig = {
               ]
             : []),
         ],
+      },
+      // public/ 音檔與圖片檔名沒有雜湊，可被換掉，所以用 max-age + stale-while-revalidate，
+      // 不用 immutable。不匹配 HTML、/feed.xml、逐字稿，也不碰 /_next（雜湊檔維持一年 immutable）。
+      {
+        source: "/:asset((?!_next/).+\\.(?:jpg|jpeg|png|avif|webp|svg))",
+        headers: [{ key: "Cache-Control", value: PUBLIC_IMAGE_CACHE_CONTROL }],
+      },
+      {
+        source: "/:asset((?!_next/).+\\.mp3)",
+        headers: [{ key: "Cache-Control", value: PUBLIC_AUDIO_CACHE_CONTROL }],
       },
     ];
   },

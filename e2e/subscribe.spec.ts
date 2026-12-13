@@ -55,7 +55,9 @@ test.describe("SubscribeForm LIST-2", () => {
     }
     // 關閉時不收 Email，頁面不該一邊說「先留下家長 Email」一邊說登記關閉。
     await expect(page.getByText("先留下家長 Email", { exact: false })).toHaveCount(0);
-    // M8：關閉時四個平台按鈕就在首屏（不只頁尾）
+    // 四個平台按鈕是這一頁唯一的收聽入口，不再寫「暫時關閉」，頁尾也不重複。
+    await expect(page.getByText("線上登記暫時關閉")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "在 Spotify 收聽" })).toHaveCount(1);
     await expect(
       page
         .getByRole("region", { name: "新集通知" })

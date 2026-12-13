@@ -140,17 +140,18 @@
   font-weight: 700;
 }
 
-/* ---- 登記關閉：平台導流（美術審 M8） ---- */
-.closed {
+/* 名單狀態與下面那一組平台：這一頁只有這一組收聽入口。 */
+.panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-/* 狀態註記，不是主文案：主線是頁面標題 → 導言 → 平台按鈕，這句不能比導言重。 */
-.unavailable {
-  color: var(--ink-soft);
+.listenLabel {
+  margin: 0;
   font-size: var(--fs-label);
+  font-weight: 700;
+  color: var(--ink-soft);
 }
 
 .platformList {

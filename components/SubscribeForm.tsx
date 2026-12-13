@@ -17,8 +17,8 @@ import {
   SUBSCRIBE_PRIVACY_NOTE,
   SUBSCRIBE_SUBMIT_LABEL,
   SUBSCRIBE_SUBMITTING_LABEL,
+  SUBSCRIBE_PLATFORM_FALLBACK_LABEL,
   SUBSCRIBE_SUCCESS,
-  SUBSCRIBE_UNAVAILABLE_NOTE,
   SUBSCRIBE_UNAVAILABLE_PLATFORMS_LABEL,
 } from "@/lib/subscribe-copy";
 import styles from "./SubscribeForm.module.css";
@@ -93,54 +93,23 @@ export default function SubscribeForm({ source = "subscribe_page" }: Props) {
     }
   }
 
-  if (state === "loading") {
-    return (
-      <p className={styles.hint} role="status">
-        {SUBSCRIBE_LOADING_LABEL}
-      </p>
-    );
-  }
-
-  if (state === "unavailable") {
-    // 美術審 M8：關閉狀態不是空殼——四個平台的大按鈕就是這頁的主內容，
-    // 頁尾 ConnectHub 仍在，這裡只是把同一組連結拉到首屏。
-    return (
-      <div className={styles.closed}>
-        <p className={styles.unavailable}>{SUBSCRIBE_UNAVAILABLE_NOTE}</p>
-        <nav
-          className={styles.platformList}
-          aria-label={SUBSCRIBE_UNAVAILABLE_PLATFORMS_LABEL}
-        >
-          {visiblePlatforms().map((p) => (
-            <a
-              key={p.label}
-              className={styles.platformBtn}
-              href={appendPlatformUtm(p.url, { source: "subscribe-closed" })}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`在 ${p.label} 收聽`}
-              onClick={() => trackPlatformClick(p.label, "subscribe-closed")}
-            >
-              <span className={styles.platformBadge}>
-                <BrandMark id={p.icon} surface="row" />
-              </span>
-              <span className={styles.platformLabel}>{p.label}</span>
-            </a>
-          ))}
-        </nav>
-      </div>
-    );
-  }
-
-  if (state === "success") {
-    return (
-      <p className={styles.success} role="status">
-        {SUBSCRIBE_SUCCESS}
-      </p>
-    );
-  }
+  const showListenLabel = state === "form" || state === "error" || state === "success";
 
   return (
+    <div className={styles.panel}>
+      {state === "loading" ? (
+        <p className={styles.hint} role="status">
+          {SUBSCRIBE_LOADING_LABEL}
+        </p>
+      ) : null}
+
+      {state === "success" ? (
+        <p className={styles.success} role="status">
+          {SUBSCRIBE_SUCCESS}
+        </p>
+      ) : null}
+
+      {state === "form" || state === "error" ? (
     <form className={styles.form} onSubmit={handleSubmit}>
       <label className={styles.label} htmlFor={emailId}>
         {SUBSCRIBE_EMAIL_LABEL}
@@ -202,5 +171,33 @@ export default function SubscribeForm({ source = "subscribe_page" }: Props) {
         </p>
       ) : null}
     </form>
+      ) : null}
+
+      {showListenLabel ? (
+        <p className={styles.listenLabel}>{SUBSCRIBE_PLATFORM_FALLBACK_LABEL}</p>
+      ) : null}
+      <nav
+        id="subscribe-listen"
+        className={styles.platformList}
+        aria-label={SUBSCRIBE_UNAVAILABLE_PLATFORMS_LABEL}
+      >
+        {visiblePlatforms().map((p) => (
+          <a
+            key={p.label}
+            className={styles.platformBtn}
+            href={appendPlatformUtm(p.url, { source: "subscribe-closed" })}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`在 ${p.label} 收聽`}
+            onClick={() => trackPlatformClick(p.label, "subscribe-closed")}
+          >
+            <span className={styles.platformBadge}>
+              <BrandMark id={p.icon} surface="row" />
+            </span>
+            <span className={styles.platformLabel}>{p.label}</span>
+          </a>
+        ))}
+      </nav>
+    </div>
   );
 }

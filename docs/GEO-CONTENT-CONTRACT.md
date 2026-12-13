@@ -8,7 +8,7 @@
 
 1. **一個意圖、一個欄位、一個主通路** — 同一句親子提問不要同時寫進 `familyActivity` 與 `parentGuide`。
 2. **可見層短、機器層全** — 頁面預設少字；完整語意走 JSON-LD、`llms-full`、VTT、RSS（見 `docs/geo-checklist.md`）。首頁與故事／主題／車種**聚合索引**的 answer-first 長導言以 `sr-only` 保留 SSR HTML；**單集 `definitionSummary`（本集介紹）仍預設可見**，不收進 `<details>`、不改 `sr-only`。沒有 `story.captions` 時不渲染模板「故事大綱」。有場景字幕時，大綱預設收合，全文在 `<details>` 內。
-3. **互動與 SEO 分離** — 播放器／結束畫面的互動提示，不另塞一題進 FAQPage JSON-LD。
+3. **互動與 SEO 分離** — 播放器／結束畫面的互動提示，不另做成 FAQ。單集頁不輸出 FAQPage：結構化資料必須對得上看得見的內容。關於頁、角色頁、主題頁、車種頁若有看得見的問答，仍可輸出 FAQPage。
 
 ## 場景字幕 vs 完整逐字稿（P0 契約）
 
@@ -25,12 +25,12 @@
 
 | 欄位 | 資料來源 | 字數／語氣 | 頁面呈現 | RSS | JSON-LD | llms-full |
 |------|----------|------------|----------|-----|---------|-----------|
-| `familyActivity` | `data/family-activities.ts` | 短：1 題 + 選填 1 個小活動 | 單集頁 `#co-listen` 預設展開 | show notes 末段 `🏡 聽完聊一聊` | FAQPage **加 1 題**（`familyActivityFaq`） | 有則附問題行 |
+| `familyActivity` | `data/family-activities.ts` | 短：1 題 + 選填 1 個小活動 | 單集頁 `#co-listen` 預設展開 | show notes 末段 `🏡 聽完聊一聊` | **不進**單集 FAQPage | 有則附問題行 |
 | `reflectionPrompt` | `data/reflection-prompts.ts` | 短：孩子問句 + 家長追問 | 播放結束／`ReflectionPrompt`；單集頁「給爸媽」可複述 | **不進** | **不另加 FAQ** | **不進** |
 | `parentGuide` | `data/parent-guides.ts` | 中：2–3 句摘要 + 1–2 延伸提問／小活動 | 單集頁 `#co-listen` 裡的 ShowNotes 仍預設收合 | 可選 1 段，**不得**複製 `familyActivity` 全文 | 可併入 `description` 衍生句，**不**重複 FAQ 題幹 | 可摘 1 段要點 |
-| `episodeFaq` | `data/episode-faqs.ts` | 短：1 題緊扣該集劇情／主題 | **單集頁不渲染 UI**；FAQPage JSON-LD 第一項 | **不進** | FAQPage 併入 `storyFaqs()`（第一項） | 有則附 1 行 `❓` |
+| `episodeFaq` | `data/episode-faqs.ts` | 短：1 題緊扣該集劇情／主題 | **單集頁不渲染 UI** | **不進** | **不進**單集頁（看不到就不標） | 有則附 1 行 `❓` |
 | `storyParentExtension` | `lib/story-geo.ts` 程式產生 | 通用共聽引導（非逐集手寫） | **不在單集頁渲染**（語意併入家長指南／FAQ） | **不進** | 已含於 `storyFaqs` 通用答案語意 | **不進** |
-| `storyFaqs` | `lib/story-geo.ts` 程式產生 | 3 題模板化 FAQ | **單集頁不渲染 UI**；僅 FAQPage JSON-LD | **不進** | FAQPage 全量 | **不進** |
+| `storyFaqs` | `lib/story-geo.ts` 程式產生 | 3 題模板化 FAQ | **單集頁不渲染** | **不進** | **不進**單集頁 | **不進** |
 
 ## `familyActivity`（已上線）
 
@@ -40,7 +40,7 @@
 
 - 單集詳情頁：「出場角色」之後的 `#co-listen`（`StoryCoListen` + `FamilyActivityCard` + `ShowNotes`），預設展開、整頁只出現一次
 - RSS：`lib/story-geo.ts` → `familyActivityShowNote`
-- JSON-LD：`familyActivityFaq` 併入 FAQPage（固定題幹「聽完這一集可以和孩子聊什麼？」）
+- JSON-LD：不併入單集 FAQPage。看得見的問句在 `#co-listen`。
 - `llms-full`：`scripts/generate-llms-full.ts`
 
 **禁止：**
@@ -101,7 +101,7 @@ type ParentGuide = {
 
 **允許通路：**
 
-- JSON-LD：併入 FAQPage `mainEntity`（單集頁不另開「常見問題」區塊）
+- JSON-LD：不進單集頁（頁面沒有這題，不能標成 FAQPage）
 - `llms-full`：有則附 1 行 `❓ <question>：<answer>`
 
 **禁止：**
@@ -138,6 +138,7 @@ type ParentGuide = {
 
 ## 變更紀錄
 
+- **2026-12-13：** 單集頁移除 FAQPage JSON-LD。模板問答與 `episodeFaq` 沒有對應的可見區塊，不符合「結構化資料必須和看得見的內容一致」。`PodcastEpisode`、`BreadcrumbList`、`llms-full` 的 `❓` 行維持。關於頁等有可見問答的頁面仍可輸出 FAQPage。
 - **2026-10-18：** `/for-parents` 併進 `/about` 並永久轉址；每集共讀／親子活動／家長指引從 `/for-parents#co-listen` 總表搬回各集故事頁 `#co-listen`（預設收合，頂部 CTA 跳過去自動展開）。家長 FAQ 與代表集數在關於頁「給家長的常見問題」，FAQPage JSON-LD 跟著搬。
 - **2026-07-25：** 開放島 `/adventures/<zone>` 納入 sitemap、`llms-full`「車車宇宙島嶼」、`verify:geo` `checkStaticPage`；路由列舉仍在 verify 腳本，不進本契約常數檔。
 - **2026-07-22：** 單集頁拿掉「常見問題」可見區塊（FAQ 僅留 FAQPage JSON-LD／llms）；角色圖鑑改掛頂欄；共讀／活動／指引遷至 `/for-parents#co-listen`；FAQ 曾短暫收合後改為不渲染 UI。

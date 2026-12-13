@@ -33,6 +33,11 @@ type StoryCardProps = {
   coverSizes?: string;
   /** 目錄父層集中提供已完成集合，避免每張卡重複訂閱 progress store。 */
   completedStories?: ReadonlySet<string>;
+  /**
+   * 捲動進場。單集頁「接著聽」關掉：進場前卡片是透明的，
+   * 在頁尾前面會看起來像一大塊空白。
+   */
+  scrollEnter?: boolean;
 };
 
 export default function StoryCard({
@@ -44,6 +49,7 @@ export default function StoryCard({
   catalog = false,
   coverSizes,
   completedStories,
+  scrollEnter = true,
 }: StoryCardProps) {
   const isGrid = variant === "grid";
   // 列表縮圖 96×96（≤480px 為 120×120，美術審 M5）；grid 約 220px。避免預設 640px sizes。
@@ -55,11 +61,12 @@ export default function StoryCard({
         ? "(max-width: 640px) 46vw, 220px"
         : "(max-width: 480px) 120px, 96px");
   const staggerClass = `scrollEnterStagger${(index % 3) + 1}`;
+  const enterClass = scrollEnter ? `scrollEnter ${staggerClass}` : "";
 
   return (
     <Link
       href={`/story/${story.slug}`}
-      className={`${styles.card} ${isGrid ? styles.cardGrid : ""} ${catalog ? styles.catalogCard : ""} scrollEnter ${staggerClass} press-squash`}
+      className={`${styles.card} ${isGrid ? styles.cardGrid : ""} ${catalog ? styles.catalogCard : ""} ${enterClass} press-squash`}
     >
       <div
         className={`${styles.thumbWrap} ${isGrid ? styles.thumbWrapGrid : ""}`}
@@ -96,10 +103,13 @@ export default function StoryCard({
           <span className={`${styles.ep} marker marker-lilac`}>EP {story.ep}</span>
           {/* 不受 hideMeta 控制：家長點進去前就要知道這集沒有翻頁插圖。 */}
           {isCoverOnlyStory(story) && <CoverOnlyTag />}
+          {catalog && story.duration ? (
+            <span>時長 {story.duration}</span>
+          ) : null}
           {!hideMeta && (
             <>
               <span>{formatDate(story.date)}</span>
-              {story.duration && <span>{story.duration}</span>}
+              {!catalog && story.duration ? <span>{story.duration}</span> : null}
               <StoryAge ageRange={story.ageRange} />
             </>
           )}
