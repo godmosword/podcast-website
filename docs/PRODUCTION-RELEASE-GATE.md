@@ -89,7 +89,9 @@ Sentry 負責 client/server exception 與 request error；演練應在本機或 
   2026-12-12 官網專案 Production 已設 DSN 並重部署（Sentry 專案 US 區、已開「不儲存 IP」），
   隱私頁同步揭露（`/legal#privacy`、`DISCLAIMER.md`，政策版本 2026-12-12）。同日瀏覽器演練
   通過（Issue `CARCARPLAYGROUND-1`：無 IP、Email、cookie、網址參數、console；事件帶城市級
-  地理資訊，已補進隱私頁）。告警規則與收件人尚未有可驗證的 repository 證據。
+  地理資訊，已補進隱私頁）。同日負責人在 Sentry 設好告警規則（alert rule `6500102`），通知寄到
+  專案信箱。演練做在設告警之前，所以告警信本身還沒被演練觸發過；伺服器端演練照下方第 5 步，
+  等第一筆真的伺服器錯誤或在 Preview 演練。
 - Upstash Redis：production fail-closed 行為與測試已完成；Production REST URL/token
   尚未有可驗證的 repository 證據。
 - Uptime monitor：尚未配置。
