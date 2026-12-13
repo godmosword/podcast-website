@@ -64,6 +64,30 @@ describe("next security headers", () => {
     );
     expect(security?.headers.some((header) => header.key === "Cache-Control")).toBe(false);
   });
+
+  it("強制 CSP 仍只有 frame-ancestors，另外送出 Report-Only", async () => {
+    const groups = await nextConfig.headers?.();
+    const security = groups?.find((group) => group.source === "/:path*");
+    const enforced = security?.headers.filter(
+      (header) => header.key === "Content-Security-Policy",
+    );
+    expect(enforced).toEqual([
+      { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+    ]);
+    const reportOnly = security?.headers.find(
+      (header) => header.key === "Content-Security-Policy-Report-Only",
+    );
+    expect(reportOnly?.value).toContain("default-src 'self'");
+    expect(reportOnly?.value).toContain("https://*.ingest.sentry.io");
+    expect(reportOnly?.value).toContain("https://vitals.vercel-insights.com");
+    expect(
+      security?.headers.some(
+        (header) =>
+          header.key === "Content-Security-Policy" &&
+          header.value.includes("script-src"),
+      ),
+    ).toBe(false);
+  });
 });
 
 describe("VISUAL_FIXTURE build（視覺回歸用的凍結資料）", () => {
