@@ -20,7 +20,8 @@ describe("StoryPlayer 字幕帶（桌機橫向）", () => {
     expect(block).not.toMatch(/data-captions="off"\]\s*\{[^}]*--caption-band/);
     // 字幕框往下移 10px，只在有字幕帶時
     expect(block).toMatch(/\.player:not\(\[data-captions="off"\]\) \.captionWrap\s*\{[^}]*- 10px\)/);
-    expect(tsx).toMatch(/data-captions=\{subtitlesOn && !hasEnded && hasCaptionContent \? captionSize : "off"\}/);
+    expect(tsx).toContain("showPlaybackNotice");
+    expect(tsx).toMatch(/subtitlesOn && !hasEnded && hasCaptionContent && !showPlaybackNotice/);
   });
 });
 

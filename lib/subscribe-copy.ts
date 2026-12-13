@@ -19,13 +19,11 @@ export const SUBSCRIBE_CLOSED_PAGE_LEDE =
 
 export const SUBSCRIBE_LOADING_LABEL = "正在準備名單表單…";
 
-/**
- * 登記關閉時表單區的說明（美術審 M8：關閉狀態把收聽平台拉成主內容）。
- * 只說狀態：「去平台訂閱」已經寫在頁面導言（SUBSCRIBE_CLOSED_PAGE_LEDE），這裡不再重說一次。
- */
-export const SUBSCRIBE_UNAVAILABLE_NOTE = "線上登記暫時關閉。";
-
+/** 名單沒開時，頁面只留這一組收聽平台，不再寫「暫時關閉」。 */
 export const SUBSCRIBE_UNAVAILABLE_PLATFORMS_LABEL = "收聽平台";
+
+/** 名單開著時，表單下面那一組平台的小標，避免和頁尾再列一次。 */
+export const SUBSCRIBE_PLATFORM_FALLBACK_LABEL = "也可以在這些平台收聽";
 
 export const SUBSCRIBE_SUCCESS =
   "確認信已寄出，請到信箱點擊連結完成登記。目前尚未寄發新集上線通知。";

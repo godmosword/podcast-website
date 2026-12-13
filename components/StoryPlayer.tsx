@@ -32,9 +32,18 @@ import {
   takePendingSeconds,
   type PlaybackClock,
 } from "@/lib/activity-log";
+import { clockDurationSeconds } from "@/lib/clock-duration";
 import { takeLandingPlayback } from "@/lib/landing-playback";
+import {
+  PLAYER_BLOCKED_LABEL,
+  PLAYER_IMAGE_ERROR_LABEL,
+  PLAYER_LOAD_ERROR_LABEL,
+  PLAYER_LOADING_LABEL,
+  PLAYER_RETRY_LABEL,
+  applyUserPlayAudible,
+} from "@/lib/player-audible";
 import { imageErrored, imageLoaded, NO_IMAGE_FALLBACK } from "@/lib/story-image-fallback";
-import { playSfx, isSfxEnabled } from "@/lib/sfx";
+import { playSfx, isSfxEnabled, setSfxEnabled } from "@/lib/sfx";
 import {
   isStoryPlayRaster,
   storyIdleCacheUrls,
@@ -98,6 +107,8 @@ export type StoryPlayerProps = {
   };
   /** Landing CTA 已在同一次 click gesture 啟播；播放器掛載後接管該音訊。 */
   adoptLandingPlayback?: boolean;
+  /** 資料層時長（例如 9:38）。音檔元資料還沒到時，進度條先顯示這個，避免停在 0:00／0:00。 */
+  durationLabel?: string;
 };
 
 const SWIPE_THRESHOLD = 50;
@@ -150,6 +161,7 @@ export default function StoryPlayer({
   nextStoryTitle,
   reflectionPrompt,
   adoptLandingPlayback = false,
+  durationLabel,
 }: StoryPlayerProps) {
   const [page, setPage] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -164,7 +176,9 @@ export default function StoryPlayer({
   const [hasEnded, setHasEnded] = useState(false);
   const [progress, setProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const [duration, setDuration] = useState(() => clockDurationSeconds(durationLabel));
+  /** 使用者已經要求播放（或從首頁接手正在播的音檔）之後，才顯示「正在載入」。 */
+  const [audioBusy, setAudioBusy] = useState(false);
   const [repeat, setRepeat] = useState(false);
   const [bedtimeMinutes, setBedtimeMinutes] = useState<number | null>(null);
   const [bedtimeRemaining, setBedtimeRemaining] = useState<number | null>(null);
@@ -181,6 +195,7 @@ export default function StoryPlayer({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement>(null);
+  const wantsPlayRef = useRef(false);
   const nativeAudioRef = useRef<HTMLAudioElement | null>(null);
   const adoptedAudioRef = useRef<HTMLAudioElement | null>(null);
   const adoptedReleaseTimerRef = useRef<number | null>(null);
@@ -231,10 +246,14 @@ export default function StoryPlayer({
 
     adoptedAudioRef.current = adopted;
     audioRef.current = adopted;
+    // 首頁那一按已經是播放：接手時直接出聲，不要再停在靜音。
+    applyUserPlayAudible(adopted, isSfxEnabled(), setSfxEnabled);
+    wantsPlayRef.current = true;
     if (!adopted.paused) recordPlayStart("landing");
     setIsPlaying(!adopted.paused);
+    setAudioBusy(adopted.paused || adopted.readyState < HTMLMediaElement.HAVE_FUTURE_DATA);
     setIsLoading(adopted.readyState < HTMLMediaElement.HAVE_FUTURE_DATA);
-    if (Number.isFinite(adopted.duration)) setDuration(adopted.duration);
+    if (Number.isFinite(adopted.duration) && adopted.duration > 0) setDuration(adopted.duration);
 
     return () => {
       // React Strict Mode runs effect cleanup/setup once during development.
@@ -559,18 +578,22 @@ export default function StoryPlayer({
         return;
       }
       setIsPlaying(false);
+      setAudioBusy(false);
       setHasEnded(true);
       clearContinue();
     };
     const handlePause = () => {
       flushStoryActivity();
       setIsPlaying(false);
+      setAudioBusy(false);
     };
     const handlePlay = () => {
       recordPlayStart(adoptLandingPlayback ? "landing" : "story_page");
       setIsPlaying(true);
       setHasEnded(false);
       setPlayBlocked(false);
+      setMediaError(null);
+      setAudioBusy(el.readyState < HTMLMediaElement.HAVE_FUTURE_DATA);
     };
     const subTimes = hasSubtitles ? subtitles!.map((s) => s.t) : null;
     const handleTimeUpdate = () => {
@@ -602,9 +625,21 @@ export default function StoryPlayer({
     };
     const handleCanPlay = () => {
       setIsLoading(false);
-      if (el.duration && Number.isFinite(el.duration)) setDuration(el.duration);
+      setAudioBusy(false);
+      if (el.duration && Number.isFinite(el.duration) && el.duration > 0) setDuration(el.duration);
     };
-    const handleLoadStart = () => setIsLoading(true);
+    const handleLoadStart = () => {
+      setIsLoading(true);
+      if (wantsPlayRef.current && !el.paused) setAudioBusy(true);
+    };
+    const markAudioWaiting = () => {
+      if (wantsPlayRef.current && !el.paused) setAudioBusy(true);
+    };
+    const handleAudioError = () => {
+      setMediaError("audio");
+      setAudioBusy(false);
+      setIsPlaying(false);
+    };
 
     el.addEventListener("ended", handleEnded);
     el.addEventListener("pause", handlePause);
@@ -613,6 +648,9 @@ export default function StoryPlayer({
     el.addEventListener("seeked", handleTimeUpdate);
     el.addEventListener("canplay", handleCanPlay);
     el.addEventListener("loadstart", handleLoadStart);
+    el.addEventListener("waiting", markAudioWaiting);
+    el.addEventListener("stalled", markAudioWaiting);
+    el.addEventListener("error", handleAudioError);
 
     return () => {
       flushStoryActivity();
@@ -623,6 +661,9 @@ export default function StoryPlayer({
       el.removeEventListener("seeked", handleTimeUpdate);
       el.removeEventListener("canplay", handleCanPlay);
       el.removeEventListener("loadstart", handleLoadStart);
+      el.removeEventListener("waiting", markAudioWaiting);
+      el.removeEventListener("stalled", markAudioWaiting);
+      el.removeEventListener("error", handleAudioError);
     };
   }, [
     adoptLandingPlayback,
@@ -702,16 +743,56 @@ export default function StoryPlayer({
   function stop() {
     const el = audioRef.current;
     if (!el) return;
+    wantsPlayRef.current = false;
     el.pause();
     el.currentTime = 0;
     setPage(0);
     setIsPlaying(false);
+    setAudioBusy(false);
+  }
+
+  function beginAudiblePlay(el: HTMLAudioElement) {
+    wantsPlayRef.current = true;
+    applyUserPlayAudible(el, isSfxEnabled(), setSfxEnabled);
+    setPlayBlocked(false);
+    setAudioBusy(true);
+    const result = el.play();
+    if (result && typeof result.catch === "function") {
+      void result.catch((err: unknown) => {
+        const name = err instanceof DOMException ? err.name : "";
+        // load() 打斷上一次 play() 時會丟 AbortError，不是真的被擋住。
+        if (name === "AbortError") return;
+        setIsPlaying(false);
+        setAudioBusy(false);
+        setPlayBlocked(true);
+      });
+    }
+  }
+
+  function retryPlayback() {
+    const el = audioRef.current;
+    if (!el) return;
+    setMediaError(null);
+    setPlayBlocked(false);
+    setHasEnded(false);
+    setImageFallback(NO_IMAGE_FALLBACK);
+    const src = el.getAttribute("src");
+    if (el.error && src) {
+      el.src = src;
+      el.load();
+    }
+    beginAudiblePlay(el);
   }
 
   function togglePlay() {
     const el = audioRef.current;
-    if (!el || mediaError === "audio") return;
+    if (!el) return;
     playSfx("tap");
+
+    if (mediaError === "audio" || el.error) {
+      retryPlayback();
+      return;
+    }
 
     if (hasEnded) {
       el.currentTime = 0;
@@ -720,11 +801,7 @@ export default function StoryPlayer({
     }
 
     if (el.paused) {
-      setPlayBlocked(false);
-      void el.play().catch(() => {
-        setIsPlaying(false);
-        setPlayBlocked(true);
-      });
+      beginAudiblePlay(el);
     } else {
       el.pause();
     }
@@ -818,8 +895,9 @@ export default function StoryPlayer({
     completionRecorded.current = false;
     setHasEnded(false);
     setPage(0);
+    setMediaError(null);
     el.currentTime = 0;
-    void el.play().catch(() => setPlayBlocked(true));
+    beginAudiblePlay(el);
   }
 
   function handleTouchStart(e: React.TouchEvent) {
@@ -863,21 +941,23 @@ export default function StoryPlayer({
     }
   }
 
+  const showPlaybackNotice =
+    !hasEnded && Boolean(audioBusy || mediaError || imageFailed || playBlocked);
+
   return (
     <div
       className={`${styles.player} ${theme === NIGHT_THEME ? styles.playerNight : ""}`}
       style={{ ["--ambient" as string]: color }}
       // 桌機橫向用來讓出字幕帶（見 StoryPlayer.module.css「字幕帶」）；字幕關掉時插圖拿回整個舞台。
-      data-captions={subtitlesOn && !hasEnded && hasCaptionContent ? captionSize : "off"}
+      data-captions={
+        subtitlesOn && !hasEnded && hasCaptionContent && !showPlaybackNotice
+          ? captionSize
+          : "off"
+      }
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <audio
-        ref={setNativeAudioRef}
-        src={audio}
-        preload="none"
-        onError={() => setMediaError("audio")}
-      />
+      <audio ref={setNativeAudioRef} src={audio} preload="none" />
       <div className={styles.stage}>
         {((isLoading && !imageFailed) || imageFallback.waitingJpg.has(currentImage)) && (
           <div className={styles.skeleton} aria-hidden>
@@ -946,13 +1026,6 @@ export default function StoryPlayer({
         />
       )}
 
-      {(mediaError || imageFailed || playBlocked) && !hasEnded && (
-        <div className={styles.errorBanner} role="alert">
-          {mediaError === "audio" && "音檔載入失敗，請檢查網路後再試。"}
-          {!mediaError && imageFailed && "插圖載入失敗，請稍後再試或回上一頁。"}
-          {!mediaError && !imageFailed && playBlocked && "無法播放，請再按一次播放鈕。"}
-        </div>
-      )}
 
       {canPage && !subtitlesOn && !hasEnded && (
         <>
@@ -1113,7 +1186,7 @@ export default function StoryPlayer({
         />
       )}
 
-      {subtitlesOn && captionStackWindow?.current && !hasEnded && (
+      {subtitlesOn && captionStackWindow?.current && !hasEnded && !showPlaybackNotice && (
         <StoryCaptionStack
           window={captionStackWindow}
           size={captionSize}
@@ -1121,7 +1194,7 @@ export default function StoryPlayer({
         />
       )}
 
-      {subtitlesOn && fallbackCaption && !hasEnded && (
+      {subtitlesOn && fallbackCaption && !hasEnded && !showPlaybackNotice && (
         <div className={styles.captionWrap} data-size={captionSize}>
           <p className={styles.caption}>{fallbackCaption}</p>
         </div>
@@ -1130,6 +1203,27 @@ export default function StoryPlayer({
       {!hasEnded && (
         <div className={styles.controls}>
           <div className={styles.controlsInner}>
+            {showPlaybackNotice ? (
+              <div
+                className={styles.playbackStatus}
+                role={mediaError || imageFailed || playBlocked ? "alert" : "status"}
+              >
+                <p className={styles.playbackStatusText}>
+                  {mediaError === "audio"
+                    ? PLAYER_LOAD_ERROR_LABEL
+                    : imageFailed
+                      ? PLAYER_IMAGE_ERROR_LABEL
+                      : playBlocked
+                        ? PLAYER_BLOCKED_LABEL
+                        : PLAYER_LOADING_LABEL}
+                </p>
+                {mediaError || imageFailed || playBlocked ? (
+                  <button type="button" className={styles.retryBtn} onClick={retryPlayback}>
+                    {PLAYER_RETRY_LABEL}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
             <div className={styles.seekRow}>
               <span className={styles.time}>{formatTime(currentTime)}</span>
               <input
@@ -1186,7 +1280,6 @@ export default function StoryPlayer({
                 className={styles.playBtn}
                 onClick={togglePlay}
                 aria-label={isPlaying ? "暫停" : "播放"}
-                disabled={mediaError === "audio"}
                 type="button"
               >
                 {isPlaying ? (

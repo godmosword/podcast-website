@@ -69,6 +69,7 @@ export default async function StoryPlayPage({
       nextStorySlug={nextStory?.slug}
       nextStoryTitle={nextStory ? storyDisplayTitle(nextStory) : undefined}
       reflectionPrompt={story.reflectionPrompt}
+      durationLabel={story.duration}
     />
   );
 }

@@ -9,7 +9,6 @@ import {
   SUBSCRIBE_PRIVACY_NOTE,
   SUBSCRIBE_SUBMIT_LABEL,
   SUBSCRIBE_SUCCESS,
-  SUBSCRIBE_UNAVAILABLE_NOTE,
 } from "@/lib/subscribe-copy";
 
 vi.stubGlobal("React", React);
@@ -63,7 +62,7 @@ describe("SubscribeForm", () => {
     expect(spotify.getAttribute("href")).toContain("open.spotify.com");
     expect(spotify.getAttribute("href")).toContain("utm_medium=subscribe_cta");
     expect(screen.getAllByRole("link").length).toBeGreaterThanOrEqual(4);
-    expect(screen.getByText(SUBSCRIBE_UNAVAILABLE_NOTE)).toBeTruthy();
+    expect(screen.queryByText("線上登記暫時關閉")).toBeNull();
   });
 
   test("送出成功後說明確認信，且不承諾立刻寄新集", async () => {
