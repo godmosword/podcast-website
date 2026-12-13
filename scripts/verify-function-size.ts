@@ -14,6 +14,13 @@ const LIMIT_MB = 200;
 const PUBLIC_LIMIT_MB = 20;
 /** feed.xml 曾兩次踩雷，單獨再卡一層（正常應遠低於此）。 */
 const FEED_LIMIT_MB = 10;
+/**
+ * 單集分享圖逐集讀封面（lib/story-og.tsx），trace 只准帶各集的
+ * `public/stories/ep-N/01.jpg`；多出別的 public 檔代表讀檔路徑又被 NFT
+ * 當成動態目錄，即使總量還沒超標也要擋下。
+ */
+const STORY_OG_ROUTE = "story/[slug]/opengraph-image/";
+const STORY_OG_PUBLIC_ALLOWED = /(^|\/)public\/stories\/ep-\d+\/01\.jpg$/;
 
 const APP_DIR = ".next/server/app";
 let traceFiles: string[] = [];
@@ -31,11 +38,19 @@ if (traceFiles.length === 0) {
   process.exit(1);
 }
 
-type Row = { route: string; totalMb: number; publicMb: number };
+type Row = {
+  route: string;
+  totalMb: number;
+  publicMb: number;
+  strayPublic: string[];
+};
 const rows: Row[] = [];
 
 for (const trace of traceFiles) {
   const base = dirname(trace);
+  const route = trace.split("/app/")[1] ?? trace;
+  const isStoryOg = route.startsWith(STORY_OG_ROUTE);
+  const strayPublic: string[] = [];
   let total = 0;
   let pub = 0;
   const { files } = JSON.parse(readFileSync(trace, "utf-8")) as {
@@ -49,19 +64,30 @@ for (const trace of traceFiles) {
       continue; // 連結目標不存在時略過（與 Vercel 打包行為一致）
     }
     total += size;
-    if (rel.includes("/public/")) pub += size;
+    if (!rel.includes("/public/")) continue;
+    pub += size;
+    if (isStoryOg && !STORY_OG_PUBLIC_ALLOWED.test(rel)) strayPublic.push(rel);
   }
   rows.push({
-    route: trace.split("/app/")[1] ?? trace,
+    route,
     totalMb: total / 1_048_576,
     publicMb: pub / 1_048_576,
+    strayPublic,
   });
 }
 
 rows.sort((a, b) => b.totalMb - a.totalMb);
 
+if (!rows.some((r) => r.route.startsWith(STORY_OG_ROUTE))) {
+  console.error(
+    `verify:function-size 找不到單集分享圖的 trace（${STORY_OG_ROUTE}）——路由改名時請一併更新本檢查`,
+  );
+  process.exit(1);
+}
+
 const offenders = rows.filter((r) => {
   if (r.totalMb > LIMIT_MB || r.publicMb > PUBLIC_LIMIT_MB) return true;
+  if (r.strayPublic.length > 0) return true;
   if (r.route.includes("feed.xml") && r.totalMb > FEED_LIMIT_MB) return true;
   return false;
 });
@@ -71,9 +97,17 @@ const fmt = (r: Row) =>
 
 if (offenders.length > 0) {
   console.error(
-    `❌ ${offenders.length} 個 function trace 超標（上限 ${LIMIT_MB}MB／public ${PUBLIC_LIMIT_MB}MB／feed.xml ${FEED_LIMIT_MB}MB）：`,
+    `❌ ${offenders.length} 個 function trace 超標或帶了不該帶的 public 檔（上限 ${LIMIT_MB}MB／public ${PUBLIC_LIMIT_MB}MB／feed.xml ${FEED_LIMIT_MB}MB；單集分享圖只准各集 01.jpg）：`,
   );
-  for (const r of offenders) console.error(`  ${fmt(r)}`);
+  for (const r of offenders) {
+    console.error(`  ${fmt(r)}`);
+    for (const f of r.strayPublic.slice(0, 5)) {
+      console.error(`    不該帶的 public 檔：${f}`);
+    }
+    if (r.strayPublic.length > 5) {
+      console.error(`    …另有 ${r.strayPublic.length - 5} 個`);
+    }
+  }
   console.error(
     "\n常見原因：某個被 route 依賴的模組含 fs 動態路徑（如 join(process.cwd(), \"public\", …)），",
   );
