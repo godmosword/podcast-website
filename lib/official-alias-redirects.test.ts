@@ -21,7 +21,7 @@ describe("officialAliasRedirects", () => {
   it.each([
     ["正式網域（轉到自己會無限迴圈）", "carcarplayground.com"],
     ["www", "www.carcarplayground.com"],
-    ["實驗站", "podcast-website-mu.vercel.app"],
+    ["實驗站固定網址（由 lab-production-redirects 處理）", "podcast-website-mu.vercel.app"],
     ["官網專案的單次部署網址", "podcast-website-official-abc123xyz-team.vercel.app"],
     ["官網專案的分支網址", "podcast-website-official-git-release-team.vercel.app"],
     ["本機", "localhost"],

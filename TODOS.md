@@ -7,7 +7,7 @@
 
 > 格式：每項一段，行末標 `優先序 · 工時(人工) · 依賴`。工時 S/M/L。
 > **紀律：** 條目打 ✅ 時必須附 commit hash。收斂時只核對到檔案、沒有新 commit 的，寫「2026-12-13 核對」，不要編 hash。
-> **資料基準（2026-12-13 核對）：** 官網清單 `data/official-release.json` 的 stories 為 **ep-1–ep-41**（`approvedAt` 2026-12-08，`qualityCheck.status` 仍是 `not-run`）。倉庫已同步 **ep-42**（2026-12-09《恐龍車多多不想睡覺》），`data/story-zones.ts` 有島，沒有 `data/subtitles/_proofread/ep-42.json`，不在官網清單。
+> **資料基準（2026-12-13 核對）：** 官網清單 `data/official-release.json` 的 stories 為 **ep-1–ep-42**（`approvedAt` 2026-12-13，`qualityCheck.status` 為 `passed`：0 blocker、15 集單張封面屬允許警告）。ep-42 由 f552daaf（#403）核准，release 102d9622（#406）上官網。
 > **插圖：** 暫停。EP28 已手切的 17 幕在 `docs/illustration-paused/ep-28.scenes.json`。恢復時一次一集，先列幕號、原因、張數，等明確准許才生圖。
 >
 > **現役遊戲（對齊 `data/games.ts`）：** `candy-match` 車車消消樂 · `dino-sushi` 多多壽司屋 · `coloring-book` 繪本塗塗鴉 · `orange-express` 小橘特快車。`block-drop` 已下架，程式本體已刪，存檔 id、`GAMEKIT_GAME_IDS` 與 `/games/block-drop` 轉址保留。`kart`／`pirate-kart`／`car-star`／`car-mission` 已退役；方塊、大冒險、卡丁車精進票於 2026-12-13 丟棄。
@@ -24,21 +24,21 @@
 
 - **平台與 Linktree 補上本站：** Apple、Spotify 單集說明與 https://linktr.ee/bonboncarstory 加上 `https://carcarplayground.com`。2026-11-24 重看時 Linktree 仍沒有。`ops · S · 使用者手動`
 - **Search Console 與 Bing 看一次：** 在 Search Console「網址審查」對首頁、`/about`、最新已上架單集各按一次「要求建立索引」（`/for-parents` 已轉到 `/about`，不用送）。到「網頁」報表看收錄了多少，對照 sitemap。Bing Webmaster 的 IndexNow 頁籤看有沒有自動送出的紀錄。這一次做完就收，不另立每週量測專案。步驟見 `docs/GEO.md` §6。`ops · S · 使用者手動`
-- **Sentry 開兩個 DSN：** 程式端收緊已完成（2026-12-10）。由負責人在官網專案設 `NEXT_PUBLIC_SENTRY_DSN` 與 `SENTRY_DSN`（build 時要有前端那顆），再到 Sentry 確認前端與伺服器各收得到一筆錯誤。見 [PRODUCTION-RELEASE-GATE](./docs/PRODUCTION-RELEASE-GATE.md#sentry-開-dsn)。`ops · S · 使用者手動`
+- ✅ **Sentry 開兩個 DSN：** 負責人已設 DSN，前後端演練收得到、不含 IP／網址參數；隱私頁揭露 0a7a40fd（#394）、城市層級補揭露 42115458（#395）；告警規則已設，記在 5ebfce38（#396）。原條目：程式端收緊已完成（2026-12-10）。由負責人在官網專案設 `NEXT_PUBLIC_SENTRY_DSN` 與 `SENTRY_DSN`（build 時要有前端那顆），再到 Sentry 確認前端與伺服器各收得到一筆錯誤。見 [PRODUCTION-RELEASE-GATE](./docs/PRODUCTION-RELEASE-GATE.md#sentry-開-dsn)。`ops · S · 使用者手動`
 - **聽 ep-15、ep-16、ep-17 補回的開頭：** 這幾句由轉錄稿補上，上架後還沒有人聽過。特別聽：`ep-15` 20.7 秒「長病毒了」、約 30 秒有一句聽不出來先留空、40 秒「我有聽到」；`ep-16` 約 26 秒 Bonbon 的回答先留空；`ep-17` 34.6 秒「然後深呼吸吐氣」、36 秒「我想要找爸爸媽媽」、42.8 秒「可以請爸爸媽媽幫忙」、70.4 秒「貓貓在敲門」。改完重新 `--mark`。沒有清單的通則「字幕人名校對」本季不做。`content · S · 需聽音檔`
 
 ### 內容
 
-- **ep-42 上官網：** 《恐龍車多多不想睡覺》（2026-12-09 同步）。歸主題、校對、`npm run release:approve -- ep-42`。ep-40、ep-41 已在官網清單，且有 `data/subtitles/_proofread/ep-40.json`、`ep-41.json`（2026-12-13 核對），R1 收掉。清單 `qualityCheck` 仍是 `not-run`，用這一次核准寫進去。`content · S`
+- ✅ **ep-42 上官網：** f552daaf（#403）歸「生活好習慣」、字幕校對 `--mark`、`release:approve` 寫入 `qualityCheck` passed；release 102d9622（#406）上官網，不確定的 6 句負責人已聽過。原條目：《恐龍車多多不想睡覺》（2026-12-09 同步）。歸主題、校對、`npm run release:approve -- ep-42`。ep-40、ep-41 已在官網清單，且有 `data/subtitles/_proofread/ep-40.json`、`ep-41.json`（2026-12-13 核對），R1 收掉。清單 `qualityCheck` 仍是 `not-run`，用這一次核准寫進去。`content · S`
 - **共讀指南先補五集：** `data/parent-guides.ts` 與 `data/family-activities.ts` 目前只有 ep-1、ep-5（2026-12-13 核對）。先補五集旗艦，由創作者確認劇情與用語。一次寫完全集、每週三集，都丟棄。對應品牌計畫 E03。`content · M`
-- **車種顯示「其他」時隱藏 chip：** 單集頁不要把資料 fallback「其他」畫出來。ep-41 的車種就是這個值。`content · S`
+- ✅ **車種顯示「其他」時隱藏 chip：** `StoryMeta` 遇到 `isFallbackVehicle`（`lib/story-vehicle.ts`）不畫車種 chip，沒有主題 tag 時整列不留空殼（ep-37、ep-38）；見本 commit。原條目：單集頁不要把資料 fallback「其他」畫出來。ep-41 的車種就是這個值。`content · S`
 - **一集社群腳本：** 挑一集寫一頁 SOP（預告、上線貼含官網單集網址、平台訂閱提醒、短內容再導回）。不寫程式、不生圖、不對外發布。對應品牌計畫 F03，取代舊的「每集上線社群貼文腳本」長條。`growth · S · 不寫程式`
 
 ### 畫面小修
 
 - **夜間實心主鈕：** 先看 `--cta-solid-bg` 夜間是否仍是深墨 `#2a1808` 壓在深色頁底（約 1.2:1）。仍是的話改共用 token，全站主鈕一起，不要單頁補。已經修好就把這條打 ✅ 並附 commit。`design · M`
 - **播放器控制列被裁：** 390 與 1280 最外側「重複」「停止」壓在面板框上、底部圓角被裁（2026-10-26 設計審）。先確認還在，再修，並重錄受影響的播放器基準。`ui · S`
-- **首頁補 h1：** 首頁標題從 h2 起跳。第一段升成 h1，或加一條讀屏能讀到的 h1。`components/landing/LandingSegment.tsx`。`design · S`
+- ✅ **首頁補 h1：** 2026-12-13 核對：`LandingHub` 已有讀屏用 h1「車車遊樂園：親子故事與手作」（c131262e 起），官網首頁第一個標題就是它，`e2e/smoke.spec.ts` 已斷言。原條目：首頁標題從 h2 起跳。第一段升成 h1，或加一條讀屏能讀到的 h1。`components/landing/LandingSegment.tsx`。`design · S`
 - ✅ **壽司屋刷牙／甜點死碼：** 甜點反應、刷牙狀態與牙刷鈕已刪。貼紙書的「甜甜」「刷牙」維持顯示「這家店現在不賣甜點」，已收集的不收回。見本 commit。`game · S`
 
 ### 真機一次，然後停
@@ -131,7 +131,8 @@
   - 2026-12-08 PR 開出：封面載完才抓廚房素材，只等第一屏要畫的（店面、飯底、食材、多多一開始的表情），按得快時開始鈕顯示「準備中…」最多 2.5 秒。**LCP 沒有變快**：本機同條件交錯 5 輪，390×844／CPU 4×／4 Mbps／100 ms 1924→1936 ms，1.6 Mbps 3902→3898 ms，CLS 不變。原因是標題頁掛上前遊戲載入畫面已經抓過封面，舊的預載本來就沒跟封面搶到。這張 PR 的價值是體驗：按得快時不會進到圖還在一張張冒出來的廚房。iPhone 真機看「準備中」那一下順不順。
 - **【收尾·2026-12-13】S1 分享圖與文案**：另外 14 頁改用 `pageSocialMetadata`；樂園地圖「通知我開幕」改「寫信許願」（2-3）。`eng · S`
   - 2026-12-10 PR 開出：14 頁都帶首頁分享圖（og:image、twitter:image），加測試擋下以後再有頁面自己寫 openGraph 卻沒帶圖；樂園地圖三處開寄信的鈕改「寫信許願」（加信封圖示）、信件主旨改「許願｜島名」；真的送出表單的鈕改「送出島嶼許願」，沒留 Email 就不再說「開幕時通知你」。
-- **【現役】O1 Sentry 收緊後開 DSN**：先做下面「Sentry 送出前再收緊」四項，再由負責人在官網專案設兩個 DSN。`eng · S · 使用者手動`
+- **【收尾·2026-12-14】O1 Sentry 收緊後開 DSN**：先做下面「Sentry 送出前再收緊」四項，再由負責人在官網專案設兩個 DSN。`eng · S · 使用者手動`
+  - 2026-12-12 完成：收緊 #387 已上官網；負責人設好 DSN，前後端演練收得到、不含 IP／網址參數；隱私頁揭露 #394、城市層級補揭露 #395；告警規則已設（#396）。見上方「Sentry 開兩個 DSN」。
   - 2026-12-10 PR 開出：四項收緊與假收件端測試都做了（見下方「Sentry 送出前再收緊」）。合併後由負責人照 [PRODUCTION-RELEASE-GATE「Sentry」](./docs/PRODUCTION-RELEASE-GATE.md#sentry-開-dsn) 在官網專案設 DSN。
 - **【收尾·2026-12-13】CLS 後續不做。P4 /stories 首屏**（3-3）：用 Safari 可視高度（約 660–750px）驗收「選擇主題」進首屏，依 P1 數據決定縮哪裡。`design · M · P1`
   - 2026-12-11 PR 開出：P1 量到 /stories 的 LCP 不慢（慢網 1336ms），問題在版面——最新一集 1:1 滿寬封面約 570px 高，「選擇主題」在 835px。手機改成封面在左、文字在右（和桌機同一種），卡高約 230–250px；390×664、375×553 兩種高度下「選擇主題」都在第一屏（約 491–535px）。封面 `sizes` 跟著改，390px 不再抓 1200 寬的圖（52→28 KB）；LCP 沒變（看板條件 580→568ms、慢網 944→976ms）。「常聽的故事」改排在選單下面：排在上面時，有收藏的人在慢網下 CLS 0.19–0.44（hydration 後插進來把選單推走）。「找故事」標題與筆數寫死行高，換品牌字型時不再上移 4px。有收藏的人仍有 CLS 0.05（1 則）–0.10（3 則）：選單不動了，但目錄頂端露在第一屏底的那一截會被往下推；要歸零得在 paint 前就知道有沒有收藏（後續）。
@@ -190,7 +191,7 @@
 - ✅ **Sentry 升 11：** 升到 11.14.0（11.17.0 才發布一天，中間沒有安全修正），`npm audit` 0 項。11 拿掉 `sendDefaultPii`，不設就預設全收，新增 `SENTRY_DATA_COLLECTION` 全部關掉；效能 span 另過 `sanitizeSentrySpan` 拿掉網址參數。用本機假收件端比對正式 build：v10 會把 query、cookie、標頭、UA、Authorization 放進效能資料送出，v11 這版都沒有，前後端錯誤照樣收得到。`a4e1956f`
 - ✅ **`vitest.config.ts` 改成 `.mts`：** `__dirname` 換成 `import.meta.dirname`，`tsconfig.json` 補 `**/*.mts`，Vite 的 native loader 警告消失。`42ccc916`
 - ✅ **`podcast-website-official.vercel.app` 可被收錄：** Vercel 文件沒寫網域設定能轉 vercel.app，改在 `next.config.ts` 用完整 host 比對整站 308 轉到正式網域（`lib/official-alias-redirects.ts`）。單次部署、分支網址、實驗站都不轉。快轉 `release` 後用 `curl -I https://podcast-website-official.vercel.app/` 確認回 308。`413c0c94`
-- **【現役】與 O1 同一條。Sentry 沒有 DSN：** 2026-11-24 查，官網前端 bundle 沒有 `NEXT_PUBLIC_SENTRY_DSN`，目前不回報前端錯誤；伺服器端的 `SENTRY_DSN` 從外面看不到。要開就在官網專案設兩個 DSN（build 時要有 `NEXT_PUBLIC_SENTRY_DSN`），再到 Sentry 確認前端與伺服器各收得到一筆錯誤。`ops · S · 使用者手動`
+- ✅ **與 O1 同一條，2026-12-12 已設 DSN（見上方「Sentry 開兩個 DSN」）。Sentry 沒有 DSN：** 2026-11-24 查，官網前端 bundle 沒有 `NEXT_PUBLIC_SENTRY_DSN`，目前不回報前端錯誤；伺服器端的 `SENTRY_DSN` 從外面看不到。要開就在官網專案設兩個 DSN（build 時要有 `NEXT_PUBLIC_SENTRY_DSN`），再到 Sentry 確認前端與伺服器各收得到一筆錯誤。`ops · S · 使用者手動`
 - ✅ **Sentry 送出前再收緊**（2026-12-10，O1）：console breadcrumbs 不送，其他 breadcrumbs 網址去參數、文字去 Email；錯誤訊息、log、transaction、tags 去網址參數與 Email，contexts 只留 app／browser／cloud_resource／culture／device／nextjs／os／react／runtime／trace；伺服器與瀏覽器都設 `tracePropagationTargets: []`；瀏覽器拿掉 `BrowserSession`、伺服器拿掉 `ProcessSession`（有 release 就會送帶 `did`／IP 的 session，CI 抓到的）。request 只留網址與方法、堆疊不送區域變數、breadcrumb `data` 只留白名單鍵。假收件端比對做成 `lib/sentry-client.envelope.test.ts`（jsdom）與 `lib/sentry-server.envelope.test.ts`（Node），在 main 的設定上會紅。`eng · S`
 
 ### pending

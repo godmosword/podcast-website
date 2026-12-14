@@ -7,7 +7,7 @@ Bonbon & 馬米親子 Podcast《車車遊樂園》的官方 **看圖聽故事** 
 | | |
 |---|---|
 | **正式站** | [carcarplayground.com](https://carcarplayground.com) |
-| **實驗站** | [podcast-website-mu.vercel.app](https://podcast-website-mu.vercel.app) |
+| **實驗站** | Vercel 專案 `podcast-website` 的該次部署獨立網址（固定網址 [podcast-website-mu.vercel.app](https://podcast-website-mu.vercel.app) 會 308 到正式站） |
 | **版本** | [1.3.0](./CHANGELOG.md) |
 | **待辦** | [TODOS.md](./TODOS.md) |
 | **設計** | [DESIGN.md](./DESIGN.md) · [RESEARCH.md](./RESEARCH.md) |
@@ -138,7 +138,7 @@ npm run dev
 
 | | 官網 | 實驗站 |
 |---|---|---|
-| 網址 | [carcarplayground.com](https://carcarplayground.com)（www 308 轉主網域） | [podcast-website-mu.vercel.app](https://podcast-website-mu.vercel.app) |
+| 網址 | [carcarplayground.com](https://carcarplayground.com)（www 308 轉主網域） | 該次部署的獨立網址，或非 production 分支的預覽網址。固定網址 `podcast-website-mu.vercel.app` 308 到正式站同一路徑 |
 | Vercel 專案 | `podcast-website-official` | `podcast-website` |
 | Production Branch | `release` | `main`（含 Apple sync） |
 | Build command | `npm run build:official` | `npm run build` |
@@ -148,6 +148,8 @@ npm run dev
 | `/studio` 節目數據 | 404 | 有 |
 
 實驗站一定要明確設定 `NEXT_PUBLIC_SITE_URL`。Production 沒設時預設是正式網域，實驗站的 canonical 和 RSS 會指到官網，還沒核准的集數就會變成 404。本機與 CI 不設 `SITE_EDITION`，就是全功能、可索引的 `current`。
+
+固定網址 `podcast-website-mu.vercel.app` 的公開頁面會 308 到正式站同一路徑與查詢字串（`lib/lab-production-redirects.ts`）。`/studio`、`/api`、`/sw.js`，以及還沒寫進發行清單的集數、文章、電子報與出國文，留在實驗站。看實驗站或跑 `verify:geo-live`，請用 Vercel 該次部署的獨立網址，或非 production 分支的預覽網址。預覽網址、正式網域、www、本機與 CI 不會被這條規則轉走。
 
 `SITE_EDITION=official` 卻沒有 `NEXT_PUBLIC_SITE_URL` 時，build 會失敗。官網 build 會依 [data/official-release.json](./data/official-release.json) 刪掉節目數據頁和未核准的故事素材；留言審核頁留著。實驗站的 `npm run build` 不刪檔。
 

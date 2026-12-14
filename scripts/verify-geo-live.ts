@@ -8,6 +8,9 @@
  *
  *   npm run verify:geo-live -- --base-url=https://carcarplayground.com
  *   npm run verify:geo-live -- --help
+ *
+ * podcast-website-mu.vercel.app 會 308 到正式網域，不能當實驗站目標。
+ * 實驗站改看該次部署的獨立網址，或非 production 分支的預覽網址。
  */
 
 import { allVehicles, getStories, storiesByNewest } from "../data/content";
@@ -21,6 +24,7 @@ import {
   parseJsonLdBlocks,
 } from "../lib/geo-live-html";
 import { validateRobotsTxtPolicy } from "../lib/robots-policy";
+import { labAliasLiveCheckError } from "../lib/lab-production-redirects";
 import { CANONICAL_SITE_URL, isTrackedProductionOrigin } from "../lib/site-url";
 import { storyAudioPath, storyCoverPath } from "../lib/story-utils";
 import {
@@ -58,6 +62,9 @@ function printHelp(): void {
   --help       顯示說明
 
 預設參考網域（未帶參數時僅提示）：${CANONICAL_SITE_URL}
+
+實驗站不要用 podcast-website-mu.vercel.app（會永久轉到正式網域）。
+改用該次部署的獨立網址，或非 production 分支的預覽網址。
 `);
 }
 
@@ -310,6 +317,11 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const { baseUrl, productionOnly } = options;
+  const aliasError = labAliasLiveCheckError(baseUrl);
+  if (aliasError) {
+    console.error(aliasError);
+    process.exit(1);
+  }
   if (productionOnly && !isConfiguredProductionOrigin(baseUrl)) {
     console.error(
       `錯誤：--production 只能驗證 ${CANONICAL_SITE_URL}，且必須與 NEXT_PUBLIC_SITE_URL 相同。實際為 ${baseUrl}`,

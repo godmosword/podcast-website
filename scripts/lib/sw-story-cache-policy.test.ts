@@ -62,6 +62,15 @@ describe("service worker story asset cache policy", () => {
   it("CACHE_STORY 已有 200 時不重抓", () => {
     expect(sw).toMatch(/CACHE_STORY[\s\S]{0,800}cache\.match/);
   });
+
+  it("跨網域轉址要交回瀏覽器，而且不把那個回應寫進這個網域的快取", () => {
+    expect(sw).toContain('const CACHE_NAME = "chechecar-v6"');
+    expect(sw).toMatch(/response\.redirected/);
+    expect(sw).toMatch(/Response\.redirect\(finalUrl\.href, 308\)/);
+    expect(sw).toMatch(/response\.status === 200 && !response\.redirected/);
+    expect(sw).toMatch(/cache\.addAll\(SHELL\)/);
+    expect(sw).toMatch(/if \(!response\.ok \|\| response\.redirected\) continue/);
+  });
 });
 
 describe("story player cache / audio entry policy", () => {

@@ -193,7 +193,7 @@ npm run submit:indexnow -- --dry-run
 - [ ] `curl -A "PerplexityBot" https://<domain>/robots.txt` → 同上
 - [ ] `npm run submit:indexnow`（正式 key，非 `--dry-run`）→ 回報 HTTP 200 或 202
 - [ ] `npm run check` 全綠（含 `verify:geo`）在 CI 上已通過，作為部署前把關
-- [ ] 官網：`SITE_EDITION=official npm run verify:geo-live -- --base-url=https://carcarplayground.com --production`；實驗站：`npm run verify:geo-live -- --base-url=https://podcast-website-mu.vercel.app` → 全綠（見 [`scripts/verify-geo-live.ts`](../scripts/verify-geo-live.ts)）。官網不帶 `SITE_EDITION=official` 會去找還沒發行的新集而誤報
+- [ ] 官網：`SITE_EDITION=official npm run verify:geo-live -- --base-url=https://carcarplayground.com --production` → 全綠（見 [`scripts/verify-geo-live.ts`](../scripts/verify-geo-live.ts)）。官網不帶 `SITE_EDITION=official` 會去找還沒發行的新集而誤報。實驗站不要用 `podcast-website-mu.vercel.app`（會 308 到正式網域）；改看該次部署的獨立網址，或非 production 分支的預覽網址，再跑 `npm run verify:geo-live -- --base-url=<那個 https 網址>`
 
 ---
 
