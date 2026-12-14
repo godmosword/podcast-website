@@ -49,8 +49,9 @@
 ```bash
 # 官網（只驗發行清單裡的集數）
 SITE_EDITION=official npm run verify:geo-live -- --base-url=https://carcarplayground.com --production
-# 實驗站
-npm run verify:geo-live -- --base-url=https://podcast-website-mu.vercel.app
+# 實驗站：不要用 podcast-website-mu.vercel.app（會 308 到正式網域）
+# 改用該次部署的獨立網址，或非 production 分支的預覽網址
+npm run verify:geo-live -- --base-url=https://<實驗站該次部署的獨立網址>
 ```
 
 ---
