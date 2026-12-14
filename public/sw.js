@@ -164,7 +164,22 @@ async function cacheStoryAsset(cache, request, response) {
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(SHELL);
+      try {
+        await cache.addAll(SHELL);
+      } catch {
+        // 實驗站固定網址的 / 會 308 到正式網域。Cache API 不收跨網域回應，addAll 會整批失敗，
+        // 這支 worker 就裝不起來，回訪者會一直停在舊網址。同網域的 shell 仍寫入。
+        for (const url of SHELL) {
+          try {
+            const response = await fetch(url);
+            if (!response.ok || response.redirected) continue;
+            if (new URL(response.url).origin !== self.location.origin) continue;
+            await cache.put(url, response);
+          } catch {
+            // 略過單一 shell。
+          }
+        }
+      }
       // 清掉舊 shell JPG；新瀏覽器走 SiteHeader picture 的 AVIF。
       await cache.delete("/hero-home.avif");
       await cache.delete("/hero-home.jpg");
@@ -240,7 +255,8 @@ self.addEventListener("fetch", (event) => {
           return cached;
         }
         const response = await fetch(request);
-        if (response.status === 200) {
+        // 跨網域 308 的最終回應不要寫進這個網域的快取。
+        if (response.status === 200 && !response.redirected) {
           await cacheStoryAsset(cache, request, response);
         }
         return response;
@@ -250,7 +266,23 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    fetch(request).catch(() => caches.match(request).then((response) => response ?? caches.match("/"))),
+    fetch(request)
+      .then((response) => {
+        // fetch 預設跟著 308 走，網址列會停在舊網址。改回 308，瀏覽器才會換成正式網域。
+        // 正式站的轉址都留在同一個網域，這段不會觸發。
+        if (response.redirected) {
+          try {
+            const finalUrl = new URL(response.url);
+            if (finalUrl.origin !== self.location.origin) {
+              return Response.redirect(finalUrl.href, 308);
+            }
+          } catch {
+            // 解析失敗就用原本的回應。
+          }
+        }
+        return response;
+      })
+      .catch(() => caches.match(request).then((response) => response ?? caches.match("/"))),
   );
 });
 
