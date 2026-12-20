@@ -98,7 +98,7 @@ CTA 三階（美術審 H1；token 在 `app/globals.css`）。不建共用 React 
 
 | 階 | Token | 長相 | 用途 |
 |----|-------|------|------|
-| solid | `--cta-solid-bg`／`--cta-solid-fg` | 暖深墨底＋白字（別名 `--landing-brand-ink`／`--on-dark`） | 頁面唯一主行動 |
+| solid | `--cta-solid-bg`／`--cta-solid-fg` | 日間：暖深墨底＋白字（別名 `--landing-brand-ink`／`--on-dark`）。夜間：奶油底＋深墨字（`--ink`／`--landing-brand-ink`），避免深墨鈕沉進深色頁底 | 頁面唯一主行動 |
 | soft | `--cta-soft-bg`／`--cta-soft-fg`／`--cta-soft-line` | 卡片底、深墨字、細線、`--elev-1`；無玻璃／橘黃 | 次行動 |
 | quiet | `--cta-quiet-fg` | 透明底、底線、`--accent-ink`、觸控 ≥44px | 三次／備援出口 |
 
@@ -292,7 +292,7 @@ Token 階梯（`globals.css`）：`--space-2: 8px`、`--space-3: 12px`、`--spac
 | 角色 | Token | 日間色碼 | 用在哪 |
 |------|--------|----------|--------|
 | 品牌 | `--landing-brand` | `#FF8C2B` | 頂欄、品牌識別。不是頁面唯一主按鈕 |
-| 唯一主按鈕 | `--cta-solid-bg`（等於 `--landing-brand-ink`） | `#3A2410` | 每頁一顆主行動，白字 |
+| 唯一主按鈕 | `--cta-solid-bg`（日間等於 `--landing-brand-ink`；夜間改 `--ink`） | 日間 `#3A2410`，夜間奶油底 | 每頁一顆主行動；日間白字，夜間深墨字 |
 | 互動強調 | `--accent`（日間等於 `--landing-heading`） | `#2A9D8F` | 邊框、底色、裝飾。文字改用 `--accent-ink` `#1F7268` |
 
 著色頁主按鈕用 `--support-from` `#C94A1E`（磚紅，白字）。這是**已登記的例外**，外觀維持現況，不改綁 `--cta-solid-bg`。

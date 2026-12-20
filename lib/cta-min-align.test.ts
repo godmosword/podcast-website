@@ -163,6 +163,9 @@ describe("CTA 三階（H1 第二刀 soft／quiet）", () => {
     const globals = readCss("app", "globals.css");
     expect(globals).toMatch(/--cta-solid-bg:\s*var\(--landing-brand-ink\)/);
     expect(globals).toMatch(/--cta-solid-fg:\s*var\(--on-dark\)/);
+    const night = globals.slice(globals.indexOf('[data-theme="night"]'));
+    expect(night).toMatch(/--cta-solid-bg:\s*var\(--ink\)/);
+    expect(night).toMatch(/--cta-solid-fg:\s*var\(--landing-brand-ink\)/);
     expect(globals).toMatch(/--cta-soft-bg:\s*var\(--card\)/);
     expect(globals).toMatch(/--cta-soft-fg:\s*var\(--ink\)/);
     expect(globals).toMatch(

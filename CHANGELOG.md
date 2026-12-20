@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- **電子報同步 workflow**：補回 `.github/workflows/sync-newsletters.yml`。排程在台北週二、週五 09:30 從 Notion 拉已審／已發期數，開 PR 給人審；不推 `main`、不改發行清單。需要 repo secret `NOTION_TOKEN`。
+- **ep-43**：歸「交友與合作助人」、字幕校對 `--mark`、改寫反思與 FAQ，並寫進官網發行清單。插圖仍暫停，維持單張封面。
+
+### Changed
+
+- **夜間實心主鈕**：夜間 `--cta-solid-bg`／`--cta-solid-fg` 改奶油底＋深墨字，不再用深墨鈕壓在深色頁底。遊戲頁仍鎖日間深墨。
+
 ### Fixed
 
 - **單集分享圖**：EP19 之後的集分享到 LINE、Facebook 時只出現寫著「CAR」的佔位框，因為分享圖的封面是手寫的每集一行表，只寫到 EP18。改成照集數讀 `public/stories/<集>/01.jpg`（只收 `ep-數字`），新集有了封面就會用上；用到才讀，不在載入時把全部讀進記憶體。路徑不接 `process.cwd()`，build 後分享圖 function 追蹤到的 public 檔案仍是 0；分享圖照舊在 build 時預先產生。`verify:function-size` 另加一道檢查：分享圖的 trace 只准帶各集的 `01.jpg`，多出其他 public 檔就擋下。

@@ -1,17 +1,17 @@
 {
   "version": 1,
   "id": "2026-11-17-live-catalog",
-  "sourceCommit": "66265932bffd66bb134d33bc6f072092b076d61f",
+  "sourceCommit": "ce33590c3ac467470d06fcb67e05f1e1f0bb96a5",
   "humanApproved": true,
-  "approvedAt": "2026-12-13",
+  "approvedAt": "2026-12-20",
   "qualityCheck": {
     "status": "passed",
     "command": "SITE_EDITION=official npm run verify:release-content",
-    "storyCount": 42,
+    "storyCount": 43,
     "blockerCount": 0,
-    "acceptedWarningCount": 15,
+    "acceptedWarningCount": 16,
     "blockerSlugs": [],
-    "note": "核准 ep-42 時檢查；當時算進了還沒提交的內容改動，應和這份清單在同一個 commit。"
+    "note": "核准 ep-43 時檢查；當時算進了還沒提交的內容改動，應和這份清單在同一個 commit。"
   },
   "previousId": null,
   "stories": [
@@ -56,7 +56,8 @@
     "ep-39",
     "ep-40",
     "ep-41",
-    "ep-42"
+    "ep-42",
+    "ep-43"
   ],
   "parentArticles": [
     "vision-care-1",
