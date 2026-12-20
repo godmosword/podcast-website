@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "66265932bffd66bb134d33bc6f072092b076d61f",
+  "sourceCommit": "ce33590c3ac467470d06fcb67e05f1e1f0bb96a5",
   "files": [
     {
       "path": "public/stories/ep-1/01.avif",
@@ -6072,6 +6072,22 @@
     {
       "path": "public/stories/ep-42/audio.mp3",
       "sha256": "5e075de9a8e9d989a608abad5b2f2307cf9d537c747a26569baf937e71660fd0"
+    },
+    {
+      "path": "public/stories/ep-43/01.avif",
+      "sha256": "03f031374505ee0120c5902f3a27981cf733105a307be2ddc1ca53c997ae388b"
+    },
+    {
+      "path": "public/stories/ep-43/01.jpg",
+      "sha256": "656dcada64c1d90debe4dc8d7906d143890f877d815094c0de316058bf14f099"
+    },
+    {
+      "path": "public/stories/ep-43/01.webp",
+      "sha256": "79d2bd4ca5d715253f01fdc3268b19c87ebe36e10989c30c6c5906883f173e17"
+    },
+    {
+      "path": "public/stories/ep-43/audio.mp3",
+      "sha256": "4d1bf26b3293ed8969b689882b737637288e12db000ae527891a5b7625775165"
     }
   ]
 }

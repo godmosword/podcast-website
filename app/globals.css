@@ -426,6 +426,10 @@ body:has(main[data-deferred-brand-font][data-brand-fonts="ready"]) {
   --cta-warm-from: color-mix(in srgb, var(--c-yellow) 55%, var(--card-2));
   --cta-warm-to: color-mix(in srgb, var(--landing-brand) 45%, var(--card));
   --cta-warm-fg: var(--landing-brand-ink);
+  /* 夜間深墨主鈕壓在深色頁底只差約 1.1:1。改奶油底＋深墨字，全站 --cta-solid-* 一起翻。
+     遊戲頁仍由 GamePageShell 鎖回日間深墨。 */
+  --cta-solid-bg: var(--ink);
+  --cta-solid-fg: var(--landing-brand-ink);
   --warm-card-glow: 0 0 0 1px color-mix(in srgb, var(--c-yellow) 14%, transparent),
     0 12px 32px color-mix(in srgb, var(--c-yellow) 8%, transparent);
 
