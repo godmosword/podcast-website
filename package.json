@@ -26,6 +26,7 @@
     "sync:apple": "tsx scripts/sync-apple-podcast.ts",
     "sync:validate": "tsx scripts/sync-validate.ts",
     "sync:vocus": "tsx scripts/sync-vocus-articles.ts",
+    "sync:newsletters": "tsx scripts/sync-newsletters.ts",
     "sync:notify": "tsx scripts/sync-alert.ts notify-live",
     "sync:notify:reconcile": "tsx scripts/sync-alert.ts notify-live --reconcile",
     "transcribe": "tsx scripts/transcribe.ts",

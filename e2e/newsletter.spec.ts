@@ -1,21 +1,16 @@
 import { expect, test } from "@playwright/test";
 import { NEWSLETTERS } from "../data/newsletters";
 
-const issue = NEWSLETTERS.find((entry) => entry.slug === "2026-11-06");
-if (!issue) throw new Error("缺少 2026-11-06 電子報");
+// 列表封面是最新一期（陣列最後一筆），不寫死某一期，之後同步新期也不會失敗。
+const issue = NEWSLETTERS[NEWSLETTERS.length - 1];
+if (!issue) throw new Error("沒有任何電子報");
 const persisted = NEWSLETTERS.find((entry) => entry.slug === "2026-10-28");
 if (!persisted) throw new Error("缺少 2026-10-28 電子報");
 
-const OLDER_HREFS = [
-  "/newsletter/2026-11-03",
-  "/newsletter/2026-10-30",
-  "/newsletter/2026-10-28",
-  "/newsletter/2026-10-23",
-  "/newsletter/2026-10-20",
-  "/newsletter/2026-10-16",
-  "/newsletter/2026-10-13",
-  "/newsletter/2026-10-09",
-] as const;
+// 「更多文章」是封面以外的期數，依 publishedAt 新到舊。
+const OLDER_HREFS = NEWSLETTERS.slice(0, -1)
+  .map((entry) => `/newsletter/${entry.slug}`)
+  .reverse();
 
 const SOURCE_LINKS = [
   ["大阪大學新聞稿：機器人的聲音能提高幼兒的堅持", "https://resou.osaka-u.ac.jp/ja/research/2026/20260715_1"],

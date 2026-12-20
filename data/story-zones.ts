@@ -53,6 +53,7 @@ const STORY_ZONES: Record<string, ZoneId> = {
   "ep-40": "forest", // 挖土機東東的礦山大冒險
   "ep-41": "car-park", // 汽車是怎麼做出來的？
   "ep-42": "dino", // 恐龍車多多不想睡覺
+  "ep-43": "dino", // 聖誕樹上的小秘密
 };
 
 export function getStoryZoneId(slug: string): ZoneId | undefined {
