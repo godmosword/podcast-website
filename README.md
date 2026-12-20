@@ -92,6 +92,7 @@ npm run dev
 | 指令 | 用途 |
 |------|------|
 | `npm run sync:apple` | 從 Apple Podcasts RSS 同步新集（見下方） |
+| `npm run sync:newsletters` | 從 Notion「電子報稿件」同步已審／已發電子報（見下方） |
 | `npm run transcribe` | whisper.cpp 本機轉錄字幕 → `data/subtitles/<slug>.json` |
 | `npm run proofread:subtitles` | 字幕 lint／fix／`--mark`（illustrate 前必做） |
 | `npm run illustrate` | OpenAI 切場景 + 生圖（需 `OPENAI_API_KEY`，CI 不生圖） |
@@ -256,6 +257,19 @@ npm run sync:apple                # 實際同步
 ```
 
 **Workflow：** [`.github/workflows/sync-apple-podcast.yml`](.github/workflows/sync-apple-podcast.yml)（`repository_dispatch` 準時觸發 + cron 後備）、[`.github/workflows/sync-watchdog.yml`](.github/workflows/sync-watchdog.yml)（RSS 逾時告警）。
+
+## Notion 電子報同步
+
+從 Notion「電子報稿件」把狀態為已審／已發、且不含 `【待補` 的期數寫進 `data/newsletters.ts`。只開 PR 給人審，不推 `main`、不改 `data/official-release.json`。正式站仍要另外把 slug 寫進發行清單。
+
+需要 GitHub Actions secret `NOTION_TOKEN`（只讀 integration，並把「電子報稿件」資料庫分享給它）。資料庫 ID 預設 `7b168c70c3ba4717a7aebb3d5bb770eb`，可用 repo variable `NOTION_NEWSLETTER_DATABASE_ID` 覆寫。Repo 須允許 GitHub Actions 建立 Pull Request。
+
+```bash
+npm run sync:newsletters -- --dry-run
+npm run sync:newsletters
+```
+
+**Workflow：** [`.github/workflows/sync-newsletters.yml`](.github/workflows/sync-newsletters.yml)（台北週二、週五 09:30，也可手動跑）。
 
 > GitHub 內建 `schedule` 為 best-effort，常延遲。要準時請用外部 cron 打 `repository_dispatch`（`sync-now`／`watchdog-now`），設定見下方舊版說明或 workflow 註解。
 

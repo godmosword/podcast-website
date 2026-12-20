@@ -1,0 +1,139 @@
+name: Sync Notion newsletters
+
+on:
+  schedule:
+    # 電子報週二、週五出刊；排程對齊台北（UTC+8）週二、週五 09:30。
+    - cron: "30 1 * * 2,5"
+  workflow_dispatch:
+    inputs:
+      allow_placeholders:
+        description: "收錄含「【待補」佔位字的期數（預設略過）"
+        type: boolean
+        default: false
+      dry_run:
+        description: "只列出會新增的期數，不寫檔、不開 PR"
+        type: boolean
+        default: false
+
+concurrency:
+  group: sync-newsletters
+  cancel-in-progress: false
+
+# 預設只讀；開 PR 的權限只給 sync job。
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # 推 sync/newsletters 分支並開 PR；不推 main、不自動合併。
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # 更新既有同步 PR 時要 merge origin/main，需要完整歷史。
+          fetch-depth: 0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check NOTION_TOKEN
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          if [ -z "$NOTION_TOKEN" ]; then
+            echo "::error::尚未設定 NOTION_TOKEN。請建立只讀的 Notion integration，在「電子報稿件」資料庫 ⋯ → Connections 加入它，再到 repo Settings → Secrets and variables → Actions 新增 secret NOTION_TOKEN。"
+            exit 1
+          fi
+
+      - name: Sync newsletters from Notion
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_NEWSLETTER_DATABASE_ID: ${{ vars.NOTION_NEWSLETTER_DATABASE_ID }}
+          ALLOW_PLACEHOLDERS: ${{ inputs.allow_placeholders }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--report "$RUNNER_TEMP/newsletter-sync-report.json")
+          if [ "$ALLOW_PLACEHOLDERS" = "true" ]; then args+=(--allow-placeholders); fi
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          npm run sync:newsletters -- "${args[@]}"
+
+      - name: Detect changes
+        id: changes
+        run: |
+          if [ -n "$(git status --porcelain -- data/official-release.json)" ]; then
+            echo "::error::同步不應改動 data/official-release.json"
+            exit 1
+          fi
+          if git diff --quiet -- data/newsletters.ts; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No new newsletters."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install fonttools
+        if: steps.changes.outputs.changed == 'true'
+        run: python3 -m pip install --break-system-packages fonttools brotli
+
+      - name: Download font sources
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          curl -fsSL -A "podcast-website-font-subset/1.0" -o /tmp/huninn.ttf "https://github.com/justfont/open-huninn-font/releases/download/v2.1/jf-openhuninn-2.1.ttf"
+          curl -fsSL -A "podcast-website-font-subset/1.0" -o /tmp/GenSenRounded2TW-B.otf "https://raw.githubusercontent.com/ButTaiwan/gensen-font/master/otf/TW/GenSenRounded2TW-B.otf"
+
+      - name: Subset fonts
+        id: fonts
+        if: steps.changes.outputs.changed == 'true'
+        continue-on-error: true
+        run: npm run font:subset
+
+      - name: Lint
+        id: lint
+        if: steps.changes.outputs.changed == 'true'
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Typecheck
+        id: typecheck
+        if: steps.changes.outputs.changed == 'true'
+        continue-on-error: true
+        run: npm run typecheck
+
+      - name: Test
+        id: test
+        if: steps.changes.outputs.changed == 'true'
+        continue-on-error: true
+        run: npm test
+
+      - name: Commit and open pull request
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FONTS: ${{ steps.fonts.outcome }}
+          LINT: ${{ steps.lint.outcome }}
+          TYPECHECK: ${{ steps.typecheck.outcome }}
+          TEST: ${{ steps.test.outcome }}
+        run: bash scripts/finish-newsletter-sync.sh
+
+      - name: Report check results
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          FONTS: ${{ steps.fonts.outcome }}
+          LINT: ${{ steps.lint.outcome }}
+          TYPECHECK: ${{ steps.typecheck.outcome }}
+          TEST: ${{ steps.test.outcome }}
+        run: |
+          echo "fonts=${FONTS} lint=${LINT} typecheck=${TYPECHECK} test=${TEST}"
+          if [ "$FONTS" != "success" ] || [ "$LINT" != "success" ] || [ "$TYPECHECK" != "success" ] || [ "$TEST" != "success" ]; then
+            echo "::error::同步 PR 已開，但檢查未全過，請看上面的 log。"
+            exit 1
+          fi
