@@ -30,7 +30,7 @@ describe("電子報列表", () => {
         <ParentArticlesMasthead
           title="電子報"
           count={NEWSLETTERS.length}
-          latestPublishedAt="2026-11-06"
+          latestPublishedAt={NEWSLETTERS[NEWSLETTERS.length - 1]!.publishedAt}
           longestMinutes={longestMinutes}
           variant="newsletter"
         />
@@ -39,37 +39,45 @@ describe("電子報列表", () => {
     );
 
     expect(screen.getByRole("heading", { level: 1, name: "電子報" })).toBeTruthy();
-    expect(screen.getByText(/9 期 · 最近更新 2026年11月6日/)).toBeTruthy();
+    const newest = NEWSLETTERS[NEWSLETTERS.length - 1]!;
+    const [, newestYear, newestMonth, newestDay] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(
+      newest.publishedAt,
+    )!;
+    expect(
+      screen.getByText(
+        `${NEWSLETTERS.length} 期 · 最近更新 ${newestYear}年${Number(newestMonth)}月${Number(newestDay)}日`,
+      ),
+    ).toBeTruthy();
     expect(screen.queryByRole("link", { name: "在方格子追蹤（另開視窗）" })).toBeNull();
 
-    const feature = screen.getByRole("link", { name: /他看影片明明很專心/ });
-    expect(feature.getAttribute("href")).toBe("/newsletter/2026-11-06");
-    expect(feature.textContent).toContain("孩子看影片很安靜，一起玩真的比較好嗎？今晚 8 分鐘「拼圖小司機」，陪他拼一拼");
+    const newestTitle = newest.title.replace(/^\S+\s+/, "").split("：")[0]!;
+    const feature = screen.getByRole("link", {
+      name: new RegExp(newestTitle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+    });
+    expect(feature.getAttribute("href")).toBe(newsletterPath(newest.slug));
+    expect(feature.textContent).toContain(newest.description);
     expect(feature.textContent).toContain("讀這篇");
 
-    const older = screen.getAllByRole("link", { name: /，2026年1[01]月/ });
-    expect(older.map((link) => link.getAttribute("href"))).toEqual([
-      "/newsletter/2026-11-03",
-      "/newsletter/2026-10-30",
-      "/newsletter/2026-10-28",
-      "/newsletter/2026-10-23",
-      "/newsletter/2026-10-20",
-      "/newsletter/2026-10-16",
-      "/newsletter/2026-10-13",
-      "/newsletter/2026-10-09",
-    ]);
-    expect(older[0]?.textContent).toContain("你猜哪台車會滑比較遠");
-    expect(older[0]?.textContent).toContain("科學思考打底");
-    expect(older[0]?.textContent).not.toContain("斜坡賽車");
-    expect(older[0]?.textContent).toMatch(/3日 · 約 \d+ 分鐘/);
-    expect(older[0]?.querySelector("time")?.textContent).toBe("3日");
-    const featureTitle = feature.querySelector("h2");
-    expect(featureTitle?.getAttribute("aria-label")).toBe(
-      "🧩 「他看影片明明很專心」：孩子跟你一起拼、一起讀的時候，大腦更投入",
+    const older = screen.getAllByRole("link", { name: /，\d{4}年\d{1,2}月/ });
+    expect(older.map((link) => link.getAttribute("href"))).toEqual(
+      NEWSLETTERS.slice(0, -1)
+        .reverse()
+        .map((issue) => newsletterPath(issue.slug)),
     );
-    expect(featureTitle?.textContent).toContain("他看影片明明很專心");
-    expect(featureTitle?.textContent).toContain("大腦更投入");
-    expect(older[7]?.textContent).toContain("睡前螢幕下班");
+    const issue1103 = NEWSLETTERS.find((issue) => issue.slug === "2026-11-03")!;
+    const card1103 = older.find(
+      (link) => link.getAttribute("href") === "/newsletter/2026-11-03",
+    );
+    expect(card1103?.textContent).toContain("你猜哪台車會滑比較遠");
+    expect(card1103?.textContent).toContain("科學思考打底");
+    expect(card1103?.textContent).not.toContain("斜坡賽車");
+    expect(card1103?.textContent).toMatch(/3日 · 約 \d+ 分鐘/);
+    expect(card1103?.querySelector("time")?.textContent).toBe("3日");
+    expect(issue1103.publishedAt).toBe("2026-11-03");
+    const featureTitle = feature.querySelector("h2");
+    expect(featureTitle?.getAttribute("aria-label")).toBe(newest.title);
+    expect(featureTitle?.textContent).toContain(newestTitle);
+    expect(older[older.length - 1]?.textContent).toContain("睡前螢幕下班");
   });
 });
 

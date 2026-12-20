@@ -11,6 +11,7 @@ import {
   newslettersLayout,
 } from "./newsletters";
 
+/** 人工上架的前九期。之後 Notion 同步只會往後加，所以這裡比對前綴。 */
 const SLUGS = [
   "2026-10-09",
   "2026-10-13",
@@ -45,10 +46,15 @@ function manuscriptChars(markdown: string): string {
 }
 
 describe("newsletters", () => {
-  it("九期依日期由舊到新排，路徑用期別日期", () => {
-    expect(NEWSLETTERS.map((issue) => issue.slug)).toEqual([...SLUGS]);
+  it("前九期依日期由舊到新排，之後的期數也接著由舊到新", () => {
+    const slugs = NEWSLETTERS.map((issue) => issue.slug);
+    expect(slugs.slice(0, SLUGS.length)).toEqual([...SLUGS]);
+    const dates = NEWSLETTERS.map((issue) => issue.publishedAt);
+    expect([...dates].sort()).toEqual(dates);
+    expect(new Set(slugs).size).toBe(slugs.length);
     for (const issue of NEWSLETTERS) {
-      expect(issue.publishedAt).toBe(issue.slug);
+      expect(issue.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(issue.publishedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(getNewsletter(issue.slug)).toBe(issue);
       expect(newsletterPath(issue.slug)).toBe(`/newsletter/${issue.slug}`);
     }
@@ -103,26 +109,26 @@ describe("newsletters", () => {
     );
   });
 
-  it("列表封面是 11/06，其餘依月份由新到舊", () => {
+  it("列表封面是最新一期，其餘依月份由新到舊", () => {
     const layout = newslettersLayout();
-    const latest = getNewsletter("2026-11-06");
-    expect(layout.latest?.slug).toBe("2026-11-06");
+    const latest = NEWSLETTERS[NEWSLETTERS.length - 1];
+    expect(layout.latest?.slug).toBe(latest?.slug);
     expect(layout.latest?.excerpt).toBe(latest?.description);
     expect(layout.latest?.minutes).toBeGreaterThanOrEqual(1);
     expect(layout.series).toEqual([]);
-    expect(layout.months.map((month) => month.key)).toEqual(["2026-11", "2026-10"]);
-    expect(layout.months[0]?.articles.map((article) => article.slug)).toEqual([
-      "2026-11-03",
-    ]);
-    expect(layout.months[1]?.articles.map((article) => article.slug)).toEqual([
-      "2026-10-30",
-      "2026-10-28",
-      "2026-10-23",
-      "2026-10-20",
-      "2026-10-16",
-      "2026-10-13",
-      "2026-10-09",
-    ]);
+    const older = NEWSLETTERS.slice(0, -1).reverse();
+    const expectedMonths: string[] = [];
+    for (const issue of older) {
+      const key = issue.publishedAt.slice(0, 7);
+      if (expectedMonths[expectedMonths.length - 1] !== key) expectedMonths.push(key);
+    }
+    expect(layout.months.map((month) => month.key)).toEqual(expectedMonths);
+    const listed = layout.months.flatMap((month) =>
+      month.articles.map((article) => article.slug),
+    );
+    expect(listed).toEqual(older.map((issue) => issue.slug));
+    // 前九期的排列固定：11/03 之後接 10 月由新到舊
+    expect(listed.slice(-8)).toEqual([...SLUGS].slice(0, 8).reverse());
     expect(newsletterReadingMinutes(latest!)).toBe(layout.latest?.minutes);
   });
 
@@ -141,8 +147,9 @@ describe("newsletters", () => {
     });
     expect(newsletterNeighbors("2026-11-06")).toMatchObject({
       previous: { slug: "2026-11-03" },
-      next: null,
     });
+    const last = NEWSLETTERS[NEWSLETTERS.length - 1]!;
+    expect(newsletterNeighbors(last.slug).next).toBeNull();
   });
 
   it("sitemap 有列表與每一期", () => {
