@@ -1,23 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { playSfx } from "@/lib/sfx";
 import {
   applyStoriesView,
   readStoriesViewFromDocument,
-  STORIES_VIEW_GRID_LABEL,
-  STORIES_VIEW_LIST_LABEL,
-  STORIES_VIEW_TOGGLE_LABEL,
   type StoriesView,
 } from "@/lib/stories-view";
 import styles from "./StoriesViewToggle.module.css";
 
-const OPTIONS: readonly { view: StoriesView; label: string }[] = [
-  { view: "grid", label: STORIES_VIEW_GRID_LABEL },
-  { view: "list", label: STORIES_VIEW_LIST_LABEL },
-];
-
 export default function StoriesViewToggle() {
+  const t = useI18n().dict.stories;
+  const options: readonly { view: StoriesView; label: string }[] = [
+    { view: "grid", label: t.viewGrid },
+    { view: "list", label: t.viewList },
+  ];
   const [view, setView] = useState<StoriesView>("grid");
 
   useEffect(() => {
@@ -32,8 +30,8 @@ export default function StoriesViewToggle() {
   }
 
   return (
-    <div className={styles.wrap} role="group" aria-label={STORIES_VIEW_TOGGLE_LABEL}>
-      {OPTIONS.map((option) => {
+    <div className={styles.wrap} role="group" aria-label={t.viewLabel}>
+      {options.map((option) => {
         const active = view === option.view;
         return (
           <button

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { adventuresZoneQueryRedirects } from "./lib/adventures-redirects";
+import { englishClosedRedirects } from "./lib/en-release-redirects";
 import { labProductionRedirects } from "./lib/lab-production-redirects";
 import { officialAliasRedirects } from "./lib/official-alias-redirects";
 import { assertOfficialReleaseReady } from "./lib/official-release";
@@ -74,6 +75,7 @@ const nextConfig: NextConfig = {
       // 放最前面：先換到正式網域，再由正式網域處理其他轉址。
       ...officialAliasRedirects(),
       ...labProductionRedirects(),
+      ...englishClosedRedirects(),
       ...legacyStoryRedirects(),
       ...adventuresZoneQueryRedirects(),
       ...retiredGameRedirects(),

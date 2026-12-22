@@ -1,3 +1,5 @@
+import { localeFromPath, localePath, stripLocalePrefix } from "@/lib/i18n/locale";
+
 export type StoriesSearchState = {
   vehicle: string | null;
   tag: string | null;
@@ -18,6 +20,18 @@ export function parseStoriesSearchParams(
     tag: tagRaw && tags.includes(tagRaw) ? tagRaw : null,
     query: queryRaw.trim(),
   };
+}
+
+/**
+ * 改篩選時要留在哪一頁。列表頁留在自己的路徑；首頁若再掛這塊，仍回到首頁。
+ * 英文列表頁留在 `/en/stories`，不會跳回中文站。
+ */
+export function storiesFilterBase(pathname: string | null): string {
+  const base = stripLocalePrefix(pathname ?? "/");
+  return localePath(
+    localeFromPath(pathname),
+    base === "/stories" || base === "/picture-books" ? base : "/",
+  );
 }
 
 /** 組出可分享的 `/stories` query（空則回空字串）。 */

@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getStories, getStory } from "@/data/content";
+import { getStories, getStory, type Story } from "@/data/content";
 import { getFavorites } from "@/lib/favorites";
+import { fill } from "@/lib/i18n/locale";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import StoryCard from "./StoryCard";
 import Icon from "./ui/Icon";
 import styles from "./FavoritesSection.module.css";
@@ -13,9 +15,19 @@ type FavoritesSectionProps = {
    * 目錄第一張卡才不會看起來像收藏的下一張。提示就不再重複總數。
    */
   catalogHeading?: string;
+  /**
+   * 可以顯示的集數。英文頁一定要傳英文版的清單：收藏存在同一個瀏覽器，
+   * 不傳的話，沒有英文版的集數會變成中文卡片，點進去是 404。中文頁不傳，查全集。
+   */
+  stories?: Story[];
 };
 
-export default function FavoritesSection({ catalogHeading }: FavoritesSectionProps = {}) {
+export default function FavoritesSection({
+  catalogHeading,
+  stories,
+}: FavoritesSectionProps = {}) {
+  const i18n = useI18n();
+  const t = i18n.dict.stories;
   const [slugs, setSlugs] = useState<string[]>([]);
 
   useEffect(() => {
@@ -23,7 +35,7 @@ export default function FavoritesSection({ catalogHeading }: FavoritesSectionPro
   }, []);
 
   const favoriteStories = slugs
-    .map((slug) => getStory(slug))
+    .map((slug) => (stories ? stories.find((story) => story.slug === slug) : getStory(slug)))
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
   if (favoriteStories.length === 0) return null;
@@ -32,19 +44,20 @@ export default function FavoritesSection({ catalogHeading }: FavoritesSectionPro
     <>
       <section className={styles.section}>
         <h2 className={styles.heading}>
-          <Icon name="heart" size={22} className={styles.headingIcon} /> 常聽的故事
+          <Icon name="heart" size={22} className={styles.headingIcon} /> {t.favorites}
         </h2>
         <ul className={styles.list}>
           {favoriteStories.map((story, i) => (
             <li key={story.slug}>
-              <StoryCard story={story} index={i} sharedCoverMorph={false} hideMeta />
+              <StoryCard story={story} index={i} sharedCoverMorph={false} hideMeta i18n={i18n} />
             </li>
           ))}
         </ul>
         <p className={styles.hint}>
           {catalogHeading
-            ? "在故事頁點「加入最愛」即可收藏。"
-            : `在故事頁點「加入最愛」即可收藏。共 ${getStories().length} 則故事可探索。`}
+            ? t.favoritesHint
+            : t.favoritesHint +
+              fill(t.favoritesTotal, { n: (stories ?? getStories()).length })}
         </p>
       </section>
       {catalogHeading ? <h2 className={styles.catalogHeading}>{catalogHeading}</h2> : null}

@@ -6,6 +6,7 @@
 
 ### Added
 
+- **英文版基礎（M2a）**：共用元件可以切換語系，新增英文字典、`/en` 路徑工具與英文故事資料格式（目前是空的）。還沒有任何英文頁，中文頁的畫面與網址不變。發行開關 `EN_OFFICIAL_ENABLED` 預設關閉：官網 build 會拿掉英文頁，`/en/*` 用 307 轉到對應的中文頁。實驗站的 `/en` 不轉到正式網域。CI 新增 `npm run verify:official-build`，每次都在暫時目錄 build 一次官網版，確認產物和開關一致。
 - **電子報同步 workflow**：補回 `.github/workflows/sync-newsletters.yml`。排程在台北週二、週五 09:30 從 Notion 拉已審／已發期數，開 PR 給人審；不推 `main`、不改發行清單。需要 repo secret `NOTION_TOKEN`。
 - **ep-43**：歸「交友與合作助人」、字幕校對 `--mark`、改寫反思與 FAQ，並寫進官網發行清單。插圖仍暫停，維持單張封面。
 

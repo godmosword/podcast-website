@@ -6,6 +6,7 @@ import { HeartIcon } from "@/components/decor/PlayerIcon";
 import { useCelebrationBurst } from "@/hooks/useCelebrationBurst";
 import { requestCelebration } from "@/lib/celebration";
 import { isFavorite, toggleFavorite } from "@/lib/favorites";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { playSfx } from "@/lib/sfx";
 import styles from "./FavoriteButton.module.css";
 
@@ -14,6 +15,7 @@ type FavoriteButtonProps = {
 };
 
 export default function FavoriteButton({ slug }: FavoriteButtonProps) {
+  const { dict } = useI18n();
   const [active, setActive] = useState(false);
   const { particles, fire } = useCelebrationBurst();
 
@@ -44,7 +46,7 @@ export default function FavoriteButton({ slug }: FavoriteButtonProps) {
       type="button"
       className={`${styles.btn} press-squash star-burst-wrap ${active ? styles.active : ""}`}
       aria-pressed={active}
-      aria-label={active ? "取消收藏" : "加入最愛"}
+      aria-label={active ? dict.story.favoriteRemove : dict.story.favoriteAdd}
       onClick={handleClick}
     >
       <HeartIcon size={26} filled={active} />

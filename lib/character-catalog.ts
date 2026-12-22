@@ -1,5 +1,7 @@
 import { HOST_CHARACTER_IDS } from "@/data/characters";
 import { getStory } from "@/data/content";
+import { fill } from "@/lib/i18n/locale";
+import { zh, type Dict } from "@/lib/i18n/zh";
 
 export const CATALOG_EPISODE_TITLE_MAX = 10;
 
@@ -42,11 +44,14 @@ export function catalogEpisodeTitle(title: string, slug?: string): string {
   return [...headline].slice(0, CATALOG_EPISODE_TITLE_MAX).join("");
 }
 
-export function catalogEpisodeLabel(option: CatalogEpisodeOption): string {
-  return `EP ${option.ep} ${option.title}`;
+export function catalogEpisodeLabel(option: CatalogEpisodeOption, dict: Dict = zh): string {
+  return fill(dict.characters.episode, { ep: option.ep, title: option.title });
 }
 
-/** 角色出場集數，依集數由小到大，略過沒有故事資料的 slug。 */
+/**
+ * 角色出場集數，依集數由小到大，略過沒有故事資料的 slug。
+ * 標題會去掉空白並截成 10 字，只適合中文；英文版由 `englishEpisodesFor` 產生完整標題。
+ */
 export function catalogEpisodesFor(
   slugs: readonly string[],
 ): CatalogEpisodeOption[] {

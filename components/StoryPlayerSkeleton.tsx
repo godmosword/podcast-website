@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { zhI18n, type I18n } from "@/lib/i18n/i18n";
 import { isStoryPlayRaster, storyPlayImageSources } from "@/lib/story-play-image";
 import styles from "./StoryPlayer.module.css";
 
@@ -8,6 +9,8 @@ type StoryPlayerSkeletonProps = {
   color?: string;
   /** 跟播放器第一次畫面一樣讓出字幕帶（桌機／平板橫放才有），接手時插圖不縮。 */
   captionBand?: "md" | "off";
+  /** 語系；英文頁由頁面傳入，中文頁不必傳。 */
+  i18n?: I18n;
 };
 
 /**
@@ -15,7 +18,7 @@ type StoryPlayerSkeletonProps = {
  * 以前骨架只有空舞台，首圖要等播放器的 JS 跑完才開始下載；
  * 現在伺服器端就輸出第一張插圖，版面跟播放器的舞台一樣，不跳版。
  */
-export default function StoryPlayerSkeleton({ image, color, captionBand = "off" }: StoryPlayerSkeletonProps) {
+export default function StoryPlayerSkeleton({ image, color, captionBand = "off", i18n = zhI18n }: StoryPlayerSkeletonProps) {
   const sources = image ? storyPlayImageSources(image) : null;
   const modern = image ? isStoryPlayRaster(image) : false;
   return (
@@ -27,7 +30,7 @@ export default function StoryPlayerSkeleton({ image, color, captionBand = "off" 
       style={color ? ({ "--ambient": color } as CSSProperties) : undefined}
       role="region"
       aria-busy="true"
-      aria-label="載入播放器中"
+      aria-label={i18n.dict.player.loadingPlayer}
     >
       <div className={styles.stage}>
         {image && sources ? (

@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { StoryPlayerProps } from "./StoryPlayer";
 import StoryPlayerSkeleton from "./StoryPlayerSkeleton";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { initialCaptionBand } from "@/lib/story-caption-band";
 
 type SkeletonProps = { image?: string; color?: string; captionBand?: "md" | "off" };
@@ -13,7 +14,8 @@ type SkeletonProps = { image?: string; color?: string; captionBand?: "md" | "off
 const SkeletonContext = createContext<SkeletonProps>({});
 
 function DynamicLoadingSkeleton() {
-  return <StoryPlayerSkeleton {...useContext(SkeletonContext)} />;
+  const i18n = useI18n();
+  return <StoryPlayerSkeleton {...useContext(SkeletonContext)} i18n={i18n} />;
 }
 
 // 播放器是全站最大的互動元件，且只用於 noindex 的播放頁。
@@ -25,6 +27,7 @@ const StoryPlayer = dynamic(() => import("./StoryPlayer"), {
 });
 
 export default function StoryPlayerClient(props: StoryPlayerProps) {
+  const i18n = useI18n();
   const pathname = usePathname();
   const [adoptLandingPlayback, setAdoptLandingPlayback] = useState<
     boolean | null
@@ -53,7 +56,7 @@ export default function StoryPlayerClient(props: StoryPlayerProps) {
   };
 
   if (adoptLandingPlayback === null) {
-    return <StoryPlayerSkeleton {...skeleton} />;
+    return <StoryPlayerSkeleton {...skeleton} i18n={i18n} />;
   }
 
   return (

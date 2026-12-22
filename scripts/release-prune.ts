@@ -5,6 +5,7 @@
  *   tsx scripts/release-prune.ts              只印將刪除的路徑
  *   tsx scripts/release-prune.ts --apply      真的刪。須 VERCEL=1 或 OFFICIAL_BUILD_UNLOCK=1
  */
+import { EN_OFFICIAL_ENABLED } from "../data/en/release";
 import { PARENT_ARTICLES, type ParentArticle } from "../data/parent-articles";
 import { PARENT_TRAVEL_ABROAD_ARTICLES } from "../data/parent-travel-abroad-articles";
 import { officialReleaseManifest } from "../lib/official-release";
@@ -59,7 +60,7 @@ const keptArticleAssets = new Set(
 );
 
 const paths = [
-  ...pathsToPrune(root, manifest.stories),
+  ...pathsToPrune(root, manifest.stories, { englishEnabled: EN_OFFICIAL_ENABLED }),
   ...unreferencedFiles(root, "public/parent-articles", keptArticleAssets),
 ];
 if (!apply) {

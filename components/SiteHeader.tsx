@@ -1,4 +1,5 @@
 import { modernRasterPaths } from "@/lib/modern-image-src";
+import { zhI18n, type I18n } from "@/lib/i18n/i18n";
 import styles from "./SiteHeader.module.css";
 
 /** 內頁 header LCP（非首頁 segment-stories*） */
@@ -37,10 +38,13 @@ type SiteHeaderProps = {
    * 不搶 LCP 的下載優先權，捲到附近才載入。
    */
   deferred?: boolean;
+  /** 語系；英文頁由頁面傳入，中文頁不必傳。 */
+  i18n?: I18n;
 };
 
-export default function SiteHeader({ deferred = false }: SiteHeaderProps) {
-  const actions = visibleActions();
+export default function SiteHeader({ deferred = false, i18n = zhI18n }: SiteHeaderProps) {
+  // 三個表單按鈕連到中文表單，英文版不放。
+  const actions = i18n.locale === "zh" ? visibleActions() : [];
 
   return (
     <header className={styles.header}>
@@ -55,7 +59,7 @@ export default function SiteHeader({ deferred = false }: SiteHeaderProps) {
           <source type="image/webp" srcSet={HERO_PATHS.webp} />
           <img
             src={HERO_PATHS.jpg}
-            alt="日間遊樂園的黏土車車：摩天輪、小紅賽車與恐龍車"
+            alt={i18n.dict.stories.brandHeroAlt}
             className={styles.heroImage}
             width={1024}
             height={1280}
@@ -68,7 +72,7 @@ export default function SiteHeader({ deferred = false }: SiteHeaderProps) {
         </picture>
       </div>
 
-      <p className="sr-only">車車遊樂園</p>
+      <p className="sr-only">{i18n.dict.nav.brand}</p>
 
       {actions.length > 0 && (
         <nav className={styles.actions} aria-label="聯絡與互動">
