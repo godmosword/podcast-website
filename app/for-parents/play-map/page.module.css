@@ -7,6 +7,14 @@
   color: var(--ink);
 }
 
+/*
+ * 打開「更多條件」時位置列就地撐高。瀏覽器的捲動錨定會把這段高度補進捲動位置，
+ * 名單很短、已捲到底時，黏住的位置列會跟著被推到導覽列底下；開著的期間關掉它。
+ */
+.main:has([data-location-bar][data-filters-open="true"]) {
+  overflow-anchor: none;
+}
+
 .collectionsLinkWrap {
   width: min(100%, 1100px);
   margin: 24px auto 0;

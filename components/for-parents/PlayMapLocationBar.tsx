@@ -86,6 +86,7 @@ export function PlayMapLocationBar({
       className={styles.bar}
       data-stuck={stuck ? "true" : "false"}
       data-location-bar
+      data-filters-open={filtersOpen ? "true" : "false"}
     >
       <span ref={sentinelRef} className={styles.sentinel} aria-hidden />
       <div className={styles.row} role="group" aria-label="地點與更多條件">

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React, { useRef } from "react";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useFocusTrap } from "./useFocusTrap";
 
@@ -42,6 +42,41 @@ describe("useFocusTrap", () => {
     view.rerender(<Trap active={false} returnFocus={false} />);
     expect(document.activeElement?.textContent).toBe("inside");
     outside.remove();
+  });
+});
+
+describe("useFocusTrap：頁面鎖住捲動時移焦點", () => {
+  /** jsdom 不捲頁面：讓 last 的 focus() 假裝瀏覽器把頁面捲走。 */
+  function tabToLast(overflow: string) {
+    vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockReturnValue(document.body);
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    window.scrollY = 600;
+    document.documentElement.style.overflow = overflow;
+    const view = render(<TrapWithTrigger />);
+    const last = view.getByRole("button", { name: "last" });
+    const focus = last.focus.bind(last);
+    last.focus = () => {
+      focus();
+      window.scrollY = 541;
+    };
+    view.getByRole("button", { name: "first" }).focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(last);
+    return scrollTo;
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.documentElement.style.overflow = "";
+    window.scrollY = 0;
+  });
+
+  it("鎖住時把頁面放回原位", () => {
+    expect(tabToLast("hidden")).toHaveBeenCalledWith(0, 600);
+  });
+
+  it("沒鎖住的浮層不干涉頁面捲動", () => {
+    expect(tabToLast("")).not.toHaveBeenCalled();
   });
 });
 
