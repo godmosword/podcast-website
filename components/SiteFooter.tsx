@@ -1,10 +1,13 @@
 import Link from "next/link";
 import ConnectHub from "@/components/ConnectHub";
 import { contactHref, isContactExternal } from "@/lib/contact";
+import { zhI18n, type I18n } from "@/lib/i18n/i18n";
+import { fill, localePath } from "@/lib/i18n/locale";
 import { isOfficialEdition } from "@/lib/site-edition";
 import Doodle from "@/components/decor/Doodle";
 import decor from "@/components/decor/decor.module.css";
 import Icon from "@/components/ui/Icon";
+import LangText from "@/components/LangText";
 import styles from "./SiteFooter.module.css";
 
 // 贊助 / 支持連結（選填）。
@@ -23,6 +26,8 @@ type SiteFooterProps = {
    * 工具頁（如親子遊樂地圖）可傳入覆寫。
    */
   parentNote?: string | null;
+  /** 語系；英文頁由頁面傳入，中文頁不必傳。 */
+  i18n?: I18n;
 };
 
 export default function SiteFooter({
@@ -31,7 +36,10 @@ export default function SiteFooter({
   showPlatformSubscribe = true,
   campaign,
   parentNote = null,
+  i18n = zhI18n,
 }: SiteFooterProps) {
+  const { locale, dict } = i18n;
+  const t = dict.footer;
   const isHome = layout === "home";
   const showPlatforms = isHome || showPlatformSubscribe;
   const contactLink = contactHref();
@@ -71,9 +79,9 @@ export default function SiteFooter({
       </div>
 
       <div className={styles.bottomBar}>
-        <nav className={styles.metaStrip} aria-label="頁尾連結">
-          <Link href="/about" className={styles.metaLink}>
-            關於我們
+        <nav className={styles.metaStrip} aria-label={t.links}>
+          <Link href={localePath(locale, "/about")} className={styles.metaLink}>
+            {t.about}
           </Link>
           <span className={styles.metaSep} aria-hidden>
             ·
@@ -85,13 +93,14 @@ export default function SiteFooter({
               ? {
                   target: "_blank",
                   rel: "noopener noreferrer",
-                  "aria-label": "聯絡我們（另開視窗）",
+                  "aria-label": fill(dict.common.newWindow, { label: t.contact }),
                 }
               : {})}
           >
-            聯絡我們
+            {t.contact}
           </a>
-          {isOfficialEdition() ? null : (
+          {/* 節目數據是中文的內部頁，英文版不連。 */}
+          {isOfficialEdition() || locale === "en" ? null : (
             <>
               <span className={styles.metaSep} aria-hidden>
                 ·
@@ -103,15 +112,16 @@ export default function SiteFooter({
           )}
           {/* 美術審 L1：法律連結獨立一段，≤480 自成一行（不再讓「·」孤懸在行尾）；
               >480 的分隔點由 CSS ::before 掛在它自己身上，不會被換行拆開。 */}
+          {/* 條款只有中文版，兩種語系都連同一頁；英文字樣已標明 (in Chinese)。 */}
           <Link href="/privacy" className={`${styles.metaLink} ${styles.metaLegal}`}>
-            使用條款、隱私與免責聲明
+            {t.legal}
           </Link>
         </nav>
-        <p className={styles.copyright}>© 車車遊樂園™ · Bonbon &amp; 馬米</p>
+        <p className={styles.copyright}>{t.copyright}</p>
         <p className={styles.redistribution}>
-          「車車遊樂園」「看圖聽故事」為 Bonbon &amp; 馬米之品牌名稱。
-          節目音訊、插圖與字幕僅供個人收聽；未經書面同意禁止轉載、下載或散布。
+          <LangText text={t.brandNotice} i18n={i18n} />
         </p>
+        {t.languageNote ? <p className={styles.redistribution}>{t.languageNote}</p> : null}
       </div>
 
       {SUPPORT_URL.trim() !== "" && (
@@ -122,7 +132,7 @@ export default function SiteFooter({
           className={styles.support}
         >
           <Icon name="heart" size={18} className={styles.supportIcon} />
-          支持我們繼續說故事
+          {t.support}
         </a>
       )}
     </footer>

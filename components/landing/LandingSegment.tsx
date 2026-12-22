@@ -4,6 +4,8 @@ import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 import LandingPlayLink from "./LandingPlayLink";
 import type { ResolvedLandingSegment } from "@/lib/landing-query";
+import { fill } from "@/lib/i18n/locale";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { landingHeroPictureSources } from "@/lib/modern-image-src";
 import {
   LANDING_FIRST_ANCHOR_ID,
@@ -29,6 +31,7 @@ export default function LandingSegment({
   nextAnchorId,
   loopToFirst = false,
 }: LandingSegmentProps) {
+  const { dict } = useI18n();
   const eager = index === 0;
   const heroSources = segment.heroImage
     ? landingHeroPictureSources(segment.heroImage, segment.heroImagePortrait)
@@ -135,7 +138,7 @@ export default function LandingSegment({
               className={`${segment.play ? styles.subscribeCta : styles.cta} scrollEnter scrollEnterStagger3`}
               aria-label={
                 segment.cta.external
-                  ? `${segment.cta.label}（另開視窗）`
+                  ? fill(dict.common.newWindow, { label: segment.cta.label })
                   : undefined
               }
               {...(segment.cta.external
@@ -155,7 +158,7 @@ export default function LandingSegment({
                 className={styles.moreSkip}
                 data-landing-more-hint
                 data-skip-direction={loopToFirst ? "first" : "next"}
-                aria-label={loopToFirst ? "捲動回第一個專區" : "捲動到下一個專區"}
+                aria-label={loopToFirst ? dict.home.firstSection : dict.home.nextSection}
                 onClick={goToSkip}
               >
                 <Icon name="chevron-down" size={18} />

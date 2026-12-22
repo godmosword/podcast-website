@@ -177,6 +177,23 @@
   -webkit-appearance: none;
 }
 
+/* 以下三個只用在英文版。 */
+
+/* 中文下拉目前走系統字型；英文版要和旁邊的 See EP 按鈕同一套字。 */
+.brandFont {
+  font-family: inherit;
+}
+
+/* 並列的中文名不斷行，手機上才不會斷成「暖暖老／師」。 */
+.zhName {
+  white-space: nowrap;
+}
+
+/* 車種固定自成一行，不隨英文名長短忽上忽下。 */
+.vehicleOwnLine {
+  flex-basis: 100%;
+}
+
 .episodeSelectControl:focus-visible,
 .episodeSelectControl:hover {
   border-color: var(--warm-accent);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCompletedStories } from "@/hooks/useCompletedStories";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import Icon from "@/components/ui/Icon";
 import styles from "./StoryProgressBadge.module.css";
 
@@ -11,8 +12,9 @@ type StoryProgressBadgeProps = {
 };
 
 function Badge() {
+  const { dict } = useI18n();
   return (
-    <span className={styles.badge} role="img" aria-label="已聽完">
+    <span className={styles.badge} role="img" aria-label={dict.story.completed}>
       <Icon name="star" size={18} />
     </span>
   );

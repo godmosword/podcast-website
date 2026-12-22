@@ -86,6 +86,9 @@ describe("labProductionRedirects", () => {
     "/api",
     "/api/subscribe",
     "/api/studio/feedback",
+    "/en",
+    "/en/stories",
+    "/en/story/ep-4/play",
     "/_next/static/chunks/app.js",
     "/sw.js",
   ])("排除的路徑不轉址：%s", (pathname) => {
@@ -98,6 +101,9 @@ describe("labProductionRedirects", () => {
     );
     expect(redirectLocation(rules, LAB_PRODUCTION_HOST, "/apricot")).toBe(
       `${OFFICIAL_SITE_ORIGIN}/apricot`,
+    );
+    expect(redirectLocation(rules, LAB_PRODUCTION_HOST, "/english")).toBe(
+      `${OFFICIAL_SITE_ORIGIN}/english`,
     );
     expect(redirectLocation(rules, LAB_PRODUCTION_HOST, "/sw.jsx")).toBe(
       `${OFFICIAL_SITE_ORIGIN}/sw.jsx`,

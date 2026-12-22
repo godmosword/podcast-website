@@ -23,7 +23,7 @@ describe("release prune", () => {
     writeFileSync(join(root, "public/stories/ep-1/a.txt"), "keep");
     writeFileSync(join(root, "public/stories/ep-99/a.txt"), "drop");
 
-    const paths = pathsToPrune(root, ["ep-1"]);
+    const paths = pathsToPrune(root, ["ep-1"], { englishEnabled: false });
     expect(paths).toContain("app/studio/page.tsx");
     expect(paths).toContain("scripts/illustrate.ts");
     expect(paths).toContain("public/stories/ep-99");
@@ -43,6 +43,19 @@ describe("release prune", () => {
     expect(existsSync(join(root, "scripts/generate-llms-full.ts"))).toBe(true);
     expect(existsSync(join(root, ".cursor"))).toBe(false);
     expect(existsSync(join(root, "AGENTS.md"))).toBe(false);
+  });
+
+  it("英文版關閉時刪掉 app/en，打開時留下", () => {
+    const root = mkdtempSync(join(tmpdir(), "official-english-"));
+    mkdirSync(join(root, "app/en/stories"), { recursive: true });
+    writeFileSync(join(root, "app/en/stories/page.tsx"), "stories");
+
+    expect(pathsToPrune(root, [], { englishEnabled: true })).not.toContain("app/en");
+
+    const closed = pathsToPrune(root, [], { englishEnabled: false });
+    expect(closed).toContain("app/en");
+    applyPrune(root, closed);
+    expect(existsSync(join(root, "app/en"))).toBe(false);
   });
 
   it("未核准文章的圖片會刪，核准文章的封面留下", () => {

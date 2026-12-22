@@ -7,6 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { bindLandingWheel, scrollLandingToAnchor } from "@/lib/landing-scroll";
 import { LandingScrollContext } from "./LandingScrollContext";
 
@@ -20,6 +21,7 @@ export default function LandingScrollView({
   children,
   className,
 }: LandingScrollViewProps) {
+  const { dict } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scrollToSegment = useCallback((anchorId: string) => {
@@ -55,7 +57,7 @@ export default function LandingScrollView({
         className={className}
         tabIndex={0}
         role="region"
-        aria-label="主題專區，可用方向鍵捲動瀏覽"
+        aria-label={dict.home.scrollRegion}
         data-landing-scroll=""
       >
         {children}

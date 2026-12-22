@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
+import { zhI18n, type I18n } from "@/lib/i18n/i18n";
 import styles from "./PlayButton.module.css";
 
 type PlayButtonProps = {
@@ -9,6 +10,8 @@ type PlayButtonProps = {
   className?: string;
   /** 螢幕閱讀器用的明確標籤（覆寫可見文字）。 */
   label?: string;
+  /** 語系；英文頁由頁面傳入，中文頁不必傳。 */
+  i18n?: I18n;
 };
 
 export default function PlayButton({
@@ -17,6 +20,7 @@ export default function PlayButton({
   inline = false,
   className = "",
   label,
+  i18n = zhI18n,
 }: PlayButtonProps) {
   return (
     <Link
@@ -27,7 +31,7 @@ export default function PlayButton({
       {children ?? (
         <>
           <Icon name="play" size={18} />
-          <span>開始看故事</span>
+          <span>{i18n.dict.story.play}</span>
         </>
       )}
     </Link>

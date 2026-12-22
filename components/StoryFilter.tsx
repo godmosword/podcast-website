@@ -8,10 +8,13 @@ import StoryCard from "./StoryCard";
 import VehicleSelect from "./VehicleSelect";
 import TopicSelect from "./TopicSelect";
 import { filterStories } from "./story-filtering";
+import { fill } from "@/lib/i18n/locale";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { playSfx } from "@/lib/sfx";
 import { useCompletedStories } from "@/hooks/useCompletedStories";
 import {
   parseStoriesSearchParams,
+  storiesFilterBase,
   storiesSearchQuery,
 } from "@/lib/stories-search";
 import styles from "./StoryFilter.module.css";
@@ -36,16 +39,16 @@ type StoryFilterProps = StoryFilterDataProps & {
 export function StoryFilter({
   stories,
   vehicles,
+  tags,
   beforeList,
   vehicle,
   tag,
   query,
 }: StoryFilterProps) {
   const router = useRouter();
-  const pathname = usePathname();
-  // 列表頁的篩選要留在自己的路徑。首頁若再掛這塊，仍回到 /。
-  const filterBase =
-    pathname === "/stories" || pathname === "/picture-books" ? pathname : "/";
+  const i18n = useI18n();
+  const t = i18n.dict.stories;
+  const filterBase = storiesFilterBase(usePathname());
   const completedStories = useCompletedStories();
 
   function pushFilters(
@@ -78,10 +81,10 @@ export function StoryFilter({
   const hasFilter = Boolean(vehicle || tag || query.trim());
 
   return (
-    <section className={styles.section} aria-label="找故事">
+    <section className={styles.section} aria-label={t.finder}>
       <div className={styles.filterBar}>
         <div className={styles.titleRow}>
-          <h2 className={styles.filterTitle}>找故事</h2>
+          <h2 className={styles.filterTitle}>{t.finder}</h2>
           <StoriesViewToggle />
         </div>
 
@@ -94,24 +97,24 @@ export function StoryFilter({
             />
           </div>
           <div className={styles.filterField}>
-            <TopicSelect value={tag} onChange={updateTag} />
+            <TopicSelect tags={tags} value={tag} onChange={updateTag} />
           </div>
         </div>
 
         <div className={styles.footer}>
           {query.trim() ? (
             <p className={styles.query} title={query.trim()}>
-              搜尋「{query.trim()}」
+              {fill(t.search, { q: query.trim() })}
             </p>
           ) : null}
-          <p className={styles.count}>{filtered.length} 則故事</p>
+          <p className={styles.count}>{fill(filtered.length === 1 ? t.countOne : t.count, { n: filtered.length })}</p>
           {hasFilter && (
             <button
               className={styles.clear}
               onClick={clearFilters}
               type="button"
             >
-              清除篩選
+              {t.clear}
             </button>
           )}
         </div>
@@ -129,6 +132,7 @@ export function StoryFilter({
                 hideMeta
                 catalog
                 completedStories={completedStories}
+                i18n={i18n}
               />
             </li>
           ))}
@@ -136,7 +140,7 @@ export function StoryFilter({
       ) : (
         <div className={styles.empty} role="status">
           <p className={styles.emptyText}>
-            沒有符合的故事，試試其他車車或主題吧
+            {t.empty}
           </p>
           {hasFilter ? (
             <button
@@ -144,7 +148,7 @@ export function StoryFilter({
               onClick={clearFilters}
               type="button"
             >
-              清除篩選
+              {t.clear}
             </button>
           ) : null}
         </div>

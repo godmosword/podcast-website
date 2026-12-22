@@ -39,9 +39,9 @@
 
 > 計畫：[2026-12-22-english-edition](./docs/plans/2026-12-22-english-edition.md)（Approved，L3）。給海外華語／雙語家庭：沿用中文音檔與字幕，網頁文案用英文。`EN_OFFICIAL_ENABLED` 打開前，正式站看不到英文版。依下列順序做。
 
-- **M2a 開關與語系基礎：** 發行開關、`/en` 的 307、實驗站轉址排除、`lib/i18n/*`、共用元件接語系、CI 固定檢查官網版。不含任何英文頁；中文視覺基準零差異才合併。`eng · L`
+- ✅ **M2a 開關與語系基礎：** 發行開關、`/en` 的 307、實驗站轉址排除、`lib/i18n/*`、共用元件接語系、CI 固定檢查官網版；見本 commit。不含任何英文頁；合併前要在 Mac 跑 `npm run test:visual:trusted`，中文基準零差異才合併。`eng · L`
 - **看附錄 B 文案：** About、故事列表、5 集試點。M2b 開始前看完。`content · S · 使用者手動`
-- **M2b 英文頁面、M2c 入口與 SEO：** 兩個 PR，依序合併。`eng · L · 等 M2a 與附錄 B`
+- **M2b 英文頁面、M2c 入口與 SEO：** 兩個 PR，依序合併。M2c 讓 `app/sitemap.ts` 引用 `data/en/catalog.ts` 時，`verify:geo` 會因為 `server-only` 載入失敗，要一起處理。`eng · L · 等 M2a 與附錄 B`
 - **M3 預覽試用：** 只用分支預覽網址，2–3 位海外家長。`ops · S · 等 M2c`
 - **M4a 第一批 11 集：** 逐集對照完整字幕，可和 M3 同時進行。`content · M · 等 M2b`
 - **M5 前要填：** M6 三個門檻、隱私條款是否需要英文版的負責人與預計回覆日。沒填門檻不上線；隱私的回覆不擋上線。`ops · S · 使用者手動`

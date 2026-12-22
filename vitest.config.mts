@@ -33,6 +33,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": import.meta.dirname,
+      // `server-only` 由 Next 自己處理，沒有另外安裝套件；測試裡當成空模組。
+      "server-only": `${import.meta.dirname}/node_modules/next/dist/compiled/server-only/empty.js`,
     },
   },
 });

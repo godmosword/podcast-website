@@ -5,12 +5,15 @@ import type { Metadata, Viewport } from "next";
 import { Fredoka, Gochi_Hand } from "next/font/google";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/react";
+import HtmlLangSync from "@/components/HtmlLangSync";
 import JsonLd from "@/components/JsonLd";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import ReturnVisitPing from "@/components/ReturnVisitPing";
 import SiteNavBar from "@/components/landing/SiteNavBar";
+import SkipLink from "@/components/SkipLink";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { INTRO_GATE_INIT_SCRIPT, INTRO_PORTAL_ENABLED } from "@/lib/intro-gate";
+import { LOCALE_INIT_SCRIPT } from "@/lib/i18n/locale";
 import { siteIdentityJsonLd } from "@/lib/json-ld";
 import { editionRobots } from "@/lib/site-edition";
 import { defaultOgImage, getSiteUrl } from "@/lib/site-url";
@@ -123,6 +126,7 @@ export default function RootLayout({
       className={`${fredoka.variable} ${huninn.variable} ${gensenRounded.variable} ${gochi.variable}`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: STORIES_VIEW_INIT_SCRIPT }} />
         {/* 首頁 3D 開場的閘門：必須在首次繪製前決定，否則就會出現
@@ -134,14 +138,13 @@ export default function RootLayout({
       </head>
       <body>
         <ThemeProvider>
-          <a href="#main-content" className="skip-link">
-            跳到主內容
-          </a>
+          <SkipLink />
           <div className="site-backdrop" aria-hidden />
           <SiteNavBar />
           <div id="main-content" tabIndex={-1} className="site-root">
             {children}
           </div>
+          <HtmlLangSync />
           <ServiceWorkerRegister />
           <ReturnVisitPing />
           <Analytics />

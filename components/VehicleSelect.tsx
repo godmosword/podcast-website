@@ -1,11 +1,13 @@
 "use client";
 
+import { displayLabel } from "@/lib/i18n/i18n";
+import { fill } from "@/lib/i18n/locale";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import VehicleClayIcon from "./VehicleClayIcon";
 import Icon from "./ui/Icon";
 import FilterSelect, { type FilterSelectOption } from "./FilterSelect";
 
 const ALL_VEHICLES_VALUE = "__all__";
-const ALL_LABEL = "車車角色";
 
 type VehicleSelectProps = {
   vehicles: string[];
@@ -18,18 +20,21 @@ export default function VehicleSelect({
   value,
   onChange,
 }: VehicleSelectProps) {
+  const { dict } = useI18n();
+  const t = dict.stories;
+  const labelFor = (vehicle: string) => displayLabel(dict.vehicles, vehicle);
   const currentKey = value ?? ALL_VEHICLES_VALUE;
 
   const options: FilterSelectOption[] = [
     {
       value: ALL_VEHICLES_VALUE,
-      label: ALL_LABEL,
+      label: t.vehicleAll,
       // 其他選項是車種封面小圖；「全部」用線條小車區隔
       icon: <Icon name="car" size={22} />,
     },
     ...vehicles.map((v) => ({
       value: v,
-      label: v,
+      label: labelFor(v),
       icon: <VehicleClayIcon vehicle={v} size={26} />,
     })),
   ];
@@ -41,8 +46,8 @@ export default function VehicleSelect({
       onChange={(key) =>
         onChange(key === ALL_VEHICLES_VALUE ? null : key)
       }
-      ariaLabel="選擇車車"
-      listLabel="車車"
+      ariaLabel={fill(t.vehicleSelect, { current: value ? labelFor(value) : t.vehicleAll })}
+      listLabel={t.vehicleList}
     />
   );
 }
