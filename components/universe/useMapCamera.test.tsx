@@ -104,6 +104,27 @@ function ResetHarness() {
   );
 }
 
+/** 鍵盤平移／按鈕縮放 harness：看 idleEpoch 有沒有跟著動。 */
+function IdleEpochHarness() {
+  const camera = useMapCamera({ skipEntryAnimation: true });
+
+  return (
+    <div
+      data-testid="viewport"
+      ref={camera.bind.ref}
+      data-measured={camera.isMeasured ? "1" : "0"}
+      data-idle-epoch={String(camera.idleEpoch)}
+    >
+      <button type="button" onClick={() => camera.panBy(-80, 0)}>
+        平移
+      </button>
+      <button type="button" onClick={() => camera.zoomBy(0.32)}>
+        放大
+      </button>
+    </div>
+  );
+}
+
 /** 進島構圖 harness：以 fitBox 夾住「島放得進畫面」的縮放上限。 */
 function FitBoxHarness() {
   const camera = useMapCamera({ skipEntryAnimation: true });
@@ -252,6 +273,18 @@ describe("useMapCamera", () => {
     const ty = Number(viewport.getAttribute("data-ty"));
     expect(tx).toBeCloseTo(expected.tx, 5);
     expect(ty).toBeCloseTo(expected.ty, 5);
+  });
+
+  it.each(["平移", "放大"])("%s後 bump idleEpoch，迷路自救才會重新計時", async (name) => {
+    render(<IdleEpochHarness />);
+    const viewport = screen.getByTestId("viewport");
+    await waitFor(() => {
+      expect(viewport.getAttribute("data-measured")).toBe("1");
+    });
+    const before = Number(viewport.getAttribute("data-idle-epoch"));
+    fireEvent.click(screen.getByRole("button", { name }));
+    fireEvent.click(screen.getByRole("button", { name }));
+    expect(Number(viewport.getAttribute("data-idle-epoch"))).toBe(before + 2);
   });
 
   it("flyTo 帶 durationMs 時，isAnimating 在該時長後轉 false", async () => {
