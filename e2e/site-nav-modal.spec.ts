@@ -12,6 +12,13 @@ test.beforeEach(async ({ page }) => {
 const trigger = (page: Page) => page.getByRole("button", { name: "選單", exact: true });
 /** main 是否在 inert 子樹裡（inert 可能設在 main 的外層）。 */
 const mainInert = (page: Page) => page.evaluate(() => document.querySelector("main")?.closest("[inert]") !== null);
+/** 照座標點。Playwright 的 `click()` 會先替 sticky 頂欄裡的按鈕捲頁面，量不出選單自己有沒有動到捲動位置。 */
+async function clickTriggerInPlace(page: Page) {
+  const box = await trigger(page).boundingBox();
+  if (!box) throw new Error("選單鈕不在畫面上");
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
 const drawer = (page: Page) => page.getByRole("navigation", { name: "網站選單" });
 
 for (const vp of [
@@ -56,8 +63,8 @@ test("390：開著時頁面捲不動，點遮罩關閉後回到原本的捲動�
     document.documentElement.style.overflow = "";
     window.scrollTo(0, 600);
   });
-  await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(600);
-  await trigger(page).click();
+  await expect.poll(() => scrollY(page)).toBe(600);
+  await clickTriggerInPlace(page);
   await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
   await page.mouse.move(195, 700);
   await page.mouse.wheel(0, 800);
@@ -70,6 +77,37 @@ test("390：開著時頁面捲不動，點遮罩關閉後回到原本的捲動�
   expect(Math.round(await page.evaluate(() => window.scrollY))).toBe(600);
   expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
 });
+
+for (const vp of [
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1280, height: 800 },
+]) {
+  test(`${vp.width}×${vp.height}：鍵盤開選單、Tab 繞一圈、Esc 關閉，頁面都停在原本的捲動位置`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await page.goto("/stories");
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect.poll(() => scrollY(page)).toBe(600);
+    await trigger(page).evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
+    await page.keyboard.press("Enter");
+    await expect(trigger(page)).toHaveAttribute("aria-expanded", "true");
+    // 焦點真的進了抽屜才開始量，否則量不到「移焦點順便捲頁面」
+    await expect(drawer(page).getByRole("link").first()).toBeFocused();
+    expect(await scrollY(page), "打開後").toBe(600);
+
+    const stops = (await drawer(page).locator("a, button").count()) + 1;
+    for (let i = 0; i < stops; i++) {
+      await page.keyboard.press("Tab");
+      expect(await scrollY(page), `第 ${i + 1} 次 Tab`).toBe(600);
+      // 頁面不動，但矮視窗的抽屜自己要捲到焦點那一列
+      await expect(page.locator(":focus"), `第 ${i + 1} 次 Tab`).toBeInViewport();
+    }
+
+    await page.keyboard.press("Escape");
+    await expect(trigger(page)).toBeFocused();
+    expect(await scrollY(page), "關閉後").toBe(600);
+  });
+}
 
 test("首頁：開著時首頁自己的捲動區也鎖住，關閉後還原", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

@@ -9,6 +9,19 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
+/**
+ * 移焦點，但頁面已被模態層鎖住捲動時（html 的 overflow: hidden，見 useModalLayer）不讓頁面跟著動。
+ * 面板掛在 sticky 頂欄裡時，瀏覽器的 focus() 會照它在文件裡的原位去捲頁面，關掉後就回不到原本的地方。
+ * 不用 `preventScroll`：矮視窗的面板自己要能捲到焦點那一列。
+ */
+function focusKeepingLockedPage(el: HTMLElement | undefined) {
+  if (!el) return;
+  const { scrollX, scrollY } = window;
+  el.focus();
+  if (document.documentElement.style.overflow !== "hidden") return;
+  if (window.scrollX !== scrollX || window.scrollY !== scrollY) window.scrollTo(scrollX, scrollY);
+}
+
 type FocusTrapOptions = {
   /**
    * 初始焦點落點："first"（預設）聚焦第一個可聚焦元素；
@@ -70,9 +83,9 @@ export function useFocusTrap(
       el !== null && (container.contains(el) || extras().includes(el as HTMLElement));
 
     if (initialFocus === "container") {
-      container.focus();
+      focusKeepingLockedPage(container);
     } else if (initialFocus === "first") {
-      inContainer()[0]?.focus();
+      focusKeepingLockedPage(inContainer()[0]);
     }
 
     function onKeyDown(e: KeyboardEvent) {
@@ -90,7 +103,7 @@ export function useFocusTrap(
             ? items[items.length - 1]
             : items[0]
           : items[(index + (e.shiftKey ? -1 : 1) + items.length) % items.length];
-      next?.focus();
+      focusKeepingLockedPage(next);
     }
 
     document.addEventListener("keydown", onKeyDown);
