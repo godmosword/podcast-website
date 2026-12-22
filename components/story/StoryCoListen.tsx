@@ -1,6 +1,7 @@
 import type { Story } from "@/data/content";
 import FamilyActivityCard from "@/components/story/FamilyActivityCard";
 import ShowNotes from "@/components/story/ShowNotes";
+import { zhI18n, type I18n } from "@/lib/i18n/i18n";
 import Icon from "@/components/ui/Icon";
 import styles from "./StoryCoListen.module.css";
 
@@ -22,6 +23,8 @@ type StoryCoListenProps = {
   className?: string;
   summaryClassName?: string;
   iconClassName?: string;
+  /** 語系；英文頁由頁面傳入，中文頁不必傳。 */
+  i18n?: I18n;
 };
 
 /**
@@ -34,6 +37,7 @@ export default function StoryCoListen({
   className,
   summaryClassName,
   iconClassName,
+  i18n = zhI18n,
 }: StoryCoListenProps) {
   if (!hasStoryCoListen(story)) return null;
 
@@ -41,23 +45,24 @@ export default function StoryCoListen({
     <details id={STORY_CO_LISTEN_ID} className={className} open>
       <summary className={summaryClassName}>
         <Icon name="chevron-right" size={18} className={`icon-lead icon-disclosure ${iconClassName ?? ""}`} />
-        給爸媽：一起聊聊
+        {i18n.dict.story.talk}
       </summary>
       <div className={styles.body}>
         {story.familyActivity ? (
           <FamilyActivityCard
             slug={story.slug}
             familyActivity={story.familyActivity}
+            i18n={i18n}
           />
         ) : null}
         {story.parentGuide ? (
-          <ShowNotes slug={story.slug} parentGuide={story.parentGuide} />
+          <ShowNotes slug={story.slug} parentGuide={story.parentGuide} i18n={i18n} />
         ) : null}
         {story.reflectionPrompt ? (
           <div className={styles.reflection}>
             <p className={styles.reflectionChild}>{story.reflectionPrompt.child}</p>
             <p className={styles.reflectionParent}>
-              給家長：{story.reflectionPrompt.parentFollowUp}
+              {i18n.dict.story.forParents}{story.reflectionPrompt.parentFollowUp}
             </p>
           </div>
         ) : null}

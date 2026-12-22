@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { trackShareClick } from "@/lib/analytics";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import Icon from "@/components/ui/Icon";
 import styles from "./ShareButton.module.css";
 
@@ -36,6 +37,7 @@ export default function ShareButton({
   className,
   appearance = "solid",
 }: ShareButtonProps) {
+  const t = useI18n().dict.story;
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
     "idle",
   );
@@ -56,7 +58,7 @@ export default function ShareButton({
     <div
       className={[styles.row, className].filter(Boolean).join(" ")}
       role="group"
-      aria-label={leading ? "故事操作" : "分享這集"}
+      aria-label={leading ? t.actions : t.share}
     >
       {leading}
       <button
@@ -72,10 +74,10 @@ export default function ShareButton({
         </span>
         <span>
           {copyState === "copied"
-            ? "已複製連結"
+            ? t.copied
             : copyState === "failed"
-              ? "請長按複製"
-              : "複製連結"}
+              ? t.copyFailed
+              : t.copyLink}
         </span>
       </button>
       <a
@@ -89,8 +91,8 @@ export default function ShareButton({
           .join(" ")}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="以 LINE 分享"
-        title="以 LINE 分享"
+        aria-label={t.lineLabel}
+        title={t.lineLabel}
         onClick={() => {
           if (storySlug) trackShareClick(storySlug, "line");
         }}
@@ -98,7 +100,7 @@ export default function ShareButton({
         <span className={styles.icon}>
           <LineIcon />
         </span>
-        <span>LINE 分享</span>
+        <span>{t.line}</span>
       </a>
     </div>
   );

@@ -1,34 +1,46 @@
 import Image from "next/image";
 import type { Character } from "@/data/characters";
-import { catalogEpisodesFor } from "@/lib/character-catalog";
+import { fill } from "@/lib/i18n/locale";
+import { zhI18n, type I18n } from "@/lib/i18n/i18n";
+import { catalogEpisodesFor, type CatalogEpisodeOption } from "@/lib/character-catalog";
 import { getCharacterBlurDataUrl } from "@/lib/character-image-blur";
 import CharacterEpisodeSelect from "./CharacterEpisodeSelect";
 import CharacterPortraitTilt from "./CharacterPortraitTilt";
 import styles from "./CharacterCard.module.css";
 
+/** 英文版並列中文圖鑑名（`Lingling 鈴鈴`）；中文版不填。 */
+export type CatalogCharacter = Character & { zhName?: string };
+
 type CharacterCardProps = {
-  character: Character;
+  character: CatalogCharacter;
   recognized: boolean;
+  /** 出場集數。預設由角色資料查中文全集；英文頁由頁面傳入有英文版的集數。 */
+  episodes?: CatalogEpisodeOption[];
+  /** 語系；英文頁由頁面傳入，中文頁不必傳。 */
+  i18n?: I18n;
 };
 
 function shouldShowVehicle(character: Character): boolean {
   return !character.name.includes(character.vehicle);
 }
 
-function identityLabel(character: Character): string {
+function identityLabel(character: Character, { dict }: I18n): string {
   return shouldShowVehicle(character)
-    ? `${character.name}，${character.vehicle}`
+    ? fill(dict.characters.identity, { name: character.name, vehicle: character.vehicle })
     : character.name;
 }
 
 export default function CharacterCard({
   character,
   recognized,
+  episodes = catalogEpisodesFor(character.appearsIn),
+  i18n = zhI18n,
 }: CharacterCardProps) {
-  const episodes = catalogEpisodesFor(character.appearsIn);
+  const t = i18n.dict.characters;
+  const identity = identityLabel(character, i18n);
   const articleLabel = recognized
-    ? `${identityLabel(character)}，已認識`
-    : identityLabel(character);
+    ? fill(t.identityMet, { identity })
+    : identity;
   const portraitSrc = character.ref ? `/${character.ref}` : null;
   const blurDataURL = portraitSrc ? getCharacterBlurDataUrl(portraitSrc) : undefined;
 
@@ -43,7 +55,7 @@ export default function CharacterCard({
           <CharacterPortraitTilt className={styles.portraitMat}>
             <Image
               src={`/${character.ref}`}
-              alt={`${character.name} 角色圖`}
+              alt={fill(t.portraitAlt, { name: character.name })}
               fill
               sizes="(max-width: 720px) 44vw, (max-width: 1100px) 28vw, 220px"
               className={styles.portrait}
@@ -54,7 +66,7 @@ export default function CharacterCard({
           </CharacterPortraitTilt>
           {recognized && (
             <span className={`${styles.statusSticker} ${styles.stickerKnown}`} aria-hidden>
-              已認識
+              {t.metSticker}
             </span>
           )}
         </div>
@@ -63,17 +75,27 @@ export default function CharacterCard({
           <span
             className={`${styles.statusSticker} ${styles.stickerStandalone} ${styles.stickerKnown}`}
           >
-            已認識
+            {t.metSticker}
           </span>
         )
       )}
       <div className={styles.cardBody}>
         <h2 className={styles.cardTitle}>
-          <span className={styles.name}>{character.name}</span>
+          <span className={styles.name}>
+            {character.name}
+            {character.zhName ? (
+              <>
+                {" "}
+                <span lang="zh-Hant" className={styles.zhName}>
+                  {character.zhName}
+                </span>
+              </>
+            ) : null}
+          </span>
           {shouldShowVehicle(character) && (
             <>
               {" "}
-              <span className={styles.vehicle}>{character.vehicle}</span>
+              <span className={`${styles.vehicle} ${i18n.locale === "en" ? styles.vehicleOwnLine : ""}`.trim()}>{character.vehicle}</span>
             </>
           )}
         </h2>

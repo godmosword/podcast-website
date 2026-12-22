@@ -1,6 +1,8 @@
 "use client";
 
 import { useTheme } from "@/components/ThemeProvider";
+import { fill } from "@/lib/i18n/locale";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import {
   LIGHT_THEME,
   NIGHT_THEME,
@@ -19,18 +21,6 @@ type ThemeToggleProps = {
   textOnly?: boolean;
 };
 
-const MODE_LABELS: Record<ThemeMode, string> = {
-  system: "跟隨系統",
-  light: "日間模式",
-  night: "夜晚模式",
-};
-
-const MODE_SHORT_LABELS: Record<ThemeMode, string> = {
-  system: "系統",
-  light: "日",
-  night: "夜",
-};
-
 /** 全站線條圖示（不用 emoji：各裝置長相不同、夜間只能降飽和）。 */
 const MODE_ICONS: Record<ThemeMode, IconName> = {
   system: "theme-system",
@@ -43,6 +33,17 @@ export default function ThemeToggle({
   iconOnly = false,
   textOnly = false,
 }: ThemeToggleProps) {
+  const t = useI18n().dict.theme;
+  const modeLabels: Record<ThemeMode, string> = {
+    system: t.system,
+    light: t.light,
+    night: t.night,
+  };
+  const modeShortLabels: Record<ThemeMode, string> = {
+    system: t.systemShort,
+    light: t.lightShort,
+    night: t.nightShort,
+  };
   const { mode, theme, setMode, cycleMode } = useTheme();
 
   if (iconOnly) {
@@ -51,7 +52,7 @@ export default function ThemeToggle({
         type="button"
         className={`${styles.toggle} ${styles.iconOnly}`}
         onClick={cycleMode}
-        aria-label={`目前：${MODE_LABELS[mode]}，點擊切換`}
+        aria-label={fill(t.current, { mode: modeLabels[mode] })}
         aria-pressed={theme === NIGHT_THEME}
       >
         <Icon name={MODE_ICONS[mode]} size={24} className={styles.glyph} />
@@ -63,7 +64,7 @@ export default function ThemeToggle({
     <div
       className={`${styles.group} ${compact ? styles.compact : ""} ${textOnly ? styles.groupText : ""}`}
       role="group"
-      aria-label="主題模式"
+      aria-label={t.label}
     >
       {([LIGHT_THEME, NIGHT_THEME, SYSTEM_THEME_MODE] as const).map((option) => {
         const active = mode === option;
@@ -74,14 +75,14 @@ export default function ThemeToggle({
             className={`${styles.segment} ${active ? styles.segmentActive : ""} ${textOnly ? styles.segmentText : ""}`}
             onClick={() => setMode(option)}
             aria-pressed={active}
-            aria-label={MODE_LABELS[option]}
+            aria-label={modeLabels[option]}
           >
             {!textOnly && <Icon name={MODE_ICONS[option]} size={20} className={styles.glyph} />}
             {textOnly ? (
-              <span className={styles.label}>{MODE_SHORT_LABELS[option]}</span>
+              <span className={styles.label}>{modeShortLabels[option]}</span>
             ) : (
               !compact && (
-                <span className={styles.label}>{MODE_LABELS[option]}</span>
+                <span className={styles.label}>{modeLabels[option]}</span>
               )
             )}
           </button>

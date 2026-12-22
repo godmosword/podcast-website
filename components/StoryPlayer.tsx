@@ -14,7 +14,8 @@ import {
 } from "@/lib/progress-store";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { LIGHT_THEME, NIGHT_THEME } from "@/lib/theme";
-import { SITE_NAME } from "@/lib/site-url";
+import { fill } from "@/lib/i18n/locale";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import {
   clearMediaSession,
   setMediaSessionHandlers,
@@ -39,14 +40,7 @@ import {
   shouldHoldAudioBusyOnPlayRequest,
   shouldMarkBusyOnStalled,
 } from "@/lib/player-buffer";
-import {
-  PLAYER_BLOCKED_LABEL,
-  PLAYER_IMAGE_ERROR_LABEL,
-  PLAYER_LOAD_ERROR_LABEL,
-  PLAYER_LOADING_LABEL,
-  PLAYER_RETRY_LABEL,
-  applyUserPlayAudible,
-} from "@/lib/player-audible";
+import { applyUserPlayAudible } from "@/lib/player-audible";
 import { imageErrored, imageLoaded, NO_IMAGE_FALLBACK } from "@/lib/story-image-fallback";
 import { playSfx, isSfxEnabled, setSfxEnabled } from "@/lib/sfx";
 import {
@@ -142,11 +136,6 @@ function isInteractiveKeyboardTarget(target: EventTarget | null): boolean {
 
 // 字幕字級偏好（跨集保留於 progress-store）。
 const CAPTION_SIZES = ["sm", "md", "lg"] as const;
-const CAPTION_SIZE_LABEL: Record<CaptionSize, string> = {
-  sm: "小",
-  md: "中",
-  lg: "大",
-};
 
 function isCaptionSize(v: unknown): v is CaptionSize {
   return typeof v === "string" && (CAPTION_SIZES as readonly string[]).includes(v);
@@ -168,6 +157,15 @@ export default function StoryPlayer({
   adoptLandingPlayback = false,
   durationLabel,
 }: StoryPlayerProps) {
+  const { locale, dict } = useI18n();
+  const t = dict.player;
+  // 字幕一直是中文；英文頁要標語言，讀屏才會用中文語音念。
+  const captionLang = locale === "en" ? "zh-Hant" : undefined;
+  const captionSizeLabel: Record<CaptionSize, string> = {
+    sm: t.sizeSm,
+    md: t.sizeMd,
+    lg: t.sizeLg,
+  };
   const [page, setPage] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [mediaError, setMediaError] = useState<"audio" | null>(null);
@@ -318,11 +316,13 @@ export default function StoryPlayer({
       : null;
 
   // 字幕對時模式：播放頁網址帶 ?cue=1 時啟用（純客戶端偵測，頁面維持 SSG）。
+  // 這是自己人對中文字幕用的工具，英文版不開。
   useEffect(() => {
+    if (locale !== "zh") return;
     if (new URLSearchParams(window.location.search).get("cue") === "1") {
       setCueMode(true);
     }
-  }, []);
+  }, [locale]);
 
   // 還原字幕字級偏好（SSR 初值固定 md，掛載後才讀，避免 hydration mismatch）。
   useEffect(() => {
@@ -851,8 +851,8 @@ export default function StoryPlayer({
     const cover = images[0];
     setMediaSessionMetadata({
       title,
-      artist: SITE_NAME,
-      album: "看圖聽故事",
+      artist: t.artist,
+      album: t.album,
       ...(cover
         ? {
             artwork: [
@@ -863,7 +863,7 @@ export default function StoryPlayer({
         : {}),
     });
     return () => clearMediaSession();
-  }, [images, title]);
+  }, [images, title, t.artist, t.album]);
 
   useEffect(() => {
     // 快進／倒退在本產品是「換插圖」而不是 ±10 秒（見 lib/player-skip.ts），
@@ -1025,7 +1025,7 @@ export default function StoryPlayer({
                 ) : null}
                 <img
                   src={sources.jpg}
-                  alt={`${title} 第 ${i + 1} 頁`}
+                  alt={fill(t.pageAlt, { title, n: i + 1 })}
                   className={styles.image}
                   draggable={false}
                   loading={i === page ? "eager" : "lazy"}
@@ -1066,13 +1066,13 @@ export default function StoryPlayer({
           <button
             className={`${styles.tapZone} ${styles.tapLeft}`}
             onClick={prev}
-            aria-label="上一頁"
+            aria-label={t.previousPage}
             type="button"
           />
           <button
             className={`${styles.tapZone} ${styles.tapRight}`}
             onClick={next}
-            aria-label="下一頁"
+            aria-label={t.nextPage}
             type="button"
           />
         </>
@@ -1080,7 +1080,7 @@ export default function StoryPlayer({
 
       {!hasEnded && (
         <div className={styles.topBar}>
-          <Link href={backHref} className={styles.closeBtn} aria-label="關閉">
+          <Link href={backHref} className={styles.closeBtn} aria-label={t.close}>
             <Icon name="close" size={20} />
           </Link>
           <h1 className={styles.topTitle}>{title}</h1>
@@ -1091,7 +1091,7 @@ export default function StoryPlayer({
               className={`${styles.timerBtn} ${bedtimeMinutes ? styles.timerBtnOn : ""}`}
               ref={timerButtonRef}
               onClick={() => setShowTimer((v) => !v)}
-              aria-label="睡前定時"
+              aria-label={t.timer}
               aria-expanded={showTimer}
               aria-controls="story-timer-menu"
             >
@@ -1130,7 +1130,7 @@ export default function StoryPlayer({
                       closeTimer();
                     }}
                   >
-                    睡前 {min} 分
+                    {fill(t.timerOption, { min })}
                   </button>
                 ))}
                 {bedtimeMinutes !== null && (
@@ -1142,7 +1142,7 @@ export default function StoryPlayer({
                       closeTimer();
                     }}
                   >
-                    取消定時
+                    {t.timerCancel}
                   </button>
                 )}
               </div>
@@ -1151,12 +1151,12 @@ export default function StoryPlayer({
               <div
                 className={styles.nightPrompt}
                 role="dialog"
-                aria-label="夜晚模式提示"
+                aria-label={t.nightPromptLabel}
                 aria-modal="true"
                 ref={nightPromptRef}
                 onKeyDown={handleNightPromptKeyDown}
               >
-                <p className={styles.nightPromptText}>要進入夜晚模式嗎？</p>
+                <p className={styles.nightPromptText}>{t.nightPrompt}</p>
                 <div className={styles.nightPromptActions}>
                   <button
                     type="button"
@@ -1167,7 +1167,7 @@ export default function StoryPlayer({
                       closeNightPrompt();
                     }}
                   >
-                    好呀
+                    {t.nightYes}
                   </button>
                   <button
                     type="button"
@@ -1177,7 +1177,7 @@ export default function StoryPlayer({
                       closeNightPrompt();
                     }}
                   >
-                    不用了
+                    {t.nightNo}
                   </button>
                 </div>
               </div>
@@ -1188,7 +1188,7 @@ export default function StoryPlayer({
             type="button"
             className={styles.captionSizeBtn}
             onClick={cycleCaptionSize}
-            aria-label={`字幕字級：${CAPTION_SIZE_LABEL[captionSize]}（點擊切換）`}
+            aria-label={fill(t.captionSize, { size: captionSizeLabel[captionSize] })}
           >
             <Icon name="text-size" size={22} />
           </button>
@@ -1196,11 +1196,11 @@ export default function StoryPlayer({
             className={subtitlesOn ? styles.subtitlesBtnOn : styles.subtitlesBtn}
             onClick={() => setSubtitlesOn((v) => !v)}
             aria-pressed={subtitlesOn}
-            aria-label={subtitlesOn ? "字幕：開" : "字幕：關"}
+            aria-label={subtitlesOn ? t.subtitlesOn : t.subtitlesOff}
             type="button"
           >
             <CaptionsIcon size={22} />
-            <span className={styles.subtitlesLabel}>字幕</span>
+            <span className={styles.subtitlesLabel}>{t.subtitles}</span>
           </button>
           </div>
         </div>
@@ -1225,11 +1225,12 @@ export default function StoryPlayer({
           window={captionStackWindow}
           size={captionSize}
           cueKey={captionCueKey}
+          lang={captionLang}
         />
       )}
 
       {subtitlesOn && fallbackCaption && !hasEnded && !showPlaybackNotice && (
-        <div className={styles.captionWrap} data-size={captionSize}>
+        <div className={styles.captionWrap} data-size={captionSize} lang={captionLang}>
           <p className={styles.caption}>{fallbackCaption}</p>
         </div>
       )}
@@ -1244,16 +1245,16 @@ export default function StoryPlayer({
               >
                 <p className={styles.playbackStatusText}>
                   {mediaError === "audio"
-                    ? PLAYER_LOAD_ERROR_LABEL
+                    ? t.loadError
                     : imageFailed
-                      ? PLAYER_IMAGE_ERROR_LABEL
+                      ? t.imageError
                       : playBlocked
-                        ? PLAYER_BLOCKED_LABEL
-                        : PLAYER_LOADING_LABEL}
+                        ? t.blocked
+                        : t.loading}
                 </p>
                 {mediaError || imageFailed || playBlocked ? (
                   <button type="button" className={styles.retryBtn} onClick={retryPlayback}>
-                    {PLAYER_RETRY_LABEL}
+                    {t.retry}
                   </button>
                 ) : null}
               </div>
@@ -1273,7 +1274,7 @@ export default function StoryPlayer({
                     "--seek-color": color,
                   } as React.CSSProperties
                 }
-                aria-label="播放進度"
+                aria-label={t.position}
                 onChange={(e) => {
                   const el = audioRef.current;
                   if (!el?.duration) return;
@@ -1290,7 +1291,7 @@ export default function StoryPlayer({
                 style={repeat ? { color } : undefined}
                 onClick={() => setRepeat((v) => !v)}
                 aria-pressed={repeat}
-                aria-label="重複播放"
+                aria-label={t.repeat}
               >
                 <RepeatIcon size={34} />
                 {repeat && <span className={styles.onDot} style={{ backgroundColor: color }} />}
@@ -1302,7 +1303,7 @@ export default function StoryPlayer({
                   type="button"
                   className={styles.ctrlBtn}
                   onClick={() => skipIllustration(-1)}
-                  aria-label="上一張插圖"
+                  aria-label={t.previousPicture}
                   disabled={mediaError === "audio"}
                 >
                   <RewindIcon size={36} />
@@ -1313,7 +1314,7 @@ export default function StoryPlayer({
               <button
                 className={styles.playBtn}
                 onClick={togglePlay}
-                aria-label={isPlaying ? "暫停" : "播放"}
+                aria-label={isPlaying ? t.pause : t.play}
                 type="button"
               >
                 {isPlaying ? (
@@ -1327,7 +1328,7 @@ export default function StoryPlayer({
                   type="button"
                   className={styles.ctrlBtn}
                   onClick={() => skipIllustration(1)}
-                  aria-label="下一張插圖"
+                  aria-label={t.nextPicture}
                   disabled={mediaError === "audio"}
                 >
                   <ForwardIcon size={36} />
@@ -1339,7 +1340,7 @@ export default function StoryPlayer({
                 type="button"
                 className={styles.ctrlBtn}
                 onClick={stop}
-                aria-label="停止"
+                aria-label={t.stop}
                 disabled={mediaError === "audio"}
               >
                 <StopIcon size={32} />

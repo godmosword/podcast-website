@@ -33,6 +33,8 @@
     "illustrate": "tsx --env-file-if-exists=.env.local scripts/illustrate.ts",
     "verify:episodes": "tsx scripts/verify-episodes.ts",
     "verify:release-content": "tsx scripts/verify-release-content.ts",
+    "en:source-hash": "tsx scripts/english-source-hash.ts",
+    "verify:official-build": "tsx scripts/verify-official-build.ts",
     "verify:service-worker": "node --check public/sw.js",
     "audit:production": "npm audit --omit=dev --audit-level=high",
     "verify:browse-index": "tsx scripts/verify-browse-index.ts",

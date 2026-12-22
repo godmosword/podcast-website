@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import DuduMoment from "@/components/dudu/DuduMoment";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { useLandingScroll } from "./LandingScrollContext";
 import { useActiveLandingAnchor } from "./useActiveLandingAnchor";
 import {
@@ -27,6 +28,7 @@ type DuduCompanionProps = {
  * 點一下循環全部六款表情。整體 pointer-events 關閉、只有車身可點，不擋閱讀。
  */
 export default function DuduCompanion({ items, footerId }: DuduCompanionProps) {
+  const { dict } = useI18n();
   const landingScroll = useLandingScroll();
   const anchorIds = useMemo(() => items.map((it) => it.anchorId), [items]);
   const activeAnchorId = useActiveLandingAnchor(anchorIds);
@@ -69,7 +71,7 @@ export default function DuduCompanion({ items, footerId }: DuduCompanionProps) {
       <DuduMoment
         variant="companion"
         emotion={shown}
-        label="小紅豆金龜車"
+        label={dict.dudu.name}
         interactive
         hidden={atFooter}
         className={styles.companion}

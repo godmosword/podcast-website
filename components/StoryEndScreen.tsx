@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import Link from "next/link";
 import DuduMoment from "@/components/dudu/DuduMoment";
+import { fill, localePath } from "@/lib/i18n/locale";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { requestCelebration } from "@/lib/celebration";
 import { useFocusOnReveal } from "@/hooks/useFocusOnReveal";
 import Sparkle from "./decor/Sparkle";
@@ -46,6 +48,8 @@ export default function StoryEndScreen({
   initialReflectionOpen = false,
   onReplay,
 }: StoryEndScreenProps) {
+  const { locale, dict } = useI18n();
+  const t = dict.player;
   const [reflectionOpen, setReflectionOpen] = useState(initialReflectionOpen);
   // 只有按「想聊一下」打開才移焦點；預設展開（initialReflectionOpen）不搶焦點。
   const [openedByUser, setOpenedByUser] = useState(false);
@@ -64,7 +68,7 @@ export default function StoryEndScreen({
       <DuduMoment
         variant="badge"
         emotion="star"
-        label="故事聽完了"
+        label={t.endedLabel}
       />
       <Sparkle
         className={`${styles.endSparkle} ${styles.endSparkle1} ${decor.sparkleAnim}`}
@@ -75,7 +79,7 @@ export default function StoryEndScreen({
         size={18}
       />
       <p className={styles.endTitle}>
-        故事聽完囉 <Icon name="moon" size={24} className={styles.endTitleIcon} />
+        {t.ended} <Icon name="moon" size={24} className={styles.endTitleIcon} />
       </p>
       <p className={styles.endSubtitle}>{title}</p>
 
@@ -85,17 +89,17 @@ export default function StoryEndScreen({
           className={styles.endBtn}
           onClick={onReplay}
         >
-          再聽一次
+          {t.listenAgain}
         </button>
         <Link href={backHref} className={styles.endBtnSecondary}>
-          回故事屋
+          {t.backToStory}
         </Link>
         {nextStorySlug && nextStoryTitle && (
           <Link
-            href={`/story/${nextStorySlug}/play`}
+            href={localePath(locale, `/story/${nextStorySlug}/play`)}
             className={styles.endBtnSecondary}
           >
-            接著聽：{nextStoryTitle}
+            {fill(t.nextStory, { title: nextStoryTitle })}
           </Link>
         )}
       </div>
@@ -113,7 +117,7 @@ export default function StoryEndScreen({
                 setOpenedByUser(true);
               }}
             >
-              想聊一下
+              {t.talk}
             </button>
           ) : null}
 

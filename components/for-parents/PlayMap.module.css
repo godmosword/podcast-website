@@ -546,8 +546,9 @@
   bottom: 0;
   max-height: min(62dvh, 520px);
   overflow: auto;
+  --sheet-pad-bottom: calc(var(--space-4) + var(--safe-bottom));
   padding: var(--space-4) calc(var(--space-4) + var(--safe-right))
-    calc(var(--space-4) + var(--safe-bottom))
+    var(--sheet-pad-bottom)
     calc(var(--space-4) + var(--safe-left));
   border: 1px solid var(--hairline);
   border-bottom: none;
@@ -555,6 +556,23 @@
   background: var(--card);
   box-shadow: var(--shadow-md);
   outline: none;
+}
+
+/*
+ * 蓋住 sheet 最底的 padding 區：捲動中的文字不會從黏住的主出口底下透出來。
+ * 只有 padding 那麼高，捲到底時剛好落在空白處，不會壓到主出口下面的文字連結
+ * （原本用主出口往下 48px 的陰影，會把「在地圖看／官網」整列蓋掉）。
+ */
+.sheet::after {
+  content: "";
+  position: sticky;
+  bottom: calc(-1 * var(--sheet-pad-bottom));
+  z-index: 1;
+  display: block;
+  height: var(--sheet-pad-bottom);
+  margin-bottom: calc(-1 * var(--sheet-pad-bottom));
+  background: var(--card);
+  pointer-events: none;
 }
 
 .sheetHeader {
@@ -759,7 +777,7 @@
 /*
  * 主出口（導航／查看完整資訊）黏在 sheet 可視區底部：帶小孩時、資料範圍、收費三段長文
  * 會把它推出 62dvh 之外，家長得在 sheet 裡捲才找得到唯一的實心按鈕。
- * 下方的實色陰影蓋住 sheet 的 padding 區，捲動中的文字不會從底下透出來。
+ * 黏住時下方還露出 sheet 的 padding 區，由 .sheet::after 蓋住。
  */
 .actions {
   position: sticky;
@@ -771,9 +789,7 @@
   margin-top: var(--space-4);
   padding-block: var(--space-2);
   background: var(--card);
-  box-shadow:
-    0 -1px 0 var(--hairline),
-    0 48px 0 var(--card);
+  box-shadow: 0 -1px 0 var(--hairline);
 }
 
 /*
@@ -1105,6 +1121,7 @@
     bottom: calc(24px + var(--safe-bottom));
     width: min(400px, calc(100vw - 48px));
     max-height: min(62dvh, 520px);
+    --sheet-pad-bottom: var(--space-4);
     padding: var(--space-4);
     border-bottom: 1px solid var(--hairline);
     border-radius: var(--radius-lg);

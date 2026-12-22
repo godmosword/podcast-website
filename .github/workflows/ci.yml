@@ -95,6 +95,11 @@ jobs:
         env:
           PW_REUSE_SERVER: "1"
         run: npm run test:e2e:public
+      # 官網版會依發行清單刪檔，上面那次 build 測不到。這裡在暫時目錄另外 build 一次，
+      # 並確認英文版的路由、轉址與連結和發行開關一致。
+      - name: Build official edition and check English release switch
+        if: steps.scope.outputs.sync_only != 'true'
+        run: npm run verify:official-build
 
   # 兒童主路徑／地圖觸控 e2e。不是 GitHub ruleset 的 required check 名稱
   #（仍為 build-and-public-e2e）；視覺回歸刻意不進 CI。不動 Apple sync workflow。

@@ -1,29 +1,40 @@
 "use client";
 
 import { STORY_FINDER_THEMES } from "@/data/episode-themes";
+import { displayLabel } from "@/lib/i18n/i18n";
+import { fill } from "@/lib/i18n/locale";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import FilterSelect, { type FilterSelectOption } from "./FilterSelect";
 import TopicIcon from "./TopicIcon";
 
 const ALL_TOPICS_VALUE = "__all__";
-const ALL_LABEL = "全部主題";
 
 type TopicSelectProps = {
+  /** 要列出的主題。英文頁只傳目前有故事的；預設七個全列。 */
+  tags?: readonly string[];
   value: string | null;
   onChange: (tag: string | null) => void;
 };
 
-export default function TopicSelect({ value, onChange }: TopicSelectProps) {
+export default function TopicSelect({
+  tags = STORY_FINDER_THEMES,
+  value,
+  onChange,
+}: TopicSelectProps) {
+  const { dict } = useI18n();
+  const t = dict.stories;
+  const labelFor = (tag: string) => displayLabel(dict.themes, tag);
   const currentKey = value ?? ALL_TOPICS_VALUE;
 
   const options: FilterSelectOption[] = [
     {
       value: ALL_TOPICS_VALUE,
-      label: ALL_LABEL,
+      label: t.themeAll,
       icon: <TopicIcon tag={null} />,
     },
-    ...STORY_FINDER_THEMES.map((tag) => ({
+    ...tags.map((tag) => ({
       value: tag,
-      label: tag,
+      label: labelFor(tag),
       icon: <TopicIcon tag={tag} />,
     })),
   ];
@@ -33,8 +44,8 @@ export default function TopicSelect({ value, onChange }: TopicSelectProps) {
       options={options}
       value={currentKey}
       onChange={(key) => onChange(key === ALL_TOPICS_VALUE ? null : key)}
-      ariaLabel="選擇主題"
-      listLabel="主題"
+      ariaLabel={fill(t.themeSelect, { current: value ? labelFor(value) : t.themeAll })}
+      listLabel={t.themeList}
       bareIcon
     />
   );

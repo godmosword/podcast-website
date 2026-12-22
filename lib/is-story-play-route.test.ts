@@ -12,6 +12,14 @@ describe("isStoryPlayRoute", () => {
     expect(isStoryPlayRoute("/story/ep-14/play/")).toBe(true);
   });
 
+  test("英文版播放頁也算，否則導覽列會蓋住關閉鈕", () => {
+    expect(isStoryPlayRoute("/en/story/ep-4/play")).toBe(true);
+    expect(isStoryPlayRoute("/en/story/ep-4/play/")).toBe(true);
+    expect(isImmersiveRoute("/en/story/ep-4/play")).toBe(true);
+    expect(isStoryPlayRoute("/en/story/ep-4")).toBe(false);
+    expect(isStoryPlayRoute("/english/story/ep-4/play")).toBe(false);
+  });
+
   test("rejects non-play routes", () => {
     expect(isStoryPlayRoute("/story/ep-14")).toBe(false);
     expect(isStoryPlayRoute("/stories")).toBe(false);

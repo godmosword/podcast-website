@@ -3,6 +3,8 @@
 import Link from "next/link";
 import BrandMark from "@/components/BrandMark";
 import { trackPlatformClick } from "@/lib/analytics";
+import { fill } from "@/lib/i18n/locale";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { appendPlatformUtm } from "@/lib/platform-utm";
 import { visiblePlatforms } from "@/lib/platforms";
 import { visibleSocials } from "@/lib/social";
@@ -69,6 +71,8 @@ export default function ConnectHub({
   showPlatforms = true,
   campaign,
 }: Props) {
+  const { dict } = useI18n();
+  const t = dict.footer;
   const socials = visibleSocials();
   const platforms = showPlatforms ? visiblePlatforms() : [];
 
@@ -86,9 +90,9 @@ export default function ConnectHub({
               className={`${styles.dot} ${styles.dotPlatform}`}
               aria-hidden
             />
-            頻道
+            {t.channels}
           </h2>
-          <nav className={styles.row} aria-label="收聽平台">
+          <nav className={styles.row} aria-label={t.channelsLabel}>
             {platforms.map((p) => (
               <IconLink
                 key={p.label}
@@ -97,7 +101,7 @@ export default function ConnectHub({
                   campaign,
                 })}
                 label={p.label}
-                ariaLabel={`在 ${p.label} 收聽`}
+                ariaLabel={fill(t.listenOn, { platform: p.label })}
                 onClick={() => trackPlatformClick(p.label, "footer-connect")}
               >
                 <BrandMark id={p.icon} surface="chip" />
@@ -111,9 +115,9 @@ export default function ConnectHub({
         <section className={styles.block} aria-labelledby={`${id}-follow`}>
           <h2 id={`${id}-follow`} className={styles.blockTitle}>
             <span className={`${styles.dot} ${styles.dotSocial}`} aria-hidden />
-            社群
+            {t.socials}
           </h2>
-          <nav className={styles.row} aria-label="社群連結">
+          <nav className={styles.row} aria-label={t.socialsLabel}>
             {socials.map((s) => (
               <IconLink
                 key={s.label}
@@ -121,8 +125,8 @@ export default function ConnectHub({
                 label={s.label}
                 ariaLabel={
                   s.url.startsWith("mailto:")
-                    ? `寄信到 ${s.url.replace(/^mailto:/, "")}`
-                    : `前往 ${s.label}`
+                    ? fill(t.emailTo, { address: s.url.replace(/^mailto:/, "") })
+                    : fill(t.goTo, { platform: s.label })
                 }
               >
                 <BrandMark id={s.icon} surface="chip" />

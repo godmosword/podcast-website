@@ -2,6 +2,8 @@
 
 import type { Character } from "@/data/characters";
 import { useRecognizedCharacterIds } from "@/hooks/useRecognizedCharacters";
+import { fill } from "@/lib/i18n/locale";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 
 type CharacterCatalogMetaProps = {
   characters: Character[];
@@ -13,12 +15,13 @@ export default function CharacterCatalogMeta({
   characters,
   className,
 }: CharacterCatalogMetaProps) {
+  const t = useI18n().dict.characters;
   const recognizedCount = useRecognizedCharacterIds(characters).size;
 
   return (
     <p className={className}>
-      {characters.length} 位角色
-      {recognizedCount > 0 && ` · 已認識 ${recognizedCount} 位`}
+      {fill(t.count, { n: characters.length })}
+      {recognizedCount > 0 && fill(t.met, { n: recognizedCount })}
     </p>
   );
 }

@@ -23,6 +23,9 @@ export const OFFICIAL_PRUNE_FILES = [
   "scripts/generate-forest-zone-art.ts",
 ] as const;
 
+/** 英文版頁面。發行開關（data/en/release.ts）關閉時，官網 build 整個拿掉。 */
+const ENGLISH_PAGES_DIR = "app/en";
+
 /** prebuild 與站點必備腳本，prune 不得刪。 */
 export const OFFICIAL_PRUNE_KEEP_FILES = [
   "scripts/generate-audio-lengths.ts",
@@ -49,7 +52,11 @@ function exists(root: string, relativePath: string): boolean {
 }
 
 /** 回傳要刪的相對路徑。審核頁與 prebuild 腳本不在裡面。 */
-export function pathsToPrune(root: string, approvedStories: readonly string[]): string[] {
+export function pathsToPrune(
+  root: string,
+  approvedStories: readonly string[],
+  { englishEnabled }: { englishEnabled: boolean },
+): string[] {
   const approved = new Set(approvedStories);
   const paths: string[] = [];
 
@@ -62,6 +69,8 @@ export function pathsToPrune(root: string, approvedStories: readonly string[]): 
   for (const agentPath of AGENT_PATHS) {
     if (exists(root, agentPath)) paths.push(agentPath);
   }
+
+  if (!englishEnabled && exists(root, ENGLISH_PAGES_DIR)) paths.push(ENGLISH_PAGES_DIR);
 
   const storiesRoot = join(root, "public/stories");
   if (existsSync(storiesRoot)) {

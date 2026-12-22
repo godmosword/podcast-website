@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Story } from "@/data/content";
 import { storyCoverPath } from "@/lib/story-utils";
+import { zhI18n, type I18n } from "@/lib/i18n/i18n";
+import { fill, localePath } from "@/lib/i18n/locale";
 import StoryImage from "./StoryImage";
 import Ribbon from "./decor/Ribbon";
 import Sparkle from "./decor/Sparkle";
@@ -21,17 +23,20 @@ type LatestHeroProps = {
   story: Story;
   /** 這張封面是頁面第一屏最大的圖（/stories）時設 true，讓它優先下載。 */
   priority?: boolean;
+  /** 語系；英文頁由頁面傳入，中文頁不必傳。 */
+  i18n?: I18n;
 };
 
-export default function LatestHero({ story, priority = false }: LatestHeroProps) {
+export default function LatestHero({ story, priority = false, i18n = zhI18n }: LatestHeroProps) {
+  const { locale, dict } = i18n;
   return (
     <Link
-      href={`/story/${story.slug}`}
+      href={localePath(locale, `/story/${story.slug}`)}
       className={styles.hero}
     >
       <div className={styles.topRow}>
-        <Ribbon color={story.color}>NEW · EP {story.ep}</Ribbon>
-        {isCoverOnlyStory(story) && <CoverOnlyTag className={styles.coverOnly} />}
+        <Ribbon color={story.color}>{fill(dict.stories.latestRibbon, { ep: story.ep })}</Ribbon>
+        {isCoverOnlyStory(story) && <CoverOnlyTag className={styles.coverOnly} i18n={i18n} />}
       </div>
 
       <div className={styles.coverWrap}>
@@ -40,7 +45,7 @@ export default function LatestHero({ story, priority = false }: LatestHeroProps)
           priority={priority}
           sizes={LATEST_HERO_COVER_SIZES}
           src={storyCoverPath(story.slug)}
-          alt={`${storyDisplayTitle(story)} 封面`}
+          alt={fill(dict.story.coverAlt, { title: storyDisplayTitle(story) })}
           fill
           className={styles.cover}
         />
@@ -59,7 +64,7 @@ export default function LatestHero({ story, priority = false }: LatestHeroProps)
         )}
         {/* 美術審 H1 收尾：/stories 的唯一主行動，改吃 --cta-solid-*（暖深墨＋白字）；
             story.color 淡底留給列表 StoryCard 的 chip，主鈕不再是最弱的一顆。 */}
-        <span className={styles.cta}>立即看故事<Icon name="arrow-right" size={16} className="icon-trail" /></span>
+        <span className={styles.cta}>{dict.stories.latestCta}<Icon name="arrow-right" size={16} className="icon-trail" /></span>
       </div>
     </Link>
   );
