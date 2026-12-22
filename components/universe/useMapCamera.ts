@@ -360,6 +360,8 @@ export function useMapCamera(options: UseMapCameraOptions = {}): MapCamera {
   const panBy = useCallback(
     (dx: number, dy: number) => {
       panByInternal(dx, dy, "commit");
+      // 鍵盤平移沒有「放手」：每一步都重新計時，停下來才檢查有沒有迷路。
+      setIdleEpoch((n) => n + 1);
     },
     [panByInternal],
   );

@@ -658,6 +658,10 @@ test.describe("親子遊樂地圖", () => {
     await waitForPlayMapReady(page);
     await scenarioCard(page, "下雨也能玩").click();
     await selectCoveredCity(page);
+    // 選完縣市，下一個畫格會把位置列捲到頂；等它捲完再捲到底，不然會被捲回去。
+    await page.evaluate(
+      () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+    );
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const bar = page.locator("[data-location-bar]");
     await expect(bar).toHaveAttribute("data-stuck", "true");
