@@ -103,7 +103,8 @@ test("844×390：按鈕列、「放進貼紙書」、回遊樂園在右欄，書
   const result = page.getByTestId("dino-sushi-result");
   await settledResult(result);
   const box = async (l: Locator) => (await l.boundingBox())!;
-  const title = await box(result.getByRole("heading", { name: "朋友都吃飽飽！" }));
+  // 新存檔第一次通關第 4 天，標題是宣布下一天，不是「朋友都吃飽飽！」
+  const title = await box(result.getByRole("heading", { name: "第 5 天開了！" }));
   const replay = await box(result.getByRole("button", { name: "再做一輪" }));
   const bookBtn = result.getByRole("button", { name: "放進貼紙書" });
   const book = await box(bookBtn);
