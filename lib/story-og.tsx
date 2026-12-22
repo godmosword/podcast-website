@@ -78,7 +78,9 @@ function buildStoryOgMarkup({
         display: "flex",
         flexDirection: "column",
         fontFamily,
-        background: `linear-gradient(145deg, ${BG} 0%, ${accent}22 55%, ${accent}11 100%)`,
+        // 漸層帶透明度，底下要墊實色，不然深色模式的聊天軟體會透出深底。
+        backgroundColor: BG,
+        backgroundImage: `linear-gradient(145deg, ${BG} 0%, ${accent}22 55%, ${accent}11 100%)`,
         position: "relative",
       }}
     >
