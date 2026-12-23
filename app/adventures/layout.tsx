@@ -5,7 +5,7 @@ import { seaTexturePath } from "@/lib/universe/map-art-src";
 import { pngToWebp } from "@/lib/universe/png-to-webp";
 import { getZoneArtSrcSet } from "@/lib/universe/zone-art-src";
 
-const carParkTilePreload = getZoneArtSrcSet("car-park");
+const carParkTilePreload = getZoneArtSrcSet("car-park", null);
 const seaPreload = pngToWebp(seaTexturePath(false));
 
 /**

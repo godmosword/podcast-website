@@ -13,7 +13,7 @@ import {
   resolvedZoneById,
 } from "@/lib/universe/hotspot";
 import { mapDepthZ } from "@/lib/universe-depth";
-import Icon from "@/components/ui/Icon";
+import HotspotIcon from "./HotspotIcon";
 import styles from "./HotspotLayer.module.css";
 
 type HotspotLayerProps = {
@@ -70,18 +70,8 @@ export default function HotspotLayer({
         const href = hotspotDetailHref(zoneId, hotspot);
         const locked = hotspot.action.type === "locked";
         const kind = locked ? "locked" : hotspot.action.type;
-        // 連結熱點多半是站內頁；只有離站（http 開頭）才用「外部連結」圖示
-        const icon =
-          hotspot.action.type === "story" ? (
-            <Icon name="star" size={13} />
-          ) : hotspot.action.type === "link" ? (
-            <Icon
-              name={/^https?:/.test(hotspot.action.href) ? "external" : "chevron-right"}
-              size={13}
-            />
-          ) : (
-            "·"
-          );
+        const isGame =
+          hotspot.action.type === "link" && Boolean(hotspot.action.gameType);
         return (
           <Link
             key={hotspot.id}
@@ -104,7 +94,9 @@ export default function HotspotLayer({
           >
             <span className={styles.sign} aria-hidden="true">
               <span className={styles.signPlate}>
-                <span className={styles.signIcon}>{icon}</span>
+                <span className={styles.signIcon}>
+                  <HotspotIcon action={hotspot.action} size={isGame ? 17 : 13} />
+                </span>
                 <span className={styles.label}>{hotspot.name}</span>
               </span>
               <span className={styles.signStem} />

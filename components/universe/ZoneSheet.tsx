@@ -23,6 +23,7 @@ import Icon from "@/components/ui/Icon";
 import IconButton from "@/components/ui/IconButton";
 import type { IconName } from "@/data/icons";
 import { storyCoverPath } from "@/lib/story-utils";
+import HotspotIcon from "./HotspotIcon";
 import ZoneWishForm from "./ZoneWishForm";
 import { useUniverseCameraGate } from "./UniverseCameraGateContext";
 import { storyDisplayTitle } from "@/lib/story-title";
@@ -320,17 +321,6 @@ export default function ZoneSheet({
                         const href = hotspotDetailHref(zone.id, spot);
                         const action = spot.action;
                         const locked = action.type === "locked";
-                        // 連結熱點多半是站內頁；只有離站（http 開頭）才用「外部連結」圖示
-                        const icon = locked ? (
-                          "·"
-                        ) : action.type === "story" ? (
-                          <Icon name="star" size={15} />
-                        ) : (
-                          <Icon
-                            name={/^https?:/.test(action.href) ? "external" : "chevron-right"}
-                            size={15}
-                          />
-                        );
                         const className = [
                           locked ? styles.hotspotLocked : styles.hotspotLink,
                           spot.featured ? styles.hotspotFeatured : "",
@@ -350,7 +340,7 @@ export default function ZoneSheet({
                                 className={styles.hotspotIcon}
                                 aria-hidden="true"
                               >
-                                {icon}
+                                <HotspotIcon action={action} size={15} />
                               </span>
                               <span className={styles.hotspotName}>
                                 {spot.name}
