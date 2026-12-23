@@ -448,9 +448,13 @@ test("375px 單集首屏看得到播放、收藏與分享", async ({ page }) => 
 });
 
 test("沒有場景字幕與角色時不渲染模板大綱", async ({ page }) => {
-  // ep-32 已有場景字幕；ep-31 仍沒有 captions，用來守「沒大綱就不渲染」。
+  // ep-32 已有場景字幕；ep-31 沒有 captions，不可出現模板「故事大綱」。
+  // 有完整逐字稿時改放收合的「重點場景」，而且不寫 WebVTT。
   await page.goto("/story/ep-31");
   await expect(page.getByText("故事大綱")).toHaveCount(0);
+  await expect(page.getByText("重點場景")).toHaveCount(1);
+  await expect(page.getByText("本集主題")).toHaveCount(0);
+  await expect(page.getByText("下面挑了幾個重點片段")).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "出場角色" })).toHaveCount(0);
   await expect(page.getByText(/WebVTT/)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "本集介紹" })).toBeVisible();
@@ -722,18 +726,22 @@ test.describe("頂欄回到 Landing 第一屏", () => {
   });
 });
 
-test.describe("首頁沒有頁尾 snap pane", () => {
-  test("三段之後不再接 landing-foot", async ({ page }) => {
+test.describe("首頁頁尾在三段之後", () => {
+  test("第一屏維持三段，頁尾在後面，沒有舊的捲到頁尾連結", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
     await expect(page.locator("#landing-foot")).toHaveCount(0);
-    await expect(page.locator("footer")).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: "捲動到頁尾" }),
     ).toHaveCount(0);
     await expect(
       page.locator("#segment-picture-books").getByRole("link", { name: "捲動回第一個專區" }),
     ).toBeVisible();
+    const footer = page.locator("#site-footer");
+    await expect(footer.locator("footer")).toHaveCount(1);
+    const box = await footer.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.y).toBeGreaterThan(600);
   });
 });
 

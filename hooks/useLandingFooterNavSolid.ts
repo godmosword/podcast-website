@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-/** 與 LandingHub footer snap pane 的 id 一致。 */
-const LANDING_FOOT_ELEMENT_ID = "landing-foot";
+/** 與 LandingHub 頁尾 snap 的 id 一致。不用舊的 landing-foot。 */
+const LANDING_FOOT_ELEMENT_ID = "site-footer";
 
 /** IntersectionObserver 門檻：footer 進入視窗比例達此值即視為需實心頂欄。 */
 export const LANDING_FOOT_SOLID_RATIO = 0.12;

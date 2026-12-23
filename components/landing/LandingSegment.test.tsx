@@ -76,6 +76,9 @@ describe("LandingSegment", () => {
     expect(html).not.toContain("5–10 分鐘");
     expect(html).toMatch(/<a[^>]*data-landing-more-hint/);
     expect(html).not.toMatch(/<span[^>]*data-landing-more-hint/);
+    expect(html).toContain('type="image/avif"');
+    expect(html).toContain('src="/landing/segment-stories.webp"');
+    expect(html).not.toContain('src="/landing/segment-stories.jpg"');
     expect(html).toContain('aria-label="捲動到下一個專區"');
     expect(html).not.toContain('href="/intro"');
     expect(html).not.toContain("看小紅開進遊樂園");

@@ -4,6 +4,7 @@ import { getStory, getNextStory, getStories } from "@/data/content";
 import { storyPlayMetadata } from "@/lib/story-metadata";
 import { storyDisplayTitle } from "@/lib/story-title";
 import { getSubtitles } from "@/lib/subtitles";
+import { storyPlayCoverPreload } from "@/lib/story-play-image";
 import { pad2, storyAudioUrl, storyCoverPath } from "@/lib/story-utils";
 import StoryPlayer from "@/components/StoryPlayerClient";
 
@@ -53,8 +54,20 @@ export default async function StoryPlayPage({
           `${base}/${pad2(i + 1)}.jpg`,
         );
 
+  const coverPreload = storyPlayCoverPreload(images[0]);
+
   return (
-    <StoryPlayer
+    <>
+      {coverPreload ? (
+        <link
+          rel="preload"
+          as="image"
+          href={coverPreload.href}
+          type={coverPreload.type}
+          fetchPriority="high"
+        />
+      ) : null}
+      <StoryPlayer
       slug={story.slug}
       // 可見主標：頂欄與鎖屏都塞不下目錄用的完整標題（會截成「大黃卡車的運…」）。
       // 完整標題仍由 generateMetadata 供給 <title>／OG；播放頁本身是 noindex。
@@ -71,5 +84,6 @@ export default async function StoryPlayPage({
       reflectionPrompt={story.reflectionPrompt}
       durationLabel={story.duration}
     />
+    </>
   );
 }

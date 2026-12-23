@@ -12,6 +12,7 @@ describe("pageSocialMetadata", () => {
     });
 
     expect(meta.openGraph?.images).toEqual([defaultOgImage()]);
+    expect(meta.openGraph?.locale).toBe("zh_TW");
     expect(meta.twitter?.images).toEqual([defaultOgImage()]);
   });
 

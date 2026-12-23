@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
 import UniverseMap from "@/components/universe/UniverseMap";
 import { buildZoneStoryPreviewsMap } from "@/lib/story-zone-query";
+import { seaTexturePath } from "@/lib/universe/map-art-src";
+import { pngToWebp } from "@/lib/universe/png-to-webp";
 import { getZoneArtSrcSet } from "@/lib/universe/zone-art-src";
 
 const carParkTilePreload = getZoneArtSrcSet("car-park");
+const seaPreload = pngToWebp(seaTexturePath(false));
 
 /**
  * 樂園地圖 layout：MapStage（UniverseMap）持續掛載；
@@ -28,9 +31,17 @@ export default function AdventuresLayout({
         rel="preload"
         as="image"
         type="image/webp"
+        href={seaPreload}
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        type="image/webp"
         href={carParkTilePreload.webpSrc}
         imageSrcSet={carParkTilePreload.webpSrcSet}
         imageSizes={carParkTilePreload.sizes}
+        fetchPriority="high"
       />
       <UniverseMap zoneStoryPreviewsMap={zoneStoryPreviewsMap}>
         {children}

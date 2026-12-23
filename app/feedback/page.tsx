@@ -32,6 +32,7 @@ export const metadata: Metadata = {
     title: `${FEEDBACK_PAGE_TITLE} · 車車遊樂園`,
     description: FEEDBACK_PAGE_DESCRIPTION,
     url: "/feedback",
+    locale: "zh_TW",
     type: "website",
     images: [
       {
