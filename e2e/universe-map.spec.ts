@@ -847,8 +847,8 @@ test.describe("直式版面：手機直向世界層", () => {
     const island = (await app.locator('button[data-zone="dino"]').boundingBox())!;
     expect(island.width).toBeGreaterThanOrEqual(280);
     const pins = layer.locator("a[data-hotspot-id]");
-    await expect(pins).toHaveCount(3);
-    for (let i = 0; i < 3; i += 1) {
+    await expect(pins).toHaveCount(4);
+    for (let i = 0; i < 4; i += 1) {
       const pin = pins.nth(i);
       await expect(pin).toHaveAttribute("data-side", /above|below/);
       const hit = (await pin.boundingBox())!;
@@ -861,6 +861,39 @@ test.describe("直式版面：手機直向世界層", () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await expect.poll(async () => (await stageLayout(page)).layout).toBe("landscape");
     await expect(page.getByLabel("恐龍島探索點")).toHaveAttribute("data-layout", "landscape");
-    await expect(pins).toHaveCount(3);
+    await expect(pins).toHaveCount(4);
+  });
+
+  test("手機進車車樂園：三款小遊戲各有標牌，點得到且能進遊戲", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("cc-universe-tap-hint-shown", "1");
+      window.sessionStorage.setItem("cc-universe-entry-played", "1");
+    });
+    await page.goto("/adventures/car-park");
+    const pins = page.getByLabel("車車樂園探索點").locator("a[data-hotspot-id]");
+    await expect(pins).toHaveCount(4);
+    await page.waitForTimeout(900);
+    const boxes = await pins.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    for (let i = 0; i < boxes.length; i += 1) {
+      for (let j = i + 1; j < boxes.length; j += 1) {
+        const a = boxes[i];
+        const b = boxes[j];
+        const gap = Math.max(a.x - b.right, b.x - a.right, a.y - b.bottom, b.y - a.bottom);
+        expect(gap, "相鄰標牌命中區至少隔 8px").toBeGreaterThanOrEqual(8);
+      }
+    }
+    for (const [id, name] of [["coloring-booth", "著色小舖"], ["orange-express", "小橘特快車"], ["candy-match", "車車消消樂"]]) {
+      await page.locator(`[data-hotspot-id="${id}"]`).click();
+      const dialog = page.getByRole("dialog", { name: new RegExp(name) });
+      await expect(dialog).toBeVisible();
+      if (id === "candy-match") {
+        await dialog.getByRole("link", { name: /前往/ }).click();
+        await expect(page).toHaveURL(/\/games\/candy-match/);
+      } else {
+        await dialog.getByRole("button", { name: /關閉探索點/ }).click();
+        await expect(dialog).toBeHidden();
+      }
+    }
   });
 });

@@ -3,6 +3,7 @@
  * 世界座標為 0–1；runtime 經 worldToStage 轉回 MAP_STAGE px，視覺與既有契約不變。
  * Zod 契約在 `universe.schema.ts`，不進 client bundle。
  */
+import type { GameType } from "./games";
 import {
   LANDING_SEGMENT_IDS,
   type LandingSegmentId,
@@ -53,14 +54,15 @@ export const ZONE_STATUSES = [
 export type ZoneStatus = (typeof ZONE_STATUSES)[number];
 
 type HotspotAction =
-  | { type: "link"; href: string }
+  /** `gameType` 只給小遊戲：標牌改用玩法圖示（對齊 `data/games.ts`，測試把關）。 */
+  | { type: "link"; href: string; gameType?: GameType }
   | { type: "story"; slug: string }
   | { type: "locked"; hint: string };
 
 export type Hotspot = {
   id: string;
   name: string;
-  /** 島圖上優先呈現的 3 個精選地標；完整清單仍在島嶼 sheet。 */
+  /** 島圖上優先呈現的精選地標（一般 3 個，有小遊戲的島最多 4 個）；完整清單仍在島嶼 sheet。 */
   featured: boolean;
   pos: { x: number; y: number };
   action: HotspotAction;
@@ -250,14 +252,12 @@ const raw = {
         {
           id: "story-gate",
           name: "全部故事",
-          featured: true,
           pos: { x: 0.28, y: 0.55 },
           action: { type: "link", href: "/stories" },
         },
         {
           id: "safety-corner",
           name: "安全角",
-          featured: true,
           pos: { x: 0.68, y: 0.7 },
           action: { type: "link", href: "/topic/安全" },
         },
@@ -270,8 +270,35 @@ const raw = {
         {
           id: "coloring-booth",
           name: "著色小舖",
-          pos: { x: 0.22, y: 0.38 },
-          action: { type: "link", href: "/games/coloring-book" },
+          featured: true,
+          pos: { x: 0.17, y: 0.5 },
+          action: {
+            type: "link",
+            href: "/games/coloring-book",
+            gameType: "coloring",
+          },
+        },
+        {
+          id: "candy-match",
+          name: "車車消消樂",
+          featured: true,
+          pos: { x: 0.81, y: 0.49 },
+          action: {
+            type: "link",
+            href: "/games/candy-match",
+            gameType: "match",
+          },
+        },
+        {
+          id: "orange-express",
+          name: "小橘特快車",
+          featured: true,
+          pos: { x: 0.5, y: 0.72 },
+          action: {
+            type: "link",
+            href: "/games/orange-express",
+            gameType: "driving",
+          },
         },
       ],
     }),
@@ -314,6 +341,17 @@ const raw = {
           featured: true,
           pos: { x: 0.28, y: 0.42 },
           action: { type: "story", slug: "ep-9" },
+        },
+        {
+          id: "dino-sushi",
+          name: "多多壽司屋",
+          featured: true,
+          pos: { x: 0.82, y: 0.74 },
+          action: {
+            type: "link",
+            href: "/games/dino-sushi",
+            gameType: "cooking",
+          },
         },
         {
           id: "aku-tunnel",

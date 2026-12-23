@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { GAMES } from "./games";
 import { universeSchema } from "./universe.schema";
 import {
   ISLAND_FOCUS_ZOOM,
@@ -135,11 +136,31 @@ describe("data/universe（M0 單一資料來源）", () => {
     expect(dino.hotspots.some((h) => h.action.type === "locked")).toBe(true);
   });
 
-  it("每座島明確標記 3 個精選地標", () => {
+  it("每座島 3 個精選地標；有小遊戲的島最多 4 個", () => {
     for (const zone of universe.zones) {
       const featured = zone.hotspots.filter((hotspot) => hotspot.featured);
-      expect(featured, `${zone.id} 精選地標數量`).toHaveLength(3);
-      expect(new Set(featured.map((hotspot) => hotspot.id)).size).toBe(3);
+      const hasGame = featured.some(
+        ({ action }) => action.type === "link" && action.gameType,
+      );
+      expect(featured, `${zone.id} 精選地標數量`).toHaveLength(hasGame ? 4 : 3);
+      expect(new Set(featured.map((hotspot) => hotspot.id)).size).toBe(
+        featured.length,
+      );
     }
+  });
+
+  it("遊樂園每款公開遊戲都是地圖上的精選地標，玩法圖示與 data/games 一致", () => {
+    const onMap = universe.zones.flatMap((zone) =>
+      zone.hotspots.flatMap(({ featured, action }) =>
+        action.type === "link" && action.href.startsWith("/games/")
+          ? [{ featured, href: action.href, gameType: action.gameType }]
+          : [],
+      ),
+    );
+    const byHref = (a: { href: string }, b: { href: string }) =>
+      a.href.localeCompare(b.href);
+    expect(onMap.sort(byHref)).toEqual(
+      GAMES.map(({ href, gameType }) => ({ featured: true, href, gameType })).sort(byHref),
+    );
   });
 });

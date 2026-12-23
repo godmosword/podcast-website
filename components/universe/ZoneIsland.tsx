@@ -36,9 +36,10 @@ type ZoneIslandProps = {
   night?: boolean;
   /**
    * 地圖鏡頭縮放（應傳 `bucketMapScale` 量化值）。
+   * `null`＝鏡頭還沒量測，先用首屏估計的小圖。
    * 僅供 srcset sizes；木牌反縮放改吃舞台 CSS `--map-scale`，避免 zoom 每 tick 打穿 memo。
    */
-  mapScale?: number;
+  mapScale?: number | null;
   /** dev-only：?devStatus=car-park:building */
   devStatusOverride?: ZoneStatus;
   /** 進度中樞：該島「已聽完／總集數」（無進度或零進度時不顯示星章）。 */

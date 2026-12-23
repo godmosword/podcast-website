@@ -38,10 +38,21 @@ export function getZoneArtSizes(mapScale: number = ZONE_ART_SRC_MAX_SCALE): stri
   return `${Math.ceil(ZONE_ART_TILE_WIDTH * clamped)}px`;
 }
 
+/**
+ * 鏡頭量測完成前（SSR、preload、首次 layout）用的 sizes。
+ * 手機世界層會把五島縮到約 0.5 倍；先照 1 倍以上估會先抓 @3x、量測後又換 @2x，白抓一次。
+ * 進島放大後由真實 mapScale 換回大圖。
+ */
+export const ZONE_ART_INITIAL_SIZES = [
+  `(max-width: 480px) ${getZoneArtSizes(0)}`,
+  `(max-height: 480px) ${getZoneArtSizes(0)}`,
+  getZoneArtSizes(1),
+].join(", ");
+
 /** 組指定變體（day／night）的 width-descriptor srcset；night 路徑循 §12.6 點號慣例。 */
 export function buildZoneArtSrcSet(
   id: ZoneId,
-  mapScale: number,
+  mapScale: number | null,
   variant: ZoneArtVariant,
 ): ZoneArtSrcSet {
   const w = ZONE_ART_TILE_WIDTH;
@@ -59,14 +70,14 @@ export function buildZoneArtSrcSet(
     srcSet,
     webpSrc: pngToWebp(png1),
     webpSrcSet,
-    sizes: getZoneArtSizes(mapScale),
+    sizes: mapScale === null ? ZONE_ART_INITIAL_SIZES : getZoneArtSizes(mapScale),
   };
 }
 
 /** 組 island tile 的 width-descriptor srcset（1x/2x/3x 檔已備於 public）。 */
 export function getZoneArtSrcSet(
   id: ZoneId,
-  mapScale: number = ZONE_ART_SRC_MAX_SCALE,
+  mapScale: number | null = ZONE_ART_SRC_MAX_SCALE,
 ): ZoneArtSrcSet {
   return buildZoneArtSrcSet(id, mapScale, "day");
 }
@@ -77,7 +88,7 @@ export function getZoneArtSrcSet(
  */
 export function getZoneNightArtSrcSet(
   id: ZoneId,
-  mapScale: number = ZONE_ART_SRC_MAX_SCALE,
+  mapScale: number | null = ZONE_ART_SRC_MAX_SCALE,
 ): ZoneArtSrcSet | null {
   const tile = getZoneArtTile(id);
   if (tile.mode !== "island" || !tile.hasNightArt) return null;

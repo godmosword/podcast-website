@@ -81,15 +81,27 @@ describe("HotspotLayer", () => {
     expect(pin.querySelector('[class*="signBase"]')).toBeTruthy();
   });
 
-  it("探索點只呈現精選三點；paused 時層標記 data-paused", () => {
+  it("探索點只呈現精選地標（恐龍島四點）；paused 時層標記 data-paused", () => {
     const { container, rerender } = render(<HotspotLayer zoneId="dino" />);
-    expect(container.querySelectorAll('[data-featured="true"]')).toHaveLength(3);
+    expect(container.querySelectorAll('[data-featured="true"]')).toHaveLength(4);
     expect(screen.queryByLabelText("打開阿酷隧道")).toBeNull();
 
     rerender(<HotspotLayer zoneId="dino" paused />);
     expect(
       (container.firstElementChild as HTMLElement).hasAttribute("data-paused"),
     ).toBe(true);
+  });
+});
+
+describe("HotspotLayer 小遊戲標牌", () => {
+  afterEach(cleanup);
+
+  it("小遊戲用各自的玩法圖示，不是同一個箭頭", () => {
+    render(<HotspotLayer zoneId="car-park" />);
+    const icons = ["著色小舖", "車車消消樂", "小橘特快車"].map(
+      (name) => screen.getByLabelText(`打開${name}`).querySelector("svg")!.innerHTML,
+    );
+    expect(new Set(icons).size).toBe(3);
   });
 });
 

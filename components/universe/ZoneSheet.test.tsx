@@ -229,13 +229,13 @@ describe("ZoneSheet", () => {
       />,
     );
 
-    expect(screen.queryByText(/共 9 個地點/)).toBeNull();
+    expect(screen.queryByText(/共 10 個地點/)).toBeNull();
 
     fireEvent.click(
       screen.getByRole("button", { name: "看看這座島有什麼" }),
     );
 
-    expect(screen.getByText(/共 9 個地點/)).toBeTruthy();
+    expect(screen.getByText(/共 10 個地點/)).toBeTruthy();
     for (const hotspot of source.hotspots) {
       expect(screen.getByText(hotspot.name)).toBeTruthy();
     }

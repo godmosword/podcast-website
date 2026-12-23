@@ -24,7 +24,7 @@ type Props = {
   zoneId: ZoneId;
   tileW: number;
   tileH: number;
-  mapScale: number;
+  mapScale: number | null;
   reduced: boolean;
   paused: boolean;
   night: boolean;
