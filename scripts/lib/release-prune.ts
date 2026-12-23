@@ -5,6 +5,8 @@ import { join } from "node:path";
 export const OFFICIAL_PRUNE_FILES = [
   "app/studio/page.tsx",
   "app/studio/page.module.css",
+  "app/studio/street/page.tsx",
+  "public/studio/street/anan.webp",
   "scripts/illustrate.ts",
   "scripts/generate-landing-art.ts",
   "scripts/generate-character-portraits.ts",

@@ -27,6 +27,10 @@
 - ✅ **Sentry 開兩個 DSN：** 負責人已設 DSN，前後端演練收得到、不含 IP／網址參數；隱私頁揭露 0a7a40fd（#394）、城市層級補揭露 42115458（#395）；告警規則已設，記在 5ebfce38（#396）。原條目：程式端收緊已完成（2026-12-10）。由負責人在官網專案設 `NEXT_PUBLIC_SENTRY_DSN` 與 `SENTRY_DSN`（build 時要有前端那顆），再到 Sentry 確認前端與伺服器各收得到一筆錯誤。見 [PRODUCTION-RELEASE-GATE](./docs/PRODUCTION-RELEASE-GATE.md#sentry-開-dsn)。`ops · S · 使用者手動`
 - **聽 ep-15、ep-16、ep-17 補回的開頭：** 這幾句由轉錄稿補上，上架後還沒有人聽過。特別聽：`ep-15` 20.7 秒「長病毒了」、約 30 秒有一句聽不出來先留空、40 秒「我有聽到」；`ep-16` 約 26 秒 Bonbon 的回答先留空；`ep-17` 34.6 秒「然後深呼吸吐氣」、36 秒「我想要找爸爸媽媽」、42.8 秒「可以請爸爸媽媽幫忙」、70.4 秒「貓貓在敲門」。改完重新 `--mark`。沒有清單的通則「字幕人名校對」本季不做。`content · S · 需聽音檔`
 
+### 原型（使用者 2026-12-23 指定）
+
+- **「車車大街」三角色原型**：`/studio/street`，不連結、不進索引、官網 build 會刪。用現有的圖，不生圖。給 3–5 個孩子各試一次，和 `/adventures` 比「不提示、兩下內聽到故事」；沒有明顯比較好就刪掉，不往下做。`design · S · 使用者找孩子試`
+
 ### 內容
 
 - ✅ **ep-42 上官網：** f552daaf（#403）歸「生活好習慣」、字幕校對 `--mark`、`release:approve` 寫入 `qualityCheck` passed；release 102d9622（#406）上官網，不確定的 6 句負責人已聽過。原條目：《恐龍車多多不想睡覺》（2026-12-09 同步）。歸主題、校對、`npm run release:approve -- ep-42`。ep-40、ep-41 已在官網清單，且有 `data/subtitles/_proofread/ep-40.json`、`ep-41.json`（2026-12-13 核對），R1 收掉。清單 `qualityCheck` 仍是 `not-run`，用這一次核准寫進去。`content · S`
