@@ -37,4 +37,27 @@ describe("客人全身貼紙", () => {
     }
     expect(problems).toEqual([]);
   });
+
+  it("安安、鈴鈴的奶油白車身沒有被去背挖破洞", async () => {
+    const problems: string[] = [];
+    for (const name of ["anan", "lingling"].flatMap((id) => [id, `${id}-yum`, `sm/${id}`, `sm/${id}-yum`])) {
+      const { data, info } = await sharp(readFileSync(join(DIR, `${name}.webp`)))
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      let holes = 0;
+      // 車頂到引擎蓋：每一列從車身左緣到右緣都該是實心
+      for (let y = Math.round(info.height * 0.3); y < info.height * 0.7; y++) {
+        const alpha = (x: number) => data[(y * info.width + x) * 4 + 3]!;
+        let left = 0;
+        let right = info.width - 1;
+        while (left < right && alpha(left) < 200) left++;
+        while (right > left && alpha(right) < 200) right--;
+        for (let x = left; x <= right; x++) if (alpha(x) < 200) holes++;
+      }
+      // 鋸齒和鈴鈴後照鏡下的縫不到畫面 0.02%；破洞都在 0.7% 以上
+      if (holes > info.width * info.height * 0.0005) problems.push(`${name} 車身有 ${holes} 個透明像素`);
+    }
+    expect(problems).toEqual([]);
+  });
 });
