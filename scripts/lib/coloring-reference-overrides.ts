@@ -47,9 +47,8 @@ export const REFERENCE_RECIPES: Readonly<Record<string, ReferenceRecipe>> = {
   "char-小紅賽車": {
     paint: [
       background("char-小紅賽車"),
-      cloud(0.44, 0.08),
-      cloud(0.67, 0.165),
-      cloud(0.44, 0.265),
+      cloud(0.25, 0.17),
+      cloud(0.8, 0.22),
       { at: [0.297, 0.7], color: "red" },
       { at: [0.608, 0.514], color: "red" },
       { at: [0.276, 0.604], color: "red" },
@@ -58,8 +57,8 @@ export const REFERENCE_RECIPES: Readonly<Record<string, ReferenceRecipe>> = {
       { at: [0.865, 0.513], color: "red" },
       { at: [0.79, 0.534], color: "red" },
       { at: [0.418, 0.815], color: "red" },
-      { at: [0.13, 0.479], color: "red" },
-      { at: [0.268, 0.468], color: "red" },
+      { at: [0.665, 0.6], color: "red" },
+      { at: [0.875, 0.552], color: "red" },
     ],
   },
   "char-恐龍車多多": {

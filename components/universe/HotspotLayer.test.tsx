@@ -93,6 +93,18 @@ describe("HotspotLayer", () => {
   });
 });
 
+describe("HotspotLayer 小遊戲標牌", () => {
+  afterEach(cleanup);
+
+  it("小遊戲用各自的玩法圖示，不是同一個箭頭", () => {
+    render(<HotspotLayer zoneId="car-park" />);
+    const icons = ["著色小舖", "車車消消樂", "小橘特快車"].map(
+      (name) => screen.getByLabelText(`打開${name}`).querySelector("svg")!.innerHTML,
+    );
+    expect(new Set(icons).size).toBe(3);
+  });
+});
+
 describe("HotspotLayer.module.css 視覺契約", () => {
   const css = readFileSync(
     join(import.meta.dirname, "HotspotLayer.module.css"),

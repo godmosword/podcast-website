@@ -386,6 +386,8 @@ for (const vp of [
     await expect(page.locator("[data-customer-seat]")).toBeVisible();
     await expect(page.getByRole("img", { name: /^第 1 單/ })).toHaveCount(0);
     await page.getByRole("button", { name: "暫停遊戲" }).click();
+    // 568×320 一屏放不下送出鈕，要先捲到它，才量得到有沒有被別的東西蓋住。
+    await page.getByRole("button", { name: /^(送給.+|給多多吃)$/ }).scrollIntoViewIfNeeded();
     const eating = await layout(page);
     expect(eating.seatPE).toBe("none");
     expect(eating.seatVsDuo).toBe(0);
@@ -567,9 +569,10 @@ for (const vp of [
  * 舞台 >240px 或左欄太窄（568×320、667×375）的版面不走矮舞台規則，多多大小固定。
  * 2026-11-08 重量：客人改成多多的八成寬（以前六成四），直向多多讓出一點（844×390 不變）；
  * 桌面改上下版面、排隊站到門口，多多不用讓排隊帶，變大到 228。
+ * 2026-12-22 重量：窄手機抬頭第二行的標題拉開 12px，舞台矮一點，390×844 的多多跟著到 127.5。
  */
 for (const vp of [
-  { width: 390, height: 844, duo: 130.9 },
+  { width: 390, height: 844, duo: 127.5 },
   { width: 414, height: 896, duo: 141.3 },
   { width: 844, height: 390, duo: 157.2 },
   { width: 667, height: 375, duo: 91.1 },

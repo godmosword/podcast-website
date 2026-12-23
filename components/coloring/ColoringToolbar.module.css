@@ -22,7 +22,15 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.toolBtn [data-sr],
+/* 鈕上只放圖示；字留給讀屏念。 */
+.toolBtn [data-sr] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .icon {
   width: 28px;
   height: 28px;
