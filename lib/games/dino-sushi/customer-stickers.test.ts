@@ -38,9 +38,9 @@ describe("客人全身貼紙", () => {
     expect(problems).toEqual([]);
   });
 
-  it("安安的奶油白車身沒有被去背挖破洞", async () => {
+  it("安安、鈴鈴的奶油白車身沒有被去背挖破洞", async () => {
     const problems: string[] = [];
-    for (const name of ["anan", "anan-yum", "sm/anan", "sm/anan-yum"]) {
+    for (const name of ["anan", "lingling"].flatMap((id) => [id, `${id}-yum`, `sm/${id}`, `sm/${id}-yum`])) {
       const { data, info } = await sharp(readFileSync(join(DIR, `${name}.webp`)))
         .ensureAlpha()
         .raw()
@@ -55,8 +55,8 @@ describe("客人全身貼紙", () => {
         while (right > left && alpha(right) < 200) right--;
         for (let x = left; x <= right; x++) if (alpha(x) < 200) holes++;
       }
-      // 輪廓鋸齒會有零星幾點；破洞是幾千點
-      if (holes > info.width * 0.02) problems.push(`${name} 車身有 ${holes} 個透明像素`);
+      // 鋸齒和鈴鈴後照鏡下的縫不到畫面 0.02%；破洞都在 0.7% 以上
+      if (holes > info.width * info.height * 0.0005) problems.push(`${name} 車身有 ${holes} 個透明像素`);
     }
     expect(problems).toEqual([]);
   });

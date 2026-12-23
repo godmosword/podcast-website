@@ -104,14 +104,13 @@ export function applyBackgroundRemoval(
 /** 去除與邊界相連的近白背景，保留原畫框。回傳 PNG buffer 與背景占比。 */
 export async function removeBorderBackground(
   buf: Buffer,
-  isBg: BgPredicate = isBgLike,
 ): Promise<{ png: Buffer; bgPct: number }> {
   const { data, info } = await sharp(buf)
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
   const { width: w, height: h, channels: c } = info;
-  const { removed, bgPct } = floodBorderBackground(data, w, h, c, isBg);
+  const { removed, bgPct } = floodBorderBackground(data, w, h, c);
   applyBackgroundRemoval(data, w, h, c, removed);
   const png = await sharp(data, { raw: { width: w, height: h, channels: c } })
     .png()
