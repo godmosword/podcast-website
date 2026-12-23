@@ -17,7 +17,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import { removeBorderBackground } from "./lib/roamer-alpha";
+import { removeBorderBackground, type BgPredicate } from "./lib/roamer-alpha";
 import { ROOT } from "./lib/transcribe-core";
 
 const CANVAS = 1024;
@@ -38,6 +38,14 @@ const OUT_DIR = join(ROOT, "public/games/v2/dino-sushi/customers");
  * 小紅本來朝左，車門上的「2」翻過去會反，所以維持原向。
  */
 const MIRROR: ReadonlySet<string> = new Set(["anan", "lingling"]);
+
+/**
+ * 奶油白車身會被預設的近白門檻（225）當成背景吃掉，引擎蓋和車頂破洞。
+ * 草稿底是純白，改用只認純白的門檻。
+ */
+const isPureWhite: BgPredicate = (r, g, b) =>
+  Math.min(r, g, b) >= 244 && Math.max(r, g, b) - Math.min(r, g, b) <= 6;
+const PURE_WHITE_BG: ReadonlySet<string> = new Set(["anan"]);
 
 const IDS = ["xiaohong", "anan", "ale", "lingling", "dongdong", "xiangxiang"] as const;
 
@@ -105,7 +113,10 @@ function opaqueBounds(data: Buffer, w: number, h: number): Bounds {
 
 async function buildOne(id: string, variant: "" | "-yum" = ""): Promise<void> {
   const src = readFileSync(join(DRAFTS, `${id}${variant}.jpg`));
-  const { png, bgPct } = await removeBorderBackground(src);
+  const { png, bgPct } = await removeBorderBackground(
+    src,
+    PURE_WHITE_BG.has(id) ? isPureWhite : undefined,
+  );
   let working = png;
   if (MIRROR.has(id)) working = await sharp(working).flop().png().toBuffer();
   const peeled = await sharp(working).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
