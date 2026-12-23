@@ -51,7 +51,24 @@ function parseInlines(input: string): NewsletterInline[] {
   return result;
 }
 
-/** 去掉首尾空行，保留段落裡的原文。 */
+/** 還沒挑好集數的佔位字，是寫給編輯看的。 */
+const PENDING_EPISODE_MARK = "【待補集數";
+
+/** 段落以 `<br />` 分段；含待補集數的那一段不顯示，其餘照原稿。補上集數後就會出現。 */
+function dropPendingEpisode(inlines: readonly NewsletterInline[]): NewsletterInline[] {
+  const segments: NewsletterInline[][] = [[]];
+  for (const node of inlines) {
+    if (node.type === "break") segments.push([]);
+    else segments[segments.length - 1]?.push(node);
+  }
+  return segments
+    .filter((segment) => !inlinePlain(segment).includes(PENDING_EPISODE_MARK))
+    .flatMap((segment, index): NewsletterInline[] =>
+      index === 0 ? segment : [{ type: "break" }, ...segment],
+    );
+}
+
+/** 去掉首尾空行，保留段落裡的原文；待補集數的那一段除外。 */
 export function parseNewsletterMarkdown(source: string): NewsletterBlock[] {
   const lines = source.replace(/\r\n/g, "\n").split("\n");
   const blocks: NewsletterBlock[] = [];
@@ -132,7 +149,8 @@ export function parseNewsletterMarkdown(source: string): NewsletterBlock[] {
       continue;
     }
 
-    blocks.push({ type: "paragraph", inlines: parseInlines(line) });
+    const inlines = dropPendingEpisode(parseInlines(line));
+    if (inlines.length > 0) blocks.push({ type: "paragraph", inlines });
     index += 1;
   }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { NEWSLETTERS } from "@/data/newsletters";
-import { newsletterVisibleText } from "@/lib/newsletter-markdown";
+import { newsletterVisibleText, parseNewsletterMarkdown } from "@/lib/newsletter-markdown";
 import sitemap from "@/app/sitemap";
 import {
   getNewsletter,
@@ -34,6 +34,7 @@ const SOURCE_LINKS = [
 /** 拿掉標記後的原文，跟渲染結果對字，不走同一支 parser。 */
 function manuscriptChars(markdown: string): string {
   return markdown
+    .replace(/(^|<br\s*\/?>)(?:(?!<br)[^\n])*【待補集數(?:(?!<br)[^\n])*/gm, "$1")
     .replace(/<callout[^>]*>/g, "")
     .replace(/<\/callout>/g, "")
     .replace(/<br\s*\/?>/g, "")
@@ -73,12 +74,33 @@ describe("newsletters", () => {
     );
   });
 
-  it("原稿標記拿掉之後，看得見的字一個都沒少", () => {
+  it("原稿標記拿掉之後，除了待補集數，看得見的字一個都沒少", () => {
     for (const issue of NEWSLETTERS) {
       expect(newsletterVisibleText(issue.body).replace(/\s/g, "")).toBe(
         manuscriptChars(issue.body),
       );
     }
+  });
+
+  it("待補集數的那一段不顯示，前後文與已補的集數照留", () => {
+    for (const issue of NEWSLETTERS) {
+      expect(newsletterVisibleText(issue.body), issue.slug).not.toContain("待補集數");
+    }
+    expect(
+      parseNewsletterMarkdown("前文\n\n🎧 車車故事：【待補集數】（建議找：慢慢說的故事）\n\n後文"),
+    ).toEqual([
+      { type: "paragraph", inlines: [{ type: "text", text: "前文" }] },
+      { type: "paragraph", inlines: [{ type: "text", text: "後文" }] },
+    ]);
+    expect(
+      parseNewsletterMarkdown("前文<br />🎧 <b>今晚一起聽：</b>【待補集數】<br />後文"),
+    ).toEqual([
+      {
+        type: "paragraph",
+        inlines: [{ type: "text", text: "前文" }, { type: "break" }, { type: "text", text: "後文" }],
+      },
+    ]);
+    expect(newsletterVisibleText("🎧 車車故事：第 12 集")).toBe("🎧 車車故事：第 12 集");
   });
 
   it("來源連結都留在原稿裡，10/28 主題是審過的口語版", () => {
