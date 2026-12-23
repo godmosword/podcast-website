@@ -33,6 +33,12 @@ export default function StudioPage() {
         製作團隊專用：平台捷徑、本機互動量測，與待生圖佇列。
       </p>
 
+      <section className={styles.section} aria-labelledby="studio-search-heading">
+        <h2 id="studio-search-heading" className={styles.sectionHeading}>SEO／GEO 決策儀表板</h2>
+        <p className={styles.sectionLead}>追蹤搜尋成效與 AI 引用，決定先改哪些頁面。</p>
+        <Link href="/studio/search" className={styles.searchLink}>開啟決策儀表板</Link>
+      </section>
+
       <EngagementMetricsPanel />
 
       <IllustrationQueuePanel />

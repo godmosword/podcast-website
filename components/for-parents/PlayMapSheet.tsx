@@ -231,28 +231,28 @@ export function PlayMapSheet({
             >
               查看完整資訊
             </Link>
-          </div>
-
-          <div className={styles.sheetSecondaryActions}>
-            <button
-              type="button"
-              className={styles.moreButton}
-              aria-label={`在地圖上看 ${place.name}`}
-              onClick={(event) => onShowOnMap(place.id, event.currentTarget)}
-            >
-              在地圖看
-            </button>
-            {place.officialUrl ? (
-              <a
-                className={styles.officialLink}
-                href={place.officialUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`開啟 ${place.name} 官網（另開視窗）`}
+            {/* 文字連結放進同一個黏住區當第二列：放在外面會被黏住區往下補的底色陰影蓋掉。 */}
+            <div className={styles.sheetSecondaryActions}>
+              <button
+                type="button"
+                className={styles.moreButton}
+                aria-label={`在地圖上看 ${place.name}`}
+                onClick={(event) => onShowOnMap(place.id, event.currentTarget)}
               >
-                官網
-              </a>
-            ) : null}
+                在地圖看
+              </button>
+              {place.officialUrl ? (
+                <a
+                  className={styles.officialLink}
+                  href={place.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`開啟 ${place.name} 官網（另開視窗）`}
+                >
+                  官網
+                </a>
+              ) : null}
+            </div>
           </div>
         </>
       )}

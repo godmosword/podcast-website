@@ -777,18 +777,20 @@
 }
 
 /*
- * full sheet 的次要出口（在地圖看／顯示位置／官網）：降成文字連結，
- * 不跟導航與完整資訊搶點擊。仍維持 44px 觸控高度。
+ * full sheet 的次要出口（在地圖看／官網）：降成文字連結，
+ * 不跟導航與完整資訊搶點擊。仍維持 44px 觸控高度與寬度（「官網」兩個字只有約 30px 寬）。
+ * 放在黏住的 .actions 裡當第二列：在外面會被 .actions 往下補的底色陰影整列蓋掉。
  */
 .sheetSecondaryActions {
   display: flex;
   flex-wrap: wrap;
+  flex-basis: 100%;
   gap: var(--space-4);
-  margin-top: var(--space-2);
 }
 
 .sheetSecondaryActions .moreButton,
 .sheetSecondaryActions .officialLink {
+  min-width: 44px;
   padding: 10px 0;
   border: none;
   border-radius: 0;

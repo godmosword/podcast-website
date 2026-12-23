@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import Icon from "@/components/ui/Icon";
 import {
   FILTER_PANEL_ID,
@@ -57,6 +57,21 @@ function useStuck(
 }
 
 /**
+ * 黏住時打開「更多條件」：位置列連同面板一起長高。名單很短、已捲到底時，
+ * 外層容器的底會把黏住的位置列往上推，整列（含收合鈕）躲到導覽列底下。
+ * 這時把頁面往回捲剛好被推上去的那段，位置列回到黏住線、面板在它下面展開。
+ */
+function useKeepBarBelowStickLine(open: boolean, barRef: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!open || !bar) return;
+    const stickTop = parseFloat(getComputedStyle(bar).top) || 0;
+    const pushedUp = stickTop - bar.getBoundingClientRect().top;
+    if (pushedUp > 1) window.scrollBy({ top: -pushedUp, behavior: "instant" });
+  }, [open, barRef]);
+}
+
+/**
  * 位置列：「在［全台 ▾］或［我附近］」＋「更多條件」。
  * 捲過之後黏在導覽列下方，縮成一列：［台北市 ▾］［下雨也能玩 ✕］［更多條件 n］。
  * 「更多條件」面板當 children 放進同一個黏住容器，展開時不會被捲走。
@@ -79,6 +94,7 @@ export function PlayMapLocationBar({
   const sentinelRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const stuck = useStuck(sentinelRef, barRef);
+  useKeepBarBelowStickLine(filtersOpen, barRef);
 
   return (
     <div
