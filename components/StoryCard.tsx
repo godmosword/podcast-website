@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Story } from "@/data/content";
+import { zhI18n, type I18n } from "@/lib/i18n/i18n";
+import { localePath } from "@/lib/i18n/locale";
 import { formatDate, storyCoverPath } from "@/lib/story-utils";
 import StoryCoverMorph from "@/components/story/StoryCoverMorph";
 import StoryProgressBadge from "@/components/story/StoryProgressBadge";
@@ -38,6 +40,8 @@ type StoryCardProps = {
    * 在頁尾前面會看起來像一大塊空白。
    */
   scrollEnter?: boolean;
+  /** 語系；英文頁由頁面傳入，中文頁不必傳。 */
+  i18n?: I18n;
 };
 
 export default function StoryCard({
@@ -50,6 +54,7 @@ export default function StoryCard({
   coverSizes,
   completedStories,
   scrollEnter = true,
+  i18n = zhI18n,
 }: StoryCardProps) {
   const isGrid = variant === "grid";
   // 列表縮圖 96×96（≤480px 為 120×120，美術審 M5）；grid 約 220px。避免預設 640px sizes。
@@ -65,7 +70,7 @@ export default function StoryCard({
 
   return (
     <Link
-      href={`/story/${story.slug}`}
+      href={localePath(i18n.locale, `/story/${story.slug}`)}
       className={`${styles.card} ${isGrid ? styles.cardGrid : ""} ${catalog ? styles.catalogCard : ""} ${enterClass} press-squash`}
     >
       <div
@@ -102,15 +107,15 @@ export default function StoryCard({
               不當「開始看故事」的按鈕底。 */}
           <span className={`${styles.ep} marker marker-lilac`}>EP {story.ep}</span>
           {/* 不受 hideMeta 控制：家長點進去前就要知道這集沒有翻頁插圖。 */}
-          {isCoverOnlyStory(story) && <CoverOnlyTag />}
+          {isCoverOnlyStory(story) && <CoverOnlyTag i18n={i18n} />}
           {catalog && story.duration ? (
-            <span>時長 {story.duration}</span>
+            <span>{i18n.dict.story.duration} {story.duration}</span>
           ) : null}
           {!hideMeta && (
             <>
               <span>{formatDate(story.date)}</span>
               {!catalog && story.duration ? <span>{story.duration}</span> : null}
-              <StoryAge ageRange={story.ageRange} />
+              <StoryAge ageRange={story.ageRange} i18n={i18n} />
             </>
           )}
         </span>

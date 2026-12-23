@@ -1,3 +1,4 @@
+import { zh } from "@/lib/i18n/zh";
 import { GeoSrOnlyLede } from "@/lib/geo-sr-only-lede";
 
 type StoriesIndexHeaderProps = {
@@ -10,7 +11,7 @@ type StoriesIndexHeaderProps = {
 export function StoriesIndexHeader({
   lede,
   titleClassName,
-  title = "全部故事",
+  title = zh.stories.title,
 }: StoriesIndexHeaderProps) {
   return (
     <>

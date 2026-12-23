@@ -18,6 +18,10 @@ import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useModalLayer } from "@/hooks/useModalLayer";
 import { useLandingFooterNavSolid } from "@/hooks/useLandingFooterNavSolid";
 import { feedbackHref, isContactExternal } from "@/lib/contact";
+import { chromeI18n } from "@/lib/i18n/chrome";
+import { LocaleProvider, useI18n } from "@/lib/i18n/LocaleProvider";
+import { counterpartPath, localeFromPath, localePath, type Locale } from "@/lib/i18n/locale";
+import type { Dict } from "@/lib/i18n/zh";
 import { isGameAreaRoute, isImmersiveRoute } from "@/lib/is-story-play-route";
 import { dismissIntroGate, isIntroGateOpen } from "@/lib/intro-gate";
 import {
@@ -70,18 +74,28 @@ const MENU_ROWS: readonly {
   { id: "play-map", icon: "map-pin" },
 ] as const;
 
+/** 英文版抽屜。遊樂園、宇宙地圖與留言還沒有英文版；給爸媽那一組是台灣在地內容，不做英文。
+ *  第一列「中文」（計畫 4.5）和中文版抽屜的 `English` 一起在 M2c 補。 */
+const EN_MENU_ROWS = MENU_ROWS.filter((row) =>
+  (["stories", "characters", "about"] as NavItemId[]).includes(row.id),
+);
+
 /** 桌面常駐主列的斷點，與 CSS `@media (min-width: 980px)` 必須一致。 */
 const DESKTOP_QUERY = "(min-width: 980px)";
 
-function navItems(): NavItem[] {
+function navItems(locale: Locale, t: Dict["nav"]): NavItem[] {
   // 全站一致的次級導覽；filter／key 一律用穩定 id。
+  const shared: NavItem[] = [
+    { id: "home", label: t.home, href: localePath(locale, "/") },
+    { id: "stories", label: t.allStories, href: localePath(locale, "/stories") },
+    { id: "characters", label: t.characters, href: localePath(locale, "/characters") },
+    { id: "about", label: t.about, href: localePath(locale, "/about") },
+  ];
+  if (locale === "en") return shared;
   return [
-    { id: "home", label: "首頁", href: "/" },
-    { id: "stories", label: "全部故事", href: "/stories" },
-    { id: "characters", label: "角色圖鑑", href: "/characters" },
+    ...shared,
     { id: "games", label: "遊樂園", href: "/games" },
     { id: "adventures", label: "宇宙地圖", href: "/adventures" },
-    { id: "about", label: "關於我們", href: "/about" },
     { id: "play-map", label: "親子景點", href: "/for-parents/play-map" },
     ...PARENT_SECTION_ITEMS.map((item) => ({
       id: item.id,
@@ -92,8 +106,13 @@ function navItems(): NavItem[] {
   ];
 }
 
+/** 英文首頁是 `/en`，前綴比對會命中每一個英文頁，所以只認完全相同。中文首頁 `/` 沒有這個問題，見下。 */
+const EN_HOME = localePath("en", "/");
+
 function matchesPath(pathname: string, href: string): boolean {
-  return href.startsWith("/") && (pathname === href || pathname.startsWith(`${href}/`));
+  if (!href.startsWith("/")) return false;
+  if (pathname === href) return true;
+  return href !== EN_HOME && pathname.startsWith(`${href}/`);
 }
 
 /**
@@ -148,6 +167,44 @@ function renderFeedbackLink(
   );
 }
 
+/**
+ * 英文頂欄在 `Home` 之後的兩個連結。頻道、社群與留言不放頂欄，收聽平台與社群在頁尾。
+ * 「中文」用一般 `<a>` 整頁載入：站內換頁會讓導覽列換語系重繪，被點的連結隨之消失，焦點會遺失。
+ */
+function EnglishNavLinks({
+  pathname,
+  label,
+  current,
+  onNavigate,
+}: {
+  pathname: string;
+  label: string;
+  current: boolean;
+  onNavigate: () => void;
+}) {
+  return (
+    <>
+      <Link
+        href={localePath("en", "/stories")}
+        className={styles.navLink}
+        aria-current={current ? "page" : undefined}
+        onClick={onNavigate}
+      >
+        {label}
+      </Link>
+      <a
+        href={counterpartPath(pathname)}
+        className={styles.navLink}
+        hrefLang="zh-Hant"
+        lang="zh-Hant"
+        onClick={onNavigate}
+      >
+        中文
+      </a>
+    </>
+  );
+}
+
 /** 同時只允許一個浮層開著——兩個 focus trap 同時 active 會互搶 Tab。 */
 type OpenMenu = "none" | "channels" | "socials" | "nav";
 
@@ -197,8 +254,23 @@ function useMoreBelow(
   return moreBelow;
 }
 
+/**
+ * 全站導覽。它在根 layout，不在 `/en` 的 layout 底下，所以自己看網址判斷語系，
+ * 並替裡面的日夜切換補上語系。
+ */
 export default function SiteNavBar() {
+  return (
+    <LocaleProvider i18n={chromeI18n(localeFromPath(usePathname()))}>
+      <SiteNavBarContent />
+    </LocaleProvider>
+  );
+}
+
+function SiteNavBarContent() {
+  const { locale, dict } = useI18n();
+  const t = dict.nav;
   const pathname = usePathname();
+  const homeHref = localePath(locale, "/");
   const playMode = isImmersiveRoute(pathname);
   /** 遊戲區不放「頻道」：那一列連到 YouTube 等站外，孩子從遊樂園不該走出去。 */
   const hideChannels = isGameAreaRoute(pathname);
@@ -214,7 +286,7 @@ export default function SiteNavBar() {
   const open = openMenu === "nav";
   const moreBelow = useMoreBelow(open, panelRef, listEndRef, themeSlotRef);
 
-  const items = navItems();
+  const items = navItems(locale, t);
   const byId = new Map(items.map((item) => [item.id, item]));
   // 供 active 判定做最長匹配（巢狀路徑只標最長的那一項）
   const internalHrefs = items
@@ -225,7 +297,7 @@ export default function SiteNavBar() {
   // 開著時觸發器就是關閉鈕，Tab 環繞要繞得到它；焦點返還交給 useModalLayer（一律回觸發器）。
   useFocusTrap(open, panelRef, { initialFocus: "first", returnFocus: false, include: [menuBtnRef] });
 
-  const onLandingHome = pathname === "/";
+  const onLandingHome = pathname === homeHref;
   const navSolid = useLandingFooterNavSolid(onLandingHome);
 
   const closeAll = useCallback(() => {
@@ -256,7 +328,7 @@ export default function SiteNavBar() {
   }, [pathname]);
 
   /** 品牌／首頁：關浮層，並把 Landing 內部 snap 捲回第一屏。
-   *  已在 `/` 時必須 preventDefault——`href="/"` 會被 Next 當成導航並還原
+   *  已在首頁時必須 preventDefault——`href="/"`（英文 `/en`）會被 Next 當成導航並還原
    *  捲動位置，內部容器就停在後面幾段。 */
   const goLandingHome = useCallback((e: MouseEvent<HTMLAnchorElement>) => {
     closeAll();
@@ -334,7 +406,8 @@ export default function SiteNavBar() {
 
   if (playMode || pathname === "/intro") return null;
 
-  const exploreRows = MENU_ROWS.filter((r) => !MOBILE_PARENT_GROUP_IDS.has(r.id));
+  const exploreRows =
+    locale === "en" ? EN_MENU_ROWS : MENU_ROWS.filter((r) => !MOBILE_PARENT_GROUP_IDS.has(r.id));
   const parentRows = MENU_ROWS.filter((r) => MOBILE_PARENT_GROUP_IDS.has(r.id));
 
   const renderRow = (row: (typeof MENU_ROWS)[number]) => {
@@ -406,43 +479,56 @@ export default function SiteNavBar() {
       ref={barRef}
       className={styles.bar}
       data-testid="site-nav-bar"
+      // 根 layout 的 <html lang> 是中文；英文導覽列自己標語言。
+      lang={locale === "en" ? "en" : undefined}
       {...(open ? { "data-menu-open": "true" as const } : {})}
       {...(navSolid ? { "data-nav-solid": "true" as const } : {})}
     >
       <div className={styles.inner}>
         {/* 不加 aria-label：可見字標即可及名稱，加了會覆寫並破壞既有 e2e 契約 */}
-        <Link href="/" className={styles.brand} onClick={goLandingHome}>
+        <Link href={homeHref} className={styles.brand} onClick={goLandingHome}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mascot.png" alt="" width={36} height={28} aria-hidden />
-          <span className={styles.brandText}>車車遊樂園</span>
+          <span className={styles.brandText}>{t.brand}</span>
         </Link>
 
-        <div className={styles.actions} role="group" aria-label="常用">
+        <div className={styles.actions} role="group" aria-label={t.mainLinks}>
           {/* 兩斷點同構：首頁文字入口（窄屏品牌字 sr-only 後仍有一個可見「回家」詞） */}
           <Link
-            href="/"
+            href={homeHref}
             className={`${styles.navLink} ${styles.homeAction}`}
             aria-current={
-              isInternalPathActive(pathname, "/", internalHrefs)
+              isInternalPathActive(pathname, homeHref, internalHrefs)
                 ? "page"
                 : undefined
             }
             onClick={goLandingHome}
           >
-            首頁
+            {t.home}
           </Link>
-          {hideChannels ? null : (
-            <ConnectMenu
-              kind="channels"
-              open={openMenu === "channels"}
-              onOpenChange={(next) => setOpenMenu(next ? "channels" : "none")}
+          {locale === "en" ? (
+            <EnglishNavLinks
+              pathname={pathname}
+              label={t.stories}
+              current={isInternalPathActive(pathname, localePath("en", "/stories"), internalHrefs)}
+              onNavigate={closeAll}
             />
+          ) : (
+            <>
+              {hideChannels ? null : (
+                <ConnectMenu
+                  kind="channels"
+                  open={openMenu === "channels"}
+                  onOpenChange={(next) => setOpenMenu(next ? "channels" : "none")}
+                />
+              )}
+              <ConnectMenu
+                kind="socials"
+                open={openMenu === "socials"}
+                onOpenChange={(next) => setOpenMenu(next ? "socials" : "none")}
+              />
+            </>
           )}
-          <ConnectMenu
-            kind="socials"
-            open={openMenu === "socials"}
-            onOpenChange={(next) => setOpenMenu(next ? "socials" : "none")}
-          />
           {feedbackItem
             ? renderFeedbackLink(
                 feedbackItem.href,
@@ -462,7 +548,7 @@ export default function SiteNavBar() {
           aria-expanded={open}
           aria-controls={menuId}
           // 名稱固定，開關狀態只靠 aria-expanded；開關各換一個名稱會跟 expanded 重複播報
-          aria-label="選單"
+          aria-label={t.menu}
           onClick={() => setOpenMenu(open ? "none" : "nav")}
         >
           <Icon name={open ? "menu-close" : "menu"} size={20} />
@@ -479,7 +565,7 @@ export default function SiteNavBar() {
           id={menuId}
           ref={panelRef}
           className={styles.panel}
-          aria-label="網站選單"
+          aria-label={t.siteMenu}
           data-open={open ? "true" : "false"}
           {...(open && moreBelow ? { "data-more-below": "true" } : {})}
           {...(open ? {} : { inert: true })}
@@ -491,19 +577,21 @@ export default function SiteNavBar() {
           {exploreRows.map((row) => renderRow(row))}
         </ul>
 
-        <div className={styles.menuGroupStart}>
-          <p id={parentLabelId} className={styles.menuGroupLabel}>
-            給爸媽
-          </p>
-          <ul
-            className={styles.menuList}
-            role="list"
-            aria-labelledby={parentLabelId}
-          >
-            {PARENT_SECTION_ITEMS.map((note) => renderNote(note))}
-            {parentRows.map((row) => renderRow(row))}
-          </ul>
-        </div>
+        {locale === "en" ? null : (
+          <div className={styles.menuGroupStart}>
+            <p id={parentLabelId} className={styles.menuGroupLabel}>
+              給爸媽
+            </p>
+            <ul
+              className={styles.menuList}
+              role="list"
+              aria-labelledby={parentLabelId}
+            >
+              {PARENT_SECTION_ITEMS.map((note) => renderNote(note))}
+              {parentRows.map((row) => renderRow(row))}
+            </ul>
+          </div>
+        )}
 
         {/* 清單最後一列的下緣：還沒捲進可視範圍時，日夜切換上方淡出，提示還能往下捲 */}
         <span ref={listEndRef} className={styles.listEnd} aria-hidden />

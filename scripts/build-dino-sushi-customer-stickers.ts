@@ -17,7 +17,12 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import { removeBorderBackground } from "./lib/roamer-alpha";
+import {
+  applyBackgroundRemoval,
+  floodBorderBackground,
+  removeBorderBackground,
+  type BgPredicate,
+} from "./lib/roamer-alpha";
 import { ROOT } from "./lib/transcribe-core";
 
 const CANVAS = 1024;
@@ -38,6 +43,33 @@ const OUT_DIR = join(ROOT, "public/games/v2/dino-sushi/customers");
  * 小紅本來朝左，車門上的「2」翻過去會反，所以維持原向。
  */
 const MIRROR: ReadonlySet<string> = new Set(["anan", "lingling"]);
+
+/**
+ * 奶油白車身會被預設的近白門檻（225）當成背景吃掉，引擎蓋和車頂破洞。
+ * 草稿底是純白，所以先只認純白；再用寬的門檻沿輪廓往內吃 2px，清掉掃把等深色邊緣的白暈。
+ */
+const CREAM_BODY: ReadonlySet<string> = new Set(["anan", "lingling"]);
+const HALO_PX = 2;
+
+const isPureWhite: BgPredicate = (r, g, b) =>
+  Math.min(r, g, b) >= 244 && Math.max(r, g, b) - Math.min(r, g, b) <= 6;
+
+async function removeWhiteKeepCream(src: Buffer): Promise<{ png: Buffer; bgPct: number }> {
+  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h, channels: c } = info;
+  const { removed, bgPct } = floodBorderBackground(data, w, h, c, isPureWhite);
+  const nearWhite = floodBorderBackground(data, w, h, c).removed;
+  for (let step = 0; step < HALO_PX; step++) {
+    const before = removed.slice();
+    for (let p = w; p < w * (h - 1); p++) {
+      if (!nearWhite[p] || before[p]) continue;
+      if (before[p - 1] || before[p + 1] || before[p - w] || before[p + w]) removed[p] = 1;
+    }
+  }
+  applyBackgroundRemoval(data, w, h, c, removed);
+  const png = await sharp(data, { raw: { width: w, height: h, channels: c } }).png().toBuffer();
+  return { png, bgPct };
+}
 
 const IDS = ["xiaohong", "anan", "ale", "lingling", "dongdong", "xiangxiang"] as const;
 
@@ -105,7 +137,9 @@ function opaqueBounds(data: Buffer, w: number, h: number): Bounds {
 
 async function buildOne(id: string, variant: "" | "-yum" = ""): Promise<void> {
   const src = readFileSync(join(DRAFTS, `${id}${variant}.jpg`));
-  const { png, bgPct } = await removeBorderBackground(src);
+  const { png, bgPct } = await (CREAM_BODY.has(id)
+    ? removeWhiteKeepCream(src)
+    : removeBorderBackground(src));
   let working = png;
   if (MIRROR.has(id)) working = await sharp(working).flop().png().toBuffer();
   const peeled = await sharp(working).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

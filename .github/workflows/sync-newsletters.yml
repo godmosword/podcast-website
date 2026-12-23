@@ -1,9 +1,7 @@
 name: Sync Notion newsletters
 
 on:
-  schedule:
-    # 電子報週二、週五出刊；排程對齊台北（UTC+8）週二、週五 09:30。
-    - cron: "30 1 * * 2,5"
+  # 暫停定時排程：待 repo 設定 NOTION_TOKEN secret 後再恢復（原排程為台北週二、週五 09:30：cron "30 1 * * 2,5"）。
   workflow_dispatch:
     inputs:
       allow_placeholders:

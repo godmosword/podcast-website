@@ -1,6 +1,8 @@
-/** 是否為故事全螢幕播放器路由（/story/:slug/play）。 */
+import { stripLocalePrefix } from "@/lib/i18n/locale";
+
+/** 是否為故事全螢幕播放器路由（/story/:slug/play，含英文版 /en/story/:slug/play）。 */
 export function isStoryPlayRoute(pathname: string | null): boolean {
-  return pathname != null && /^\/story\/[^/]+\/play\/?$/.test(pathname);
+  return pathname != null && /^\/story\/[^/]+\/play\/?$/.test(stripLocalePrefix(pathname));
 }
 
 /**

@@ -150,6 +150,7 @@ npm test
 npm run verify:episodes
 SITE_EDITION=official npm run verify:release-content   # 只看官網清單裡的集；不帶 SITE_EDITION 會連還沒上官網的新集一起檢查（新集未 --mark 或未歸主題會列為 blocker）
 npm run build
+npm run verify:official-build   # 在暫時目錄 build 官網版，確認英文版產物和 EN_OFFICIAL_ENABLED 一致；CI 也會跑
 PW_REUSE_SERVER=1 npm run test:e2e:public
 PW_REUSE_SERVER=1 npm run test:e2e:ci   # 兒童主路徑；非 ruleset required check
 # 官網只上發行清單裡的集數：一定要帶 SITE_EDITION=official，否則會去找還沒發行的新集

@@ -9,6 +9,34 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
+/** panel 和它裡面會捲的容器各自捲到看得見 el 為止（放在中間）；panel 外面一律不捲。 */
+function scrollPanelTo(el: HTMLElement, panel: HTMLElement) {
+  for (let box = el.parentElement; box && panel.contains(box); box = box.parentElement) {
+    if (box.scrollHeight <= box.clientHeight) continue;
+    if (!/^(auto|scroll)$/.test(getComputedStyle(box).overflowY)) continue;
+    const target = el.getBoundingClientRect();
+    const top = box.getBoundingClientRect().top + box.clientTop;
+    if (target.top >= top && target.bottom <= top + box.clientHeight) continue;
+    box.scrollTop += target.top + target.height / 2 - (top + box.clientHeight / 2);
+  }
+}
+
+/**
+ * 移焦點，但頁面已被模態層鎖住捲動時（html 的 overflow: hidden，見 useModalLayer）不讓頁面跟著動。
+ * 面板掛在 sticky 頂欄裡時，瀏覽器的 focus() 會照它在文件裡的原位去捲頁面，關掉後就回不到原本的地方。
+ * 不能等 focus() 之後再還原：WebKit 在它返回之後才捲。`preventScroll` 會連面板也不捲，
+ * 所以矮視窗的面板由 scrollPanelTo 捲到焦點那一列。
+ */
+function focusKeepingLockedPage(el: HTMLElement | undefined, panel: HTMLElement) {
+  if (!el) return;
+  if (document.documentElement.style.overflow !== "hidden") {
+    el.focus();
+    return;
+  }
+  el.focus({ preventScroll: true });
+  scrollPanelTo(el, panel);
+}
+
 type FocusTrapOptions = {
   /**
    * 初始焦點落點："first"（預設）聚焦第一個可聚焦元素；
@@ -70,9 +98,9 @@ export function useFocusTrap(
       el !== null && (container.contains(el) || extras().includes(el as HTMLElement));
 
     if (initialFocus === "container") {
-      container.focus();
+      focusKeepingLockedPage(container, container);
     } else if (initialFocus === "first") {
-      inContainer()[0]?.focus();
+      focusKeepingLockedPage(inContainer()[0], container);
     }
 
     function onKeyDown(e: KeyboardEvent) {
@@ -90,7 +118,7 @@ export function useFocusTrap(
             ? items[items.length - 1]
             : items[0]
           : items[(index + (e.shiftKey ? -1 : 1) + items.length) % items.length];
-      next?.focus();
+      focusKeepingLockedPage(next, container);
     }
 
     document.addEventListener("keydown", onKeyDown);

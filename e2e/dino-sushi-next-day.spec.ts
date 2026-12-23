@@ -111,7 +111,7 @@ test("自由做：第一盤送出前沒有「多多吃飽了」，送一盤才�
   await full.click();
   const result = page.getByTestId("dino-sushi-result");
   await expect(result).toBeVisible();
-  await expect(result.getByRole("img", { name: "吃了 1 盤" })).toBeVisible();
+  await expect(result.getByRole("img", { name: "這一輪做了 1 盤，回顧最近 1 盤" })).toBeVisible();
 });
 
 for (const { width, height } of [

@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import type { DuduEmotion } from "@/data/dudu-emotions";
-import { DUDU_EMOTION_LABEL } from "@/data/dudu-emotions";
+import { fill } from "@/lib/i18n/locale";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import DuduSprite from "./DuduSprite";
 import styles from "./DuduMoment.module.css";
 
@@ -35,6 +36,9 @@ export default function DuduMoment({
   className,
   hidden = false,
 }: DuduMomentProps) {
+  const i18n = useI18n();
+  const t = i18n.dict.dudu;
+  const fullLabel = fill(t.label, { label, emotion: t[emotion] });
   const rootClass = [
     styles.root,
     styles[variant],
@@ -44,7 +48,7 @@ export default function DuduMoment({
     .filter(Boolean)
     .join(" ");
 
-  const sprite = <DuduSprite emotion={emotion} decorative={!interactive} />;
+  const sprite = <DuduSprite emotion={emotion} decorative={!interactive} i18n={i18n} />;
 
   if (interactive) {
     return (
@@ -53,7 +57,7 @@ export default function DuduMoment({
           type="button"
           className={styles.interactive}
           onClick={onInteract}
-          aria-label={`${label}：${DUDU_EMOTION_LABEL[emotion]}`}
+          aria-label={fullLabel}
         >
           <span className={styles.frame}>{sprite}</span>
         </button>
@@ -63,7 +67,7 @@ export default function DuduMoment({
   }
 
   return (
-    <div className={rootClass} role="img" aria-label={`${label}：${DUDU_EMOTION_LABEL[emotion]}`}>
+    <div className={rootClass} role="img" aria-label={fullLabel}>
       <span className={styles.frame}>{sprite}</span>
       {children ? <p className={styles.caption}>{children}</p> : null}
     </div>

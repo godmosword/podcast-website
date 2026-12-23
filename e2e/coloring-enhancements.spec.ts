@@ -249,7 +249,8 @@ test("load failure offers retry and unavailable storage never reports success", 
   page,
 }) => {
   let fail = true;
-  await page.route("**/coloring/char-*/line.png", (route) =>
+  // 線稿網址帶世代參數（line.png?v=N），結尾的 * 要留著
+  await page.route("**/coloring/char-*/line.png*", (route) =>
     fail ? route.abort() : route.continue(),
   );
   await page.goto(`/games/coloring-book?page=${encodeURIComponent(DUO)}`);

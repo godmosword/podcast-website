@@ -1,4 +1,4 @@
-import { allVehicles, getStories, getStory, storiesByNewest } from "@/data/content";
+import { allVehicles, getStories, storiesByNewest } from "@/data/content";
 import { getCharacters } from "@/data/characters";
 import type { Story } from "@/data/content";
 import type { FaqItem } from "@/lib/json-ld";
@@ -47,14 +47,18 @@ const CURATED_PARENT_STORY_SLUGS = ["ep-16", "ep-15", "ep-14", "ep-6"] as const;
  */
 const LATEST_PARENT_STORY_COUNT = 4;
 
-export function representativeParentStories(): Story[] {
-  const curated = CURATED_PARENT_STORY_SLUGS.map((slug) => getStory(slug)).filter(
+/**
+ * 關於頁「可以先從哪幾集開始」。`newest` 是由新到舊的故事清單；
+ * 英文版傳 `englishStories()`，才不會列出沒有英文的集數。
+ */
+export function representativeParentStories(newest: readonly Story[] = storiesByNewest()): Story[] {
+  const curated = CURATED_PARENT_STORY_SLUGS.map((slug) => newest.find((story) => story.slug === slug)).filter(
     (story): story is Story => Boolean(story),
   );
   const seen = new Set<string>();
   const stories: Story[] = [];
 
-  for (const story of storiesByNewest()) {
+  for (const story of newest) {
     if (stories.length >= LATEST_PARENT_STORY_COUNT) break;
     seen.add(story.slug);
     stories.push(story);
@@ -68,7 +72,7 @@ export function representativeParentStories(): Story[] {
 
   if (stories.length >= 3) return stories;
 
-  for (const story of storiesByNewest()) {
+  for (const story of newest) {
     if (seen.has(story.slug)) continue;
     seen.add(story.slug);
     stories.push(story);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
+import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { PROGRESS_CHANGE_EVENT } from "@/lib/progress-store";
 import {
   SFX_CHANGE_EVENT,
@@ -24,6 +25,7 @@ export default function SfxToggle({
   audioRef,
   hideTitle = false,
 }: SfxToggleProps) {
+  const t = useI18n().dict.player;
   const [on, setOn] = useState(true);
 
   useEffect(() => {
@@ -64,8 +66,8 @@ export default function SfxToggle({
       className={className}
       onClick={toggle}
       aria-pressed={on}
-      aria-label={on ? "關閉聲音" : "開啟聲音"}
-      title={hideTitle ? undefined : on ? "聲音：開" : "聲音：關"}
+      aria-label={on ? t.soundTurnOff : t.soundTurnOn}
+      title={hideTitle ? undefined : on ? t.soundOn : t.soundOff}
     >
       {on ? <VolumeOnIcon size={24} /> : <VolumeOffIcon size={24} />}
     </button>

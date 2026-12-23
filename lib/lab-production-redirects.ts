@@ -20,9 +20,11 @@ export const LAB_PRODUCTION_HOST_PATTERN = "podcast-website-mu\\.vercel\\.app";
  * - `studio`：節目數據頁。官網 build 會刪掉，轉過去是 404。
  * - `api`：工具與表單 API，不把實驗站的請求送到另一個 Vercel 專案。
  * - `_next`：留在實驗站的頁面要載這次 build 的 JS／CSS，不能改拿官網的雜湊檔。
+ * - `en`：英文版。308 會被瀏覽器長期記住，太早轉的話，回滾後去過的人仍會被帶走。
+ *   和 `EN_OFFICIAL_ENABLED` 無關，上線觀察期（M6）結束前不要拿掉。
  * - `sw.js`：service worker 腳本若被 308 到別的網域，瀏覽器會拒絕更新，舊的 worker 會在站內跟著轉址，網址列停在舊網址。
  */
-export const LAB_REDIRECT_EXCLUDED_ROOTS = ["studio", "api", "_next", "sw.js"] as const;
+export const LAB_REDIRECT_EXCLUDED_ROOTS = ["studio", "api", "en", "_next", "sw.js"] as const;
 
 export type LabProductionRedirect = {
   source: string;

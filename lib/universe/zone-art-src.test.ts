@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ZONE_IDS } from "@/data/universe-zones";
 import {
+  ZONE_ART_INITIAL_SIZES,
   ZONE_ART_SRC_MAX_SCALE,
   ZONE_ART_TILE_WIDTH,
   buildZoneArtSrcSet,
@@ -47,6 +48,17 @@ describe("getZoneNightArtSrcSet", () => {
     expect(night.webpSrcSet).toContain(
       `dino.night@3x.webp ${ZONE_ART_TILE_WIDTH * 3}w`,
     );
+  });
+});
+
+describe("ZONE_ART_INITIAL_SIZES", () => {
+  it("每一段只有一個條件（sizes 的逗號是分段，不是「或」），手機用小圖", () => {
+    expect(ZONE_ART_INITIAL_SIZES.split(", ")).toEqual([
+      "(max-width: 480px) 159px",
+      "(max-height: 480px) 159px",
+      "264px",
+    ]);
+    expect(getZoneArtSrcSet("dino", null).sizes).toBe(ZONE_ART_INITIAL_SIZES);
   });
 });
 

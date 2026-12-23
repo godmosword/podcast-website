@@ -112,7 +112,9 @@ export async function createGameOgImage({
           alignItems: "center",
           justifyContent: "center",
           fontFamily: OG_FONT_FAMILY,
-          background: `linear-gradient(180deg, ${GAME_OG_COLORS.bg} 0%, ${GAME_OG_COLORS.sky}33 100%)`,
+          // 漸層帶透明度，底下要墊實色，不然深色模式的聊天軟體會透出深底。
+          backgroundColor: GAME_OG_COLORS.bg,
+          backgroundImage: `linear-gradient(180deg, ${GAME_OG_COLORS.bg} 0%, ${GAME_OG_COLORS.sky}33 100%)`,
           padding: 48,
           position: "relative",
         }}

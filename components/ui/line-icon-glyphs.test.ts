@@ -22,7 +22,7 @@ const CASES: readonly { file: string; glyphs: readonly string[]; icon: string }[
   { file: "components/universe/UniverseMap.tsx", glyphs: ["✕", "×"], icon: "close" },
   { file: "components/for-parents/PlayMapLocationPicker.tsx", glyphs: ["✕"], icon: "close" },
   { file: "components/universe/ZoneSheet.tsx", glyphs: ["↗"], icon: "external" },
-  { file: "components/universe/HotspotLayer.tsx", glyphs: ["↗"], icon: "external" },
+  { file: "components/universe/HotspotIcon.tsx", glyphs: ["↗"], icon: "external" },
   { file: "app/for-parents/play-map/[placeId]/page.tsx", glyphs: ["↗"], icon: "external" },
 ];
 
@@ -81,7 +81,7 @@ describe("介面圖示不用文字符號", () => {
   }
 
   it("地圖熱點的連結標記：只有離站（http 開頭）才用外部連結，站內用向右箭頭", () => {
-    for (const file of ["components/universe/HotspotLayer.tsx", "components/universe/ZoneSheet.tsx"]) {
+    for (const file of ["components/universe/HotspotIcon.tsx"]) {
       const code = read(file);
       expect(code, file).toMatch(/\/\^https\?:\/\.test\([^)]*\.href\) \? "external" : "chevron-right"/);
     }
