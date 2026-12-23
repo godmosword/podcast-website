@@ -269,7 +269,7 @@ npm run sync:newsletters -- --dry-run
 npm run sync:newsletters
 ```
 
-**Workflow：** [`.github/workflows/sync-newsletters.yml`](.github/workflows/sync-newsletters.yml)（目前僅保留手動觸發；待設定 `NOTION_TOKEN` 後再恢復台北週二、週五 09:30 排程）。
+**Workflow：** [`.github/workflows/sync-newsletters.yml`](.github/workflows/sync-newsletters.yml)（台北週二、週五 09:30，也可手動跑）。
 
 > GitHub 內建 `schedule` 為 best-effort，常延遲。要準時請用外部 cron 打 `repository_dispatch`（`sync-now`／`watchdog-now`），設定見下方舊版說明或 workflow 註解。
 
