@@ -149,7 +149,7 @@ describe("data/universe（M0 單一資料來源）", () => {
     }
   });
 
-  it("遊樂園每款公開遊戲都是地圖上的精選地標，玩法圖示與 data/games 一致", () => {
+  it("除壽司屋（使用者決定不上地圖）外，每款公開遊戲都是精選地標，玩法圖示與 data/games 一致", () => {
     const onMap = universe.zones.flatMap((zone) =>
       zone.hotspots.flatMap(({ featured, action }) =>
         action.type === "link" && action.href.startsWith("/games/")
@@ -160,7 +160,7 @@ describe("data/universe（M0 單一資料來源）", () => {
     const byHref = (a: { href: string }, b: { href: string }) =>
       a.href.localeCompare(b.href);
     expect(onMap.sort(byHref)).toEqual(
-      GAMES.map(({ href, gameType }) => ({ featured: true, href, gameType })).sort(byHref),
+      GAMES.filter(({ href }) => href !== "/games/dino-sushi").map(({ href, gameType }) => ({ featured: true, href, gameType })).sort(byHref),
     );
   });
 });

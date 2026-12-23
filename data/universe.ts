@@ -343,17 +343,6 @@ const raw = {
           action: { type: "story", slug: "ep-9" },
         },
         {
-          id: "dino-sushi",
-          name: "多多壽司屋",
-          featured: true,
-          pos: { x: 0.82, y: 0.74 },
-          action: {
-            type: "link",
-            href: "/games/dino-sushi",
-            gameType: "cooking",
-          },
-        },
-        {
           id: "aku-tunnel",
           name: "阿酷隧道",
           pos: { x: 0.7, y: 0.48 },

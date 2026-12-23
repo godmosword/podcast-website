@@ -84,9 +84,9 @@ describe("hotspot helpers（M2/M3）", () => {
     const featured = getFeaturedHotspots(zone.hotspots);
     const ordered = sortHotspotsForDisplay(zone.hotspots);
 
-    expect(featured).toHaveLength(4);
+    expect(featured).toHaveLength(3);
     expect(featured.every((hotspot) => hotspot.featured)).toBe(true);
-    expect(ordered.slice(0, 4).every((hotspot) => hotspot.featured)).toBe(true);
+    expect(ordered.slice(0, 3).every((hotspot) => hotspot.featured)).toBe(true);
     expect(ordered.map((hotspot) => hotspot.id)).toHaveLength(
       zone.hotspots.length,
     );

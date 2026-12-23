@@ -847,8 +847,8 @@ test.describe("直式版面：手機直向世界層", () => {
     const island = (await app.locator('button[data-zone="dino"]').boundingBox())!;
     expect(island.width).toBeGreaterThanOrEqual(280);
     const pins = layer.locator("a[data-hotspot-id]");
-    await expect(pins).toHaveCount(4);
-    for (let i = 0; i < 4; i += 1) {
+    await expect(pins).toHaveCount(3);
+    for (let i = 0; i < 3; i += 1) {
       const pin = pins.nth(i);
       await expect(pin).toHaveAttribute("data-side", /above|below/);
       const hit = (await pin.boundingBox())!;
@@ -861,7 +861,7 @@ test.describe("直式版面：手機直向世界層", () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await expect.poll(async () => (await stageLayout(page)).layout).toBe("landscape");
     await expect(page.getByLabel("恐龍島探索點")).toHaveAttribute("data-layout", "landscape");
-    await expect(pins).toHaveCount(4);
+    await expect(pins).toHaveCount(3);
   });
 
   test("手機進車車樂園：三款小遊戲各有標牌，點得到且能進遊戲", async ({ page }) => {

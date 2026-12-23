@@ -81,9 +81,9 @@ describe("HotspotLayer", () => {
     expect(pin.querySelector('[class*="signBase"]')).toBeTruthy();
   });
 
-  it("探索點只呈現精選地標（恐龍島四點）；paused 時層標記 data-paused", () => {
+  it("探索點只呈現精選三點；paused 時層標記 data-paused", () => {
     const { container, rerender } = render(<HotspotLayer zoneId="dino" />);
-    expect(container.querySelectorAll('[data-featured="true"]')).toHaveLength(4);
+    expect(container.querySelectorAll('[data-featured="true"]')).toHaveLength(3);
     expect(screen.queryByLabelText("打開阿酷隧道")).toBeNull();
 
     rerender(<HotspotLayer zoneId="dino" paused />);
