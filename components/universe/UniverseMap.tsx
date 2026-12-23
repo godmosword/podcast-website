@@ -658,7 +658,7 @@ function UniverseMapContent({
               reduced={reduced}
               paused={paused}
               night={daylight === "night"}
-              mapScale={bucketMapScale(camera.scale)}
+              mapScale={camera.isMeasured ? bucketMapScale(camera.scale) : null}
               devStatusOverride={devStatusOverrides[zone.id]}
               progress={zoneProgress[zone.id] ?? null}
               invite={tapHintPhase === "visible" && zone.status === "open"}

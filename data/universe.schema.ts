@@ -20,7 +20,12 @@ const hotspotSchema = z.object({
     y: z.number().min(0).max(1),
   }),
   action: z.discriminatedUnion("type", [
-    z.object({ type: z.literal("link"), href: z.string() }),
+    z.object({ type: z.literal("link"),
+      href: z.string(),
+      gameType: z
+        .enum(["match", "blocks", "coloring", "cooking", "driving"])
+        .optional(),
+    }),
     z.object({ type: z.literal("story"), slug: z.string() }),
     z.object({ type: z.literal("locked"), hint: z.string() }),
   ]),
