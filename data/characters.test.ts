@@ -239,6 +239,11 @@ describe("getCharacterName", () => {
       name: "噗噗豬",
       vehicle: "遊園車",
     });
+    expect(byId.get("san-lun-che")).toMatchObject({
+      name: "三輪車小捷",
+      vehicle: "三輪車",
+    });
+    expect(getCharacterName("san-lun-che")).toBe("三輪車小捷");
     expect(byId.get("nuan-nuan-turtle")).toMatchObject({
       name: "暖暖老師",
       vehicle: "海龜",
