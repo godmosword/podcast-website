@@ -210,6 +210,11 @@ const REFLECTION_PROMPTS: Record<
     parentFollowUp:
       "和孩子一起回想那根空空的樹枝：它原本可以掛蝴蝶結，為什麼最後留下來給小麻雀？若孩子分享自己的經驗，先聽聽他怎麼想，再聊聊在座位、遊戲或其他小地方替別人留一點空間。",
   },
+  "ep-44": {
+    child: "找不到爸爸媽媽該怎麼辦？聽完這個故事，你心裡最先想到什麼？",
+    parentFollowUp:
+      "先接住孩子的感覺，再一起聊聊故事裡學到的一件小事，不必急著給標準答案。",
+  },
 };
 
 export function getReflectionPrompt(slug: string) {

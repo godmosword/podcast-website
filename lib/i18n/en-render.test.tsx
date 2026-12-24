@@ -23,6 +23,7 @@ import SkipLink from "@/components/SkipLink";
 import CoverOnlyTag from "@/components/story/CoverOnlyTag";
 import StoryCoListen from "@/components/story/StoryCoListen";
 import { StoryTitleText } from "@/components/story/StoryTitleText";
+import StoryBedtimeScreen from "@/components/StoryBedtimeScreen";
 import StoryEndScreen from "@/components/StoryEndScreen";
 import StoryMeta from "@/components/StoryMeta";
 import StoryPlayer from "@/components/StoryPlayer";
@@ -395,7 +396,7 @@ describe("播放器", () => {
     }
   });
 
-  it("載入失敗、載入骨架與聽完畫面", () => {
+  it("載入失敗、載入骨架、聽完與睡前定時畫面", () => {
     renderEnglish(<StoryPlayer {...props} images={["/stories/ep-4/01.jpg"]} />);
     fireEvent.error(document.querySelector("audio")!);
     expect(screen.getByRole("alert").textContent).toContain("Try again");
@@ -411,6 +412,7 @@ describe("播放器", () => {
           initialReflectionOpen
           onReplay={() => {}}
         />
+        <StoryBedtimeScreen title={props.title} backHref={props.backHref} onResume={() => {}} />
       </>,
     );
     expectEnglishOnly();
