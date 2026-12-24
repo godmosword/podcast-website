@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { clearContinue, loadContinue, saveContinue } from "@/lib/continue-playback";
 import { useTheme } from "@/components/ThemeProvider";
 import {
   getCaptionSizeFromStore,
@@ -12,6 +11,8 @@ import {
   setNightPromptDismissedInStore,
   type CaptionSize,
 } from "@/lib/progress-store";
+import { useBedtimeTimer } from "@/hooks/useBedtimeTimer";
+import { useContinuePlayback } from "@/hooks/useContinuePlayback";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { LIGHT_THEME, NIGHT_THEME } from "@/lib/theme";
 import { fill } from "@/lib/i18n/locale";
@@ -50,6 +51,7 @@ import {
   storyPlayImageSources,
 } from "@/lib/story-play-image";
 import SfxToggle from "./SfxToggle";
+import StoryBedtimeScreen from "./StoryBedtimeScreen";
 import StoryEndScreen from "./StoryEndScreen";
 import StoryCaptionStack from "./StoryCaptionStack";
 import Icon from "./ui/Icon";
@@ -176,15 +178,15 @@ export default function StoryPlayer({
   const [playBlocked, setPlayBlocked] = useState(false);
   const [subtitlesOn, setSubtitlesOn] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
-  const [hasEnded, setHasEnded] = useState(false);
+  /** 為什麼停在結束畫面：整集播完，或睡前定時到了（沒聽完，不算完播）。 */
+  const [ending, setEnding] = useState<"finished" | "bedtime" | null>(null);
+  const hasEnded = ending !== null;
   const [progress, setProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(() => clockDurationSeconds(durationLabel));
   /** 使用者已經要求播放（或從首頁接手正在播的音檔）之後，才顯示「正在載入」。 */
   const [audioBusy, setAudioBusy] = useState(false);
   const [repeat, setRepeat] = useState(false);
-  const [bedtimeMinutes, setBedtimeMinutes] = useState<number | null>(null);
-  const [bedtimeRemaining, setBedtimeRemaining] = useState<number | null>(null);
   const [showTimer, setShowTimer] = useState(false);
   const [showNightPrompt, setShowNightPrompt] = useState(false);
   const { theme, setMode } = useTheme();
@@ -207,7 +209,6 @@ export default function StoryPlayer({
     skipIllustration: (direction: IllustrationSkipDirection) => void;
   }>({ togglePlay: () => {}, skipIllustration: () => {} });
   const touchStartX = useRef<number | null>(null);
-  const bedtimeEndRef = useRef<number | null>(null);
   const timerWrapRef = useRef<HTMLDivElement>(null);
   const timerButtonRef = useRef<HTMLButtonElement>(null);
   const nightPromptRef = useRef<HTMLDivElement>(null);
@@ -553,21 +554,13 @@ export default function StoryPlayer({
     };
   }, [audio, images]);
 
-  useEffect(() => {
-    const saved = loadContinue();
-    if (saved?.slug === slug && saved.page < total) {
-      setPage(saved.page);
-      const el = audioRef.current;
-      if (el && saved.time > 0) {
-        el.currentTime = saved.time;
-      }
-    }
-  }, [slug, total]);
-
-  useEffect(() => {
-    if (!isPlaying && !hasEnded) return;
-    saveContinue({ slug, page, time: audioRef.current?.currentTime ?? 0 });
-  }, [slug, page, isPlaying, hasEnded]);
+  const clearStoryContinue = useContinuePlayback({
+    slug,
+    page,
+    total,
+    audioRef,
+    onRestorePage: setPage,
+  });
 
   useEffect(() => {
     const el = audioRef.current;
@@ -584,8 +577,8 @@ export default function StoryPlayer({
       }
       setIsPlaying(false);
       setAudioBusy(false);
-      setHasEnded(true);
-      clearContinue();
+      setEnding("finished");
+      clearStoryContinue();
     };
     const handlePause = () => {
       flushStoryActivity();
@@ -595,7 +588,7 @@ export default function StoryPlayer({
     const handlePlay = () => {
       recordPlayStart(adoptLandingPlayback ? "landing" : "story_page");
       setIsPlaying(true);
-      setHasEnded(false);
+      setEnding(null);
       setPlayBlocked(false);
       setMediaError(null);
       setAudioBusy(el.readyState < HTMLMediaElement.HAVE_FUTURE_DATA);
@@ -684,6 +677,7 @@ export default function StoryPlayer({
   }, [
     adoptLandingPlayback,
     captionTimes,
+    clearStoryContinue,
     flushStoryActivity,
     hasCueTimes,
     hasSubtitles,
@@ -693,37 +687,12 @@ export default function StoryPlayer({
     total,
   ]);
 
-  useEffect(() => {
-    if (bedtimeMinutes === null) {
-      bedtimeEndRef.current = null;
-      setBedtimeRemaining(null);
-      return;
-    }
-
-    bedtimeEndRef.current = Date.now() + bedtimeMinutes * 60_000;
-    const tick = () => {
-      const end = bedtimeEndRef.current;
-      if (!end) return;
-      const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-      setBedtimeRemaining(remaining);
-      if (remaining <= 0) {
-        audioRef.current?.pause();
-        setIsPlaying(false);
-        setHasEnded(true);
-        setBedtimeMinutes(null);
-      }
-    };
-
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, [bedtimeMinutes]);
-
-  function formatBedtime(seconds: number): string {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}:${String(s).padStart(2, "0")}`;
-  }
+  const bedtime = useBedtimeTimer(() => {
+    audioRef.current?.pause();
+    setIsPlaying(false);
+    // 故事剛好先播完就維持聽完畫面。
+    setEnding((current) => current ?? "bedtime");
+  });
 
   function formatTime(sec: number): string {
     const v = Number.isFinite(sec) && sec > 0 ? sec : 0;
@@ -733,6 +702,8 @@ export default function StoryPlayer({
   }
 
   function skipIllustration(direction: IllustrationSkipDirection) {
+    // 結束畫面看不到插圖；方向鍵或鎖屏上下首不能在背後改掉續播點。
+    if (hasEnded) return;
     const el = audioRef.current;
     if (!canPage || !el || mediaError === "audio") return;
     const duration = Number.isFinite(el.duration) ? el.duration : 0;
@@ -765,6 +736,7 @@ export default function StoryPlayer({
     setPage(0);
     setIsPlaying(false);
     setAudioBusy(false);
+    clearStoryContinue();
   }
 
   function beginAudiblePlay(el: HTMLAudioElement) {
@@ -808,7 +780,7 @@ export default function StoryPlayer({
     if (!el) return;
     setMediaError(null);
     setPlayBlocked(false);
-    setHasEnded(false);
+    setEnding(null);
     setImageFallback(NO_IMAGE_FALLBACK);
     const src = el.getAttribute("src");
     if (el.error && src) {
@@ -818,9 +790,30 @@ export default function StoryPlayer({
     beginAudiblePlay(el);
   }
 
+  /**
+   * 「繼續聽」：從定時停下的地方接著播，睡前不加按鍵音。
+   * 定時照原本的長度重開，免得孩子按一下（又開著重複播放）就整晚播下去。
+   */
+  function resumeAfterBedtime() {
+    const el = audioRef.current;
+    if (!el) return;
+    bedtime.restart();
+    if (mediaError === "audio" || el.error) {
+      retryPlayback();
+      return;
+    }
+    setEnding(null);
+    beginAudiblePlay(el);
+  }
+
   function togglePlay() {
     const el = audioRef.current;
     if (!el) return;
+    // 晚安畫面上的空白鍵與鎖屏播放鍵，和「繼續聽」同一件事。
+    if (ending === "bedtime") {
+      resumeAfterBedtime();
+      return;
+    }
     playSfx("tap");
 
     if (mediaError === "audio" || el.error) {
@@ -828,11 +821,11 @@ export default function StoryPlayer({
       return;
     }
 
-    if (hasEnded) {
+    if (ending === "finished") {
       el.currentTime = 0;
       setPage(0);
-      setHasEnded(false);
     }
+    setEnding(null);
 
     if (el.paused) {
       beginAudiblePlay(el);
@@ -890,13 +883,13 @@ export default function StoryPlayer({
   }, [duration, currentTime]);
 
   useEffect(() => {
-    if (!hasEnded) return;
+    if (ending !== "finished") return;
     if (completionRecorded.current) return;
     completionRecorded.current = true;
     // 完播口徑見 lib/analytics.ts trackStoryCompleted JSDoc（本機去重＋對外每次完播計一次）
     trackStoryCompleted(slug);
     recordStoryCompletion(slug);
-  }, [hasEnded, slug]);
+  }, [ending, slug]);
 
   // 鍵盤：空白鍵播放/暫停，左右方向鍵跳上一張／下一張插圖（與控制列一致）。
   useEffect(() => {
@@ -927,7 +920,7 @@ export default function StoryPlayer({
     const el = audioRef.current;
     if (!el) return;
     completionRecorded.current = false;
-    setHasEnded(false);
+    setEnding(null);
     setPage(0);
     setMediaError(null);
     el.currentTime = 0;
@@ -1047,7 +1040,10 @@ export default function StoryPlayer({
         })}
       </div>
 
-      {hasEnded && (
+      {ending === "bedtime" && (
+        <StoryBedtimeScreen title={title} backHref={backHref} onResume={resumeAfterBedtime} />
+      )}
+      {ending === "finished" && (
         <StoryEndScreen
           slug={slug}
           title={title}
@@ -1059,7 +1055,6 @@ export default function StoryPlayer({
           onReplay={replay}
         />
       )}
-
 
       {canPage && !subtitlesOn && !hasEnded && (
         <>
@@ -1088,7 +1083,7 @@ export default function StoryPlayer({
           <div className={styles.timerWrap} ref={timerWrapRef}>
             <button
               type="button"
-              className={`${styles.timerBtn} ${bedtimeMinutes ? styles.timerBtnOn : ""}`}
+              className={`${styles.timerBtn} ${bedtime.minutes ? styles.timerBtnOn : ""}`}
               ref={timerButtonRef}
               onClick={() => setShowTimer((v) => !v)}
               aria-label={t.timer}
@@ -1096,8 +1091,8 @@ export default function StoryPlayer({
               aria-controls="story-timer-menu"
             >
               <Icon name="timer" size={18} />
-              {bedtimeRemaining !== null ? (
-                <span>{` ${formatBedtime(bedtimeRemaining)}`}</span>
+              {bedtime.remaining !== null ? (
+                <span>{` ${formatTime(bedtime.remaining)}`}</span>
               ) : null}
             </button>
             {showTimer && (
@@ -1112,33 +1107,29 @@ export default function StoryPlayer({
                     key={min}
                     type="button"
                     role="menuitemradio"
-                    aria-checked={bedtimeMinutes === min}
-                    className={`${styles.timerOpt} ${bedtimeMinutes === min ? styles.timerOptOn : ""}`}
+                    aria-checked={bedtime.minutes === min}
+                    className={`${styles.timerOpt} ${bedtime.minutes === min ? styles.timerOptOn : ""}`}
                     onClick={() => {
-                      setBedtimeMinutes((c) => {
-                        const next = c === min ? null : min;
-                        if (
-                          next !== null &&
-                          c === null &&
-                          !getNightPromptDismissedFromStore() &&
-                          theme === LIGHT_THEME
-                        ) {
-                          setShowNightPrompt(true);
-                        }
-                        return next;
-                      });
+                      if (
+                        bedtime.minutes === null &&
+                        !getNightPromptDismissedFromStore() &&
+                        theme === LIGHT_THEME
+                      ) {
+                        setShowNightPrompt(true);
+                      }
+                      bedtime.setMinutes(bedtime.minutes === min ? null : min);
                       closeTimer();
                     }}
                   >
                     {fill(t.timerOption, { min })}
                   </button>
                 ))}
-                {bedtimeMinutes !== null && (
+                {bedtime.minutes !== null && (
                   <button
                     type="button"
                     className={styles.timerOpt}
                     onClick={() => {
-                      setBedtimeMinutes(null);
+                      bedtime.setMinutes(null);
                       closeTimer();
                     }}
                   >
