@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  FEEDBACK_ERROR,
   FEEDBACK_PARENT_REQUIRED,
   FEEDBACK_RATE_LIMITED,
   FEEDBACK_SUCCESS,
   FEEDBACK_TOO_FAST,
+  FEEDBACK_UNAVAILABLE,
   FEEDBACK_VALIDATION_ERROR,
 } from "@/lib/feedback-copy";
 import { LEGAL_POLICY_VERSION } from "@/lib/legal-policy";
@@ -154,7 +154,7 @@ describe("submitFeedback", () => {
 
     const state = await submitFeedback(FEEDBACK_ACTION_IDLE, filledForm());
 
-    expect(state).toEqual({ status: "unavailable", message: FEEDBACK_ERROR });
+    expect(state).toEqual({ status: "unavailable", message: FEEDBACK_UNAVAILABLE });
     expect(createFeedbackMessage).not.toHaveBeenCalled();
   });
 
