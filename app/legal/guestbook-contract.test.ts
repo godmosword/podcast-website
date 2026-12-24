@@ -7,10 +7,10 @@ describe("公開留言牆 legal 契約", () => {
   const legal = readFileSync(join(import.meta.dirname, "page.tsx"), "utf8");
   const disclaimer = readFileSync(join(process.cwd(), "DISCLAIMER.md"), "utf8");
 
-  it("政策版本記的是揭露錯誤回報的這一版", () => {
-    expect(LEGAL_POLICY_VERSION).toBe("2026-12-12");
-    expect(LEGAL_POLICY_UPDATED_AT).toBe("2026-12-12");
-    expect(LEGAL_POLICY_VERSION).not.toBe("2026-12-10");
+  it("政策版本記的是補齊第三方服務與保存期限的這一版", () => {
+    expect(LEGAL_POLICY_VERSION).toBe("2026-12-25");
+    expect(LEGAL_POLICY_UPDATED_AT).toBe("2026-12-25");
+    expect(LEGAL_POLICY_VERSION).not.toBe("2026-12-12");
     expect(disclaimer).toContain(`政策版本：${LEGAL_POLICY_VERSION}`);
   });
 
