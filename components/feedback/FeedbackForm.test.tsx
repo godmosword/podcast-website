@@ -16,8 +16,10 @@ import {
   FEEDBACK_NICKNAME_LABEL,
   FEEDBACK_PARENT_CONSENT_LABEL,
   FEEDBACK_PARENT_NOTE,
+  FEEDBACK_PARENT_REQUIRED,
   FEEDBACK_SUBMIT_LABEL,
   FEEDBACK_SUCCESS,
+  FEEDBACK_UNAVAILABLE,
 } from "@/lib/feedback-copy";
 import { FEEDBACK_PARENT_FIELD } from "@/lib/feedback-action";
 import { feedbackMailtoHref } from "@/lib/contact";
@@ -74,6 +76,7 @@ describe("FeedbackForm", () => {
     expect(messageLabel?.className).not.toMatch(/sr-only/);
     expect(screen.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL })).toBeTruthy();
     expect(screen.queryByRole("link", { name: FEEDBACK_MAILTO_LINK })).toBeNull();
+    expect(screen.queryByText(FEEDBACK_UNAVAILABLE)).toBeNull();
   });
 
   test("信箱選填、暱稱必填，且不畫已刪文案與起頭 chip", () => {
@@ -89,10 +92,12 @@ describe("FeedbackForm", () => {
     expect(screen.queryByRole("button", { name: "想聽挖土機" })).toBeNull();
   });
 
-  test("unavailable 時仍畫欄位，mailto 只當備援", () => {
+  test("unavailable 時仍畫欄位，停用站內送出並保留 mailto 備援", () => {
     render(<FeedbackForm available={false} />);
     expect(screen.getByRole("textbox", { name: FEEDBACK_NICKNAME_LABEL })).toBeTruthy();
-    expect(screen.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL })).toBeTruthy();
+    expect(screen.getByText(FEEDBACK_UNAVAILABLE)).toBeTruthy();
+    const submit = screen.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL });
+    expect(submit.hasAttribute("disabled")).toBe(true);
     const link = screen.getByRole("link", { name: FEEDBACK_MAILTO_LINK });
     expect(link.getAttribute("href")).toBe(feedbackMailtoHref());
     expect(document.body.textContent).not.toContain("馬米暫時用 email 收信。");
@@ -106,6 +111,9 @@ describe("FeedbackForm", () => {
     expect(link.getAttribute("href")).toBe(
       feedbackMailtoHref({ nickname: "小車", message: "想聽下一集" }),
     );
+
+    fireEvent.click(submit);
+    expect(submitFeedback).not.toHaveBeenCalled();
   });
 
   test("蜜罐在 DOM 但不進可及樹", () => {
@@ -116,7 +124,7 @@ describe("FeedbackForm", () => {
     expect(screen.queryByRole("textbox", { name: "網站" })).toBeNull();
   });
 
-  test("沒勾家長確認不能送出，也不新增文字欄位", async () => {
+  test("沒勾家長確認不能送出，並顯示明確提示", async () => {
     render(<FeedbackForm available />);
     expect(document.body.textContent).toContain(FEEDBACK_PARENT_NOTE);
     expect(screen.getByRole("link", { name: "隱私說明" }).getAttribute("href")).toBe("/privacy");
@@ -135,19 +143,21 @@ describe("FeedbackForm", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL }));
     expect(submitFeedback).not.toHaveBeenCalled();
+    expect((await screen.findByRole("alert")).textContent).toBe(FEEDBACK_PARENT_REQUIRED);
 
     fireEvent.click(box);
     await waitFor(() => {
       expect(
         screen.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL }).hasAttribute("disabled"),
       ).toBe(false);
+      expect(screen.queryByText(FEEDBACK_PARENT_REQUIRED)).toBeNull();
     });
   });
 
   test("Action 回 unavailable 時表單仍在，mailto 帶入草稿", async () => {
     submitFeedback.mockResolvedValue({
       status: "unavailable",
-      message: "送出失敗，請再試一次。",
+      message: FEEDBACK_UNAVAILABLE,
     });
     render(<FeedbackForm available />);
     fireEvent.change(screen.getByRole("textbox", { name: FEEDBACK_NICKNAME_LABEL }), {
@@ -166,7 +176,50 @@ describe("FeedbackForm", () => {
     expect(link.getAttribute("href")).toBe(
       feedbackMailtoHref({ nickname: "Bonbon", message: "謝謝馬米" }),
     );
+    expect((await screen.findByRole("alert")).textContent).toBe(FEEDBACK_UNAVAILABLE);
     expect(screen.getByRole("textbox", { name: FEEDBACK_NICKNAME_LABEL })).toBeTruthy();
+    expect(
+      (screen.getByRole("checkbox", { name: FEEDBACK_PARENT_CONSENT_LABEL }) as HTMLInputElement)
+        .checked,
+    ).toBe(true);
+  });
+
+  test("React 19 重設表單後仍把家長勾選同步回畫面，再次送出不會被靜默擋下", async () => {
+    submitFeedback.mockResolvedValue({
+      status: "unavailable",
+      message: FEEDBACK_UNAVAILABLE,
+    });
+    render(<FeedbackForm available />);
+    fireEvent.change(screen.getByRole("textbox", { name: FEEDBACK_NICKNAME_LABEL }), {
+      target: { value: "Bonbon" },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: FEEDBACK_MESSAGE_LABEL }), {
+      target: { value: "謝謝馬米" },
+    });
+    const box = screen.getByRole("checkbox", {
+      name: FEEDBACK_PARENT_CONSENT_LABEL,
+    }) as HTMLInputElement;
+    fireEvent.click(box);
+    fireEvent.click(screen.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL }));
+
+    await waitFor(() => {
+      expect(submitFeedback).toHaveBeenCalledTimes(1);
+    });
+    expect((await screen.findByRole("alert")).textContent).toBe(FEEDBACK_UNAVAILABLE);
+
+    const form = document.querySelector("form");
+    expect(form).toBeTruthy();
+    box.checked = false;
+    fireEvent.reset(form!);
+    await waitFor(() => {
+      expect(box.checked).toBe(true);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL }));
+    await waitFor(() => {
+      expect(submitFeedback).toHaveBeenCalledTimes(2);
+    });
+    expect(screen.queryByText(FEEDBACK_PARENT_REQUIRED)).toBeNull();
   });
 
   test("成功後表單仍在、欄位清空、status 讀成功句", async () => {

@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 import {
   FEEDBACK_HERO_ALT,
   FEEDBACK_INVITE_CHILD,
-  FEEDBACK_ERROR,
   FEEDBACK_MAILTO_LINK,
   FEEDBACK_MESSAGE_LABEL,
   FEEDBACK_NICKNAME_LABEL,
@@ -10,7 +9,9 @@ import {
   FEEDBACK_PAGE_TITLE,
   FEEDBACK_PARENT_CONSENT_LABEL,
   FEEDBACK_PARENT_NOTE,
+  FEEDBACK_PARENT_REQUIRED,
   FEEDBACK_SUBMIT_LABEL,
+  FEEDBACK_UNAVAILABLE,
   FEEDBACK_WALL_HEADING,
 } from "../lib/feedback-copy";
 
@@ -89,29 +90,51 @@ test.describe("站內留言牆 /feedback", () => {
 
     const submit = page.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL });
     const parent = page.getByRole("checkbox", { name: FEEDBACK_PARENT_CONSENT_LABEL });
-    await expect(submit).toBeEnabled();
+    const mailto = page.getByRole("link", { name: FEEDBACK_MAILTO_LINK });
     await expect(parent).toBeVisible();
     await expect(parent).not.toBeChecked();
     await expect(page.getByText(FEEDBACK_PARENT_NOTE)).toBeVisible();
 
     await page.getByRole("textbox", { name: FEEDBACK_NICKNAME_LABEL }).fill("小車");
     await page.getByRole("textbox", { name: FEEDBACK_MESSAGE_LABEL }).fill("謝謝馬米");
+
+    if (await mailto.count()) {
+      await expect(page.getByText(FEEDBACK_UNAVAILABLE)).toBeVisible();
+      await expect(submit).toBeDisabled();
+      await expect(mailto).toBeVisible();
+      await expect(page.getByRole("textbox", { name: FEEDBACK_NICKNAME_LABEL })).toHaveValue(
+        "小車",
+      );
+      return;
+    }
+
+    await expect(submit).toBeEnabled();
     await submit.click();
-    await expect(parent).toHaveJSProperty("validity.valueMissing", true);
+    await expect(page.locator("form").getByRole("alert")).toContainText(
+      FEEDBACK_PARENT_REQUIRED,
+    );
     await expect(page.getByRole("status")).toHaveCount(0);
 
     await parent.check();
+    await expect(parent).toBeChecked();
     await expect(submit).toBeEnabled();
 
+    // startedAt 在 hydration 寫入；最短填寫 3 秒，避免誤觸 FEEDBACK_TOO_FAST
+    await page.waitForTimeout(3200);
+    await submit.click();
+    await expect(parent).toBeChecked();
+    await expect(page.getByRole("textbox", { name: FEEDBACK_NICKNAME_LABEL })).toBeVisible();
+  });
+
+  test("無資料庫時停用站內送出，並引導改用 email", async ({ page }) => {
+    await page.goto("/feedback");
     const mailto = page.getByRole("link", { name: FEEDBACK_MAILTO_LINK });
-    if (await mailto.count()) {
-      // startedAt 在 hydration 寫入；最短填寫 3 秒，避免誤觸 FEEDBACK_TOO_FAST
-      await page.waitForTimeout(3200);
-      await submit.click();
-      await expect(page.locator("form").getByRole("alert")).toContainText(FEEDBACK_ERROR);
-      await expect(page.getByRole("textbox", { name: FEEDBACK_NICKNAME_LABEL })).toBeVisible();
-      await expect(mailto).toBeVisible();
-    }
+    test.skip((await mailto.count()) === 0, "這個環境已設定資料庫，改走站內送出");
+
+    await expect(page.getByText(FEEDBACK_UNAVAILABLE)).toBeVisible();
+    await expect(page.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL })).toBeDisabled();
+    await expect(mailto).toBeVisible();
+    await expect(mailto).toHaveAttribute("href", /^mailto:/);
   });
 
   test("無 JS 時表單仍在 HTML 裡可填", async ({ browser }) => {
@@ -127,7 +150,14 @@ test.describe("站內留言牆 /feedback", () => {
     const parent = page.getByRole("checkbox", { name: FEEDBACK_PARENT_CONSENT_LABEL });
     await expect(parent).toBeVisible();
     await expect(parent).toHaveAttribute("required", "");
-    await expect(page.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL })).toBeEnabled();
+    const submit = page.getByRole("button", { name: FEEDBACK_SUBMIT_LABEL });
+    const mailto = page.getByRole("link", { name: FEEDBACK_MAILTO_LINK });
+    if (await mailto.count()) {
+      await expect(submit).toBeDisabled();
+      await expect(page.getByText(FEEDBACK_UNAVAILABLE)).toBeVisible();
+    } else {
+      await expect(submit).toBeEnabled();
+    }
     await context.close();
   });
 

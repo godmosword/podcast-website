@@ -16,6 +16,7 @@ import {
   FEEDBACK_RATE_LIMITED,
   FEEDBACK_SUCCESS,
   FEEDBACK_TOO_FAST,
+  FEEDBACK_UNAVAILABLE,
   FEEDBACK_VALIDATION_ERROR,
 } from "@/lib/feedback-copy";
 import { isFeedbackDbConfigured } from "@/lib/feedback-db";
@@ -48,7 +49,7 @@ export async function submitFeedback(
   }
 
   if (!isFeedbackDbConfigured()) {
-    return { status: "unavailable", message: FEEDBACK_ERROR };
+    return { status: "unavailable", message: FEEDBACK_UNAVAILABLE };
   }
 
   const parsed = feedbackBodySchema.safeParse({
@@ -70,7 +71,7 @@ export async function submitFeedback(
 
   if (!persisted.ok) {
     if (persisted.reason === "unavailable") {
-      return { status: "unavailable", message: FEEDBACK_ERROR };
+      return { status: "unavailable", message: FEEDBACK_UNAVAILABLE };
     }
     if (persisted.reason === "rate_limited") {
       return { status: "error", message: FEEDBACK_RATE_LIMITED };
