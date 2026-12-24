@@ -288,6 +288,17 @@
   z-index: 2;
 }
 
+/* 是 h1，但字型和「聽完」畫面的標題一致；窄螢幕平均分行，月亮不單獨掉一行。 */
+.bedtimeTitle {
+  font-family: inherit;
+  text-wrap: balance;
+}
+
+/* 只由程式移焦點過來（讀屏用），不是可操作的東西，不畫焦點環。 */
+.bedtimeTitle:focus {
+  outline: none;
+}
+
 .endTitleIcon {
   vertical-align: -3px;
 }
