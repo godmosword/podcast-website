@@ -243,6 +243,37 @@ describe("睡前定時到點（PLAY-02）", () => {
     expect(audio.el.currentTime).toBe(97);
   });
 
+  it.each([
+    ["按「繼續聽」", () => press("繼續聽")],
+    [
+      "空白鍵（同鎖屏播放鍵）",
+      async () => {
+        fireEvent.keyDown(window, { key: " " });
+        await act(async () => {});
+      },
+    ],
+  ])("%s 會重開同樣長度的定時，到點再停一次", async (_name, resume) => {
+    const { audio } = await stopByTimer();
+    await resume();
+    expect(screen.getByRole("button", { name: "睡前定時" }).textContent).toContain("15:00");
+    await act(async () => void vi.advanceTimersByTime(14 * 60_000));
+    expect(audio.el.paused).toBe(false);
+    await act(async () => void vi.advanceTimersByTime(61_000));
+    expect(audio.el.paused).toBe(true);
+    expect(screen.getByText(/晚安/)).toBeTruthy();
+    expect(getProgressSync().engagement.storiesCompleted).toEqual([]);
+  });
+
+  it("重開的定時可以照常取消", async () => {
+    const { audio } = await stopByTimer();
+    await press("繼續聽");
+    await press("睡前定時");
+    await press("取消定時");
+    await act(async () => void vi.advanceTimersByTime(20 * 60_000));
+    expect(audio.el.paused).toBe(false);
+    expect(screen.queryByText(/晚安/)).toBeNull();
+  });
+
   it("焦點移到晚安標題，讀屏才知道故事為什麼停", async () => {
     await stopByTimer();
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1, name: /晚安/ }));

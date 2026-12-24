@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 
 export type BedtimeTimer = {
   /** 選了幾分鐘；null＝沒開定時。 */
@@ -6,12 +6,15 @@ export type BedtimeTimer = {
   /** 剩下幾秒；null＝沒開定時。 */
   remaining: number | null;
   setMinutes: (minutes: number | null) => void;
+  /** 用上次到點的那個長度重新計時；還沒到過點就不動。 */
+  restart: () => void;
 };
 
 /** 睡前定時：到點呼叫一次 `onElapsed` 並自動關掉定時。 */
 export function useBedtimeTimer(onElapsed: () => void): BedtimeTimer {
   const [minutes, setMinutes] = useState<number | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
+  const elapsedMinutesRef = useRef<number | null>(null);
   const elapsed = useEffectEvent(onElapsed);
 
   useEffect(() => {
@@ -25,6 +28,7 @@ export function useBedtimeTimer(onElapsed: () => void): BedtimeTimer {
       const seconds = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
       setRemaining(seconds);
       if (seconds > 0) return;
+      elapsedMinutesRef.current = minutes;
       setMinutes(null);
       elapsed();
     };
@@ -34,5 +38,9 @@ export function useBedtimeTimer(onElapsed: () => void): BedtimeTimer {
     return () => window.clearInterval(id);
   }, [minutes]);
 
-  return { minutes, remaining, setMinutes };
+  const restart = useCallback(() => {
+    if (elapsedMinutesRef.current !== null) setMinutes(elapsedMinutesRef.current);
+  }, []);
+
+  return { minutes, remaining, setMinutes, restart };
 }
