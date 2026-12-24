@@ -180,7 +180,7 @@ NEXT_PUBLIC_SITE_URL=https://你的網域
 |------|------|
 | `NEXT_PUBLIC_SITE_URL` | 站點 canonical URL（**必填於 production**） |
 | `NEXT_PUBLIC_AUDIO_BASE_URL` | 可選的公開音檔 CDN／物件儲存 origin；未設定時 fallback 至 `/stories/`。外部 origin 須支援音檔 Range request；跨網域播放請允許本站來源（會員私有音檔不在本輪） |
-| `DATABASE_URL` | 樂園許願 + email 訂閱 + 站內留言牆（Neon）；未設則許願→mailto、訂閱→`#connect`；`/feedback` 仍 200 且表單可填，送出失敗才顯示 mailto 備援 |
+| `DATABASE_URL` | 樂園許願 + email 訂閱 + 站內留言牆（Neon）；未設則許願→mailto、訂閱→`#connect`；`/feedback` 仍 200 且表單可填；無資料庫時停用站內送出，並顯示 email 備援 |
 | `FEEDBACK_MODERATION_SECRET` | `/studio/feedback` 審核密語（server-only）。未設則後台顯示提示、審核 API 503。**不要**加 `NEXT_PUBLIC_` |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | 公開表單與審核登入的分散式節流；production 未設時 POST／登入 fail-closed 503，GET 牆仍可空狀態 |
 | `RESEND_API_KEY` / `SUBSCRIBE_FROM_EMAIL` | 名單確認信（只用來驗證信箱；目前不寄新集上線信）；任一未設時訂閱 API 安全降級為不可用 |
@@ -191,7 +191,7 @@ NEXT_PUBLIC_SITE_URL=https://你的網域
 
 完整說明見 [`.env.example`](./.env.example)。
 
-Neon／`DATABASE_URL` 為選配。未設定時不需要執行 migration；許願與 Email 訂閱維持降級，`/feedback` 表單仍可填（送出失敗時才出現 mailto 備援）。啟用資料庫時依序跑：
+Neon／`DATABASE_URL` 為選配。未設定時不需要執行 migration；許願與 Email 訂閱維持降級，`/feedback` 表單仍可填，但會停用站內送出並顯示「用 email 留言」備援。啟用資料庫時依序跑：
 
 1. `npm run migrate -- 005_legal_consent_audit.sql`（家長同意政策版本）
 2. `npm run migrate -- 006_feedback_messages.sql`（留言牆）
@@ -269,7 +269,7 @@ npm run sync:newsletters -- --dry-run
 npm run sync:newsletters
 ```
 
-**Workflow：** [`.github/workflows/sync-newsletters.yml`](.github/workflows/sync-newsletters.yml)（目前僅保留手動觸發；待設定 `NOTION_TOKEN` 後再恢復台北週二、週五 09:30 排程）。
+**Workflow：** [`.github/workflows/sync-newsletters.yml`](.github/workflows/sync-newsletters.yml)（台北週二、週五 09:30，也可手動跑）。
 
 > GitHub 內建 `schedule` 為 best-effort，常延遲。要準時請用外部 cron 打 `repository_dispatch`（`sync-now`／`watchdog-now`），設定見下方舊版說明或 workflow 註解。
 

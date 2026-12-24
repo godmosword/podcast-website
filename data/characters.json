@@ -177,12 +177,14 @@
     "firstSeen": "ep-7"
   },
   {
-    "name": "三輪車",
+    "name": "三輪車小捷",
     "aliases": [
-      "三輪"
+      "三輪車",
+      "三輪",
+      "小捷"
     ],
     "vehicle": "tricycle",
-    "desc": "a cute claymation small three-wheeled tricycle with a front cargo basket, colorful body, big round friendly eyes and a smile, personified as a little delivery trike",
+    "desc": "a cute claymation pink-and-teal tricycle named Xiaojie (三輪車小捷), rounded pink body with teal fenders and frame, purple seat and handlebar grips, teal spherical handlebar ends, a yellow front cargo basket with a pink rim holding a small red toy car, a small blue police car with a yellow star, and a smiling teddy bear with a red bow tie, large round friendly eyes and a happy open smile, pink cheeks, black tires with yellow hubs. No arms, no hands, no human limbs",
     "ref": "characters/三輪車.jpg",
     "firstSeen": "ep-6"
   },

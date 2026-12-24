@@ -43,6 +43,9 @@ export const FEEDBACK_SUCCESS =
 
 export const FEEDBACK_ERROR = "送出失敗，請再試一次。";
 
+export const FEEDBACK_UNAVAILABLE =
+  "站內留言暫時無法使用，請改用下方 email 留言。";
+
 export const FEEDBACK_VALIDATION_ERROR = "請檢查必填欄位與信箱格式。";
 
 export const FEEDBACK_RATE_LIMITED = "留言有點多，請稍後再試。";
