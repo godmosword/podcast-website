@@ -88,18 +88,26 @@
 2. **設定 GitHub Secret**：repo → Settings → Secrets and variables → Actions → 新增 `INDEXNOW_KEY`（值＝步驟 1 產生的 key）。
 3. **設定官網 Vercel env**：官網專案 → Settings → Environment Variables → 新增 `INDEXNOW_KEY`（Production，值需與步驟 2 **完全相同**）。實驗站不要提交 IndexNow。
 
-> **漂移風險**：GitHub Secret 與 Vercel env 的 `INDEXNOW_KEY` 必須同值。若不一致，CI 提交時用的 key 與線上 `public/<key>.txt` 內容不符（`keyLocation` 指向的檔案內容與提交 payload 的 `key` 欄位對不上），IndexNow 端會判定驗證失敗，長期回 4xx，且不易察覺（fail-soft 設計下 CI 仍綠燈，只在 Job Summary 留警示）。**兩邊改動 key 時務必同步更新，並跑一次下方驗證**。
+> GitHub Secret 與官網 Vercel 的 `INDEXNOW_KEY` 必須同值。更換時請同步更新並重新部署。每次真正提交前，腳本都會讀取官網根目錄的金鑰檔。HTTP 狀態不是 200 或內容與 key 不符時，腳本會警示並略過提交。
 
 ### 驗證
 
 ```bash
 # 1. 確認 prebuild 會依 env 產生 key file（key 規格最少 8 字元，勿用 7 字的 testkey）
 INDEXNOW_KEY=testkey1 npm run build
-ls public/testkey1.txt   # 應存在，內容為 testkey1；驗完請刪除
+cat public/testkey1.txt   # 應只輸出 testkey1
+rm public/testkey1.txt
 
 # 2. 確認提交 payload 組裝正確（不實際發送）
 npm run submit:indexnow -- --dry-run
+npm run submit:indexnow -- --dry-run --urls="https://carcarplayground.com/stories,https://carcarplayground.com/studio"
+npm run submit:indexnow -- --dry-run --since-days=7
+npm run submit:indexnow -- --dry-run --all
 ```
+
+在 GitHub Actions 選 `live-domain` → Run workflow → `release`，先勾 `dry_run`，到 Job Summary 核對網址。試跑用虛擬 key，不檢查金鑰檔也不發送。確定要補送時才取消勾選。
+
+優先順序為 `urls`、`all`、`since_days`、自動模式。`urls` 請填完整網址，以逗號或空白分隔。上例只會留下 `/stories`。所有模式只接受官網 HTTPS 網址，排除 `/studio`、`/api` 及其子路徑，去掉片段後去重。`all` 僅供大量改版等特殊情況使用。`since_days` 須為正整數，依正式站 sitemap 的 lastmod 篩選，純日期從台北當日零時起算。
 
 ---
 
@@ -107,7 +115,10 @@ npm run submit:indexnow -- --dry-run
 
 - **不保證索引**：IndexNow 只是「通知引擎有新內容」，不保證被索引或被 AI 引用。
 - **Google 不支援 IndexNow**：Google 索引靠 `sitemap.xml` 新鮮度（`lastModified`）+ Google Search Console 手動 Request Indexing；`submit:indexnow` 對 Google 無效。
-- **提交時機**：`live-domain.yml` 在 push 到 `release` 後（`main` 只能手動執行），等 `https://carcarplayground.com/build-info.json` 回報的 commit 等於該次 push 才提交；網域不歸該分支管時直接略過。提交的集數來自 push 範圍：`release` 比對發行清單的新增與下架，`main` 比對 `public/stories/ep-N/` 的變更。不要手動對暫時網址提交。
+- **提交時機** 只有 push 到 `release` 才會自動觸發。待 `/build-info.json` 確認正式網域已換上該次 commit 與相符版別，且 GEO 檢查通過後，`live-domain.yml` 才執行 IndexNow。
+- **自動範圍** 用 `INDEXNOW_BASE_WORKTREE` 建置 push 前的 official 版，與線上 sitemap 比對。提交新增、移除、lastmod 改變的網址及發行清單新增或下架的集數。沒有變動就不送。自動模式超過 500 筆會警示並只送前 500 筆。沒有 lastmod 的地點或收藏頁若只改內容，請用 `urls` 補送。
+- **無法比對時** 若前一版建置失敗、sitemap 無法讀取，或手動執行未指定範圍，會改送首頁、`/stories`、`/sitemap.xml`，另加已知變動的故事與相關聚合頁。
+- **回應與重試** 每批最多 10,000 筆。HTTP 200 或 202 表示已收到，202 仍待驗證。遇到 429 會等 10 分鐘再試一次。失敗會寫入 Job Summary 並在 Actions 標示警告。
 - **無可見 breadcrumb**：`breadcrumbListJsonLd` 只寫入 JSON-LD，頁面上無對應可見 UI 元件，因此**不承諾** breadcrumb rich result 一定顯示於搜尋結果（依各引擎樣式規則而定，本站只保證結構化資料本身合法可解析）。
 - **fail-soft 邊界**：`submit-indexnow.ts` 任何錯誤（無 key、API 失敗、逾時）一律 catch 並 exit 0。`live-domain.yml` 變綠，不代表 IndexNow 真的提交成功，要看 Job Summary，或在本機用 `--dry-run` 排查。
 
