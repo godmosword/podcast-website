@@ -790,10 +790,14 @@ export default function StoryPlayer({
     beginAudiblePlay(el);
   }
 
-  /** 「繼續聽」：從定時停下的地方接著播，睡前不加按鍵音。 */
+  /**
+   * 「繼續聽」：從定時停下的地方接著播，睡前不加按鍵音。
+   * 定時照原本的長度重開，免得孩子按一下（又開著重複播放）就整晚播下去。
+   */
   function resumeAfterBedtime() {
     const el = audioRef.current;
     if (!el) return;
+    bedtime.restart();
     if (mediaError === "audio" || el.error) {
       retryPlayback();
       return;
@@ -805,6 +809,11 @@ export default function StoryPlayer({
   function togglePlay() {
     const el = audioRef.current;
     if (!el) return;
+    // 晚安畫面上的空白鍵與鎖屏播放鍵，和「繼續聽」同一件事。
+    if (ending === "bedtime") {
+      resumeAfterBedtime();
+      return;
+    }
     playSfx("tap");
 
     if (mediaError === "audio" || el.error) {

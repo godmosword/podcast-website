@@ -69,5 +69,7 @@ test("睡前定時到點：道晚安、不算聽完，按「繼續聽」從停�
 
   await resume.click();
   await expect(resume).toHaveCount(0);
+  // 定時用同樣長度重開。
+  await expect(page.getByRole("button", { name: "睡前定時" })).toContainText(/1[45]:\d\d/);
   await expect.poll(() => currentTime(page), { timeout: 15_000 }).toBeGreaterThan(stoppedAt);
 });
