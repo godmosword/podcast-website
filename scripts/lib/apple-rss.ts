@@ -87,6 +87,35 @@ const SENTENCE_END_CHARS = new Set(["。", "！", "？", "!", "?"]);
 const SECONDARY_BREAK_CHARS = new Set(["，", "、"]);
 const ELLIPSIS = "…";
 
+/** 官網網址（可省略協定與結尾斜線）。 */
+const OFFICIAL_SITE_URL =
+  String.raw`(?:https?:\/\/)?(?:www\.)?carcarplayground\.com\/?`;
+
+/** 網址前後常見括號與標點。 */
+const URL_WRAP_OPEN = String.raw`[（(\[【「『"'“‘]*`;
+const URL_WRAP_CLOSE = String.raw`[）)\]】」』"'”’]*`;
+const TRAILING_PUNCT = String.raw`[\s，,。．.、:：;；!！?？]*`;
+
+/**
+ * 開頭官網公告：之後集數可能重複放。只剝開頭，避免誤切後面的故事簡介。
+ * 例：我們的官網上線囉…https://carcarplayground.com/ 官網持續更新中
+ */
+const LEADING_SITE_ANNOUNCEMENT_PATTERNS: RegExp[] = [
+  new RegExp(
+    String.raw`^(?:我們的)?官網.{0,160}?${URL_WRAP_OPEN}\s*${OFFICIAL_SITE_URL}${URL_WRAP_CLOSE}(?:\s*官網持續更新中)?${TRAILING_PUNCT}`,
+    "iu",
+  ),
+  new RegExp(
+    String.raw`^我們的官網上線囉.{0,80}?官網持續更新中${TRAILING_PUNCT}`,
+    "u",
+  ),
+  new RegExp(
+    String.raw`^${URL_WRAP_OPEN}\s*${OFFICIAL_SITE_URL}${URL_WRAP_CLOSE}(?:\s*官網持續更新中)?${TRAILING_PUNCT}`,
+    "iu",
+  ),
+  new RegExp(String.raw`^官網持續更新中${TRAILING_PUNCT}`, "u"),
+];
+
 /** 截斷宣傳尾段（marker 取最早 match）。 */
 function trimSummaryPromo(text: string): string {
   let cutAt = text.length;
@@ -95,6 +124,24 @@ function trimSummaryPromo(text: string): string {
     if (idx >= 0) cutAt = Math.min(cutAt, idx);
   }
   return text.slice(0, cutAt).trim();
+}
+
+/** 去掉開頭官網公告與官網網址，保留後面的故事簡介。 */
+function stripLeadingSiteAnnouncement(text: string): string {
+  let current = text.trim();
+  let changed = true;
+  while (changed && current) {
+    changed = false;
+    for (const pattern of LEADING_SITE_ANNOUNCEMENT_PATTERNS) {
+      const next = current.replace(pattern, "").trim();
+      if (next !== current) {
+        current = next;
+        changed = true;
+        break;
+      }
+    }
+  }
+  return current;
 }
 
 /** 保留最多 maxSentences 個以句號／驚嘆號結尾的句單位；不足則保留後續文字供長度裁切。 */
@@ -158,6 +205,8 @@ export function cleanEpisodeSummary(
   let text = stripHtml(description);
   text = decodeBasicEntities(text);
   text = text.replace(/\s*--\s*Hosting provided by SoundOn.*$/i, "");
+  text = text.replace(/\s+/g, " ").trim();
+  text = stripLeadingSiteAnnouncement(text);
   text = trimSummaryPromo(text);
   text = text.replace(/\s+/g, " ").trim();
   if (!text) return undefined;
