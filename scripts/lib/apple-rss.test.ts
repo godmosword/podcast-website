@@ -132,6 +132,88 @@ describe("cleanEpisodeSummary", () => {
     expect(result).toContain("小藍巴士");
     expect(result).not.toContain("👶");
   });
+
+  const EP44_STORY =
+    "三輪車小捷開心地追著泡泡，卻不小心跟爸爸媽媽走散了！害怕又緊張的小捷，該怎麼做才能安全地找到爸爸媽媽呢？";
+
+  const EP44_RSS_DUMP =
+    '我們的官網上線囉，裡面有角色圖鑑及主題故事 \n<a href="https://carcarplayground.com/">https://carcarplayground.com/</a>  官網持續更新中 \n \n三輪車小捷開心地追著泡泡，卻不小心跟爸爸媽媽走散了！害怕又緊張的小捷，該怎麼做才能安全地找到爸爸媽媽呢？ \n \n馬米每一集都花了好多心思，從故事創作到配音，希望透過有趣的車車故事，陪伴孩子們渡過快樂的時光。 \n你們的追蹤和五星好評，是馬米持續創作最大的動力與鼓勵！謝謝你們的收聽與陪伴 \n \n \n💌 歡迎Apple Podcast 留言給我們 \n<a href="https://podcasts.apple.com/tw/podcast/id1896610920">https://podcasts.apple.com/tw/podcast/id1896610920</a> \n小朋友，你最喜歡哪一台車車呢？還有想聽什麼故事呢？ \n進入節目後，往下滑至「撰寫評論」，即可留言 \n--\nHosting provided by <a href="https://www.soundon.fm/">SoundOn</a>';
+
+  it("ep-44：開頭官網公告與網址清掉，故事簡介完整且無 http", () => {
+    const result = cleanEpisodeSummary(EP44_RSS_DUMP);
+    expect(result).toBe(EP44_STORY);
+    expect(result).not.toMatch(/http/i);
+    expect(result).not.toContain("官網");
+    expect(result).not.toContain("carcarplayground");
+    expect(unicodeLen(result!)).toBeLessThanOrEqual(EPISODE_SUMMARY_MAX_LEN);
+  });
+
+  it.each([
+    [
+      "換行",
+      `我們的官網上線囉，裡面有角色圖鑑及主題故事\nhttps://carcarplayground.com/\n官網持續更新中\n\n${EP44_STORY}`,
+    ],
+    [
+      "無結尾斜線",
+      `我們的官網上線囉…https://carcarplayground.com 官網持續更新中 ${EP44_STORY}`,
+    ],
+    [
+      "http 協定",
+      `我們的官網上線囉 http://carcarplayground.com/ 官網持續更新中 ${EP44_STORY}`,
+    ],
+    [
+      "HTTPS 大寫",
+      `我們的官網上線囉 HTTPS://carcarplayground.com/ 官網持續更新中 ${EP44_STORY}`,
+    ],
+    [
+      "網址前後括號",
+      `我們的官網上線囉（https://carcarplayground.com/）官網持續更新中 ${EP44_STORY}`,
+    ],
+    [
+      "網址前後標點",
+      `我們的官網上線囉：https://carcarplayground.com/，官網持續更新中！${EP44_STORY}`,
+    ],
+    [
+      "開頭直接放官網網址",
+      `https://carcarplayground.com/ 官網持續更新中 ${EP44_STORY}`,
+    ],
+  ])("開頭官網公告變體（%s）清完後保留故事簡介", (_label, raw) => {
+    const result = cleanEpisodeSummary(raw);
+    expect(result).toBe(EP44_STORY);
+    expect(result).not.toMatch(/http/i);
+  });
+
+  it("既有尾端宣傳詞截斷行為維持不變", () => {
+    const raw =
+      "大聲又勇敢的怪獸卡車，完成月光森林任務。 喜歡《車車遊樂園》，歡迎留言。孩子許願想聽的故事 🚗IG https://instagram.com/x";
+    expect(cleanEpisodeSummary(raw)).toBe(
+      "大聲又勇敢的怪獸卡車，完成月光森林任務。",
+    );
+  });
+
+  it("冪等：二次 clean 與首次結果相同（ep-44 dump）", () => {
+    const once = cleanEpisodeSummary(EP44_RSS_DUMP);
+    expect(once).toBeDefined();
+    const twice = cleanEpisodeSummary(once!);
+    expect(twice).toBe(once);
+  });
+
+  it("既有 apple-synced 摘要再清一次結果不變", () => {
+    const syncedPath = path.join(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "../../data/apple-synced.json",
+    );
+    const synced = JSON.parse(fs.readFileSync(syncedPath, "utf8")) as Array<{
+      slug: string;
+      summary?: string;
+    }>;
+    expect(synced.length).toBeGreaterThan(0);
+    for (const story of synced) {
+      if (!story.summary) continue;
+      expect(cleanEpisodeSummary(story.summary), story.slug).toBe(story.summary);
+      expect(story.summary, story.slug).not.toMatch(/http/i);
+    }
+  });
 });
 
 describe("pubDateToIsoDate", () => {
