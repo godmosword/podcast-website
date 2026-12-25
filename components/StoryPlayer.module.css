@@ -716,7 +716,7 @@
   text-align: center;
   color: #fff;
   font-size: var(--caption-size, 1.2rem);
-  font-weight: 800;
+  font-weight: var(--player-caption-weight, 800);
   line-height: 1.5;
   letter-spacing: 0.01em;
   background: rgba(0, 0, 0, 0.55);
@@ -747,7 +747,7 @@
   text-align: center;
   color: #fff;
   font-size: var(--caption-size, 1.2rem);
-  font-weight: 800;
+  font-weight: var(--player-caption-weight, 800);
   line-height: 1.5;
   letter-spacing: 0.01em;
   background: rgba(0, 0, 0, 0.55);

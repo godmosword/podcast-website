@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * 每集封面 01.jpg 補 WebP／AVIF。同步的衍生資產之一：播放頁 <picture> 先要 AVIF，
+ * 每集封面 01.jpg 補 WebP／AVIF 與手機版 01-mobile.avif。同步的衍生資產之一：播放頁 <picture> 先要 AVIF，
  * 缺檔是 404、不會退回 JPG（ep-33～36 就這樣破圖）。只補缺的，已有的不動。
  *
  *   npm run generate:story-covers
