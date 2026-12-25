@@ -89,7 +89,7 @@
  * 字幕帶：桌機橫向的插圖會填滿整個舞台高度，字幕原本壓在插圖下緣（兩側黑邊空著）。
  * 字幕開著時舞台往上讓出一條字幕帶，字幕落在插圖下方的黑底上。帶高對應各字級一行字幕
  * 的最大高度（字級 clamp 上限 × 行高 1.5 ＋ 上下內距 0.7em ＋ 邊框），換頁時不會跳。
- * 只在夠高的橫向視窗（≥700px）：手機橫放或很矮的筆電視窗讓出字幕帶，插圖會小到看不清。
+ * 只在夠高的橫向視窗（≥700px）：很矮的筆電視窗讓出字幕帶，插圖會小到看不清；手機橫放另有左圖右控制（見檔尾）。
  * 帶高只算一行：每集都有逐句字幕，最長 26 字（中位數 7），1024 寬以上 md 字級一行放得下；
  * 極少數長句在大字級會換行、略壓到插圖下緣，可接受。
  */
@@ -1038,6 +1038,230 @@
   .player {
     --play-size: 60px;
     --controls-block: 172px;
+  }
+}
+
+/*
+ * 手機橫放：左圖右控制。
+ * 控制列放底下時，844×390 的插圖只剩 186px，字幕又壓住一半。插圖是正方形，改放左邊就能用滿高度；
+ * 標題、工具、字幕、進度條、按鈕由上到下收進右欄，彼此不重疊。只換位置，DOM 與焦點順序不變。
+ * 夠高的橫向視窗（≥500px：平板、桌機）維持控制列在下。
+ * 放在各寬度斷點之後，才蓋得過它們的尺寸變數。
+ */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .player {
+    --side-gutter: 10px;
+    /* 308px 剛好放下五格：主鍵 64＋副鈕 4×48＋間距 4×8，加左右各 10px 內距。
+       「停止」會歸零，和「下一張」至少隔 8px。 */
+    --side-width: calc(clamp(308px, 40vw, 380px) + var(--safe-right));
+    --side-row-gap: 8px;
+    --top-tool-size: 48px;
+    --top-tool-gap: 6px;
+    --ctrl-size: 48px;
+    --play-size: 64px;
+    --transport-gap: 8px;
+    /* 右欄上緣到工具列下緣：上內距＋標題列＋列距＋工具列 */
+    --side-head: calc(
+      8px + var(--safe-top) + var(--edge-ramp) + var(--top-tool-size) + var(--side-row-gap) +
+        var(--top-tool-size)
+    );
+    /* 進度條 44＋列距 4＋主鍵 64＋下內距 8 */
+    --controls-block: 120px;
+  }
+
+  .stage {
+    left: var(--safe-left);
+    right: var(--side-width);
+    bottom: 0;
+  }
+
+  .tapZone {
+    width: calc((100% - var(--side-width) - var(--safe-left)) * 0.35);
+  }
+
+  .tapLeft {
+    left: var(--safe-left);
+  }
+
+  .tapRight {
+    right: var(--side-width);
+  }
+
+  /* 疊在控制列（5）上面：矮畫面打開定時選單會伸到進度條的位置，不疊上去會點到進度條。 */
+  .topBar {
+    z-index: 6;
+    left: auto;
+    flex-wrap: wrap;
+    row-gap: var(--side-row-gap);
+    width: var(--side-width);
+    padding: calc(8px + var(--safe-top) + var(--edge-ramp)) calc(var(--side-gutter) + var(--safe-right)) 0
+      var(--side-gutter);
+    background: none;
+  }
+
+  /* 標題和關閉鈕同一列，最多兩行；flex-basis 0 才不會被自己的長度擠到下一列。 */
+  .topTitle {
+    flex: 1 1 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 1rem;
+    line-height: 1.35;
+    white-space: normal;
+  }
+
+  .topBarTools {
+    flex: 0 0 100%;
+    gap: 12px;
+  }
+
+  /* 定時鈕靠左、其他三顆靠右：開定時後鈕會變寬，右邊三顆不跟著移位。 */
+  .timerWrap {
+    margin-right: auto;
+  }
+
+  .subtitlesLabel {
+    display: none;
+  }
+
+  .subtitlesBtn,
+  .subtitlesBtnOn {
+    width: var(--top-tool-size);
+    min-width: var(--top-tool-size);
+    padding: 0;
+  }
+
+  .timerBtn {
+    padding: 0 10px;
+  }
+
+  /* 定時鈕在工具列最左邊，選單往右開才留在右欄裡；底下就是字幕，底色不透明才不會透字。 */
+  .timerMenu,
+  .nightPrompt {
+    left: 0;
+    right: auto;
+    background: rgb(20, 20, 24);
+  }
+
+  /* 四個選項（含取消）排兩欄：每顆 48px 高，最矮的畫面也放得下。 */
+  .timerMenu {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+  }
+
+  .timerOpt {
+    min-height: 48px;
+    padding: 9px 14px;
+  }
+
+  .captionWrap {
+    top: var(--side-head);
+    bottom: calc(var(--controls-block) + var(--safe-bottom));
+    left: auto;
+    align-items: center;
+    width: var(--side-width);
+    padding: 0 calc(var(--side-gutter) + var(--safe-right)) 0 var(--side-gutter);
+  }
+
+  /* 右欄窄、高度有限：字級改看高度，三種字級仍分得出大小，
+     最長的一句（26 字）在 320px 高也放得下。svh：iOS 的 vh 不扣網址列。 */
+  .captionWrap[data-size="sm"] {
+    --caption-size: clamp(0.92rem, 6svh - 5px, 1.2rem);
+  }
+
+  .captionWrap[data-size="md"] {
+    --caption-size: clamp(1.03rem, 9svh - 12px, 1.5rem);
+  }
+
+  .captionWrap[data-size="lg"] {
+    --caption-size: clamp(1.1rem, 12svh - 20px, 1.75rem);
+  }
+
+  .captionCurrent,
+  .caption {
+    padding: 0.4em 0.7em;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .controls {
+    left: auto;
+    width: var(--side-width);
+    padding: 0 calc(var(--side-gutter) + var(--safe-right)) calc(8px + var(--safe-bottom))
+      var(--side-gutter);
+    background: none;
+  }
+
+  /* 右欄本身就是深底，不再疊一層面板。 */
+  .controlsInner {
+    gap: 4px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .seekRow {
+    gap: var(--space-2);
+  }
+
+  .transport {
+    gap: var(--transport-gap);
+    justify-content: space-between;
+  }
+
+  .ctrlBtn,
+  .ctrlSlot {
+    flex-shrink: 0;
+  }
+
+  /* 載入失敗的提示和「重新嘗試」併成一列，疊兩層會頂到工具列。 */
+  .playbackStatus {
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .playbackStatusText {
+    line-height: 1.35;
+  }
+
+  .retryBtn {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  /* 聽完與晚安畫面：按鈕直排會超出矮畫面、最底下那顆按不到。改成橫排，仍放不下時可以捲。 */
+  .endScreen {
+    justify-content: safe center;
+    gap: var(--space-2);
+    padding: var(--space-3) calc(var(--space-6) + var(--safe-right)) calc(var(--space-3) + var(--safe-bottom))
+      calc(var(--space-6) + var(--safe-left));
+    overflow-y: auto;
+  }
+
+  .endActions {
+    flex-flow: row wrap;
+    justify-content: center;
+    width: min(100%, 620px);
+  }
+
+  .endActions > * {
+    display: flex;
+    flex: 1 1 150px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 三顆並排後靠外框分主次：深墨對黑底只有 1.4:1，沒有外框反而比次要鈕不明顯。 */
+  .endActions > .endBtn {
+    flex-grow: 1.4;
+    padding-block: 13px;
+    border: 2px solid rgba(255, 255, 255, 0.72);
   }
 }
 
