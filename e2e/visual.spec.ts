@@ -519,6 +519,21 @@ test("visual：消消樂第 6 站 1280 寬螢幕側欄（固定棋盤）", async
   });
 });
 
+/** 手機橫放的八列棋盤：格子維持 48px、整頁往下捲一點，不為了少捲而縮小。 */
+test("visual：消消樂第 6 站手機橫放 844x390 light（固定棋盤）", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await seedCandy(page, 5);
+  await page.goto("/games/candy-match");
+  await stabilizeVisualPage(page, { theme: "light" });
+  await openCandyLevel(page);
+  await expect(page).toHaveScreenshot("landscape-candy-level6-844x390-light.png", {
+    fullPage: true,
+    maxDiffPixelRatio: 0.02,
+    animations: "disabled",
+    mask: [],
+  });
+});
+
 test("visual：著色本畫布 390 light", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/games/coloring-book");
@@ -1101,7 +1116,7 @@ test("visual：單集 ep-3 768 light", async ({ page }) => {
   });
 });
 
-/** 手機橫放：播放器換成左圖右控制（高 <500px），只在播放器截，其他頁沒有專屬的橫放版面。 */
+/** 手機橫放（高 <500px）：播放器換成左圖右控制。其他有橫放版面的頁面在檔案後段的 LANDSCAPE_SHOTS。 */
 const PLAYER_LANDSCAPE = { width: 844, height: 390, label: "844x390" };
 const PLAYER_VIEWPORTS = [...(Object.keys(VIEWPORTS) as VisualViewportId[]).map((id) => VIEWPORTS[id]), PLAYER_LANDSCAPE];
 
@@ -1277,6 +1292,62 @@ test("visual：留言頁頂欄 active 1280 light", async ({ page }) => {
     maxDiffPixelRatio: 0.02,
   });
 });
+
+/**
+ * 手機橫放一個畫面放得下（e2e/landscape-fit.spec.ts 量位置，這裡守版面）：整個視窗都截，
+ * 抬頭、卡片與按鈕的相對位置才看得到。
+ */
+const LANDSCAPE_SHOTS: readonly { id: string; path: string; prepare: (page: Page) => Promise<void> }[] = [
+  {
+    id: "candy-title",
+    path: "/games/candy-match",
+    prepare: (page) => expect(page.getByRole("list", { name: "玩法三步驟" })).toBeVisible(),
+  },
+  {
+    id: "dino-sushi-title",
+    path: "/games/dino-sushi",
+    prepare: (page) => expect(page.getByRole("button", { name: /^開始/ })).toBeVisible(),
+  },
+  {
+    id: "orange-express-title",
+    path: "/games/orange-express",
+    prepare: async (page) => {
+      await page.getByRole("radio", { name: /自己開/ }).click();
+      await expect(page.getByTestId("orange-express-driver-note")).toBeVisible();
+    },
+  },
+  {
+    id: "not-found",
+    path: "/this-page-does-not-exist",
+    prepare: (page) => expect(page.getByRole("link", { name: "回故事屋" })).toBeVisible(),
+  },
+  {
+    id: "adventures",
+    path: "/adventures",
+    prepare: (page) => expect(page.locator("[data-map-stage]")).toHaveAttribute("style", /scale/),
+  },
+  {
+    id: "adventures-car-park",
+    path: "/adventures/car-park",
+    prepare: (page) => expect(page.locator("[data-hotspot-id]").first()).toBeVisible(),
+  },
+];
+
+for (const { id, path, prepare } of LANDSCAPE_SHOTS) {
+  for (const theme of THEMES) {
+    test(`visual：手機橫放 ${id} 844x390 ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: PLAYER_LANDSCAPE.width, height: PLAYER_LANDSCAPE.height });
+      await page.addInitScript(() => sessionStorage.setItem("cc-universe-entry-played", "1"));
+      await page.goto(path);
+      await stabilizeVisualPage(page, { theme });
+      await prepare(page);
+      await expect(page).toHaveScreenshot(`landscape-${id}-844x390-${theme}.png`, {
+        maxDiffPixelRatio: theme === "night" ? 0.03 : 0.02,
+        animations: "disabled",
+      });
+    });
+  }
+}
 
 test("visual：內頁不顯示 KidsPlayDock", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

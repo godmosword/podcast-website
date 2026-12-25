@@ -3243,3 +3243,99 @@
     padding: 2px;
   }
 }
+
+/*
+ * 手機橫放標題：左邊主視覺，下面接「開始開車」「怎麼玩」；右邊路線與三張難度卡。
+ * 按鈕放左欄，因為「自己開」選中時卡片約 180px 高，最窄的橫放（568 寬）與 Safari 工具列還在時，右欄放不下第三排。
+ * 難度卡改成圖在上、字置中，司機膠囊才不會斷成兩行。寫在檔尾，蓋過 800px 以下「難度卡放封面下面」那條。
+ */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .screen[data-screen="title"] {
+    grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1.4fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "hero route"
+      "hero levels"
+      "actions levels";
+    align-content: center;
+    gap: 8px 12px;
+    /* 只跟內容一樣高、放在畫面中間，不把卡片拉成一大塊空白 */
+    max-height: max-content;
+    margin-block: auto;
+  }
+
+  .screen[data-screen="title"] .titleHero {
+    align-self: stretch;
+    min-height: clamp(96px, 34dvh, 144px);
+    aspect-ratio: auto;
+  }
+
+  .screen[data-screen="title"] .levels {
+    grid-area: levels;
+    grid-column: auto;
+    /* 中間「自己開」多了司機說明，給它寬一點，少折兩行 */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: stretch;
+    align-self: stretch;
+    gap: 8px;
+  }
+
+  /* 左欄放得下就並排，568 寬時自動改成上下 */
+  .screen[data-screen="title"] .titleActions {
+    flex-wrap: wrap;
+    grid-area: actions;
+  }
+
+  .screen[data-screen="title"] .titleActions > .primary,
+  .screen[data-screen="title"] .titleActions > .secondary {
+    flex: 1 1 104px;
+  }
+
+  .routeTabs {
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .level,
+  .levelOn {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 4px 6px 6px;
+    text-align: center;
+  }
+
+  .levelArt {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .levelGlyph {
+    width: clamp(28px, 8dvh, 40px);
+    height: clamp(28px, 8dvh, 40px);
+  }
+
+  .levelText,
+  .driverNote {
+    align-items: center;
+    width: 100%;
+  }
+
+  .level small,
+  .levelOn small {
+    font-size: var(--fs-meta);
+    line-height: 1.25;
+    text-wrap: balance;
+    word-break: keep-all;
+    /* 「家長在遊戲設定切換」沒有標點可斷，568 寬時還是要折 */
+    overflow-wrap: anywhere;
+  }
+
+  .driverChip {
+    margin-top: 2px;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+}

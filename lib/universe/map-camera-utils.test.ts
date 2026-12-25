@@ -17,6 +17,7 @@ import {
   MIN_SCALE,
   NAMEPLATE_FOCUS_ALLOWANCE,
   PORTRAIT_MAX_ZOOM,
+  MAP_SUMMON_BOTTOM,
   RECENTER_VISIBLE_MARGIN_PX,
   anyPointVisible,
   cameraCenter,
@@ -34,8 +35,10 @@ import {
   flyPathLength,
   islandContentBounds,
   islandContentCenter,
+  insetCenterOffsetY,
   islandFocus,
   poseFor,
+  viewportInsetFor,
   wheelZoomFactor,
   zoomCameraAt,
 } from "./map-camera-utils";
@@ -479,6 +482,50 @@ describe("flyPathLength / flyDurationFor（van Wijk 距離推導）", () => {
       expect(fitScaleForBox(islandFocus("car-park").box, 1280, 800)).toBeGreaterThan(
         1.6,
       );
+    });
+  });
+
+  describe("手機橫放（phone）", () => {
+    const box = islandFocus("car-park").box;
+
+    it("沒給 phone 就是原本的算式：桌機、平板四邊不預留", () => {
+      for (const level of ["world", "island"] as const) {
+        expect(viewportInsetFor(1280, 800, "landscape", level)).toEqual({ left: 0, top: 0, right: 0, bottom: 0 });
+      }
+      const { availH } = fitAvailableViewport(1280, 800);
+      expect(availH).toBe(800 - LABEL_SCREEN_PAD - MAP_CHROME_BOTTOM);
+    });
+
+    it("直式不看 phone：盒子與縮放都不變", () => {
+      const phone = { safeBottom: 21 };
+      expect(viewportInsetFor(390, 780, "portrait", "world", phone)).toEqual(
+        viewportInsetFor(390, 780, "portrait", "world"),
+      );
+      expect(fitScaleFor(390, 780, "portrait", phone)).toBe(fitScaleFor(390, 780, "portrait"));
+      expect(fitScaleForBox(box, 390, 780, "portrait", phone)).toBe(fitScaleForBox(box, 390, 780, "portrait"));
+    });
+
+    it("世界層讓開指示條：島群縮小一點、往上移半條；沒有指示條就不動", () => {
+      expect(insetCenterOffsetY(viewportInsetFor(844, 326, "landscape", "world", { safeBottom: 21 }))).toBe(-10.5);
+      expect(fitScaleFor(932, 434, "landscape", { safeBottom: 21 })).toBeLessThan(fitScaleFor(932, 434));
+      expect(fitScaleFor(932, 434, "landscape", { safeBottom: 0 })).toBe(fitScaleFor(932, 434));
+      // 矮的手機本來就縮到底了，只往上移
+      expect(fitScaleFor(844, 326, "landscape", { safeBottom: 21 })).toBe(MIN_SCALE);
+    });
+
+    it("進島只讓開底部把手與指示條：島比一般橫式算法大，也不壓到把手", () => {
+      for (const [w, h, safeBottom] of [
+        [568, 256, 0],
+        [844, 276, 21],
+        [844, 326, 21],
+      ] as const) {
+        const phone = { safeBottom };
+        const inset = viewportInsetFor(w, h, "landscape", "island", phone);
+        expect(inset.bottom).toBe(MAP_SUMMON_BOTTOM + safeBottom);
+        const scale = fitScaleForBox(box, w, h, "landscape", phone);
+        expect(scale).toBeGreaterThan(fitScaleForBox(box, w, h));
+        expect(box.h * scale).toBeLessThanOrEqual(h - inset.top - inset.bottom);
+      }
     });
   });
 });

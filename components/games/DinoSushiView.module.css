@@ -1259,3 +1259,90 @@
     padding: 4px;
   }
 }
+
+/* 手機橫放標題：封面左；右邊上面標題，下面八天在左、開始與自由做／貼紙書在右。全部一個畫面，不用捲。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .surface[data-screen="title"] {
+    padding: 8px;
+  }
+
+  .titleScreen {
+    display: grid;
+    /* 右欄至少放得下四天一排（216px）和「自由做／貼紙書」左右排，568 寬時讓封面變窄 */
+    grid-template-columns: minmax(0, 0.9fr) minmax(380px, 1.25fr);
+    gap: 8px 16px;
+    overflow: visible;
+  }
+
+  .titleStage {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .titlePanel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "heading heading"
+      "days start"
+      "days actions";
+    align-content: center;
+    align-items: center;
+    justify-items: center;
+    gap: 6px 12px;
+    padding: 0;
+  }
+
+  .titleHeading {
+    grid-area: heading;
+    font-size: var(--fs-h3);
+    line-height: 1.1;
+  }
+
+  .dayScroll {
+    grid-area: days;
+    /* 鎖頭和外框凸出 2px，橫向捲動區會裁掉 */
+    padding: 2px 4px;
+  }
+
+  .dayName {
+    font-size: var(--fs-meta);
+  }
+
+  .dayFace {
+    width: clamp(32px, 9dvh, 40px);
+    height: clamp(32px, 9dvh, 40px);
+  }
+
+  .titleStart {
+    --start-size: clamp(64px, 18dvh, 80px);
+    grid-area: start;
+    gap: 2px;
+  }
+
+  .titleActions {
+    flex-wrap: nowrap;
+    grid-area: actions;
+    gap: 8px;
+    width: auto;
+  }
+
+  .freeButton {
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 12px;
+  }
+
+  .bookButton {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+  }
+
+  .bookArt {
+    width: 28px;
+    height: 28px;
+  }
+}

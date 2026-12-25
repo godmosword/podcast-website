@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   CANDY_MATCH_BOARD_PADDING,
   CANDY_MATCH_CELL_GAP,
+  CANDY_MATCH_CELL_MIN,
+  CANDY_MATCH_CELL_MIN_PHONE_LANDSCAPE,
   candyMatchBoardOuterHeight,
   candyMatchBoardOuterWidth,
+  candyMatchCellMin,
   candyMatchCellPx,
   candyMatchCellStep,
   candyMatchSwapOffset,
@@ -35,6 +38,30 @@ describe("candyMatchCellPx", () => {
     expect(candyMatchCellPx(296, 6, 1000, 8)).toBe(48);
     expect(candyMatchBoardOuterWidth(48, 6)).toBe(307);
     expect(candyMatchBoardOuterHeight(48, 8)).toBe(409);
+  });
+
+  it("手機橫放的下限放寬到 40：六列在 320 高整盤放得下；放得下 48 時不縮", () => {
+    const min = CANDY_MATCH_CELL_MIN_PHONE_LANDSCAPE;
+    expect(CANDY_MATCH_CELL_MIN).toBe(48);
+    expect(min).toBe(40);
+    // 320 高扣掉抬頭 56 與底部 4
+    expect(candyMatchCellPx(300, 6, 260, 6, min)).toBe(40);
+    expect(candyMatchBoardOuterHeight(40, 6)).toBeLessThanOrEqual(260);
+    expect(candyMatchCellPx(400, 6, 315, 6, min)).toBeGreaterThanOrEqual(48);
+    expect(candyMatchCellPx(300, 6, 260, 8, min)).toBe(40);
+    // 沒給下限就是原本的 48
+    expect(candyMatchCellPx(300, 6, 260, 6)).toBe(48);
+  });
+});
+
+describe("candyMatchCellMin", () => {
+  it("只有手機橫放、可見高不到 375 才放寬到 40；其他一律 48", () => {
+    expect(candyMatchCellMin(true, 320)).toBe(40);
+    expect(candyMatchCellMin(true, 340)).toBe(40);
+    expect(candyMatchCellMin(true, 374)).toBe(40);
+    expect(candyMatchCellMin(true, 375)).toBe(48);
+    expect(candyMatchCellMin(true, 430)).toBe(48);
+    expect(candyMatchCellMin(false, 320)).toBe(48);
   });
 });
 

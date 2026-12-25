@@ -228,6 +228,46 @@
   }
 }
 
+/* 手機橫放一個畫面放得下：封面圖左、三格與按鈕右。寫在最後，蓋過上面那條 640 寬的規則。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .root {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 52rem;
+    /* 抬頭約 72px＋下留白；圖文放在剩下高度的中間 */
+    --cover-h: calc(100dvh - 5rem - max(12px, var(--safe-bottom)) - var(--safe-top) - var(--edge-ramp));
+    min-height: var(--cover-h);
+  }
+
+  .hero {
+    width: min(100%, var(--cover-h) * 4 / 3);
+    max-height: var(--cover-h);
+    justify-self: end;
+  }
+
+  .copy {
+    gap: var(--space-2);
+  }
+
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, clamp(64px, 24dvh, 112px)));
+    gap: clamp(16px, 3dvh, 24px);
+  }
+
+  .step {
+    gap: 4px;
+  }
+
+  .step:not(:last-child)::after {
+    right: calc(clamp(16px, 3dvh, 24px) / -2 - 0.35rem);
+  }
+
+  .stepLabel {
+    font-size: var(--fs-body);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero,
   .copy,

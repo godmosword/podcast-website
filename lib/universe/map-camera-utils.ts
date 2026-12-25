@@ -132,12 +132,18 @@ export function fitScaleForBox(
   viewportW: number,
   viewportH: number,
   layout: MapLayout = "landscape",
+  phone?: PhoneLandscapeChrome,
 ): number {
   if (viewportW === 0 || viewportH === 0) return MAX_SCALE;
   // 直式進島：底部帶（控制鈕疊高）預留＋盒內置中，不扣右欄（設計審必改 6）。
+  // 手機橫放進島：只扣島名把手與指示條，不然島太小、地標牌會疊在一起。
   const { availW, availH } =
-    layout === "portrait"
-      ? insetAvailable(viewportW, viewportH, viewportInsetFor(viewportW, viewportH, layout, "island"))
+    layout === "portrait" || phone
+      ? insetAvailable(
+          viewportW,
+          viewportH,
+          viewportInsetFor(viewportW, viewportH, layout, "island", phone),
+        )
       : fitAvailableViewport(viewportW, viewportH);
   const pad = ISLAND_FIT_PAD * 2;
   return clampScale(
@@ -245,6 +251,12 @@ export function layoutForViewport(w: number, h: number): MapLayout {
   return isMobilePortrait(w, h) ? "portrait" : "landscape";
 }
 
+/** 手機橫放才有的底部讓位；`safeBottom` 是 Home 指示條高度（px），沒有指示條的手機是 0。 */
+export type PhoneLandscapeChrome = { safeBottom: number };
+
+/** 手機橫放進島時，島頂到地圖上緣的呼吸（螢幕 px）。 */
+const PHONE_ISLAND_TOP = 8;
+
 /** 直式舞台 chrome 預留（螢幕 px）：上下左右扣掉後就是「chrome-free 盒」。 */
 export type ViewportInset = {
   left: number;
@@ -264,16 +276,26 @@ export const MAP_CONTROLS_STACK_MOBILE = 10 + 56 * 3 + 8 * 2;
  * 也是島做不到 120px 的元兇），改成「底部帶」——世界層＝島選擇列＋一顆控制鈕淨空，
  * 進島＝控制鈕疊高（召喚把手比它矮，取 max 即可）。構圖（ocean 偏左）負責讓右下角空出來，
  * T1 幾何測試鎖住「島 footprint／木牌 ∩ MapControls 矩形 = ∅」。
+ *
+ * 橫式只有手機橫放會給 `phone`：世界層讓開 Home 指示條，島群往上移半條；
+ * 進島再讓開底部中間的「來這裡逛逛」把手。平板與桌機四邊都不預留。
  */
 export function viewportInsetFor(
   w: number,
   h: number,
   layout: MapLayout,
   level: "world" | "island",
+  phone?: PhoneLandscapeChrome,
 ): ViewportInset {
   if (layout === "landscape") {
-    // 橫式維持舊行為：pose 不偏移、clamp 以整個視窗置中（零差）。
-    return { left: 0, top: 0, right: 0, bottom: 0 };
+    if (!phone) return { left: 0, top: 0, right: 0, bottom: 0 };
+    if (level === "world") return { left: 0, top: 0, right: 0, bottom: phone.safeBottom };
+    return {
+      left: 0,
+      top: PHONE_ISLAND_TOP,
+      right: 0,
+      bottom: MAP_SUMMON_BOTTOM + phone.safeBottom,
+    };
   }
   // 世界層只留島選擇列＋呼吸：控制鈕在右下角，直式構圖（ocean 偏左）已把那個角空出來，
   // 不再像橫式那樣多扣一顆鈕高——實機 map 視窗是 100dvh−頂欄（390 寬約 779 高），
@@ -309,10 +331,14 @@ export function insetCenterOffsetY(inset: ViewportInset): number {
   return (inset.top - inset.bottom) / 2;
 }
 
-/** fit 可用視窗：扣木牌 pad 與右下／底部 chrome，避免島被控制鈕／選擇列蓋住。 */
+/**
+ * fit 可用視窗：扣木牌 pad 與右下／底部 chrome，避免島被控制鈕／選擇列蓋住。
+ * `safeBottom`＝手機橫放的 Home 指示條（控制鈕也往上讓了同樣高度），其他情況是 0。
+ */
 export function fitAvailableViewport(
   w: number,
   h: number,
+  safeBottom = 0,
 ): { availW: number; availH: number } {
   const left = LABEL_SCREEN_PAD;
   const top = LABEL_SCREEN_PAD;
@@ -330,7 +356,7 @@ export function fitAvailableViewport(
   );
   return {
     availW: Math.max(1, w - left - right),
-    availH: Math.max(1, h - top - bottom),
+    availH: Math.max(1, h - top - bottom - safeBottom),
   };
 }
 
@@ -341,6 +367,7 @@ export function fitScaleFor(
   w: number,
   h: number,
   layout: MapLayout = "landscape",
+  phone?: PhoneLandscapeChrome,
 ): number {
   if (w === 0 || h === 0) return 1;
   const bounds = islandContentBounds(layout);
@@ -351,7 +378,7 @@ export function fitScaleFor(
       Math.min(availW / bounds.width, availH / bounds.height),
     );
   }
-  const { availW, availH } = fitAvailableViewport(w, h);
+  const { availW, availH } = fitAvailableViewport(w, h, phone?.safeBottom);
   const contain = Math.min(availW / bounds.width, availH / bounds.height);
   const scale =
     h > w
