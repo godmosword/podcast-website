@@ -41,6 +41,55 @@ test.describe("播放頁插圖退回", () => {
     expect(coverRequests).toHaveLength(1);
   });
 
+  test("首圖先到、中文字型後到：首圖還在下載時不抓那兩個大字型檔，之後會換回品牌字", async ({ page }) => {
+    let releaseCover = () => {};
+    const coverHeld = new Promise<void>((resolve) => {
+      releaseCover = resolve;
+    });
+    await page.route("**/stories/ep-39/01.avif", async (route) => {
+      await coverHeld;
+      await route.continue();
+    });
+    const brandFonts: string[] = [];
+    page.on("request", (req) => {
+      if (/(huninn|gensen)[^/]*\.woff2$/.test(new URL(req.url()).pathname)) brandFonts.push(req.url());
+    });
+    await page.goto("/story/ep-39/play", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("button", { name: "播放", exact: true })).toBeVisible({ timeout: 15_000 });
+    // 播放器已經接手、標題與字幕都在畫面上，字型仍要讓首圖先走。
+    await page.waitForTimeout(1_500);
+    expect(brandFonts).toEqual([]);
+
+    releaseCover();
+    await expect(page.locator('main[data-brand-fonts="ready"]')).toBeAttached({ timeout: 15_000 });
+    expect(brandFonts).toHaveLength(2);
+    const family = await page.getByRole("heading", { level: 1 }).evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(family).toContain("gensenRounded");
+  });
+
+  for (const { name, viewport, file } of [
+    { name: "手機直放", viewport: { width: 390, height: 844 }, file: "01-mobile.avif" },
+    { name: "手機橫放", viewport: { width: 844, height: 390 }, file: "01-mobile.avif" },
+    { name: "平板", viewport: { width: 768, height: 1024 }, file: "01.avif" },
+    { name: "桌機", viewport: { width: 1280, height: 800 }, file: "01.avif" },
+  ]) {
+    test(`${name}只下載一張封面：${file}`, async ({ page }) => {
+      const covers: string[] = [];
+      page.on("request", (req) => {
+        const { pathname } = new URL(req.url());
+        if (/\/stories\/ep-39\/01[^/]*$/.test(pathname)) covers.push(pathname);
+      });
+      await page.setViewportSize(viewport);
+      await page.goto("/story/ep-39/play");
+      await expect(page.getByRole("button", { name: "播放", exact: true })).toBeVisible({ timeout: 15_000 });
+      const image = page.locator("picture img").first();
+      await expect
+        .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth), { timeout: 15_000 })
+        .toBeGreaterThan(0);
+      expect(covers).toEqual([`/stories/ep-39/${file}`]);
+    });
+  }
+
   test("JPG 也 404：才顯示插圖載入失敗", async ({ page }) => {
     await page.route("**/stories/ep-3/*.{avif,webp,jpg}", (route) => route.fulfill({ status: 404, body: "" }));
     await page.route("**/_next/image**", (route) => route.fulfill({ status: 404, body: "" }));

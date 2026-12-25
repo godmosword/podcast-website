@@ -4,7 +4,7 @@ import { getStory, getNextStory, getStories } from "@/data/content";
 import { storyPlayMetadata } from "@/lib/story-metadata";
 import { storyDisplayTitle } from "@/lib/story-title";
 import { getSubtitles } from "@/lib/subtitles";
-import { storyPlayCoverPreload } from "@/lib/story-play-image";
+import { storyPlayCoverPreloads } from "@/lib/story-play-image";
 import { pad2, storyAudioUrl, storyCoverPath } from "@/lib/story-utils";
 import StoryPlayer from "@/components/StoryPlayerClient";
 
@@ -54,19 +54,13 @@ export default async function StoryPlayPage({
           `${base}/${pad2(i + 1)}.jpg`,
         );
 
-  const coverPreload = storyPlayCoverPreload(images[0]);
+  const coverPreloads = storyPlayCoverPreloads(images[0]);
 
   return (
-    <>
-      {coverPreload ? (
-        <link
-          rel="preload"
-          as="image"
-          href={coverPreload.href}
-          type={coverPreload.type}
-          fetchPriority="high"
-        />
-      ) : null}
+    <main data-deferred-brand-font="story-play">
+      {coverPreloads.map(({ href, type, media }) => (
+        <link key={href} rel="preload" as="image" href={href} type={type} media={media} fetchPriority="high" />
+      ))}
       <StoryPlayer
       slug={story.slug}
       // 可見主標：頂欄與鎖屏都塞不下目錄用的完整標題（會截成「大黃卡車的運…」）。
@@ -84,6 +78,6 @@ export default async function StoryPlayPage({
       reflectionPrompt={story.reflectionPrompt}
       durationLabel={story.duration}
     />
-    </>
+    </main>
   );
 }

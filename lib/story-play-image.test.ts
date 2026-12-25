@@ -4,7 +4,8 @@ import {
   isStoryPlayRaster,
   storyIdleCacheUrls,
   storyPlaybackProtectUrls,
-  storyPlayCoverPreload,
+  storyCoverMobileAvif,
+  storyPlayCoverPreloads,
   storyPlayImageSources,
 } from "./story-play-image";
 
@@ -22,16 +23,19 @@ describe("story-play-image", () => {
     expect(isStoryPlayRaster("/games/v2/hub/hero-desktop.webp")).toBe(false);
   });
 
-  it("播放頁封面預載指向 AVIF，非圖檔不預載", () => {
-    expect(storyPlayCoverPreload("/stories/ep-39/01.jpg")).toEqual({
-      href: "/stories/ep-39/01.avif",
-      type: "image/avif",
-    });
-    expect(storyPlayCoverPreload("/stories/ep-41/01.jpg")?.href).toBe(
-      "/stories/ep-41/01.avif",
-    );
-    expect(storyPlayCoverPreload(undefined)).toBeNull();
-    expect(storyPlayCoverPreload("/games/cover.webp")).toBeNull();
+  it("播放頁封面預載：手機抓小張、其他抓原尺寸，兩條的條件不重疊；非圖檔不預載", () => {
+    expect(storyPlayCoverPreloads("/stories/ep-39/01.jpg")).toEqual([
+      { href: "/stories/ep-39/01-mobile.avif", type: "image/avif", media: "(max-width: 599px), (max-height: 499px)" },
+      { href: "/stories/ep-39/01.avif", type: "image/avif", media: "(min-width: 600px) and (min-height: 500px)" },
+    ]);
+    expect(storyPlayCoverPreloads(undefined)).toEqual([]);
+    expect(storyPlayCoverPreloads("/games/cover.webp")).toEqual([]);
+  });
+
+  it("手機版只有封面有，後續幕沒有", () => {
+    expect(storyCoverMobileAvif("/stories/ep-3/01.jpg")).toBe("/stories/ep-3/01-mobile.avif");
+    expect(storyCoverMobileAvif("/stories/ep-3/02.jpg")).toBeNull();
+    expect(storyCoverMobileAvif("/games/cover.webp")).toBeNull();
   });
 
   it("封面來源對齊同目錄 avif／webp", () => {
@@ -59,6 +63,7 @@ describe("story-play-image", () => {
       "/stories/ep-3/02.jpg",
       "/stories/ep-3/01.avif",
       "/stories/ep-3/01.webp",
+      "/stories/ep-3/01-mobile.avif",
       "/stories/ep-3/02.avif",
       "/stories/ep-3/02.webp",
     ]);

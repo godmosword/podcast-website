@@ -33,7 +33,7 @@ import {
   PARENT_SECTION_ITEMS,
   type ParentSectionId,
 } from "@/lib/parent-sections";
-import { scheduleWhenIdle } from "@/lib/schedule-idle";
+import { startDeferredBrandFonts } from "@/lib/deferred-brand-font";
 import styles from "./SiteNavBar.module.css";
 
 type NavItemId =
@@ -381,27 +381,7 @@ function SiteNavBarContent() {
     const main = document.querySelector<HTMLElement>(
       "main[data-deferred-brand-font]",
     );
-    if (!main) return;
-
-    let cancelled = false;
-    const loadBrandFonts = () => {
-      if (typeof document.fonts?.load !== "function") {
-        if (!cancelled) main.dataset.brandFonts = "ready";
-        return;
-      }
-      void Promise.all([
-        document.fonts.load("400 1rem huninn"),
-        document.fonts.load("700 1rem gensenRounded"),
-      ]).then(() => {
-        if (!cancelled) main.dataset.brandFonts = "ready";
-      });
-    };
-
-    const cancelIdle = scheduleWhenIdle(loadBrandFonts, 1_200);
-    return () => {
-      cancelled = true;
-      cancelIdle();
-    };
+    return main ? startDeferredBrandFonts(main) : undefined;
   }, [pathname]);
 
   if (playMode || pathname === "/intro") return null;
