@@ -177,10 +177,21 @@ describe("cleanEpisodeSummary", () => {
       "開頭直接放官網網址",
       `https://carcarplayground.com/ 官網持續更新中 ${EP44_STORY}`,
     ],
+    [
+      "公告中間有表情符號（2026-12-25 實際 RSS）",
+      `我們的官網上線囉，裡面有角色圖鑑及主題故事 \n<a href="https://carcarplayground.com/">https://carcarplayground.com/</a>  🚗官網持續更新中 \n \n${EP44_STORY}`,
+    ],
+    ["公告前面有表情符號", `🚗✨我們的官網上線囉 https://carcarplayground.com/ 官網持續更新中 ${EP44_STORY}`],
+    ["公告後面有表情符號", `我們的官網上線囉 https://carcarplayground.com/ 官網持續更新中❤️👍🏻 ${EP44_STORY}`],
+    ["只剩表情符號和更新公告", `🚗 官網持續更新中 ${EP44_STORY}`],
   ])("開頭官網公告變體（%s）清完後保留故事簡介", (_label, raw) => {
     const result = cleanEpisodeSummary(raw);
     expect(result).toBe(EP44_STORY);
     expect(result).not.toMatch(/http/i);
+  });
+
+  it("沒有官網公告時，簡介自己開頭的表情符號不動", () => {
+    expect(cleanEpisodeSummary(`🚒 ${EP44_STORY}`)).toBe(`🚒 ${EP44_STORY}`);
   });
 
   it("既有尾端宣傳詞截斷行為維持不變", () => {
@@ -212,6 +223,7 @@ describe("cleanEpisodeSummary", () => {
       if (!story.summary) continue;
       expect(cleanEpisodeSummary(story.summary), story.slug).toBe(story.summary);
       expect(story.summary, story.slug).not.toMatch(/http/i);
+      expect(story.summary, story.slug).not.toContain("官網");
     }
   });
 });
