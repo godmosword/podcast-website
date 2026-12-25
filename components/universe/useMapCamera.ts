@@ -25,11 +25,13 @@ import {
   viewportInsetFor,
   DOUBLE_TAP_ZOOM,
   type TapSample,
+  type PhoneLandscapeChrome,
   type ViewportInset,
   wheelZoomFactor,
   zoomCameraAt,
 } from "@/lib/universe/map-camera-utils";
 import type { CameraPose } from "@/lib/universe/map-camera-visual";
+import { isPhoneLandscape } from "@/lib/phone-landscape";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 /**
@@ -87,13 +89,25 @@ export type UseMapCameraOptions = {
   onLayoutChange?: (layout: MapLayout) => void;
 };
 
-/** 世界層 chrome-free 盒：橫式回 undefined（clamp／pose 走舊路徑，零差）。 */
-function worldInset(
+/** 手機橫放時要讓開的底部（Home 指示條，讀不到當 0）；其他畫面回 undefined。 */
+function phoneLandscapeChrome(): PhoneLandscapeChrome | undefined {
+  if (!isPhoneLandscape()) return undefined;
+  const value = getComputedStyle(document.documentElement).getPropertyValue("--safe-bottom");
+  return { safeBottom: Math.max(0, Number.parseFloat(value) || 0) };
+}
+
+type MapLevel = "world" | "island";
+
+/** 目前層級的 chrome-free 盒：平板與桌機的橫式回 undefined（clamp／pose 走舊路徑，零差）。 */
+function insetFor(
   w: number,
   h: number,
   layout: MapLayout,
+  level: MapLevel,
 ): ViewportInset | undefined {
-  return layout === "portrait" ? viewportInsetFor(w, h, layout, "world") : undefined;
+  const phone = phoneLandscapeChrome();
+  if (layout === "landscape" && !phone) return undefined;
+  return viewportInsetFor(w, h, layout, level, phone);
 }
 
 type MapCameraBind = {
@@ -172,6 +186,8 @@ export function useMapCamera(options: UseMapCameraOptions = {}): MapCamera {
   const layoutRef = useRef<MapLayout>("landscape");
   /** 最近一次 flyTo／reset 所用的 chrome-free 盒；後續 pan／zoom 的 clamp 沿用。 */
   const activeInsetRef = useRef<ViewportInset | undefined>(undefined);
+  /** 最近一次 flyTo／reset 的層級；手機橫放視窗大小變了要用它重算盒子。 */
+  const activeLevelRef = useRef<MapLevel>("world");
   const visualApplierRef = useRef<CameraVisualApplier | null>(null);
   const animatingRef = useRef(false);
   const sizeRef = useRef({ w: 0, h: 0, left: 0, top: 0 });
@@ -427,14 +443,12 @@ export function useMapCamera(options: UseMapCameraOptions = {}): MapCamera {
       const layoutNow = layoutRef.current;
       const wanted = clampScale(targetScale ?? camRef.current.scale);
       const ns = options?.fitBox
-        ? Math.min(wanted, fitScaleForBox(options.fitBox, w, h, layoutNow))
+        ? Math.min(wanted, fitScaleForBox(options.fitBox, w, h, layoutNow, phoneLandscapeChrome()))
         : wanted;
-      // 直式：依層級換 chrome-free 盒，pose 置中與後續 clamp 都對它算；橫式 inset 為 undefined。
+      // 直式：依層級換 chrome-free 盒，pose 置中與後續 clamp 都對它算；橫式只有手機橫放有盒。
       if (options?.level) {
-        activeInsetRef.current =
-          layoutNow === "portrait"
-            ? viewportInsetFor(w, h, layoutNow, options.level)
-            : undefined;
+        activeLevelRef.current = options.level;
+        activeInsetRef.current = insetFor(w, h, layoutNow, options.level);
       }
       const inset = activeInsetRef.current;
       const offsetY =
@@ -477,7 +491,7 @@ export function useMapCamera(options: UseMapCameraOptions = {}): MapCamera {
 
   const fitScale = useCallback((): number => {
     const { w, h } = sizeRef.current;
-    return fitScaleFor(w, h, layoutRef.current);
+    return fitScaleFor(w, h, layoutRef.current, phoneLandscapeChrome());
   }, []);
 
   /** 世界層預設鏡頭：島群 bbox 中心（依版面）@ fit scale，置中於世界層 chrome-free 盒。 */
@@ -531,12 +545,12 @@ export function useMapCamera(options: UseMapCameraOptions = {}): MapCamera {
         initializedRef.current = true;
         layoutRef.current = nextLayout;
         setLayout(nextLayout);
-        activeInsetRef.current = worldInset(rect.width, rect.height, nextLayout);
+        activeInsetRef.current = insetFor(rect.width, rect.height, nextLayout, "world");
         const contentCenter = islandContentCenter(nextLayout);
         const offsetY = activeInsetRef.current
           ? insetCenterOffsetY(activeInsetRef.current)
           : 0;
-        const ns = fitScaleFor(rect.width, rect.height, nextLayout);
+        const ns = fitScaleFor(rect.width, rect.height, nextLayout, phoneLandscapeChrome());
 
         // 進場降落：首次進園從高空俯瞰整個群島，再飛向主島（每 session 一次）。
         // 島路徑以 skipEntryAnimation 跳過，不依賴 render 期預寫 sessionStorage。
@@ -578,7 +592,7 @@ export function useMapCamera(options: UseMapCameraOptions = {}): MapCamera {
         // 不會畫出「直式舞台＋橫式鏡頭」的中間幀；沒有回呼才退回只 clamp。
         // 一般 resize（iOS 網址列收放）維持只 clamp，不 re-fit，免得把孩子拖到一半的鏡頭拉回。
         layoutRef.current = nextLayout;
-        activeInsetRef.current = worldInset(rect.width, rect.height, nextLayout);
+        activeInsetRef.current = insetFor(rect.width, rect.height, nextLayout, "world");
         setLayout(nextLayout);
         if (onLayoutChangeRef.current) {
           onLayoutChangeRef.current(nextLayout);
@@ -586,6 +600,15 @@ export function useMapCamera(options: UseMapCameraOptions = {}): MapCamera {
           publishCam(clampCam(camRef.current), "commit");
         }
       } else {
+        // 橫式的盒跟著斷點與指示條，視窗大小變了就用目前層級重算；直式的盒不動。
+        if (nextLayout === "landscape") {
+          activeInsetRef.current = insetFor(
+            rect.width,
+            rect.height,
+            nextLayout,
+            activeLevelRef.current,
+          );
+        }
         publishCam(clampCam(camRef.current), "commit");
       }
     };

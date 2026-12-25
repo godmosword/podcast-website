@@ -14,6 +14,7 @@ import {
   islandFocus,
   poseFor,
 } from "@/lib/universe/map-camera-utils";
+import { PHONE_LANDSCAPE_QUERY } from "@/lib/phone-landscape";
 import {
   ENTRY_PLAYED_KEY,
   useMapCamera,
@@ -539,6 +540,36 @@ describe("useMapCamera 版面（美術審 H3）", () => {
       { width: 720, height: 1400 },
     ).ty;
     expect(ty).toBeLessThan(naive);
+  });
+
+  it("手機橫放有 Home 指示條：島群往上移；斷點不符（桌機）時同樣的安全區不影響鏡頭", async () => {
+    const poseWith = async (phone: boolean) => {
+      stubResizable({ width: 844, height: 326 });
+      const none = window.matchMedia("");
+      vi.mocked(window.matchMedia).mockImplementation((query) => ({
+        ...none,
+        matches: phone && query === PHONE_LANDSCAPE_QUERY,
+      }));
+      document.documentElement.style.setProperty("--safe-bottom", "21px");
+      render(<LayoutHarness />);
+      const viewport = screen.getByTestId("viewport");
+      await waitFor(() => expect(viewport.getAttribute("data-measured")).toBe("1"));
+      const pose = {
+        scale: Number(viewport.getAttribute("data-scale")),
+        ty: Number(viewport.getAttribute("data-ty")),
+      };
+      cleanup();
+      document.documentElement.style.removeProperty("--safe-bottom");
+      return pose;
+    };
+    const desktop = await poseWith(false);
+    const phone = await poseWith(true);
+    const center = islandContentCenter();
+    const screenY = (pose: { scale: number; ty: number }) => center.y * pose.scale + pose.ty;
+
+    expect(desktop.scale).toBeCloseTo(fitScaleFor(844, 326), 5);
+    expect(phone.scale).toBeCloseTo(fitScaleFor(844, 326, "landscape", { safeBottom: 21 }), 5);
+    expect(screenY(desktop) - screenY(phone)).toBeCloseTo(10.5, 1);
   });
 
   it("1280×800 維持 landscape，pose 與舊算式零差", async () => {
