@@ -71,6 +71,7 @@
 
 - **多頁插圖：** 暫停維持。EP28 場景留在 `docs/illustration-paused/`。阿禾（ep-37）沒有核准定裝照就不進 `data/characters.json`。
 - **關於我們：** 等 Kaiyi 決定方向（品牌計畫 E01 同一件事）。不要同時改寫標語。
+- **開放 Email 登記前要先做：** 隱私頁承諾沒完成信箱確認的、退訂的都在 30 天內刪除，目前沒有自動刪除程式。先補上再開放 `/subscribe` 或電子報訂閱。`eng · S`
 - **STEM-P4：** 家長帳號、entitlement、付款、價格方案。維持延後。
 - **LINE 官方帳號：** 沒有 `NEXT_PUBLIC_LINE_OA_URL` 就不做按鈕。
 - **真人錄音：** 小橘車內廣播（`ANNOUNCE_CLIPS`，沒錄就繼續朗讀）；壽司屋 5–6 句短語音。先前已決定先擺。
