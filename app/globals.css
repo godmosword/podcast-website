@@ -326,6 +326,16 @@ body:has(main[data-deferred-brand-font]) {
   font-size-adjust: none;
 }
 
+/* 播放頁：標題也先不用品牌中文字（一掛上 h1 就會去抓 536KB），首圖載完才換回；
+   時間數字的 Fredoka 本來就有 preload，留著，換字時數字不跳。 */
+body:has(main[data-deferred-brand-font="story-play"]:not([data-brand-fonts="ready"])) {
+  --font-stack-body: var(--font-latin), "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans TC", sans-serif;
+  --font-stack-display: var(--font-stack-body);
+  /* 粉圓只有一種字重；系統字吃到 800 會粗一截，換字時字幕突然變細。 */
+  --player-caption-weight: 500;
+}
+
 body:has(main[data-deferred-brand-font][data-brand-fonts="ready"]) {
   --font-stack-body: var(--font-latin), var(--font-huninn), "PingFang TC",
     "Microsoft JhengHei", "Noto Sans TC", sans-serif;

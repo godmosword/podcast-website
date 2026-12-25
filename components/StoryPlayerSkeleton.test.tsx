@@ -27,7 +27,11 @@ describe("StoryPlayerSkeleton（看板 3-1：播放器載入前先有圖）", ()
     expect(html).toContain('role="region"');
     expect(html).toContain('aria-busy="true"');
     expect(html).toContain('aria-label="載入播放器中"');
-    expect(html).toContain('<source type="image/avif" srcSet="/stories/ep-39/01.avif"/>');
+    // 手機版要排第一個：<picture> 用第一個符合的 source。
+    expect(html).toContain(
+      '<source type="image/avif" media="(max-width: 599px), (max-height: 499px)" srcSet="/stories/ep-39/01-mobile.avif"/>' +
+        '<source type="image/avif" srcSet="/stories/ep-39/01.avif"/>',
+    );
     expect(html).toContain('<source type="image/webp" srcSet="/stories/ep-39/01.webp"/>');
     expect(html).toMatch(/<img[^>]*src="\/stories\/ep-39\/01\.jpg"/);
     expect(html).toMatch(/<img[^>]*fetchPriority="high"/);

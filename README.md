@@ -100,7 +100,7 @@ npm run dev
 | `npm run verify:episodes` | 對照 ep-9／ep-10 標準驗證集數接線 |
 | `npm run verify:browse-index` | 驗證 `browse-index.json` 與故事資料一致 |
 | `npm run generate:story-blurs` | 故事圖 blur placeholder |
-| `npm run optimize:lcp-images` | 預生成 landing／hero-home／**故事全幕** WebP／AVIF（`--verify` 只檢查不寫檔） |
+| `npm run optimize:lcp-images` | 預生成 landing／hero-home／**故事全幕** WebP／AVIF，以及每集封面的手機版 `01-mobile.avif`（`--verify` 只檢查不寫檔） |
 | `npm run generate:coloring-lineart` | 由定裝／場景 JPG 產生著色線稿 PNG（演算法版；`--only <id>`／`--kind`／`--verify`） |
 | `npm run generate:coloring-cover` | 繪本著色 hero cover（黏土風 1448×1086 webp；寫入 `public/.games-staging/<run>/`，人工審後 `--approve`；需 `OPENAI_API_KEY`，CI 不跑） |
 | `npm run generate:orange-express-art` | 小橘特快車黏土封面（1536×1024）與小橘透明貼紙（另做 `sm/`）；寫入 `public/.games-staging/orange-express/<run>/` 並出併排審稿圖與封面裁切審稿圖，人工審後 `--approve`（一併改 `data/games.ts` 封面、`art.ts` 貼紙路徑、寫 `SOURCES.md`）；`--only cover｜sticker` 只生一張、`--dry-run` 只印 prompt；需 `OPENAI_API_KEY`，CI 不跑 |

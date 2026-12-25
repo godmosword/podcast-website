@@ -30,6 +30,7 @@ import {
   getZoneNightArtSrcSet,
 } from "../../lib/universe/zone-art-src";
 import { modernRasterPaths } from "../../lib/modern-image-src";
+import { storyCoverMobileAvif } from "../../lib/story-play-image";
 import { storyCoverPath } from "../../lib/story-utils";
 
 /** PR／CI 警示：超過此大小的 tracked JPG 列入 largeFiles。 */
@@ -182,6 +183,8 @@ export function collectDynamicReferencePaths(): string[] {
       refs.add(modern.jpg);
       refs.add(modern.webp);
       refs.add(modern.avif);
+      const mobile = storyCoverMobileAvif(jpg);
+      if (mobile) refs.add(mobile);
     }
   }
 
