@@ -97,3 +97,11 @@
 .main[data-coloring-stage="canvas"] header button {
   flex-shrink: 0;
 }
+
+/* 手機橫放：左右也讓給瀏海。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .main[data-coloring-stage="canvas"] {
+    padding-right: max(6px, var(--safe-right, 0px));
+    padding-left: max(6px, var(--safe-left, 0px));
+  }
+}

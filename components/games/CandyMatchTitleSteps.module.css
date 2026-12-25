@@ -117,3 +117,27 @@
     font-size: var(--fs-label);
   }
 }
+
+/* 手機橫放：三步驟收矮，讓「開始」留在畫面裡。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .steps {
+    gap: 10px;
+  }
+
+  .step {
+    gap: 2px;
+    padding: 6px 4px 4px;
+  }
+
+  .step:not(:last-child)::after {
+    right: -8px;
+  }
+
+  .art {
+    --piece: clamp(18px, 5dvh, 28px);
+  }
+
+  .label {
+    font-size: var(--fs-label);
+  }
+}

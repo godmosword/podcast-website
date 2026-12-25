@@ -616,3 +616,51 @@
     margin-left: auto;
   }
 }
+
+/* 手機橫放（跟播放器同一個斷點）：左右讓給瀏海、底部讓給 Home 指示條，一個畫面放得下、不用捲。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .main {
+    padding-right: calc(0.75rem + var(--safe-right));
+    padding-bottom: max(0.75rem, var(--safe-bottom));
+    padding-left: calc(0.75rem + var(--safe-left));
+  }
+
+  /* 抬頭底色延伸到瀏海下面，內容留在安全區內；沒有瀏海時是 0 */
+  .playHeader {
+    margin-right: calc(-1 * var(--safe-right));
+    margin-left: calc(-1 * var(--safe-left));
+    padding-right: var(--safe-right);
+    padding-left: var(--safe-left);
+  }
+
+  .main[data-game-id="orange-express"]:has([data-testid="orange-express-drive"]) {
+    padding-bottom: max(4px, var(--safe-bottom));
+  }
+
+  /* 廚房下面那條操作提示要捲才看得到，還把整頁撐高；廚房裡的手指示範已經教過，高度還給托盤。
+     卡片底邊本來就貼到畫面底，只多讓出指示條。 */
+  .main[data-game-id="dino-sushi"]:has([data-screen="kitchen"]) {
+    padding-bottom: var(--safe-bottom);
+  }
+
+  .main[data-game-id="dino-sushi"]:has([data-screen="kitchen"]) .playHints {
+    display: none;
+  }
+
+  .main[data-game-id="dino-sushi"]:has([data-screen="kitchen"]) .playHeader {
+    min-height: calc(51px + var(--main-pad-top) + var(--edge-ramp));
+    margin-bottom: 0;
+  }
+
+  /* 消消樂局內：棋盤要整盤看得到，抬頭與上下留白收到最小（按鈕仍 48px）。 */
+  .main[data-game-id="candy-match"]:has([data-testid="candy-match-board"]) {
+    --main-pad-top: calc(2px + var(--safe-top));
+    padding-top: var(--main-pad-top);
+    padding-bottom: max(2px, var(--safe-bottom));
+  }
+
+  .main[data-game-id="candy-match"]:has([data-testid="candy-match-board"]) .playHeader {
+    min-height: calc(48px + var(--main-pad-top) + var(--edge-ramp));
+    margin-bottom: 0;
+  }
+}

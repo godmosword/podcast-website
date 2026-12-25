@@ -26,7 +26,12 @@ import { CandyMatchCollectionFx } from "./CandyMatchCollectionFx";
 import { medalCount } from "@/lib/gamekit/progress/meta";
 import { loadPlayerProfile } from "@/lib/gamekit/progress/save";
 import { GAMEKIT_PROGRESS_EVENT } from "@/lib/gamekit/progress/session";
-import { candyMatchCellPx } from "@/lib/games/candy-match/cell-size";
+import {
+  CANDY_MATCH_CELL_MIN,
+  CANDY_MATCH_CELL_MIN_PHONE_LANDSCAPE,
+  candyMatchCellPx,
+} from "@/lib/games/candy-match/cell-size";
+import { isPhoneLandscape, PHONE_LANDSCAPE_QUERY } from "@/lib/phone-landscape";
 import { CANDY_MATCH_LEVELS } from "@/lib/games/candy-match/levels";
 import { buildRound, type CandyMatchRound, type CandyMode } from "@/lib/games/candy-match/stages";
 import { goalHearLine, goalsSummary, goalTheme } from "@/lib/games/candy-match/tasks";
@@ -57,11 +62,14 @@ const noopTone: GameAudioBus["tone"] = () => {};
 
 /** 寬螢幕與橫向手機：任務／道具放側欄，棋盤在主欄（與 CSS 斷點一致）。 */
 const WIDE_LAYOUT_QUERY =
-  "(min-width: 900px), (min-width: 640px) and (orientation: landscape) and (max-height: 520px)";
+  "(min-width: 900px), (min-width: 640px) and (orientation: landscape) and (max-height: 520px), " +
+  PHONE_LANDSCAPE_QUERY;
 /** 棋盤到下方道具列的 grid 間距（與 CSS .playLayout gap 一致）。 */
 const LAYOUT_GAP = 6;
 /** 卡面底部內距＋邊框＋棋盤框內距的保留量。 */
 const SURFACE_BOTTOM = 12;
+/** 手機橫放收緊後的保留量：卡面內距與邊框各 2px；頁面下留白（含指示條）另外量。 */
+const PHONE_SURFACE_BOTTOM = 4;
 const GIFT_EXIT_ROW = 30;
 const EMPTY_PREFS: CandyMatchPrefs = { mode: null, tipsSeen: [], challengeUnlocked: false };
 
@@ -276,9 +284,15 @@ export function CandyMatchView({
       // 只算固定的道具列；道具說明、特殊糖引導等暫時內容出現時讓整頁捲動，不回頭縮格子
       const below = wide ? 0 : LAYOUT_GAP + (propSlotRef.current?.offsetHeight ?? 0);
       const exits = hasGifts ? GIFT_EXIT_ROW : 0;
-      const height = window.innerHeight - top - below - exits - SURFACE_BOTTOM;
+      const phone = isPhoneLandscape();
+      const main = phone ? el.closest("main") : null;
+      const bottom = main
+        ? PHONE_SURFACE_BOTTOM + (Number.parseFloat(getComputedStyle(main).paddingBottom) || 0)
+        : SURFACE_BOTTOM;
+      const height = window.innerHeight - top - below - exits - bottom;
       const width = el.clientWidth > 0 ? el.clientWidth : window.innerWidth;
-      setCellPx(candyMatchCellPx(width, roundCols, height, roundRows));
+      const min = phone ? CANDY_MATCH_CELL_MIN_PHONE_LANDSCAPE : CANDY_MATCH_CELL_MIN;
+      setCellPx(candyMatchCellPx(width, roundCols, height, roundRows, min));
     };
     apply();
     // 只在寬度變化時重量；棋盤自己的高度變化（格寬改變）不必再觸發
