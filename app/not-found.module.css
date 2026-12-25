@@ -71,3 +71,53 @@
     color: var(--cta-soft-fg);
   }
 }
+
+/* 手機橫放：嘟嘟在左，標題、說明、按鈕在右，「回故事屋」不用捲就看得到。頁尾在下面，往下捲才有。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "hero title"
+      "hero message"
+      "hero actions";
+    align-content: center;
+    align-items: center;
+    column-gap: var(--space-6);
+    row-gap: var(--space-2);
+    max-width: 720px;
+    min-height: calc(100dvh - var(--nav-h));
+    /* 圖文約 13rem 高，放在頂欄以下的中間 */
+    padding: max(12px, (100dvh - var(--nav-h) - 13rem) / 2) calc(20px + var(--safe-right))
+      calc(12px + var(--safe-bottom)) calc(20px + var(--safe-left));
+    text-align: left;
+  }
+
+  /* 頁尾排在圖文下面、佔整排，不把插圖那欄撐寬 */
+  .main > * {
+    grid-column: 1 / -1;
+  }
+
+  .main > :first-child {
+    grid-area: hero;
+  }
+
+  .title {
+    grid-area: title;
+    align-self: end;
+    margin: 0;
+    font-size: var(--fs-h1);
+  }
+
+  .message {
+    grid-area: message;
+    margin: 0;
+  }
+
+  .main > .cta {
+    grid-area: actions;
+    align-self: start;
+    justify-self: start;
+    min-height: 48px;
+  }
+}
