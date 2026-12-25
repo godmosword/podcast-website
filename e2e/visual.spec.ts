@@ -519,6 +519,21 @@ test("visual：消消樂第 6 站 1280 寬螢幕側欄（固定棋盤）", async
   });
 });
 
+/** 手機橫放的八列棋盤：格子維持 48px、整頁往下捲一點，不為了少捲而縮小。 */
+test("visual：消消樂第 6 站手機橫放 844x390 light（固定棋盤）", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await seedCandy(page, 5);
+  await page.goto("/games/candy-match");
+  await stabilizeVisualPage(page, { theme: "light" });
+  await openCandyLevel(page);
+  await expect(page).toHaveScreenshot("landscape-candy-level6-844x390-light.png", {
+    fullPage: true,
+    maxDiffPixelRatio: 0.02,
+    animations: "disabled",
+    mask: [],
+  });
+});
+
 test("visual：著色本畫布 390 light", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/games/coloring-book");
