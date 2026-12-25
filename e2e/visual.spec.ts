@@ -519,6 +519,21 @@ test("visual：消消樂第 6 站 1280 寬螢幕側欄（固定棋盤）", async
   });
 });
 
+/** 手機橫放的八列棋盤：格子維持 48px、整頁往下捲一點，不為了少捲而縮小。 */
+test("visual：消消樂第 6 站手機橫放 844x390 light（固定棋盤）", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await seedCandy(page, 5);
+  await page.goto("/games/candy-match");
+  await stabilizeVisualPage(page, { theme: "light" });
+  await openCandyLevel(page);
+  await expect(page).toHaveScreenshot("landscape-candy-level6-844x390-light.png", {
+    fullPage: true,
+    maxDiffPixelRatio: 0.02,
+    animations: "disabled",
+    mask: [],
+  });
+});
+
 test("visual：著色本畫布 390 light", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/games/coloring-book");
@@ -1101,42 +1116,52 @@ test("visual：單集 ep-3 768 light", async ({ page }) => {
   });
 });
 
+/** 手機橫放（高 <500px）：播放器換成左圖右控制。其他有橫放版面的頁面在檔案後段的 LANDSCAPE_SHOTS。 */
+const PLAYER_LANDSCAPE = { width: 844, height: 390, label: "844x390" };
+const PLAYER_VIEWPORTS = [...(Object.keys(VIEWPORTS) as VisualViewportId[]).map((id) => VIEWPORTS[id]), PLAYER_LANDSCAPE];
+
+/** 靜音把故事音檔停在第 21 秒，或從最後 0.2 秒播到結束。 */
+async function seekStoryAudio(page: Page, target: "pause-at-21" | "play-to-end") {
+  await page.locator("audio").evaluate(async (el, mode) => {
+    const media = el as HTMLAudioElement;
+    media.muted = true;
+    media.pause();
+    if (media.readyState < HTMLMediaElement.HAVE_METADATA) {
+      await new Promise<void>((resolve, reject) => {
+        media.addEventListener("loadedmetadata", () => resolve(), { once: true });
+        media.addEventListener("error", () => reject(new Error("audio error")), { once: true });
+        media.load();
+      });
+    }
+    const event = mode === "play-to-end" ? "ended" : "seeked";
+    await new Promise<void>((resolve, reject) => {
+      const timeout = window.setTimeout(() => reject(new Error(`${event} timeout`)), 10_000);
+      media.addEventListener(
+        event,
+        () => {
+          window.clearTimeout(timeout);
+          resolve();
+        },
+        { once: true },
+      );
+      media.currentTime = mode === "play-to-end" ? Math.max(0, media.duration - 0.2) : 21;
+      if (mode === "play-to-end") void media.play();
+    });
+    media.pause();
+  }, target);
+}
+
 /**
  * 播放器（DESIGN.md §播放器狀態、VIS-GAP-1）：停在 ep-3 第 21 秒，畫面固定是第 2 張插圖＋那一句字幕。
  * 不按播放、不等音檔跑：讀到 metadata 就暫停、seek，`seeked` 之後才截，跟播放時機無關。
  */
-for (const viewportId of Object.keys(VIEWPORTS) as VisualViewportId[]) {
+for (const viewport of PLAYER_VIEWPORTS) {
   for (const theme of THEMES) {
-    const viewport = VIEWPORTS[viewportId];
     test(`visual：播放器 ep-3 ${viewport.label} ${theme}（暫停在第 21 秒）`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto("/story/ep-3/play");
       await stabilizeVisualPage(page, { theme });
-      await page.locator("audio").evaluate(async (el) => {
-        const media = el as HTMLAudioElement;
-        media.muted = true;
-        media.pause();
-        if (media.readyState < HTMLMediaElement.HAVE_METADATA) {
-          await new Promise<void>((resolve, reject) => {
-            media.addEventListener("loadedmetadata", () => resolve(), { once: true });
-            media.addEventListener("error", () => reject(new Error("audio error")), { once: true });
-            media.load();
-          });
-        }
-        await new Promise<void>((resolve, reject) => {
-          const timeout = window.setTimeout(() => reject(new Error("seek timeout")), 10_000);
-          media.addEventListener(
-            "seeked",
-            () => {
-              window.clearTimeout(timeout);
-              resolve();
-            },
-            { once: true },
-          );
-          media.currentTime = 21;
-        });
-        media.pause();
-      });
+      await seekStoryAudio(page, "pause-at-21");
       await expect(page.getByRole("button", { name: "播放", exact: true })).toBeVisible();
       await expect.poll(() => page.locator('[aria-hidden="false"] img').getAttribute("alt")).toMatch(/第 2 頁/);
       await expect(page.locator('[aria-hidden="false"] img')).toHaveJSProperty("complete", true);
@@ -1152,36 +1177,12 @@ for (const viewportId of Object.keys(VIEWPORTS) as VisualViewportId[]) {
  * 播放完成（DESIGN.md §播放器狀態 第 3 態）：唯一有自己版面、三顆按鈕的狀態，主次與 390 寬換行只能靠截圖守。
  * 從最後 0.2 秒靜音播到結束，等「再聽一次」出現；「接著聽」在凍結資料下固定是 ep-1。
  */
-for (const viewportId of Object.keys(VIEWPORTS) as VisualViewportId[]) {
-  const viewport = VIEWPORTS[viewportId];
+for (const viewport of PLAYER_VIEWPORTS) {
   test(`visual：播放器 ep-3 播放完成 ${viewport.label} light`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto("/story/ep-3/play");
     await stabilizeVisualPage(page, { theme: "light" });
-    await page.locator("audio").evaluate(async (el) => {
-      const media = el as HTMLAudioElement;
-      media.muted = true;
-      if (media.readyState < HTMLMediaElement.HAVE_METADATA) {
-        await new Promise<void>((resolve, reject) => {
-          media.addEventListener("loadedmetadata", () => resolve(), { once: true });
-          media.addEventListener("error", () => reject(new Error("audio error")), { once: true });
-          media.load();
-        });
-      }
-      await new Promise<void>((resolve, reject) => {
-        const timeout = window.setTimeout(() => reject(new Error("ended timeout")), 10_000);
-        media.addEventListener(
-          "ended",
-          () => {
-            window.clearTimeout(timeout);
-            resolve();
-          },
-          { once: true },
-        );
-        media.currentTime = Math.max(0, media.duration - 0.2);
-        void media.play();
-      });
-    });
+    await seekStoryAudio(page, "play-to-end");
     await expect(page.getByRole("button", { name: "再聽一次" })).toBeVisible();
     await expect(page.getByText(/^接著聽：/)).toBeVisible();
     await expect(page).toHaveScreenshot(`story-player-ended-${viewport.label}-light.png`, {
@@ -1291,6 +1292,62 @@ test("visual：留言頁頂欄 active 1280 light", async ({ page }) => {
     maxDiffPixelRatio: 0.02,
   });
 });
+
+/**
+ * 手機橫放一個畫面放得下（e2e/landscape-fit.spec.ts 量位置，這裡守版面）：整個視窗都截，
+ * 抬頭、卡片與按鈕的相對位置才看得到。
+ */
+const LANDSCAPE_SHOTS: readonly { id: string; path: string; prepare: (page: Page) => Promise<void> }[] = [
+  {
+    id: "candy-title",
+    path: "/games/candy-match",
+    prepare: (page) => expect(page.getByRole("list", { name: "玩法三步驟" })).toBeVisible(),
+  },
+  {
+    id: "dino-sushi-title",
+    path: "/games/dino-sushi",
+    prepare: (page) => expect(page.getByRole("button", { name: /^開始/ })).toBeVisible(),
+  },
+  {
+    id: "orange-express-title",
+    path: "/games/orange-express",
+    prepare: async (page) => {
+      await page.getByRole("radio", { name: /自己開/ }).click();
+      await expect(page.getByTestId("orange-express-driver-note")).toBeVisible();
+    },
+  },
+  {
+    id: "not-found",
+    path: "/this-page-does-not-exist",
+    prepare: (page) => expect(page.getByRole("link", { name: "回故事屋" })).toBeVisible(),
+  },
+  {
+    id: "adventures",
+    path: "/adventures",
+    prepare: (page) => expect(page.locator("[data-map-stage]")).toHaveAttribute("style", /scale/),
+  },
+  {
+    id: "adventures-car-park",
+    path: "/adventures/car-park",
+    prepare: (page) => expect(page.locator("[data-hotspot-id]").first()).toBeVisible(),
+  },
+];
+
+for (const { id, path, prepare } of LANDSCAPE_SHOTS) {
+  for (const theme of THEMES) {
+    test(`visual：手機橫放 ${id} 844x390 ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: PLAYER_LANDSCAPE.width, height: PLAYER_LANDSCAPE.height });
+      await page.addInitScript(() => sessionStorage.setItem("cc-universe-entry-played", "1"));
+      await page.goto(path);
+      await stabilizeVisualPage(page, { theme });
+      await prepare(page);
+      await expect(page).toHaveScreenshot(`landscape-${id}-844x390-${theme}.png`, {
+        maxDiffPixelRatio: theme === "night" ? 0.03 : 0.02,
+        animations: "disabled",
+      });
+    });
+  }
+}
 
 test("visual：內頁不顯示 KidsPlayDock", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

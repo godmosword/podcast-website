@@ -466,3 +466,35 @@
     transition: none;
   }
 }
+
+/* 手機橫放：地圖高度跟著視窗，不被 420px 下限撐出畫面。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .map {
+    height: calc(100dvh - var(--nav-h));
+    min-height: 0;
+    /* 日／月收到控制鈕上方，不躲在按鈕後面，也不蓋到島名 */
+    --sky-top: 6px;
+    --sky-right: calc(12px + var(--safe-right));
+    --sky-size: clamp(32px, 11dvh, 44px);
+  }
+
+  /* 提示移到左下的海面，不蓋住島名 */
+  .tapHint {
+    --tap-hint-x: 0px;
+    bottom: calc(8px + var(--safe-bottom));
+    left: calc(12px + var(--safe-left));
+  }
+
+  /* 招牌收小一號，568 寬時才不會壓到摩天輪的牌子 */
+  .titleSign {
+    top: 8px;
+    left: calc(12px + var(--safe-left));
+    gap: 6px;
+  }
+
+  .titleText {
+    padding: 4px 10px;
+    font-size: var(--fs-control);
+    letter-spacing: 1px;
+  }
+}

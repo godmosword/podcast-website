@@ -582,3 +582,155 @@
 .starRules ul { margin: 6px 0; padding-left: 22px; }
 
 .stationStamp { position: absolute; top: -7px; right: -6px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid #fff; border-radius: 50%; background: #23744a; color: #fff; font-size: var(--fs-body); font-weight: 900; }
+
+/* 手機橫放：左邊玩法、下一站大卡、三星說明；右邊兩排蛇行的十站（跟寬螢幕同一條路線）。整張地圖一個畫面。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .map {
+    /* 十站的圖寬、每排高：看畫面大小，圖至少 48px、相鄰至少 8px */
+    --node-size: clamp(48px, 7vw, 64px);
+    --row-h: clamp(96px, 31dvh, 118px);
+    position: relative;
+    grid-template-rows: auto auto minmax(48px, auto);
+    grid-template-columns: minmax(0, 1fr) minmax(288px, 1.25fr);
+    align-content: center;
+    align-items: center;
+    gap: 4px 12px;
+  }
+
+  .modeRow,
+  .hero,
+  .starRules {
+    grid-column: 1;
+  }
+
+  .path,
+  .notice {
+    grid-row: 1 / 4;
+    grid-column: 2;
+  }
+
+  .path {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .pathNarrow {
+    display: none;
+  }
+
+  .pathWide {
+    display: block;
+  }
+
+  .node {
+    grid-column: var(--wc);
+    grid-row: var(--wr);
+  }
+
+  /* 「先完成第幾站」疊在兩排站的中間，不多佔一列，也不蓋到站點 */
+  .notice {
+    z-index: 2;
+    justify-self: center;
+    max-width: calc(100% - 16px);
+  }
+
+  .notice:not(:empty) {
+    padding: 4px 12px;
+    background: #fff;
+    font-size: var(--fs-label);
+  }
+
+  .modeRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .modeToggle {
+    grid-column: 1;
+    justify-self: start;
+    gap: var(--space-2);
+    padding: 0;
+  }
+
+  .modeOption {
+    gap: 2px;
+    padding: 0 4px;
+    font-size: var(--fs-label);
+    white-space: nowrap;
+  }
+
+  .adultGate {
+    grid-column: 2;
+  }
+
+  /* 大卡：站點圖｜站名｜開始，任務圖案在下面（四樣時兩個一排） */
+  .hero {
+    grid-template-areas:
+      "art station start"
+      "art place start"
+      "goals goals start";
+    gap: 0 8px;
+    padding: 6px 8px;
+  }
+
+  .heroInfo {
+    display: contents;
+  }
+
+  .heroArt {
+    grid-area: art;
+    width: 44px;
+    height: 44px;
+  }
+
+  .heroArt img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .heroStation {
+    grid-area: station;
+    align-self: end;
+  }
+
+  .heroPlace {
+    grid-area: place;
+    align-self: start;
+    font-size: var(--fs-h4);
+  }
+
+  .heroGoals {
+    grid-area: goals;
+    gap: 0 8px;
+    margin-top: 2px;
+  }
+
+  .heroGoal :is(svg, img) {
+    width: auto;
+    height: 24px;
+  }
+
+  .heroStart {
+    grid-area: start;
+    width: 60px;
+    height: 60px;
+  }
+
+  .starRules {
+    padding: 2px 10px;
+  }
+
+  /* 打開時疊在右邊的路線上，不把地圖撐高，左邊的「開始」仍按得到 */
+  .starRules[open] {
+    position: absolute;
+    z-index: 3;
+    grid-row: 1 / 4;
+    grid-column: 2 / 3;
+    align-self: center;
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    background: #fff;
+    box-shadow: var(--elev-1);
+  }
+}

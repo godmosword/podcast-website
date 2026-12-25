@@ -157,3 +157,16 @@
     transform: none;
   }
 }
+
+/* 較窄或較矮的手機橫放：右欄一排五色、靠左排，第三排右邊的空位留給完成鈕與參考彩圖（見 ColoringCanvas）。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) and (max-width: 699.98px),
+  (orientation: landscape) and (max-height: 379.98px) and (min-width: 560px) {
+  .wrap {
+    justify-content: flex-start;
+    max-width: calc(5 * 48px + 4 * var(--space-2));
+  }
+
+  .name {
+    margin-top: -2px;
+  }
+}

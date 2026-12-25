@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest";
 import { contentSecurityPolicyReportOnly } from "@/lib/content-security-policy";
 
 /**
- * 程式碼會連的每個對外服務，都要在隱私頁與 DISCLAIMER 找得到。
+ * 程式碼用環境變數設定、或瀏覽器安全標頭允許的對外服務，都要在隱私頁與 DISCLAIMER 找得到。
  * 新增服務時：先補條文，再把環境變數或網域加進下面的對照表。
+ * 只看得到環境變數與瀏覽器安全標頭；伺服器端寫死網址、又不用金鑰的外連要靠人審。
  */
 const ROOT = process.cwd();
 const RUNTIME_DIRS = ["app", "lib", "components"];
@@ -104,6 +105,8 @@ describe("隱私頁列出每個對外服務", () => {
       expect(text).toContain("親子地圖");
       expect(text).toContain("IP 位址");
       expect(text).toContain("我附近");
+      expect(text).toContain("從本站連過去");
+      expect(text).toContain("Cloudflare");
     }
   });
 

@@ -396,3 +396,48 @@
     display: none;
   }
 }
+
+/*
+ * 較窄或較矮的手機橫放（568、667 寬；Safari 工具列還在時約 340 高）：也改成畫紙在左、色票與工具在右；上下排時畫紙只剩一條，沒辦法塗。
+ * 右欄 272px 剛好一排五色，12 色排成 5＋5＋2；第三排右邊空出三格，放完成鈕和參考彩圖。
+ * 色盤分組（家長面板）只有 6 色，最後一排也只有一格，空位一樣在。
+ */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) and (max-width: 699.98px),
+  (orientation: landscape) and (max-height: 379.98px) and (min-width: 560px) {
+  .fit {
+    grid-template-columns: minmax(0, 1fr) 272px;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "stage controls";
+    column-gap: var(--space-2);
+  }
+
+  .controls {
+    position: relative;
+  }
+
+  .reference,
+  .doneBtn {
+    /* 工具列 48px＋間距 8px＋色名那一行 */
+    margin-bottom: calc(48px + var(--space-2) + var(--fs-meta));
+  }
+
+  .reference {
+    z-index: 3;
+    grid-area: controls;
+    align-self: end;
+    justify-self: end;
+  }
+
+  .doneBtn {
+    position: absolute;
+    right: calc(48px + var(--space-2));
+    bottom: 0;
+    width: calc(48px * 2 + var(--space-2));
+    min-height: 48px;
+  }
+
+  .doneBadge {
+    width: 36px;
+    height: 36px;
+  }
+}
