@@ -71,6 +71,7 @@ Bonbon & 馬米親子 Podcast「看圖聽故事」網站的視覺與互動規範
 
 - viewport 只使用四層：`480px`（手機／小尺寸控制）、`640px`（內容欄與手機版型）、`768px`（平板雙欄）、`980px`（全站膠囊導覽＋Landing 桌面版；**漢堡不隨此斷點消失**，見首頁 IA）。內容欄最大寬（如家長頁 `min(920px, 100%)`、`/stories` 桌機 `1100px`、找故事完整模式 `56rem`）不屬 viewport 切版斷點。`/stories` 縮圖欄數在 `1280px` 從兩欄改三欄，只影響找故事目錄。`/for-parents/play-map` 的 900px 局部例外已於 2026-10-19 取消（位置改成選縣市面板，名單不再分左右欄）。
 - 320 級手機（`max-width: 359px`）只用來收內距與尺寸、不切版型：頁尾、遊戲抬頭、播放器控制列、頂欄（`.inner` 內距本身不能用自己的 container query）都在這層。
+- **手機橫放**：一律 `(orientation: landscape) and (max-height: 499px) and (min-width: 560px)`（播放器、四款遊戲、404、冒險地圖；JS 用 `lib/phone-landscape.ts` 的同一條）。目標是一個畫面放得下：左圖右操作、主要按鈕不用捲就按得到；高度用 `dvh` 並扣掉 `--safe-top`／`--safe-bottom`／`--edge-ramp`，左右讓開 `--safe-left`／`--safe-right`。按鈕仍 ≥48px、相鄰 ≥8px；例外是消消樂棋盤格最小 40px，以及小橘的路線分頁 44px。由 `e2e/landscape-fit.spec.ts` 守著。
 - 導覽內部依父容器寬度使用 `@container nav-inner (max-width: 300px)`；元件尺寸受父容器影響時優先用 container query，不新增任意 viewport breakpoint。
 - 新頁面先用 fluid `clamp()` 與現有 token；只有整體版型切換才使用上述斷點。
 
