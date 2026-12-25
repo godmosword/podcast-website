@@ -94,26 +94,29 @@ const OFFICIAL_SITE_URL =
 /** 網址前後常見括號與標點。 */
 const URL_WRAP_OPEN = String.raw`[（(\[【「『"'“‘]*`;
 const URL_WRAP_CLOSE = String.raw`[）)\]】」』"'”’]*`;
-const TRAILING_PUNCT = String.raw`[\s，,。．.、:：;；!！?？]*`;
+/** 公告前後的表情符號，含膚色與組合字元。只在緊鄰公告時剝掉，簡介自己開頭的不動。 */
+const DECOR_CHARS = String.raw`\p{So}\p{Sk}\u{FE0F}\u{200D}`;
+const LEADING_DECOR = String.raw`[\s${DECOR_CHARS}]*`;
+const TRAILING_PUNCT = String.raw`[\s，,。．.、:：;；!！?？${DECOR_CHARS}]*`;
 
 /**
  * 開頭官網公告：之後集數可能重複放。只剝開頭，避免誤切後面的故事簡介。
- * 例：我們的官網上線囉…https://carcarplayground.com/ 官網持續更新中
+ * 例：我們的官網上線囉…https://carcarplayground.com/ 🚗官網持續更新中
  */
 const LEADING_SITE_ANNOUNCEMENT_PATTERNS: RegExp[] = [
   new RegExp(
-    String.raw`^(?:我們的)?官網.{0,160}?${URL_WRAP_OPEN}\s*${OFFICIAL_SITE_URL}${URL_WRAP_CLOSE}(?:\s*官網持續更新中)?${TRAILING_PUNCT}`,
+    String.raw`^${LEADING_DECOR}(?:我們的)?官網.{0,160}?${URL_WRAP_OPEN}\s*${OFFICIAL_SITE_URL}${URL_WRAP_CLOSE}(?:\s*官網持續更新中)?${TRAILING_PUNCT}`,
     "iu",
   ),
   new RegExp(
-    String.raw`^我們的官網上線囉.{0,80}?官網持續更新中${TRAILING_PUNCT}`,
+    String.raw`^${LEADING_DECOR}我們的官網上線囉.{0,80}?官網持續更新中${TRAILING_PUNCT}`,
     "u",
   ),
   new RegExp(
-    String.raw`^${URL_WRAP_OPEN}\s*${OFFICIAL_SITE_URL}${URL_WRAP_CLOSE}(?:\s*官網持續更新中)?${TRAILING_PUNCT}`,
+    String.raw`^${LEADING_DECOR}${URL_WRAP_OPEN}\s*${OFFICIAL_SITE_URL}${URL_WRAP_CLOSE}(?:\s*官網持續更新中)?${TRAILING_PUNCT}`,
     "iu",
   ),
-  new RegExp(String.raw`^官網持續更新中${TRAILING_PUNCT}`, "u"),
+  new RegExp(String.raw`^${LEADING_DECOR}官網持續更新中${TRAILING_PUNCT}`, "u"),
 ];
 
 /** 截斷宣傳尾段（marker 取最早 match）。 */
