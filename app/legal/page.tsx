@@ -266,7 +266,7 @@ export default function LegalPage() {
             <li>
               <strong>親子地圖</strong>：只看景點清單時，不會連到地圖服務。打開地圖後，您的瀏覽器會直接向{" "}
               <a href="https://openfreemap.org/privacy/">OpenFreeMap</a>
-              下載地圖，對方會收到您的 IP 位址、瀏覽器資訊與正在看的地圖範圍。按「我附近」並允許定位時，您的位置只在這台裝置上用來排序與移動地圖，本站<strong>不</strong>收集也<strong>不</strong>儲存；但地圖會移到您附近，所以 OpenFreeMap 收到的地圖範圍會是您附近的區域。
+              下載地圖，對方會收到您的 IP 位址、瀏覽器資訊與正在看的地圖範圍，也會知道您是從本站連過去；伺服器在德國與芬蘭，連線會經過 Cloudflare。按「我附近」並允許定位時，您的位置只在這台裝置上用來排序與移動地圖，本站<strong>不</strong>收集也<strong>不</strong>儲存；但地圖會移到您附近，所以 OpenFreeMap 收到的地圖範圍會是您附近的區域。
             </li>
             <li>
               為了解官網導流成效，本站使用{" "}
