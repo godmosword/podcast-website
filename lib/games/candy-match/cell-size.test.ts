@@ -6,6 +6,7 @@ import {
   CANDY_MATCH_CELL_MIN_PHONE_LANDSCAPE,
   candyMatchBoardOuterHeight,
   candyMatchBoardOuterWidth,
+  candyMatchCellMin,
   candyMatchCellPx,
   candyMatchCellStep,
   candyMatchSwapOffset,
@@ -50,6 +51,17 @@ describe("candyMatchCellPx", () => {
     expect(candyMatchCellPx(300, 6, 260, 8, min)).toBe(40);
     // 沒給下限就是原本的 48
     expect(candyMatchCellPx(300, 6, 260, 6)).toBe(48);
+  });
+});
+
+describe("candyMatchCellMin", () => {
+  it("只有手機橫放、可見高不到 375 才放寬到 40；其他一律 48", () => {
+    expect(candyMatchCellMin(true, 320)).toBe(40);
+    expect(candyMatchCellMin(true, 340)).toBe(40);
+    expect(candyMatchCellMin(true, 374)).toBe(40);
+    expect(candyMatchCellMin(true, 375)).toBe(48);
+    expect(candyMatchCellMin(true, 430)).toBe(48);
+    expect(candyMatchCellMin(false, 320)).toBe(48);
   });
 });
 

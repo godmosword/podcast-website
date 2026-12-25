@@ -27,8 +27,7 @@ import { medalCount } from "@/lib/gamekit/progress/meta";
 import { loadPlayerProfile } from "@/lib/gamekit/progress/save";
 import { GAMEKIT_PROGRESS_EVENT } from "@/lib/gamekit/progress/session";
 import {
-  CANDY_MATCH_CELL_MIN,
-  CANDY_MATCH_CELL_MIN_PHONE_LANDSCAPE,
+  candyMatchCellMin,
   candyMatchCellPx,
 } from "@/lib/games/candy-match/cell-size";
 import { isPhoneLandscape, PHONE_LANDSCAPE_QUERY } from "@/lib/phone-landscape";
@@ -291,7 +290,7 @@ export function CandyMatchView({
         : SURFACE_BOTTOM;
       const height = window.innerHeight - top - below - exits - bottom;
       const width = el.clientWidth > 0 ? el.clientWidth : window.innerWidth;
-      const min = phone ? CANDY_MATCH_CELL_MIN_PHONE_LANDSCAPE : CANDY_MATCH_CELL_MIN;
+      const min = candyMatchCellMin(phone, window.innerHeight);
       setCellPx(candyMatchCellPx(width, roundCols, height, roundRows, min));
     };
     apply();

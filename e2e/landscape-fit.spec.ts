@@ -28,8 +28,8 @@ const LAYOUTS = [
   })),
 ];
 const MIN_TARGET = 48;
-/** 消消樂 6×6 棋盤在 320 高的橫放放不下 48px 的格子，寧可小一點也要整盤看得到。 */
-const MIN_CANDY_CELL = 40;
+/** 消消樂 6×6 棋盤在 320、340 高的橫放放不下 48px 的格子，寧可小一點也要整盤看得到；375 高起一律 48px。 */
+const minCandyCell = (height: number) => (height < 375 ? 40 : MIN_TARGET);
 
 test.use({ serviceWorkers: "block" });
 
@@ -198,7 +198,7 @@ for (const { viewport, insets, label } of LAYOUTS) {
       await dismissCandyIntro(page);
       const board = page.getByTestId("candy-match-board");
       const rect = await expectVisible(board, 0);
-      await expectAllVisible(board.getByRole("button"), 36, MIN_CANDY_CELL);
+      await expectAllVisible(board.getByRole("button"), 36, minCandyCell(viewport.height));
       for (const name of [/^泡泡/, /^掃把/, /^提示/]) {
         const prop = await expectVisible(page.getByRole("button", { name }));
         expect(prop.x, "道具壓到棋盤").toBeGreaterThanOrEqual(rect.x + rect.width);
@@ -243,6 +243,9 @@ for (const { viewport, insets, label } of LAYOUTS) {
       await expectVisible(page.getByTestId("candy-match-intro").getByText("開始！"), 0);
       await dismissCandyIntro(page);
       for (const name of [/^泡泡/, /^掃把/, /^提示/]) await expectVisible(page.getByRole("button", { name }));
+      // 八列的棋盤要捲一點，但格子不能為了少捲而縮小
+      const cell = await box(page.getByTestId("candy-match-board").getByRole("button").first());
+      expect(Math.min(cell.width, cell.height), "格子太小").toBeGreaterThanOrEqual(minCandyCell(viewport.height) - 0.5);
     });
 
     for (const level of ["慢慢看", "自己開", "小站長"]) {

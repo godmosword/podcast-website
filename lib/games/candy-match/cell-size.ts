@@ -8,10 +8,18 @@ export const CANDY_MATCH_BOARD_PADDING = 2;
 export const CANDY_MATCH_CELL_MIN = 48;
 /**
  * 手機橫放最矮的畫面（320 高，或 Safari 工具列還在時約 340 高）放不下六列 48px，
- * 棋盤被切掉比格子小一點更難玩，所以只在這裡放到 40px；放得下時仍是 48px 以上。
+ * 棋盤被切掉比格子小一點更難玩，所以只在可見高不到 375 時放到 40px；375 起仍是 48px。
  */
 export const CANDY_MATCH_CELL_MIN_PHONE_LANDSCAPE = 40;
+const CANDY_MATCH_SHORT_LANDSCAPE_HEIGHT = 375;
 const CANDY_MATCH_CELL_MAX = 80;
+
+/** 這個畫面的格子下限：七、八列的棋盤不為了少捲而縮到 48px 以下，除非畫面真的很矮。 */
+export function candyMatchCellMin(phoneLandscape: boolean, viewportHeight: number): number {
+  return phoneLandscape && viewportHeight < CANDY_MATCH_SHORT_LANDSCAPE_HEIGHT
+    ? CANDY_MATCH_CELL_MIN_PHONE_LANDSCAPE
+    : CANDY_MATCH_CELL_MIN;
+}
 
 function fit(available: number, count: number): number {
   return Math.floor(
