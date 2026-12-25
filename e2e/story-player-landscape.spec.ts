@@ -164,6 +164,13 @@ for (const viewport of VIEWPORTS) {
     });
 
     test("睡前定時選單（含取消）整個在畫面裡，選項夠大", async ({ page }) => {
+      // 夜色詢問只在亮色主題跳出；19:00–06:00 會自動轉夜色，不固定的話晚上跑就會失敗。
+      await page.addInitScript(() => {
+        localStorage.setItem(
+          "cheche:progress",
+          JSON.stringify({ preferences: { theme: "light", nightPromptDismissed: false } }),
+        );
+      });
       await openAt(page, MULTI, 21);
       const timer = page.getByRole("button", { name: "睡前定時" });
       await timer.click();
