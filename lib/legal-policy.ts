@@ -4,7 +4,9 @@
  * 2026-12-10：留言改為送出前須由家長或監護人勾選。沒有新增收集欄位。
  * 2026-12-12：揭露錯誤回報（Sentry）。新增一個第三方處理者，表單欄位不變。
  *   同日補揭露 Sentry 依連線推估大略城市（演練事件看到的），版本號不變。
+ * 2026-12-25：補揭露 OpenFreeMap（親子地圖底圖）、Upstash（表單防濫用）、Notion（電子報名單，尚未開放）、
+ *   「我附近」的定位只在裝置上使用，並寫明 Email 名單的保存期限。表單欄位不變。
  */
-export const LEGAL_POLICY_VERSION = "2026-12-12";
+export const LEGAL_POLICY_VERSION = "2026-12-25";
 
-export const LEGAL_POLICY_UPDATED_AT = "2026-12-12";
+export const LEGAL_POLICY_UPDATED_AT = "2026-12-25";
