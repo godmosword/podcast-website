@@ -128,6 +128,8 @@ export default function AboutParentFaq({
             >
               <span className={styles.cover}>
                 <Image
+                  data-protected="image"
+                  draggable={false}
                   src={storyCoverPath(story.slug)}
                   alt={fill(dict.story.coverAlt, { title: storyDisplayTitle(story) })}
                   fill

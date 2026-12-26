@@ -1,5 +1,5 @@
 /**
- * 在暫時目錄跑一次官網版 build，確認英文版的輸出和發行開關一致。
+ * 在暫時目錄跑一次官網版 build，確認英文版的輸出和發行開關一致、頁面用到的展示圖都有產出。
  *
  *   npm run verify:official-build
  *
@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { EN_OFFICIAL_ENABLED } from "../data/en/release";
 import { CANONICAL_SITE_URL } from "../lib/site-url";
+import { missingMarkedImages } from "./lib/marked-images";
 import { officialEnglishProblems } from "./lib/official-english-check";
 
 const root = process.cwd();
@@ -67,6 +68,7 @@ function build(workspace: string): boolean {
       SITE_EDITION: "official",
       NEXT_PUBLIC_SITE_URL: CANONICAL_SITE_URL,
       OFFICIAL_BUILD_LOCAL: "1",
+      MARKED_IMAGE_CACHE_DIR: join(root, ".next/cache/marked-images"),
       NEXT_TELEMETRY_DISABLED: "1",
     },
   });
@@ -82,6 +84,7 @@ try {
     problems = ["官網版 build 失敗，見上方輸出"];
   } else {
     const output = join(workspace, ".next");
+    const pages = [...prerenderedPages(join(output, "server/app"))];
     problems = officialEnglishProblems(
       {
         routes: Object.values(
@@ -90,10 +93,10 @@ try {
         redirects: readJson<{ redirects: { source: string; destination: string; statusCode?: number }[] }>(
           join(output, "routes-manifest.json"),
         ).redirects,
-        pages: prerenderedPages(join(output, "server/app")),
+        pages,
       },
       EN_OFFICIAL_ENABLED,
-    );
+    ).concat(missingMarkedImages(pages, join(workspace, "public")));
   }
 } finally {
   rmSync(workspace, { recursive: true, force: true });
@@ -103,4 +106,4 @@ if (problems.length > 0) {
   console.error(`官網版檢查沒過：\n${problems.map((problem) => `- ${problem}`).join("\n")}`);
   process.exit(1);
 }
-console.log(`官網版 build 完成；英文版開關：${EN_OFFICIAL_ENABLED ? "打開" : "關閉"}，產物一致。`);
+console.log(`官網版 build 完成；英文版開關：${EN_OFFICIAL_ENABLED ? "打開" : "關閉"}，產物一致；展示圖齊全。`);

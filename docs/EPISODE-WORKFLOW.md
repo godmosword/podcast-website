@@ -102,6 +102,8 @@ Metadata 寫入位置：
 
 封面 blur（`data/story-image-blurs.json`）不是人工 sidecar。sync 在封面 `01.jpg` 落地後呼叫 `ensureStoryCoverBlurs`；GHA 在驗證前跑 `npm run generate:story-blurs`。缺 blur 會讓 `sync:validate` 擋下上架（#251）。
 
+署名「© 車車遊樂園」不用手動加：`public/stories/<slug>/` 只放**沒有署名**的原圖，build 前會自動印到 `marked/`（不進 git）。署名預設在右下角，構圖時主角的臉不要放在那裡。
+
 ## 標準步驟
 
 ```bash

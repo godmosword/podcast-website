@@ -989,7 +989,7 @@ export default function StoryPlayer({
       onTouchEnd={handleTouchEnd}
     >
       <audio ref={setNativeAudioRef} src={audio} preload="none" />
-      <div className={styles.stage}>
+      <div data-protected="image" className={styles.stage}>
         {((isLoading && !imageFailed) || imageFallback.waitingJpg.has(currentImage)) && (
           <div className={styles.skeleton} aria-hidden>
             <Wheel
@@ -1217,7 +1217,7 @@ export default function StoryPlayer({
       )}
 
       {subtitlesOn && fallbackCaption && !hasEnded && !showPlaybackNotice && (
-        <div className={styles.captionWrap} data-size={captionSize} lang={captionLang}>
+        <div data-protected="text" className={styles.captionWrap} data-size={captionSize} lang={captionLang}>
           <p className={styles.caption}>{fallbackCaption}</p>
         </div>
       )}

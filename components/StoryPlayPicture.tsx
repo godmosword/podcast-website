@@ -49,7 +49,7 @@ export default function StoryPlayPicture({ src, modern, alt, ...img }: StoryPlay
           <source type="image/webp" srcSet={webp} />
         </>
       ) : null}
-      <img ref={attach} src={lateSrc ? undefined : jpg} alt={alt} className={styles.image} draggable={false} {...img} />
+      <img data-protected="image" ref={attach} src={lateSrc ? undefined : jpg} alt={alt} className={styles.image} draggable={false} {...img} />
     </picture>
   );
 }

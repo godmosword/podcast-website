@@ -1,6 +1,7 @@
 // 全域樣式一定要第一個 import：CSS 順序跟著 import 順序走，放在元件後面時，
 // Turbopack 併 chunk 會讓 globals 排到元件 module 之後，同權重的全域 class（.marker 等）就反蓋元件樣式。
 import "./globals.css";
+import ContentProtection from "@/components/ContentProtection";
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Gochi_Hand } from "next/font/google";
 import localFont from "next/font/local";
@@ -139,6 +140,7 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <SkipLink />
+          <ContentProtection />
           <div className="site-backdrop" aria-hidden />
           <SiteNavBar />
           <div id="main-content" tabIndex={-1} className="site-root">

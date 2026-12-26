@@ -375,3 +375,34 @@
     text-align: start;
   }
 }
+
+.rights {
+  margin-block: var(--space-8);
+  padding-inline: var(--space-4);
+  color: var(--ink-soft);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}
+
+/* 內文字型只有一種字重，粗體看不出來；標題改用 display 字並放大一級。 */
+.rights strong {
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-stack-display);
+  font-size: var(--fs-h4);
+}
+
+.rights p {
+  margin: var(--space-2) 0 0;
+}
+
+.rights .inlineLink {
+  margin-top: 0;
+}
+
+/* ≥980 是 grid，上下 margin 不會合併；下方間距交給下一區。 */
+@media (min-width: 980px) {
+  .rights {
+    margin-bottom: 0;
+  }
+}

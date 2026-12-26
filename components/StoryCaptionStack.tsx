@@ -22,7 +22,7 @@ export default function StoryCaptionStack({
   if (!current) return null;
 
   return (
-    <div className={styles.captionWrap} data-size={size} lang={lang}>
+    <div data-protected="text" className={styles.captionWrap} data-size={size} lang={lang}>
       <div className={styles.captionStack} aria-live="polite">
         <p
           key={cueKey}

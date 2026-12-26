@@ -27,6 +27,11 @@ const CATALOG_SIDECAR_PATHS = [
  */
 const PREBUILD_OUTPUT_REGISTRY = [
   {
+    script: "generate:marked",
+    path: "public/marked/",
+    disposition: "gitignore",
+  },
+  {
     script: "generate:audio-lengths",
     path: "data/audio-lengths.json",
     disposition: "git-add",
@@ -317,6 +322,7 @@ describe("sync workflow contract", () => {
     expectStagesSyncOutputs();
     const gitignore = readFileSync(join(ROOT, ".gitignore"), "utf8");
 
+    expect(gitignore).toContain("/public/stories/*/marked/");
     for (const entry of PREBUILD_OUTPUT_REGISTRY) {
       if (entry.disposition === "git-add") {
         expect(
