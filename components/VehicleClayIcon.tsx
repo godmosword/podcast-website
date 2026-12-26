@@ -24,6 +24,8 @@ export default function VehicleClayIcon({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      data-protected="image"
+      draggable={false}
       src={src}
       alt=""
       width={size}

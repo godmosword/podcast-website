@@ -1,9 +1,10 @@
+import { markedImage } from "@/lib/marked-image";
 import { modernRasterPaths } from "@/lib/modern-image-src";
 import { zhI18n, type I18n } from "@/lib/i18n/i18n";
 import styles from "./SiteHeader.module.css";
 
 /** 內頁 header LCP（非首頁 segment-stories*） */
-const HERO_PATHS = modernRasterPaths("/hero-home-v2.jpg");
+const HERO_PATHS = modernRasterPaths(markedImage("/hero-home-v2.jpg"));
 
 /** 首頁次級連結：以環境變數設定，未設定則不渲染。 */
 const ACTION_DEFS = [
@@ -53,11 +54,13 @@ export default function SiteHeader({ deferred = false, i18n = zhI18n }: SiteHead
           <source
             media="(max-width: 640px)"
             type="image/avif"
-            srcSet="/hero-home-v2-mobile.avif 768w"
+            srcSet={`${markedImage("/hero-home-v2-mobile.avif")} 768w`}
           />
           <source type="image/avif" srcSet={HERO_PATHS.avif} />
           <source type="image/webp" srcSet={HERO_PATHS.webp} />
           <img
+            data-protected="image"
+            draggable={false}
             src={HERO_PATHS.jpg}
             alt={i18n.dict.stories.brandHeroAlt}
             className={styles.heroImage}

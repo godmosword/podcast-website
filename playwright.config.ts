@@ -38,7 +38,8 @@ export default defineConfig({
     // 只有明確指定 production server 才重用；避免把 `next dev` 當成 E2E
     // server，導致 client hydration／互動測試默默 timeout。
     reuseExistingServer: process.env.PW_REUSE_SERVER === "1",
-    timeout: 120_000,
+    // 第一次 build 要先產出全部帶署名的圖片，之後有快取。
+    timeout: 300_000,
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

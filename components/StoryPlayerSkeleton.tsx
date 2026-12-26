@@ -31,7 +31,7 @@ export default function StoryPlayerSkeleton({ image, color, captionBand = "off",
       aria-busy="true"
       aria-label={i18n.dict.player.loadingPlayer}
     >
-      <div className={styles.stage}>
+      <div data-protected="image" className={styles.stage}>
         {image ? (
           <div className={styles.imageFrame}>
             <StoryPlayPicture

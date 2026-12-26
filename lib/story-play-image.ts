@@ -1,7 +1,7 @@
 import { modernRasterPaths, type ModernRasterPaths } from "./modern-image-src";
 
-const STORY_COVER_RE = /\/stories\/[^/]+\/01\.jpe?g$/i;
-const STORY_PLAY_RE = /\/stories\/[^/]+\/\d{2}\.jpe?g$/i;
+const STORY_COVER_RE = /\/stories\/[^/]+\/(?:marked\/)?01\.jpe?g$/i;
+const STORY_PLAY_RE = /\/stories\/[^/]+\/(?:marked\/)?\d{2}\.jpe?g$/i;
 
 function storyRasterPath(src: string): string {
   return src.split("?")[0] ?? "";

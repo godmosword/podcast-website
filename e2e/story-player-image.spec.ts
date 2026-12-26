@@ -10,7 +10,7 @@ test.describe("播放頁插圖退回", () => {
   test.use({ serviceWorkers: "block" });
 
   test("AVIF 404：改用 JPG 顯示，不出現錯誤訊息", async ({ page }) => {
-    await page.route("**/stories/ep-3/*.avif", (route) => route.fulfill({ status: 404, body: "" }));
+    await page.route("**/stories/ep-3/marked/*.avif", (route) => route.fulfill({ status: 404, body: "" }));
     await page.goto("/story/ep-3/play");
     const image = page.locator("picture img").first();
     await expect
@@ -22,11 +22,11 @@ test.describe("播放頁插圖退回", () => {
 
   test("首圖不等播放器的 JS：初始 HTML 就有，播放器接手後也只下載一次（看板 3-1）", async ({ page, request }) => {
     const html = await (await request.get("/story/ep-39/play")).text();
-    expect(html).toMatch(/<img[^>]*src="\/stories\/ep-39\/01\.jpg"[^>]*fetchPriority="high"/i);
+    expect(html).toMatch(/<img[^>]*src="\/stories\/ep-39\/marked\/01\.jpg"[^>]*fetchPriority="high"/i);
 
     const coverRequests: string[] = [];
     page.on("request", (req) => {
-      if (/\/stories\/ep-39\/01\.(avif|webp|jpg)$/.test(new URL(req.url()).pathname)) {
+      if (/\/stories\/ep-39\/marked\/01\.(avif|webp|jpg)$/.test(new URL(req.url()).pathname)) {
         coverRequests.push(req.url());
       }
     });
@@ -46,7 +46,7 @@ test.describe("播放頁插圖退回", () => {
     const coverHeld = new Promise<void>((resolve) => {
       releaseCover = resolve;
     });
-    await page.route("**/stories/ep-39/01.avif", async (route) => {
+    await page.route("**/stories/ep-39/marked/01.avif", async (route) => {
       await coverHeld;
       await route.continue();
     });
@@ -77,7 +77,7 @@ test.describe("播放頁插圖退回", () => {
       const covers: string[] = [];
       page.on("request", (req) => {
         const { pathname } = new URL(req.url());
-        if (/\/stories\/ep-39\/01[^/]*$/.test(pathname)) covers.push(pathname);
+        if (/\/stories\/ep-39\/marked\/01[^/]*$/.test(pathname)) covers.push(pathname);
       });
       await page.setViewportSize(viewport);
       await page.goto("/story/ep-39/play");
@@ -86,12 +86,12 @@ test.describe("播放頁插圖退回", () => {
       await expect
         .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth), { timeout: 15_000 })
         .toBeGreaterThan(0);
-      expect(covers).toEqual([`/stories/ep-39/${file}`]);
+      expect(covers).toEqual([`/stories/ep-39/marked/${file}`]);
     });
   }
 
   test("JPG 也 404：才顯示插圖載入失敗", async ({ page }) => {
-    await page.route("**/stories/ep-3/*.{avif,webp,jpg}", (route) => route.fulfill({ status: 404, body: "" }));
+    await page.route("**/stories/ep-3/marked/*.{avif,webp,jpg}", (route) => route.fulfill({ status: 404, body: "" }));
     await page.route("**/_next/image**", (route) => route.fulfill({ status: 404, body: "" }));
     await page.goto("/story/ep-3/play");
     await expect(page.getByText(PLAYER_IMAGE_ERROR_LABEL)).toBeVisible({ timeout: 15_000 });
