@@ -407,13 +407,17 @@ npm run optimize:lcp-images                                        # 為新 JPG 
 
 ## 字型維護
 
-中文內文用自託管 **jf-open 粉圓（huninn）** 子集（`app/fonts/huninn-subset.woff2`），中文標題用 **源泉圓體 TW Bold** 子集（`app/fonts/gensen-rounded-tw-bold-subset.woff2`）。新增文案後：
+中文內文用自託管 **jf-open 粉圓（huninn）**，中文標題用 **源泉圓體 TW Bold**。兩個字型只留站內用到的字，各切成約 25 段（`app/fonts/brand/`，每段最多 100 字），頁面先抓自己用到的段，其餘常用段在背景補齊。新增文案後：
 
 ```bash
 curl -sL https://github.com/justfont/open-huninn-font/releases/download/v2.1/jf-openhuninn-2.1.ttf -o /tmp/huninn.ttf
 curl -sL https://raw.githubusercontent.com/ButTaiwan/gensen-font/master/otf/TW/GenSenRounded2TW-B.otf -o /tmp/GenSenRounded2TW-B.otf
 npm run font:subset
 ```
+
+- 新字只接在最後一段，其他段的檔案不變；沒有新字時不改檔，也不需要字型來源。
+- `slices.json`（哪個字在哪一段）、`brand-fonts.css`、`common-chars.ts` 和 `.woff2` 都由腳本產生，一起提交，不要手改。
+- 兩個分支都加了新字而衝突時：`app/fonts/brand` 整個用 `main` 的版本，再跑一次 `npm run font:subset`。
 
 ## 產品路線（摘要）
 
