@@ -23,7 +23,7 @@ git checkout -B "$branch"
 git add data/parent-articles.ts
 git add data/parent-travel-abroad-articles.ts
 git add data/parent-article-series.ts
-git add app/fonts/huninn-subset.woff2 app/fonts/gensen-rounded-tw-bold-subset.woff2
+git add app/fonts/brand
 if compgen -G "public/parent-articles/*" >/dev/null; then
   git add public/parent-articles
 fi

@@ -7,8 +7,8 @@
 
 | 字型 | 用途 | 授權 | 條款全文 |
 |------|------|------|----------|
-| jf-open 粉圓（huninn）子集 | 中文內文（`app/fonts/huninn-subset.woff2`） | SIL Open Font License 1.1 | [app/fonts/OFL-huninn.txt](./app/fonts/OFL-huninn.txt) |
-| 源泉圓體 TW Bold 子集 | 中文標題（`app/fonts/gensen-rounded-tw-bold-subset.woff2`） | SIL OFL 1.1 | [app/fonts/OFL-gensen-rounded.txt](./app/fonts/OFL-gensen-rounded.txt) |
+| jf-open 粉圓（huninn）子集 | 中文內文（`app/fonts/brand/huninn-*.woff2`） | SIL Open Font License 1.1 | [app/fonts/OFL-huninn.txt](./app/fonts/OFL-huninn.txt) |
+| 源泉圓體 TW Bold 子集 | 中文標題（`app/fonts/brand/gensen-*.woff2`） | SIL OFL 1.1 | [app/fonts/OFL-gensen-rounded.txt](./app/fonts/OFL-gensen-rounded.txt) |
 | Fredoka | 拉丁字母與數字（`next/font` 自 Google Fonts 載入） | SIL OFL 1.1 | [app/fonts/OFL-fredoka.txt](./app/fonts/OFL-fredoka.txt) |
 | Gochi Hand | 手繪風拉丁標題（`next/font` 自 Google Fonts 載入） | SIL OFL 1.1 | [app/fonts/OFL-gochi-hand.txt](./app/fonts/OFL-gochi-hand.txt) |
 | Noto Sans TC | OG 圖用的單一粗細（`app/fonts/noto-sans-tc-og.ttf`） | SIL OFL 1.1 | [app/fonts/OFL-noto-sans-tc.txt](./app/fonts/OFL-noto-sans-tc.txt) |

@@ -1,10 +1,12 @@
 // 全域樣式一定要第一個 import：CSS 順序跟著 import 順序走，放在元件後面時，
 // Turbopack 併 chunk 會讓 globals 排到元件 module 之後，同權重的全域 class（.marker 等）就反蓋元件樣式。
 import "./globals.css";
+// 中文品牌字型：粉圓（內文）與源泉圓體（標題），各切成約 25 段，瀏覽器只抓頁面用到的段。
+// 由 `npm run font:subset` 產生；新增文案後重跑。
+import "./fonts/brand/brand-fonts.css";
 import ContentProtection from "@/components/ContentProtection";
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Gochi_Hand } from "next/font/google";
-import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/react";
 import HtmlLangSync from "@/components/HtmlLangSync";
 import JsonLd from "@/components/JsonLd";
@@ -13,6 +15,7 @@ import ReturnVisitPing from "@/components/ReturnVisitPing";
 import SiteNavBar from "@/components/landing/SiteNavBar";
 import SkipLink from "@/components/SkipLink";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { BRAND_FONTS_INIT_SCRIPT } from "@/lib/deferred-brand-font";
 import { INTRO_GATE_INIT_SCRIPT, INTRO_PORTAL_ENABLED } from "@/lib/intro-gate";
 import { LOCALE_INIT_SCRIPT } from "@/lib/i18n/locale";
 import { siteIdentityJsonLd } from "@/lib/json-ld";
@@ -36,27 +39,6 @@ const gochi = Gochi_Hand({
   weight: "400",
   display: "swap",
   variable: "--font-marker",
-});
-
-// jf-open 粉圓（huninn）— 已子集化成站內用到的中文字（~420KB）。
-// 拉丁/數字交給 Fredoka（字型堆疊在前），中文內文由此提供。
-// 新增文案後重跑：npm run font:subset
-const huninn = localFont({
-  src: "./fonts/huninn-subset.woff2",
-  weight: "400 700",
-  display: "swap",
-  // 420KB 中文字型不應阻塞每個 route 的首屏圖片；swap 仍保留最終字型。
-  preload: false,
-  variable: "--font-huninn",
-});
-
-const gensenRounded = localFont({
-  src: "./fonts/gensen-rounded-tw-bold-subset.woff2",
-  weight: "700",
-  display: "swap",
-  // 475KB 標題字型只在實際 glyph 需要時載入，避免與 LCP 圖片競爭。
-  preload: false,
-  variable: "--font-gensen",
 });
 
 export const metadata: Metadata = {
@@ -124,12 +106,13 @@ export default function RootLayout({
       suppressHydrationWarning
       // 視覺回歸用凍結資料的 build 才有；e2e 截圖前用它確認伺服器真的是那份 build
       data-visual-fixture={isVisualFixtureBuild() ? "1" : undefined}
-      className={`${fredoka.variable} ${huninn.variable} ${gensenRounded.variable} ${gochi.variable}`}
+      className={`${fredoka.variable} ${gochi.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: STORIES_VIEW_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: BRAND_FONTS_INIT_SCRIPT }} />
         {/* 首頁 3D 開場的閘門：必須在首次繪製前決定，否則就會出現
             ADR-0003 量到的那種「先看到內容再被蓋掉」的閃爍。產品關掉時不掛。 */}
         {INTRO_PORTAL_ENABLED ? (

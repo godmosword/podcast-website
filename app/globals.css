@@ -326,12 +326,13 @@ body:has(main[data-deferred-brand-font]) {
   font-size-adjust: none;
 }
 
-/* 播放頁：標題也先不用品牌中文字（一掛上 h1 就會去抓 536KB），首圖載完才換回；
+/* 播放頁：標題也先不用品牌中文字（一掛上 h1 就會去抓），首圖載完才換回；
    時間數字的 Fredoka 本來就有 preload，留著，換字時數字不跳。 */
 body:has(main[data-deferred-brand-font="story-play"]:not([data-brand-fonts="ready"])) {
   --font-stack-body: var(--font-latin), "PingFang TC", "Microsoft JhengHei",
     "Noto Sans TC", sans-serif;
-  --font-stack-display: var(--font-stack-body);
+  /* brand-display 不是真的字型：只給 lib/deferred-brand-font.ts 認出哪些字等一下要用標題字型。 */
+  --font-stack-display: var(--font-stack-body), brand-display;
   /* 粉圓只有一種字重；系統字吃到 800 會粗一截，換字時字幕突然變細。 */
   --player-caption-weight: 500;
 }
@@ -342,6 +343,18 @@ body:has(main[data-deferred-brand-font][data-brand-fonts="ready"]) {
   --font-stack-display: var(--font-latin), var(--font-gensen), var(--font-huninn),
     "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
   font-size-adjust: none;
+}
+
+/* 第一次來、字型還沒下載過（lib/deferred-brand-font.ts）：圖片先到，字型抓齊後一次換好。
+   換字前跟瀏覽器等字型時的樣子相同。遊戲頁和播放頁另外管字型，不動。 */
+html[data-brand-fonts-cold] body:not(:has(main[data-game-id], main[data-deferred-brand-font="story-play"])) {
+  --font-stack-display: var(--font-latin), "gensenRounded Fallback", "huninn Fallback", "PingFang TC",
+    "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+}
+
+html[data-brand-fonts-cold] body:not(:has(main[data-game-id], main[data-deferred-brand-font])) {
+  --font-stack-body: var(--font-latin), "huninn Fallback", "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans TC", sans-serif;
 }
 
 /* ============ 夜晚模式（睡前・暖炭黑） ============ */
