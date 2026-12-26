@@ -1,3 +1,4 @@
+import { markedImage } from "@/lib/marked-image";
 import Image from "next/image";
 import type { Character } from "@/data/characters";
 import { fill } from "@/lib/i18n/locale";
@@ -54,7 +55,9 @@ export default function CharacterCard({
         <div className={styles.portraitFrame}>
           <CharacterPortraitTilt className={styles.portraitMat}>
             <Image
-              src={`/${character.ref}`}
+              data-protected="image"
+              draggable={false}
+              src={markedImage(`/${character.ref}`)}
               alt={fill(t.portraitAlt, { name: character.name })}
               fill
               sizes="(max-width: 720px) 44vw, (max-width: 1100px) 28vw, 220px"

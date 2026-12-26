@@ -74,6 +74,7 @@ export default function StoryCard({
       className={`${styles.card} ${isGrid ? styles.cardGrid : ""} ${catalog ? styles.catalogCard : ""} ${enterClass} press-squash`}
     >
       <div
+        data-protected="image"
         className={`${styles.thumbWrap} ${isGrid ? styles.thumbWrapGrid : ""}`}
         style={{ backgroundColor: `${story.color}22` }}
       >
@@ -124,7 +125,7 @@ export default function StoryCard({
           <StoryTitleText text={storyDisplayTitle(story)} />
         </span>
 
-        {story.summary && <span className={styles.summary}>{story.summary}</span>}
+        {story.summary && <span data-protected="text" className={styles.summary}>{story.summary}</span>}
 
         <span className={`${styles.footer} ${isGrid ? styles.footerGrid : ""}`}>
           {story.tags && story.tags.length > 0 && (

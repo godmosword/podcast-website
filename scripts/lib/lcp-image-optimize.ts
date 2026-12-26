@@ -10,7 +10,7 @@ import sharp from "sharp";
 import { STORY_COVER_MOBILE_WIDTH, storyCoverMobileAvif } from "../../lib/story-play-image";
 
 const LCP_WEBP_QUALITY = 82;
-const LCP_AVIF_QUALITY = 50;
+export const LCP_AVIF_QUALITY = 50;
 /** 播放頁角色插圖：比 landing hero 略高，避免臉部糊掉。 */
 const STORY_COVER_WEBP_QUALITY = 84;
 const STORY_COVER_AVIF_QUALITY = 62;
@@ -22,7 +22,7 @@ function jpgSiblingPaths(jpgPath: string): { webp: string; avif: string } {
   return { webp: `${base}.webp`, avif: `${base}.avif` };
 }
 
-function qualityFor(jpgPath: string): { webp: number; avif: number } {
+export function qualityFor(jpgPath: string): { webp: number; avif: number } {
   const normalized = jpgPath.replace(/\\/g, "/");
   if (
     STORY_ILLUSTRATION_JPG_RE.test(normalized) ||

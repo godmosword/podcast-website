@@ -184,6 +184,13 @@ meta `theme-color`（夜）對齊 `--bg`：`lib/theme.ts` 的 `NIGHT_THEME_COLOR
 - `components/decor/Doodle.tsx` 仍可用；**上限**：SiteHeader／SiteFooter 合計各 ≤2 極淡點綴；LatestHero／StoryCard／StoryFilter **無** Doodle。
 - 尊重 `prefers-reduced-motion`。
 
+### 圖片署名「© 車車遊樂園」
+- **用在哪**：首頁與內頁主視覺、故事封面大圖、播放插畫、角色圖。故事卡縮圖、著色本、遊戲、分享縮圖不加。
+- **樣式**：源泉圓體 Bold、寬為圖片的 12%、暖白 `#fff8ed` 或深咖啡 `#3a2410`（選跟背景反差大的）、不透明度 25%–35%（反差越小越深）、靜態。
+- **位置**：預設右下角、內縮 5%。右下角是角色或會被裁掉、被按鈕蓋住時才改位置，寫在 `scripts/lib/marked-images.ts`；首頁三張橫圖和繪本段直圖放右上的天空。換首頁圖要重看位置。
+- **怎麼用**：頁面用 `markedImage()` 換路徑，不要手動把署名畫進原圖。受保護的圖加 `data-protected="image"`，故事文字加 `data-protected="text"`；家長工具、分享與表單不加。連結裡的圖不吃滑鼠與觸控事件，右鍵和長按仍是連結自己的選單。
+- **單集頁提示**：頁尾「相關故事」之前一段三句的家長說明，是「兒童動線頁不放超過一行家長散文」的例外（保護作品的告知）。標題 display 字 `--fs-h4`、內文 `--ink-soft`，不加底色和卡框，不做彈窗。
+
 ### 標籤底 `.marker`
 - 定義於 `app/globals.css`：柔和 pill 底色（無粗糙濾鏡、無歪斜）；僅用於少數標籤（如 StoryCard EP）。
 - 變體：`.marker-pink/sky/mint/lilac`，或以 inline `--marker-color`。StoryCard 的 EP chip **固定 `.marker-lilac`**，不隨 `story.color` 逐集變色（美術審 L3：同一列表裡 chip 是導航元件，不是每集的品牌色）。

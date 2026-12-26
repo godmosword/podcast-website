@@ -1,8 +1,10 @@
+import { markedImage } from "@/lib/marked-image";
 import Image from "next/image";
 import { getStoryBlurDataUrl } from "@/lib/story-image-blur";
 
 type StoryImageProps = {
   src: string;
+  large?: boolean;
   alt: string;
   className?: string;
   style?: React.CSSProperties;
@@ -16,6 +18,7 @@ type StoryImageProps = {
 
 export default function StoryImage({
   src,
+  large = false,
   alt,
   className,
   style,
@@ -29,10 +32,14 @@ export default function StoryImage({
   const blurDataURL = getStoryBlurDataUrl(src);
   const placeholder = blurDataURL ? "blur" : undefined;
 
+  const protection = { "data-protected": "image", draggable: false };
+  const displaySrc = large ? markedImage(src) : src;
+
   if (fill) {
     return (
       <Image
-        src={src}
+        {...protection}
+        src={displaySrc}
         alt={alt}
         fill
         className={className}
@@ -48,7 +55,8 @@ export default function StoryImage({
 
   return (
     <Image
-      src={src}
+      {...protection}
+      src={displaySrc}
       alt={alt}
       width={width ?? 640}
       height={height ?? 480}

@@ -723,3 +723,15 @@ html[data-intro-gate="on"] [data-intro-overlay] [data-hero-world] {
   min-height: 0;
   max-height: 100%;
 }
+
+/* 限定原創圖文，保留頁面捲動、縮放與輔助科技的文字內容。 */
+[data-protected] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 連結裡的圖：點按、右鍵、長按都算在連結上，還能開新分頁和複製連結，選單裡沒有「儲存圖片」。 */
+a [data-protected="image"] {
+  pointer-events: none;
+}

@@ -25,6 +25,8 @@ export default function CharacterCastBar({
           <Link href={localePath(i18n.locale, `/characters#${character.id}`)} className={styles.link}>
             {character.ref && (
               <Image
+                data-protected="image"
+                draggable={false}
                 src={`/${character.ref}`}
                 alt=""
                 width={32}
