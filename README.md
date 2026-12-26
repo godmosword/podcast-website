@@ -71,8 +71,8 @@ npm run dev
 
 | 指令 | 用途 |
 |------|------|
-| `npm run dev` | 開發伺服器 |
-| `npm run build` | 正式建置（`prebuild` 自動跑 `generate:llms-full`） |
+| `npm run dev` | 開發伺服器（`predev` 會先產生帶署名的展示圖；第一次約 1 分鐘，之後有快取） |
+| `npm run build` | 正式建置（`prebuild` 自動跑 `generate:marked`、`generate:llms-full` 等） |
 | `npm run start` | 執行建置結果 |
 | `npm run lint` | ESLint（零 warnings） |
 | `npm run typecheck` | TypeScript strict 型別檢查 |
@@ -100,7 +100,8 @@ npm run dev
 | `npm run verify:episodes` | 對照 ep-9／ep-10 標準驗證集數接線 |
 | `npm run verify:browse-index` | 驗證 `browse-index.json` 與故事資料一致 |
 | `npm run generate:story-blurs` | 故事圖 blur placeholder |
-| `npm run optimize:lcp-images` | 預生成 landing／hero-home／**故事全幕** WebP／AVIF（`--verify` 只檢查不寫檔） |
+| `npm run optimize:lcp-images` | 預生成 landing／hero-home／**故事全幕** WebP／AVIF，以及每集封面的手機版 `01-mobile.avif`（`--verify` 只檢查不寫檔） |
+| `npm run generate:marked` | 產生帶「© 車車遊樂園」署名的展示圖（`marked/`，不進 git；`predev`／`prebuild` 會自動跑，快取在 `.next/cache/marked-images/`） |
 | `npm run generate:coloring-lineart` | 由定裝／場景 JPG 產生著色線稿 PNG（演算法版；`--only <id>`／`--kind`／`--verify`） |
 | `npm run generate:coloring-cover` | 繪本著色 hero cover（黏土風 1448×1086 webp；寫入 `public/.games-staging/<run>/`，人工審後 `--approve`；需 `OPENAI_API_KEY`，CI 不跑） |
 | `npm run generate:orange-express-art` | 小橘特快車黏土封面（1536×1024）與小橘透明貼紙（另做 `sm/`）；寫入 `public/.games-staging/orange-express/<run>/` 並出併排審稿圖與封面裁切審稿圖，人工審後 `--approve`（一併改 `data/games.ts` 封面、`art.ts` 貼紙路徑、寫 `SOURCES.md`）；`--only cover｜sticker` 只生一張、`--dry-run` 只印 prompt；需 `OPENAI_API_KEY`，CI 不跑 |
@@ -406,13 +407,17 @@ npm run optimize:lcp-images                                        # 為新 JPG 
 
 ## 字型維護
 
-中文內文用自託管 **jf-open 粉圓（huninn）** 子集（`app/fonts/huninn-subset.woff2`），中文標題用 **源泉圓體 TW Bold** 子集（`app/fonts/gensen-rounded-tw-bold-subset.woff2`）。新增文案後：
+中文內文用自託管 **jf-open 粉圓（huninn）**，中文標題用 **源泉圓體 TW Bold**。兩個字型只留站內用到的字，各切成約 25 段（`app/fonts/brand/`，每段最多 100 字），頁面先抓自己用到的段，其餘常用段在背景補齊。新增文案後：
 
 ```bash
 curl -sL https://github.com/justfont/open-huninn-font/releases/download/v2.1/jf-openhuninn-2.1.ttf -o /tmp/huninn.ttf
 curl -sL https://raw.githubusercontent.com/ButTaiwan/gensen-font/master/otf/TW/GenSenRounded2TW-B.otf -o /tmp/GenSenRounded2TW-B.otf
 npm run font:subset
 ```
+
+- 新字只接在最後一段，其他段的檔案不變；沒有新字時不改檔，也不需要字型來源。
+- `slices.json`（哪個字在哪一段）、`brand-fonts.css`、`common-chars.ts` 和 `.woff2` 都由腳本產生，一起提交，不要手改。
+- 兩個分支都加了新字而衝突時：`app/fonts/brand` 整個用 `main` 的版本，再跑一次 `npm run font:subset`。
 
 ## 產品路線（摘要）
 

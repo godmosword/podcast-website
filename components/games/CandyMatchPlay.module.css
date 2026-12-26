@@ -353,7 +353,7 @@
 }
 
 /* 寬螢幕與橫向手機：道具直排在棋盤右側、任務卡放大（與 View 的 WIDE_LAYOUT_QUERY 一致） */
-@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) and (max-height: 520px), (min-width: 560px) and (orientation: landscape) and (max-height: 499px) {
   .taskBar {
     gap: 10px;
     padding: 14px;
@@ -750,3 +750,131 @@
 .collectionLayer { position: fixed; inset: 0; z-index: 100; pointer-events: none; overflow: hidden; }
 .collectionLayer > span { position: absolute; top: 0; left: 0; width: 32px; height: 32px; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .collectionLayer { display: none; } }
+
+/* 手機橫放：任務卡與道具收小，整欄不比棋盤高。道具鈕最多四顆直排，每顆仍 ≥48px、間距 ≥8px。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .taskBar {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .replayButton {
+    min-height: 48px;
+  }
+
+  .goalList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .goalList[data-count="1"] {
+    grid-template-columns: 1fr;
+  }
+
+  .goalRingWrap {
+    width: 56px;
+    height: 56px;
+  }
+
+  .goalCount {
+    min-width: 36px;
+    height: 36px;
+    font-size: var(--fs-h3);
+  }
+
+  .propRow {
+    gap: clamp(8px, 3dvh, 14px);
+  }
+
+  .propButton {
+    width: clamp(48px, 16dvh, 64px);
+    height: clamp(48px, 16dvh, 64px);
+  }
+
+  /* 開始前的任務介紹讓開左欄：左邊的「再聽一次」蓋在上面，才不會壓到圖案和「開始！」 */
+  .introOverlay {
+    background: rgba(255, 248, 238, 0.94);
+  }
+
+  .introDismiss {
+    max-height: var(--visible-h);
+    padding: 4px 8px 4px calc(clamp(176px, 28%, 240px) + 20px);
+    background: none;
+  }
+
+  /* 兩樣以上的任務排兩欄、圖收小，「開始！」才不會掉到畫面外 */
+  .introCard:has(.introGoal + .introGoal) {
+    padding: 8px 10px;
+  }
+
+  .introCard:has(.introGoal + .introGoal) .introBadge {
+    margin-bottom: 4px;
+  }
+
+  .introGoals:has(.introGoal + .introGoal) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 8px;
+  }
+
+  .introGoal:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+
+  .introGoal + .introGoal .introArt :is(svg, img),
+  .introGoal:has(+ .introGoal) .introArt :is(svg, img) {
+    width: auto;
+    height: clamp(36px, 13dvh, 56px);
+  }
+
+  .introGoals:has(.introGoal + .introGoal) .introCount {
+    font-size: 32px;
+  }
+
+  .introGoals:has(.introGoal + .introGoal) .introTimes,
+  .introGoals:has(.introGoal + .introGoal) .introLine {
+    font-size: var(--fs-control);
+  }
+
+  .introThick {
+    margin-top: 4px;
+    font-size: var(--fs-label);
+  }
+
+  .introCard:has(.introGoal + .introGoal) .introStart {
+    min-height: 48px;
+    margin-top: 8px;
+    font-size: var(--fs-h2);
+  }
+
+  /* 道具說明疊在左欄上半（任務數字還看得到），不擠棋盤 */
+  .propGuide {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    z-index: 3;
+    width: clamp(176px, 28%, 240px);
+    padding: 6px 8px;
+    border-radius: var(--radius-md);
+    background: #fff;
+    box-shadow: var(--elev-1);
+  }
+
+  .propCancel {
+    min-height: 48px;
+  }
+
+  .resultOverlay {
+    padding: 8px 16px;
+  }
+
+  .resultOverlay .goalList[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .resultOverlay .goalList[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .medalRecap {
+    margin-top: 4px;
+  }
+}

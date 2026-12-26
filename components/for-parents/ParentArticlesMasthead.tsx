@@ -46,6 +46,8 @@ export function ParentArticlesMasthead({
       <h1 className={styles.title}>{title}</h1>
       <div className={styles.byline}>
         <Image
+          data-protected="image"
+          draggable={false}
           src={PARENT_ARTICLE_AUTHOR.avatar}
           alt=""
           width={48}

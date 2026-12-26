@@ -9,7 +9,7 @@ SoundOn 上架後，新集會自己出現在站上，字幕、封面格式也會
 | # | 誰 | 做什麼 | 產物 | 沒做會怎樣 |
 |---|---|---|---|---|
 | 1 | 自動：`Sync Apple Podcast`（每 15 分鐘） | 抓 RSS，推 `sync/apple` 開 PR 自動合併；開「待生圖」Issue | 音檔、封面 `01.jpg`、`pageCount=1`、四個 sidecar stub、blur、音檔長度 | — |
-| 2 | 自動：同一個 job | 封面缺 WebP／AVIF 就補；缺檔 `sync-validate` 擋下 | `01.avif`、`01.webp` | 播放器會退回 JPG，不再破圖 |
+| 2 | 自動：同一個 job | 封面缺 WebP／AVIF／手機版就補；缺檔 `sync-validate` 擋下 | `01.avif`、`01.webp`、`01-mobile.avif`（960px，手機播放頁的首圖） | 播放器會退回 JPG，不再破圖 |
 | 3 | 自動：`Transcribe backfill`（每小時，一輪一集） | Whisper 草稿字幕＋自動 `--fix`，同一路徑開 PR 自動合併。字幕沒蓋滿整集會自己重試；還是不夠就算失敗，同一集失敗 3 次開 Issue | `data/subtitles/<slug>.json` | 字幕進 main 前 `verify:geo` 紅（缺完整逐字稿），屬預期 |
 | 4 | 人／agent，字幕進來後 | 讀字幕，歸一個主題（見下方「歸主題」） | `data/episode-themes.ts` 多一列 | 找故事的主題篩選找不到這集；`verify:episodes` 列 `theme-pending`；`--strict`、字幕 `--mark` 後的測試會擋 |
 | 5 | 人／agent | 字幕校對到 `--mark`（[SUBTITLE-PROOFREAD.md](./SUBTITLE-PROOFREAD.md)） | `data/subtitles/_proofread/<slug>.json` | 不能生圖；站上一直是草稿字幕 |
@@ -24,7 +24,7 @@ SoundOn 上架後，新集會自己出現在站上，字幕、封面格式也會
 ### 這一集做完了沒
 
 ```bash
-npm run optimize:lcp-images -- --verify   # 第 2 步：WebP／AVIF 齊備
+npm run optimize:lcp-images -- --verify   # 第 2 步：WebP／AVIF／手機版封面齊備
 npm run verify:geo                        # 第 3 步：完整逐字稿（要先 build）
 npm run verify:episodes                   # 第 4–7 步：error 擋、warn 列待辦（theme-pending、subtitle-unproofread…）
 gh pr view sync/apple --json state,mergeable   # 第 1、3 步：OPEN 又 CONFLICTING 就是卡住了
@@ -101,6 +101,8 @@ Metadata 寫入位置：
 只補缺 key、不覆寫人工條目。Phase 2（校對／生圖前）請覆寫反思文案與 FAQ，並確認 zone。
 
 封面 blur（`data/story-image-blurs.json`）不是人工 sidecar。sync 在封面 `01.jpg` 落地後呼叫 `ensureStoryCoverBlurs`；GHA 在驗證前跑 `npm run generate:story-blurs`。缺 blur 會讓 `sync:validate` 擋下上架（#251）。
+
+署名「© 車車遊樂園」不用手動加：`public/stories/<slug>/` 只放**沒有署名**的原圖，build 前會自動印到 `marked/`（不進 git）。署名預設在右下角，構圖時主角的臉不要放在那裡。
 
 ## 標準步驟
 

@@ -47,6 +47,8 @@ export default function AboutPage() {
       <figure className={styles.hosts}>
         <span className={`${styles.hostAvatar} ${styles.hostMami}`}>
           <Image
+            data-protected="image"
+            draggable={false}
             src="/characters/馬米.jpg"
             alt="馬米的定裝照"
             fill
@@ -56,6 +58,8 @@ export default function AboutPage() {
         </span>
         <span className={`${styles.hostAvatar} ${styles.hostBonbon}`}>
           <Image
+            data-protected="image"
+            draggable={false}
             src="/characters/Bonbon.jpg"
             alt="Bonbon 的定裝照"
             fill

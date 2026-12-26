@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { zhI18n, type I18n } from "@/lib/i18n/i18n";
-import { isStoryPlayRaster, storyPlayImageSources } from "@/lib/story-play-image";
+import { isStoryPlayRaster } from "@/lib/story-play-image";
+import StoryPlayPicture from "./StoryPlayPicture";
 import styles from "./StoryPlayer.module.css";
 
 type StoryPlayerSkeletonProps = {
@@ -19,8 +20,6 @@ type StoryPlayerSkeletonProps = {
  * 現在伺服器端就輸出第一張插圖，版面跟播放器的舞台一樣，不跳版。
  */
 export default function StoryPlayerSkeleton({ image, color, captionBand = "off", i18n = zhI18n }: StoryPlayerSkeletonProps) {
-  const sources = image ? storyPlayImageSources(image) : null;
-  const modern = image ? isStoryPlayRaster(image) : false;
   return (
     <div
       // playerSkeleton：夜間底色跟著 <html data-theme> 走（主題腳本在第一次繪製前就設好），
@@ -32,25 +31,16 @@ export default function StoryPlayerSkeleton({ image, color, captionBand = "off",
       aria-busy="true"
       aria-label={i18n.dict.player.loadingPlayer}
     >
-      <div className={styles.stage}>
-        {image && sources ? (
+      <div data-protected="image" className={styles.stage}>
+        {image ? (
           <div className={styles.imageFrame}>
-            <picture className={styles.imagePicture}>
-              {modern ? (
-                <>
-                  <source type="image/avif" srcSet={sources.avif} />
-                  <source type="image/webp" srcSet={sources.webp} />
-                </>
-              ) : null}
-              <img
-                src={sources.jpg}
-                alt=""
-                className={styles.image}
-                draggable={false}
-                loading="eager"
-                fetchPriority="high"
-              />
-            </picture>
+            <StoryPlayPicture
+              src={image}
+              modern={isStoryPlayRaster(image)}
+              alt=""
+              loading="eager"
+              fetchPriority="high"
+            />
           </div>
         ) : null}
       </div>

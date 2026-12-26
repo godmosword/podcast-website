@@ -227,6 +227,8 @@ export default function ZoneSheet({
                   >
                     <Image
                       className={styles.storyCardCover}
+                      data-protected="image"
+                      draggable={false}
                       src={storyCoverPath(story.slug)}
                       alt=""
                       width={52}

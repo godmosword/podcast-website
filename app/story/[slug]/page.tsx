@@ -102,11 +102,12 @@ export default async function StoryDetailPage({
           <h1 className={styles.title}>
             <StoryTitleText text={storyDisplayTitle(story)} />
           </h1>
-          {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
+          {subtitle ? <p data-protected="text" className={styles.subtitle}>{subtitle}</p> : null}
 
           <div className={styles.coverWrap}>
             <StoryCoverMorph slug={story.slug}>
               <StoryImage
+                large
                 src={storyCoverPath(story.slug)}
                 alt={`${storyDisplayTitle(story)} 封面`}
                 fill
@@ -155,7 +156,7 @@ export default async function StoryDetailPage({
           <h2 id="story-intro-heading" className={styles.sectionHeading}>
             本集介紹
           </h2>
-          <p className={styles.definition}>{definitionSummary}</p>
+          <p data-protected="text" className={styles.definition}>{definitionSummary}</p>
         </section>
 
         {outline.kind === "captions" ? (
@@ -164,7 +165,7 @@ export default async function StoryDetailPage({
               <Icon name="chevron-right" size={18} className={`icon-lead icon-disclosure ${styles.outlineIcon}`} />
               {SCENE_OUTLINE_LABEL}
             </summary>
-            <ol className={styles.lines}>
+            <ol data-protected="text" className={styles.lines}>
               {outline.lines.map((line, i) => (
                 <li key={`${story.slug}-caption-${i}`}>{line}</li>
               ))}
@@ -187,7 +188,7 @@ export default async function StoryDetailPage({
               {HIGHLIGHT_SCENE_LABEL}
             </summary>
             <p className={styles.outlineNote}>{HIGHLIGHT_SCENE_NOTE}</p>
-            <ol className={styles.lines}>
+            <ol data-protected="text" className={styles.lines}>
               {outline.lines.map((line, i) => (
                 <li key={`${story.slug}-highlight-${i}`}>{line}</li>
               ))}
@@ -214,6 +215,18 @@ export default async function StoryDetailPage({
           iconClassName={styles.outlineIcon}
         />
         {hasParentCoListen ? <OpenDetailsOnHash id={STORY_CO_LISTEN_ID} /> : null}
+
+        <aside className={styles.rights} aria-labelledby="story-rights-heading">
+          <strong id="story-rights-heading">一起守護車車遊樂園的原創故事</strong>
+          <p>
+            故事和插畫都是我們用心創作的作品。
+            <br />
+            請勿擅自截圖、複製或轉載。
+            <br />
+            喜歡故事，歡迎分享連結給朋友！
+          </p>
+          <Link className={styles.inlineLink} href="/legal#permission">授權說明</Link>
+        </aside>
 
         <RelatedStories
           stories={related}

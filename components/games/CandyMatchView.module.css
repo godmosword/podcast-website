@@ -417,7 +417,7 @@
  * 三欄都垂直置中，棋盤兩側不再空一大片。
  * 900px 是這款棋盤的側欄條件（還含橫向高 ≤520），不是全站 980 桌面切版，不要併進去。
  */
-@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) and (max-height: 520px), (min-width: 560px) and (orientation: landscape) and (max-height: 499px) {
   .playLayout {
     grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) auto;
     grid-template-areas: "task board below";
@@ -434,6 +434,91 @@
   .playBelow {
     width: auto;
     justify-self: stretch;
+  }
+}
+
+/* 手機橫放標題：封面左、文字右，「開始」整顆在畫面裡。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .surface[data-screen="title"] {
+    padding: 8px 12px;
+  }
+
+  .titleScreen {
+    flex-direction: row;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  .titleArt {
+    flex: 1.1 1 0;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .titlePanel {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: clamp(4px, 1.6dvh, 8px);
+    padding-block: 0;
+  }
+
+  .titleHeading {
+    font-size: clamp(1.35rem, 6dvh, 1.75rem);
+  }
+
+  .titleStarRow {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .titleStars {
+    padding: 3px 8px;
+    font-size: var(--fs-label);
+  }
+
+  .titleStart {
+    --start-size: clamp(56px, 16dvh, 72px);
+    gap: 2px;
+  }
+
+  .startCaption {
+    font-size: var(--fs-control);
+  }
+
+  .surface[data-screen="map"] {
+    padding: 8px;
+  }
+
+  .mapScreen {
+    padding: 0;
+  }
+
+  /* 局內：棋盤拿到最多高度，任務卡與道具各收一欄，都不壓到棋盤 */
+  .surface[data-screen="play"] {
+    padding: 2px;
+  }
+
+  .playLayout {
+    grid-template-columns: clamp(176px, 28%, 240px) minmax(0, 1fr) auto;
+    column-gap: 12px;
+    padding: 0 8px;
+    /* 抬頭以下看得到的高度。第 3 站起棋盤有七、八列，可能比它高；任務卡、道具、介紹卡仍留在第一屏 */
+    --visible-h: calc(
+      100dvh - 60px - var(--safe-top) - var(--safe-bottom) - var(--edge-ramp, 0px)
+    );
+  }
+
+  .playTask,
+  .playBelow {
+    display: grid;
+    align-content: center;
+    align-self: stretch;
+    max-height: var(--visible-h);
+  }
+
+  .boardWrap {
+    align-self: start;
+    padding: 0;
   }
 }
 

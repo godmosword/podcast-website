@@ -71,6 +71,7 @@ Bonbon & 馬米親子 Podcast「看圖聽故事」網站的視覺與互動規範
 
 - viewport 只使用四層：`480px`（手機／小尺寸控制）、`640px`（內容欄與手機版型）、`768px`（平板雙欄）、`980px`（全站膠囊導覽＋Landing 桌面版；**漢堡不隨此斷點消失**，見首頁 IA）。內容欄最大寬（如家長頁 `min(920px, 100%)`、`/stories` 桌機 `1100px`、找故事完整模式 `56rem`）不屬 viewport 切版斷點。`/stories` 縮圖欄數在 `1280px` 從兩欄改三欄，只影響找故事目錄。`/for-parents/play-map` 的 900px 局部例外已於 2026-10-19 取消（位置改成選縣市面板，名單不再分左右欄）。
 - 320 級手機（`max-width: 359px`）只用來收內距與尺寸、不切版型：頁尾、遊戲抬頭、播放器控制列、頂欄（`.inner` 內距本身不能用自己的 container query）都在這層。
+- **手機橫放**：一律 `(orientation: landscape) and (max-height: 499px) and (min-width: 560px)`（播放器、四款遊戲、404、冒險地圖；JS 用 `lib/phone-landscape.ts` 的同一條）。目標是一個畫面放得下：左圖右操作、主要按鈕不用捲就按得到；高度用 `dvh` 並扣掉 `--safe-top`／`--safe-bottom`／`--edge-ramp`，左右讓開 `--safe-left`／`--safe-right`。按鈕仍 ≥48px、相鄰 ≥8px；例外是消消樂棋盤格在可見高不到 375px 時最小 40px（375px 起一律 ≥48px，七、八列的棋盤往下捲一點），以及小橘的路線分頁 44px。由 `e2e/landscape-fit.spec.ts` 守著。
 - 導覽內部依父容器寬度使用 `@container nav-inner (max-width: 300px)`；元件尺寸受父容器影響時優先用 container query，不新增任意 viewport breakpoint。
 - 新頁面先用 fluid `clamp()` 與現有 token；只有整體版型切換才使用上述斷點。
 
@@ -183,6 +184,13 @@ meta `theme-color`（夜）對齊 `--bg`：`lib/theme.ts` 的 `NIGHT_THEME_COLOR
 - `components/decor/Doodle.tsx` 仍可用；**上限**：SiteHeader／SiteFooter 合計各 ≤2 極淡點綴；LatestHero／StoryCard／StoryFilter **無** Doodle。
 - 尊重 `prefers-reduced-motion`。
 
+### 圖片署名「© 車車遊樂園」
+- **用在哪**：首頁與內頁主視覺、故事封面大圖、播放插畫、角色圖。故事卡縮圖、著色本、遊戲、分享縮圖不加。
+- **樣式**：源泉圓體 Bold、寬為圖片的 12%、暖白 `#fff8ed` 或深咖啡 `#3a2410`（選跟背景反差大的）、不透明度 25%–35%（反差越小越深）、靜態。
+- **位置**：預設右下角、內縮 5%。右下角是角色或會被裁掉、被按鈕蓋住時才改位置，寫在 `scripts/lib/marked-images.ts`；首頁三張橫圖和繪本段直圖放右上的天空。換首頁圖要重看位置。
+- **怎麼用**：頁面用 `markedImage()` 換路徑，不要手動把署名畫進原圖。受保護的圖加 `data-protected="image"`，故事文字加 `data-protected="text"`；家長工具、分享與表單不加。連結裡的圖不吃滑鼠與觸控事件，右鍵和長按仍是連結自己的選單。
+- **單集頁提示**：頁尾「相關故事」之前一段三句的家長說明，是「兒童動線頁不放超過一行家長散文」的例外（保護作品的告知）。標題 display 字 `--fs-h4`、內文 `--ink-soft`，不加底色和卡框，不做彈窗。
+
 ### 標籤底 `.marker`
 - 定義於 `app/globals.css`：柔和 pill 底色（無粗糙濾鏡、無歪斜）；僅用於少數標籤（如 StoryCard EP）。
 - 變體：`.marker-pink/sky/mint/lilac`，或以 inline `--marker-color`。StoryCard 的 EP chip **固定 `.marker-lilac`**，不隨 `story.color` 逐集變色（美術審 L3：同一列表裡 chip 是導航元件，不是每集的品牌色）。
@@ -190,10 +198,17 @@ meta `theme-color`（夜）對齊 `--bg`：`lib/theme.ts` 的 `NIGHT_THEME_COLOR
 ## 字型
 
 - **Fredoka**（Google Fonts，`next/font`）— 拉丁/數字內文
-- **jf-open 粉圓 huninn**（`next/font/local`，子集化）— 中文內文
-- **源泉圓體 TW Bold**（`next/font/local`，子集化）— 中文標題真字重
+- **jf-open 粉圓 huninn**（自託管，切段）— 中文內文
+- **源泉圓體 TW Bold**（自託管，切段）— 中文標題真字重
+- 兩個中文字型在 `app/fonts/brand/`，各切成約 25 段，照單集頁、首頁、播放頁的常用字排序，瀏覽器只抓頁面用到的段。首頁、單集頁、播放頁第一次打開，換好字之前抓的字型不超過 450KB（`e2e/brand-font.spec.ts`）
 - **Gochi Hand**（Google Fonts，`--font-marker`）— 可點綴拉丁標誌；標題以字重／字級建立層次，**不再**使用 `-webkit-text-stroke` 仿麥克筆描邊。
 - Fallback：`PingFang TC`、`Microsoft JhengHei`、`Noto Sans TC`
+- 換字時機（`lib/deferred-brand-font.ts`、`app/globals.css`）：先用系統字，圖片到了才抓品牌中文字型，抓齊後一次換好。
+  - 首頁、故事列表、單集頁、冒險地圖（`<main data-deferred-brand-font>`）：每次開頁都這樣做
+  - 播放頁：同上，但只等首圖。換字時版面不能動，字幕在系統字階段用字重 500，才不會突然變細
+  - 其他頁：只在第一次來時這樣做（`<html data-brand-fonts-cold>`），之後直接用品牌字
+  - 遊戲頁直接用品牌字，圖片到了才在背景補齊常用段；消消樂用專屬子集，全站的字型都不抓，之後點去別頁仍照第一次來處理
+- 換好字之後，背景把全站常用的段抓齊；點別頁、開選單、換字幕時不該再閃系統字
 - 標題 1.8–2.3rem / 內文 1rem / 播放器字幕 1.15rem
 
 字級 token（`app/globals.css`，按角色分階；**新宣告與既有裸 rem 都對到這張表**）：
@@ -324,7 +339,7 @@ Token 階梯（`globals.css`）：`--space-2: 8px`、`--space-3: 12px`、`--spac
 1. **插圖跟讀（一律開）**：音檔進度驅動換頁（對 `captionTimes`，無則等分）；dots 不可點。控制列與方向鍵跳上一張／下一張插圖，不再 ±10 秒。**單圖集（只有封面）沒有翻頁**：控制列兩顆翻頁鈕、tap zone、swipe、方向鍵、鎖屏上下首都不作用（以前「上一張」會倒回 0:00）
 2. **字幕（預設開）**：只開關跟讀文字。關閉後左右 tap zone + swipe 仍跳插圖（與控制列相同，會帶音檔時間）
 3. **播放完成**：再聽一次 / 回故事屋 / 接著聽（較舊的一集，和單集頁同一集）。**睡前定時到點不是播放完成**：另一個安靜的「晚安」畫面（嘟嘟揮手，沒有星光、下一集與反思），「繼續聽」與「回故事屋」兩顆都用次要樣式（睡前不放最亮的一塊），出現時焦點移到標題；不記完播、進度留在停下的秒數，續播時用同樣長度自動重開定時（頂欄看得到倒數，可取消）
-4. **載入中**（2026-12 看板 3-1）：播放器 JS 還沒到時，伺服器輸出的骨架就先畫第一張插圖（同一組 AVIF／WebP／JPG、高優先），外框、字幕帶（有字幕的集數照 md 讓）、每集色與夜間底色都跟播放器第一次畫面一樣，接手時插圖不移不縮；骨架不畫控制列、字幕與標題列，也不加載入提示。播放器內每張圖的載入遮罩延遲 160ms 才出現、之後才脈動，圖已在快取時看不到遮罩；減少動態只關脈動，延遲照留
+4. **載入中**（2026-12 看板 3-1）：播放器 JS 還沒到時，伺服器輸出的骨架就先畫第一張插圖（同一組 AVIF／WebP／JPG、高優先），外框、字幕帶（有字幕的集數照 md 讓）、每集色與夜間底色都跟播放器第一次畫面一樣，接手時插圖不移不縮；骨架不畫控制列、字幕與標題列，也不加載入提示。播放器內每張圖的載入遮罩延遲 160ms 才出現、之後才脈動，圖已在快取時看不到遮罩；減少動態只關脈動，延遲照留。圖出來後遮罩不再蓋回去（音檔開始載入不算）。**手機的封面用 960px 的 `01-mobile.avif`**（寬 ≤599 或高 ≤499），平板、桌機與後續幕用原尺寸；兩個中文字型檔與鎖屏封面都排在首圖之後
 
 ## 遊戲架構規範
 

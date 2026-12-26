@@ -234,7 +234,7 @@ export function validateParsedSync(input: {
         level: "error",
         code: "missing-cover-modern",
         slug: story.slug,
-        message: `${story.slug} 缺封面 WebP／AVIF（npm run generate:story-covers）：播放頁會破圖`,
+        message: `${story.slug} 缺封面 WebP／AVIF／手機版（npm run generate:story-covers）：播放頁會破圖`,
       });
     }
   }
@@ -362,7 +362,7 @@ export function validateSyncRepo(root = process.cwd()): SyncValidateReport {
     coverModernExists: (slug) => {
       const cover = path.join(root, "public", storyCoverPath(slug).replace(/^\//, ""));
       const base = cover.replace(/\.jpe?g$/i, "");
-      return existsSync(`${base}.avif`) && existsSync(`${base}.webp`);
+      return [".avif", ".webp", "-mobile.avif"].every((suffix) => existsSync(`${base}${suffix}`));
     },
     workflowIssues,
     browseIssues,

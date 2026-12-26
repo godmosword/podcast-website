@@ -519,6 +519,21 @@ test("visual：消消樂第 6 站 1280 寬螢幕側欄（固定棋盤）", async
   });
 });
 
+/** 手機橫放的八列棋盤：格子維持 48px、整頁往下捲一點，不為了少捲而縮小。 */
+test("visual：消消樂第 6 站手機橫放 844x390 light（固定棋盤）", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await seedCandy(page, 5);
+  await page.goto("/games/candy-match");
+  await stabilizeVisualPage(page, { theme: "light" });
+  await openCandyLevel(page);
+  await expect(page).toHaveScreenshot("landscape-candy-level6-844x390-light.png", {
+    fullPage: true,
+    maxDiffPixelRatio: 0.02,
+    animations: "disabled",
+    mask: [],
+  });
+});
+
 test("visual：著色本畫布 390 light", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/games/coloring-book");
@@ -1101,7 +1116,7 @@ test("visual：單集 ep-3 768 light", async ({ page }) => {
   });
 });
 
-/** 手機橫放：播放器換成左圖右控制（高 <500px），只在播放器截，其他頁沒有專屬的橫放版面。 */
+/** 手機橫放（高 <500px）：播放器換成左圖右控制。其他有橫放版面的頁面在檔案後段的 LANDSCAPE_SHOTS。 */
 const PLAYER_LANDSCAPE = { width: 844, height: 390, label: "844x390" };
 const PLAYER_VIEWPORTS = [...(Object.keys(VIEWPORTS) as VisualViewportId[]).map((id) => VIEWPORTS[id]), PLAYER_LANDSCAPE];
 
@@ -1136,6 +1151,11 @@ async function seekStoryAudio(page: Page, target: "pause-at-21" | "play-to-end")
   }, target);
 }
 
+/** 播放頁首圖載完才抓品牌中文字型；等它換好再截，才不會有時截到系統字。 */
+async function waitForPlayerFonts(page: Page) {
+  await expect(page.locator('main[data-brand-fonts="ready"]')).toBeAttached({ timeout: 15_000 });
+}
+
 /**
  * 播放器（DESIGN.md §播放器狀態、VIS-GAP-1）：停在 ep-3 第 21 秒，畫面固定是第 2 張插圖＋那一句字幕。
  * 不按播放、不等音檔跑：讀到 metadata 就暫停、seek，`seeked` 之後才截，跟播放時機無關。
@@ -1146,6 +1166,7 @@ for (const viewport of PLAYER_VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto("/story/ep-3/play");
       await stabilizeVisualPage(page, { theme });
+      await waitForPlayerFonts(page);
       await seekStoryAudio(page, "pause-at-21");
       await expect(page.getByRole("button", { name: "播放", exact: true })).toBeVisible();
       await expect.poll(() => page.locator('[aria-hidden="false"] img').getAttribute("alt")).toMatch(/第 2 頁/);
@@ -1158,6 +1179,26 @@ for (const viewport of PLAYER_VIEWPORTS) {
   }
 }
 
+/** 慢速網路先看到的樣子：手機版封面到了、品牌中文字型還沒到，中文先用系統字，版面要跟換好字之後一樣。 */
+for (const viewport of [VIEWPORTS.mobile, PLAYER_LANDSCAPE]) {
+  test(`visual：播放器 ep-3 ${viewport.label} light（品牌字型到之前）`, async ({ page }) => {
+    // 攔在 context：stabilizeVisualPage 會重新載入，那次由 service worker 去抓，page.route 攔不到。
+    await page.context().route(/(huninn|gensen)[^/]*\.woff2$/, (route) => route.abort());
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto("/story/ep-3/play");
+    await stabilizeVisualPage(page, { theme: "light" });
+    await expect(page.getByRole("button", { name: "播放", exact: true })).toBeVisible();
+    const cover = page.locator('[aria-hidden="false"] img');
+    await expect(cover).toHaveJSProperty("complete", true);
+    expect(await cover.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/\/01-mobile\.avif$/);
+    await expect(page.locator("main[data-brand-fonts]")).toHaveCount(0);
+    await expect(page).toHaveScreenshot(`story-player-system-font-${viewport.label}-light.png`, {
+      maxDiffPixelRatio: 0.02,
+      animations: "disabled",
+    });
+  });
+}
+
 /**
  * 播放完成（DESIGN.md §播放器狀態 第 3 態）：唯一有自己版面、三顆按鈕的狀態，主次與 390 寬換行只能靠截圖守。
  * 從最後 0.2 秒靜音播到結束，等「再聽一次」出現；「接著聽」在凍結資料下固定是 ep-1。
@@ -1167,6 +1208,7 @@ for (const viewport of PLAYER_VIEWPORTS) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto("/story/ep-3/play");
     await stabilizeVisualPage(page, { theme: "light" });
+    await waitForPlayerFonts(page);
     await seekStoryAudio(page, "play-to-end");
     await expect(page.getByRole("button", { name: "再聽一次" })).toBeVisible();
     await expect(page.getByText(/^接著聽：/)).toBeVisible();
@@ -1277,6 +1319,62 @@ test("visual：留言頁頂欄 active 1280 light", async ({ page }) => {
     maxDiffPixelRatio: 0.02,
   });
 });
+
+/**
+ * 手機橫放一個畫面放得下（e2e/landscape-fit.spec.ts 量位置，這裡守版面）：整個視窗都截，
+ * 抬頭、卡片與按鈕的相對位置才看得到。
+ */
+const LANDSCAPE_SHOTS: readonly { id: string; path: string; prepare: (page: Page) => Promise<void> }[] = [
+  {
+    id: "candy-title",
+    path: "/games/candy-match",
+    prepare: (page) => expect(page.getByRole("list", { name: "玩法三步驟" })).toBeVisible(),
+  },
+  {
+    id: "dino-sushi-title",
+    path: "/games/dino-sushi",
+    prepare: (page) => expect(page.getByRole("button", { name: /^開始/ })).toBeVisible(),
+  },
+  {
+    id: "orange-express-title",
+    path: "/games/orange-express",
+    prepare: async (page) => {
+      await page.getByRole("radio", { name: /自己開/ }).click();
+      await expect(page.getByTestId("orange-express-driver-note")).toBeVisible();
+    },
+  },
+  {
+    id: "not-found",
+    path: "/this-page-does-not-exist",
+    prepare: (page) => expect(page.getByRole("link", { name: "回故事屋" })).toBeVisible(),
+  },
+  {
+    id: "adventures",
+    path: "/adventures",
+    prepare: (page) => expect(page.locator("[data-map-stage]")).toHaveAttribute("style", /scale/),
+  },
+  {
+    id: "adventures-car-park",
+    path: "/adventures/car-park",
+    prepare: (page) => expect(page.locator("[data-hotspot-id]").first()).toBeVisible(),
+  },
+];
+
+for (const { id, path, prepare } of LANDSCAPE_SHOTS) {
+  for (const theme of THEMES) {
+    test(`visual：手機橫放 ${id} 844x390 ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: PLAYER_LANDSCAPE.width, height: PLAYER_LANDSCAPE.height });
+      await page.addInitScript(() => sessionStorage.setItem("cc-universe-entry-played", "1"));
+      await page.goto(path);
+      await stabilizeVisualPage(page, { theme });
+      await prepare(page);
+      await expect(page).toHaveScreenshot(`landscape-${id}-844x390-${theme}.png`, {
+        maxDiffPixelRatio: theme === "night" ? 0.03 : 0.02,
+        animations: "disabled",
+      });
+    });
+  }
+}
 
 test("visual：內頁不顯示 KidsPlayDock", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

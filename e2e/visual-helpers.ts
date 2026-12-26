@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { BRAND_FONTS_STORAGE_KEY } from "../lib/deferred-brand-font";
 import { PROGRESS_STORAGE_KEY } from "../lib/progress-store";
 
 export type VisualTheme = "light" | "night";
@@ -18,10 +19,14 @@ export async function pinTheme(page: Page, theme: VisualTheme): Promise<void> {
     ({
       storageKey,
       themeMode,
+      brandFontsKey,
     }: {
       storageKey: string;
       themeMode: string;
+      brandFontsKey: string;
     }) => {
+      // 當作回訪：第一次來會先用系統字、等圖到了才換，截圖要的是換好的樣子。
+      localStorage.setItem(brandFontsKey, "1");
       try {
         const raw = localStorage.getItem(storageKey);
         const parsed = raw
@@ -36,7 +41,7 @@ export async function pinTheme(page: Page, theme: VisualTheme): Promise<void> {
         );
       }
     },
-    { storageKey: PROGRESS_STORAGE_KEY, themeMode: theme },
+    { storageKey: PROGRESS_STORAGE_KEY, themeMode: theme, brandFontsKey: BRAND_FONTS_STORAGE_KEY },
   );
 }
 

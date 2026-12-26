@@ -2982,3 +2982,25 @@
     padding: 2px 6px;
   }
 }
+
+/* 手機橫放：砧板與托盤跟著剩下的高度縮，送餐和八樣料都在一個畫面裡。844×390 沒有指示條時跟以前一樣大。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .kitchen {
+    /* 抬頭 59px、卡片邊框與內距 12px */
+    --phone-h: calc(100dvh - 71px - var(--safe-top) - var(--safe-bottom) - var(--edge-ramp));
+    --serve-h: clamp(64px, var(--phone-h) * 0.27, 80px);
+  }
+
+  /* 砧板上下固定的部分：料位 64px、間距 24px、內距 4px，剩下給盤子 */
+  .prep {
+    width: min(100%, 240px, (var(--phone-h) - 92px - var(--serve-h)) * 761 / 502);
+  }
+
+  .serveButton {
+    min-height: var(--serve-h);
+  }
+
+  .trayButton {
+    min-height: clamp(48px, (var(--phone-h) - 24px) / 4, 64px);
+  }
+}

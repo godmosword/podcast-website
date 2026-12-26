@@ -48,12 +48,12 @@ import {
   isStoryPlayRaster,
   storyIdleCacheUrls,
   storyPlaybackProtectUrls,
-  storyPlayImageSources,
 } from "@/lib/story-play-image";
 import SfxToggle from "./SfxToggle";
 import StoryBedtimeScreen from "./StoryBedtimeScreen";
 import StoryEndScreen from "./StoryEndScreen";
 import StoryCaptionStack from "./StoryCaptionStack";
+import StoryPlayPicture from "./StoryPlayPicture";
 import Icon from "./ui/Icon";
 import {
   activeCueIndex,
@@ -173,6 +173,7 @@ export default function StoryPlayer({
   const [mediaError, setMediaError] = useState<"audio" | null>(null);
   /** 現代格式載入失敗的插圖，這些改用 JPG：<picture> 遇到 AVIF 404 不會自己退回（ep-33～36）。 */
   const [imageFallback, setImageFallback] = useState(NO_IMAGE_FALLBACK);
+  const [firstImageShown, setFirstImageShown] = useState(false);
   const currentImage = images[page] ?? "";
   const imageFailed = imageFallback.failed.has(currentImage);
   const [playBlocked, setPlayBlocked] = useState(false);
@@ -627,7 +628,7 @@ export default function StoryPlayer({
       if (el.duration && Number.isFinite(el.duration) && el.duration > 0) setDuration(el.duration);
     };
     const handleLoadStart = () => {
-      setIsLoading(true);
+      // 不動 isLoading：preload="none" 的 loadstart 可能比首圖晚到，會把已經出來的圖一直蓋到按播放。
       if (wantsPlayRef.current && !el.paused) setAudioBusy(true);
     };
     const markAudioWaiting = () => {
@@ -837,7 +838,7 @@ export default function StoryPlayer({
   transportRef.current = { togglePlay, skipIllustration };
 
   // ── Media Session：鎖屏／耳機／車機／通知列 ───────────────────────────
-  // 三個 effect 刻意分開：metadata 只隨故事換，handler 只掛一次（透過
+  // 幾個 effect 刻意分開：metadata 只隨故事換（封面等首圖出來才加），handler 只掛一次（透過
   // transportRef 讀最新 transport，避免每次 render 重掛），進度則跟著
   // timeupdate 走。`lib/media-session.ts` 已吞掉不支援與越界的例外。
   useEffect(() => {
@@ -846,7 +847,8 @@ export default function StoryPlayer({
       title,
       artist: t.artist,
       album: t.album,
-      ...(cover
+      // Safari 一設封面就去抓 JPG（ep-39 是 360KB）；等首圖出來再加，不跟首圖搶頻寬。
+      ...(cover && firstImageShown
         ? {
             artwork: [
               { src: cover, sizes: "512x512", type: "image/jpeg" },
@@ -855,8 +857,10 @@ export default function StoryPlayer({
           }
         : {}),
     });
-    return () => clearMediaSession();
-  }, [images, title, t.artist, t.album]);
+  }, [images, title, t.artist, t.album, firstImageShown]);
+
+  // 換故事或離開才清；不跟上面同一個 effect，補封面時才不會把播放狀態一起清掉。
+  useEffect(() => () => clearMediaSession(), [images, title, t.artist, t.album]);
 
   useEffect(() => {
     // 快進／倒退在本產品是「換插圖」而不是 ±10 秒（見 lib/player-skip.ts），
@@ -985,7 +989,7 @@ export default function StoryPlayer({
       onTouchEnd={handleTouchEnd}
     >
       <audio ref={setNativeAudioRef} src={audio} preload="none" />
-      <div className={styles.stage}>
+      <div data-protected="image" className={styles.stage}>
         {((isLoading && !imageFailed) || imageFallback.waitingJpg.has(currentImage)) && (
           <div className={styles.skeleton} aria-hidden>
             <Wheel
@@ -1000,7 +1004,6 @@ export default function StoryPlayer({
           // 翻頁多為循序，相鄰預掛載即可保留淡入淡出；遠距跳頁時靠 loading 骨架過渡。
           if (Math.abs(i - page) > 1) return null;
           const visible = i === page && !hasEnded;
-          const sources = storyPlayImageSources(src);
           const modern = isStoryPlayRaster(src) && !imageFallback.jpgOnly.has(src);
           return (
             <div
@@ -1009,32 +1012,25 @@ export default function StoryPlayer({
               style={{ opacity: visible ? 1 : 0 }}
               aria-hidden={!visible}
             >
-              <picture className={styles.imagePicture}>
-                {modern ? (
-                  <>
-                    <source type="image/avif" srcSet={sources.avif} />
-                    <source type="image/webp" srcSet={sources.webp} />
-                  </>
-                ) : null}
-                <img
-                  src={sources.jpg}
-                  alt={fill(t.pageAlt, { title, n: i + 1 })}
-                  className={styles.image}
-                  draggable={false}
-                  loading={i === page ? "eager" : "lazy"}
-                  fetchPriority={i === page ? "high" : "low"}
-                  decoding="async"
-                  onLoad={() => {
-                    setImageFallback((prev) => imageLoaded(prev, src));
-                    if (i === page) setIsLoading(false);
-                  }}
-                  onError={() => {
-                    setImageFallback((prev) => imageErrored(prev, src, modern));
-                    // 這張不會再有 onLoad：不清的話翻到下一頁骨架會一直蓋著。
-                    if (!modern && i === page) setIsLoading(false);
-                  }}
-                />
-              </picture>
+              <StoryPlayPicture
+                src={src}
+                modern={modern}
+                alt={fill(t.pageAlt, { title, n: i + 1 })}
+                loading={i === page ? "eager" : "lazy"}
+                fetchPriority={i === page ? "high" : "low"}
+                decoding="async"
+                onLoad={() => {
+                  setImageFallback((prev) => imageLoaded(prev, src));
+                  if (i !== page) return;
+                  setFirstImageShown(true);
+                  setIsLoading(false);
+                }}
+                onError={() => {
+                  setImageFallback((prev) => imageErrored(prev, src, modern));
+                  // 這張不會再有 onLoad：不清的話翻到下一頁骨架會一直蓋著。
+                  if (!modern && i === page) setIsLoading(false);
+                }}
+              />
             </div>
           );
         })}
@@ -1221,7 +1217,7 @@ export default function StoryPlayer({
       )}
 
       {subtitlesOn && fallbackCaption && !hasEnded && !showPlaybackNotice && (
-        <div className={styles.captionWrap} data-size={captionSize} lang={captionLang}>
+        <div data-protected="text" className={styles.captionWrap} data-size={captionSize} lang={captionLang}>
           <p className={styles.caption}>{fallbackCaption}</p>
         </div>
       )}

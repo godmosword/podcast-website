@@ -306,6 +306,32 @@
   }
 }
 
+/* 手機橫放有 Home 指示條時，右欄少約 15px：彩圖讓出這段（最小仍 48px），不壓到色票。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) {
+  .card {
+    --thumb: clamp(48px, 64px - max(0px, var(--safe-bottom) - 6px), 64px);
+    grid-template-columns: var(--thumb);
+  }
+
+  .figure {
+    width: var(--thumb);
+    height: var(--thumb);
+  }
+}
+
+/* 較窄或較矮的手機橫放：彩圖跟色票一樣大，放得進色票第三排的空位。 */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) and (max-width: 699.98px),
+  (orientation: landscape) and (max-height: 379.98px) and (min-width: 560px) {
+  .card {
+    grid-template-columns: 48px;
+  }
+
+  .figure {
+    width: 48px;
+    height: 48px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marker,
   .peek {

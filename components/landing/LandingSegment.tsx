@@ -1,5 +1,6 @@
 "use client";
 
+import { markedImage } from "@/lib/marked-image";
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 import LandingPlayLink from "./LandingPlayLink";
@@ -34,7 +35,7 @@ export default function LandingSegment({
   const { dict } = useI18n();
   const eager = index === 0;
   const heroSources = segment.heroImage
-    ? landingHeroPictureSources(segment.heroImage, segment.heroImagePortrait)
+    ? landingHeroPictureSources(markedImage(segment.heroImage), segment.heroImagePortrait ? markedImage(segment.heroImagePortrait) : null)
     : null;
 
   const skipAnchorId = loopToFirst
@@ -74,8 +75,8 @@ export default function LandingSegment({
                   media="(max-width: 768px)"
                   type="image/avif"
                   srcSet={
-                    eager && heroSources.portrait.avif === "/landing/segment-stories-portrait.avif"
-                      ? "/landing/segment-stories-portrait-mobile.avif 1024w"
+                    eager && heroSources.portrait.avif === markedImage("/landing/segment-stories-portrait.avif")
+                      ? `${markedImage("/landing/segment-stories-portrait-mobile.avif")} 1024w`
                       : heroSources.portrait.avif
                   }
                 />
@@ -89,6 +90,8 @@ export default function LandingSegment({
             <source type="image/avif" srcSet={heroSources.landscape.avif} />
             <source type="image/webp" srcSet={heroSources.landscape.webp} />
             <img
+              data-protected="image"
+              draggable={false}
               src={heroSources.landscape.webp}
               alt=""
               aria-hidden="true"
