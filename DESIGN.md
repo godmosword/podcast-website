@@ -198,11 +198,17 @@ meta `theme-color`（夜）對齊 `--bg`：`lib/theme.ts` 的 `NIGHT_THEME_COLOR
 ## 字型
 
 - **Fredoka**（Google Fonts，`next/font`）— 拉丁/數字內文
-- **jf-open 粉圓 huninn**（`next/font/local`，子集化）— 中文內文
-- **源泉圓體 TW Bold**（`next/font/local`，子集化）— 中文標題真字重
+- **jf-open 粉圓 huninn**（自託管，切段）— 中文內文
+- **源泉圓體 TW Bold**（自託管，切段）— 中文標題真字重
+- 兩個中文字型在 `app/fonts/brand/`，各切成約 25 段，照單集頁、首頁、播放頁的常用字排序，瀏覽器只抓頁面用到的段。首頁、單集頁、播放頁第一次打開，換好字之前抓的字型不超過 450KB（`e2e/brand-font.spec.ts`）
 - **Gochi Hand**（Google Fonts，`--font-marker`）— 可點綴拉丁標誌；標題以字重／字級建立層次，**不再**使用 `-webkit-text-stroke` 仿麥克筆描邊。
 - Fallback：`PingFang TC`、`Microsoft JhengHei`、`Noto Sans TC`
-- 首頁、故事列表、單集頁、冒險地圖、播放頁的 `<main data-deferred-brand-font>` 先用系統字，品牌中文字型載好才換（`lib/deferred-brand-font.ts`）。播放頁等首圖載完才開始抓；換字時版面不能動，字幕在系統字階段用字重 500，才不會突然變細
+- 換字時機（`lib/deferred-brand-font.ts`、`app/globals.css`）：先用系統字，圖片到了才抓品牌中文字型，抓齊後一次換好。
+  - 首頁、故事列表、單集頁、冒險地圖（`<main data-deferred-brand-font>`）：每次開頁都這樣做
+  - 播放頁：同上，但只等首圖。換字時版面不能動，字幕在系統字階段用字重 500，才不會突然變細
+  - 其他頁：只在第一次來時這樣做（`<html data-brand-fonts-cold>`），之後直接用品牌字
+  - 遊戲頁直接用品牌字，圖片到了才在背景補齊常用段；消消樂用專屬子集，全站的字型都不抓，之後點去別頁仍照第一次來處理
+- 換好字之後，背景把全站常用的段抓齊；點別頁、開選單、換字幕時不該再閃系統字
 - 標題 1.8–2.3rem / 內文 1rem / 播放器字幕 1.15rem
 
 字級 token（`app/globals.css`，按角色分階；**新宣告與既有裸 rem 都對到這張表**）：

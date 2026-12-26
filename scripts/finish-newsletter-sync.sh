@@ -14,7 +14,7 @@ set -euo pipefail
 
 report="${RUNNER_TEMP}/newsletter-sync-report.json"
 branch="sync/newsletters"
-outputs=(data/newsletters.ts app/fonts/huninn-subset.woff2 app/fonts/gensen-rounded-tw-bold-subset.woff2)
+outputs=(data/newsletters.ts app/fonts/brand)
 
 if [ -n "$(git status --porcelain -- data/official-release.json)" ]; then
   echo "::error::同步不應改動 data/official-release.json，停止。"
@@ -32,6 +32,8 @@ open_pr="$(gh pr list --base main --head "$branch" --state open --json url --jq 
 
 if [ -n "$open_pr" ]; then
   # 同步結果是以 main 算出來的；暫存後切到同步分支，併入最新 main，再放回結果。
+  # 字型可能多出新的一段：先 add，stash 才帶得走還沒追蹤的檔。
+  git add "${outputs[@]}"
   git stash push -- "${outputs[@]}"
   git fetch origin "$branch" main
   git checkout -B "$branch" "origin/${branch}"
@@ -40,6 +42,8 @@ if [ -n "$open_pr" ]; then
     echo "::error::同步分支與 main 合併衝突，請手動處理 ${open_pr}"
     exit 1
   fi
+  # 整個換掉，不留下上一次同步多切的段。
+  git rm -r --quiet -- "${outputs[@]}"
   git checkout "stash@{0}" -- "${outputs[@]}"
   git stash drop
 else

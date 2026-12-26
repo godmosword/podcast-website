@@ -41,7 +41,7 @@ test.describe("播放頁插圖退回", () => {
     expect(coverRequests).toHaveLength(1);
   });
 
-  test("首圖先到、中文字型後到：首圖還在下載時不抓那兩個大字型檔，之後會換回品牌字", async ({ page }) => {
+  test("首圖先到、中文字型後到：首圖還在下載時不抓品牌中文字型，之後會換回品牌字", async ({ page }) => {
     let releaseCover = () => {};
     const coverHeld = new Promise<void>((resolve) => {
       releaseCover = resolve;
@@ -62,7 +62,7 @@ test.describe("播放頁插圖退回", () => {
 
     releaseCover();
     await expect(page.locator('main[data-brand-fonts="ready"]')).toBeAttached({ timeout: 15_000 });
-    expect(brandFonts).toHaveLength(2);
+    expect(brandFonts.length).toBeGreaterThan(0);
     const family = await page.getByRole("heading", { level: 1 }).evaluate((el) => getComputedStyle(el).fontFamily);
     expect(family).toContain("gensenRounded");
   });

@@ -375,13 +375,9 @@ function SiteNavBarContent() {
     return () => mql.removeEventListener("change", onChange);
   }, [closeAll]);
 
-  // Stories／story 的首屏先用 metric-compatible fallback；品牌字型在瀏覽器 idle
-  // 時預先完成，確認可用後才切換，避免把 font swap 與 startup layout 合併成長 task。
+  // 品牌字型等瀏覽器閒下來、第一屏的圖到了才抓，抓齊後一次換好。
   useEffect(() => {
-    const main = document.querySelector<HTMLElement>(
-      "main[data-deferred-brand-font]",
-    );
-    return main ? startDeferredBrandFonts(main) : undefined;
+    return startDeferredBrandFonts(document.querySelector<HTMLElement>("main[data-deferred-brand-font]"));
   }, [pathname]);
 
   if (playMode || pathname === "/intro") return null;
