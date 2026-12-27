@@ -1,0 +1,93 @@
+.page {
+  min-height: 100vh;
+  background: linear-gradient(
+    180deg,
+    var(--page-warm-from) 0%,
+    var(--page-warm-mid) 52%,
+    var(--page-warm-to) 100%
+  );
+}
+
+.main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(20px + var(--safe-top)) calc(20px + var(--safe-right))
+    calc(40px + var(--safe-bottom)) calc(20px + var(--safe-left));
+}
+
+.title {
+  margin: 0 0 var(--space-6);
+  font-size: var(--fs-h1);
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+}
+
+.meta,
+.hint {
+  margin: 0;
+  font-size: var(--fs-control);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.piiFlag {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xs);
+  background: var(--c-pink);
+  color: var(--landing-brand-ink);
+  font-size: var(--fs-control);
+  font-weight: 700;
+}
+
+/* 投稿內容固定用系統字，不混排站內切段的品牌字型（和留言牆一致）。 */
+.nickname,
+.message {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.nickname {
+  font-size: var(--fs-h4);
+  font-weight: 700;
+}
+
+.message {
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.errorText {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.footer {
+  margin: var(--space-4) 0 0;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  font-size: var(--fs-control);
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

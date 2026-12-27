@@ -1,0 +1,104 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.status,
+.hint {
+  margin: 0;
+  font-size: var(--fs-control);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--bg-2);
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* CTA 三階：信裡點的那個動作用 solid，另一個用 soft，不靠顏色分核准和隱藏。 */
+.button {
+  flex: 1 1 180px;
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border: 1px solid var(--cta-soft-line);
+  border-radius: var(--radius-pill);
+  background: var(--cta-soft-bg);
+  color: var(--cta-soft-fg);
+  font-size: var(--fs-control);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--motion-press);
+}
+
+.primary {
+  border-color: var(--cta-solid-bg);
+  background: var(--cta-solid-bg);
+  color: var(--cta-solid-fg);
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+.button[aria-disabled="true"] {
+  cursor: not-allowed;
+  border-color: var(--hairline);
+  background: var(--bg-2);
+  color: var(--ink-soft);
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button:active {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* 先佔兩行高度：手機上的說明多半折成兩行，出現時下面的內容不跳動。 */
+.live {
+  min-height: calc(var(--fs-control) * 1.55 * 2 + var(--space-2) * 2);
+  scroll-margin-bottom: calc(var(--space-6) + var(--safe-bottom));
+}
+
+.live p {
+  margin: 0;
+  padding: var(--space-2) 0;
+}
+
+.live .success,
+.live .error {
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--c-mint);
+  font-size: var(--fs-control);
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.live .error {
+  border-left-color: var(--status-error);
+  color: var(--status-error);
+}
+
+.studioLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-control);
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

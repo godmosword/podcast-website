@@ -65,6 +65,24 @@ describe("next security headers", () => {
     expect(security?.headers.some((header) => header.key === "Cache-Control")).toBe(false);
   });
 
+  it("留言審核確認頁與 API：不進索引、不快取，網址裡的簽章不經 Referer 外流", async () => {
+    const groups = (await nextConfig.headers?.()) ?? [];
+    const base = groups.findIndex((group) => group.source === "/:path*");
+    const page = groups.findIndex((group) => group.source === "/feedback/moderate");
+    const api = groups.findIndex((group) => group.source === "/api/feedback/moderate");
+    // 同名標頭後面的蓋掉前面的，所以要排在全站那組之後。
+    expect(page).toBeGreaterThan(base);
+    expect(groups[page]?.headers).toEqual([
+      { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+      { key: "Cache-Control", value: "no-store" },
+      { key: "Referrer-Policy", value: "no-referrer" },
+    ]);
+    expect(groups[api]?.headers).toEqual([
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      { key: "Cache-Control", value: "no-store" },
+    ]);
+  });
+
   it("強制 CSP 仍只有 frame-ancestors，另外送出 Report-Only", async () => {
     const groups = await nextConfig.headers?.();
     const security = groups?.find((group) => group.source === "/:path*");

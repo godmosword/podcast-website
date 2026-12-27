@@ -1,5 +1,12 @@
 import { neon } from "@neondatabase/serverless";
-import type { FeedbackKind, FeedbackStatus } from "@/lib/feedback-schema";
+import {
+  canTransitionFeedbackStatus,
+  type FeedbackKind,
+  type FeedbackStatus,
+} from "@/lib/feedback-schema";
+
+// 狀態機定義在 feedback-schema：公開層的 Email 審核也要用，但不能引用本檔。
+export { canTransitionFeedbackStatus };
 
 /**
  * 後台審核專用的資料層：只有通過 `/studio/feedback` 密語驗證的 handler 可以呼叫。
@@ -63,26 +70,6 @@ export type FeedbackStatsRow = {
 
 const DEFAULT_ADMIN_LIMIT = 200;
 const MAX_ADMIN_LIMIT = 500;
-
-/**
- * 狀態機：pending → published → hidden，且 hidden 可回 published 或退回待審。
- * 已公開的留言不能直接跳回 pending（要先隱藏，公開牆才會立即撤下）。
- */
-const ALLOWED_STATUS_TRANSITIONS: Record<
-  FeedbackStatus,
-  readonly FeedbackStatus[]
-> = {
-  pending: ["pending", "published", "hidden"],
-  published: ["published", "hidden"],
-  hidden: ["hidden", "published", "pending"],
-};
-
-export function canTransitionFeedbackStatus(
-  from: FeedbackStatus,
-  to: FeedbackStatus,
-): boolean {
-  return ALLOWED_STATUS_TRANSITIONS[from].includes(to);
-}
 
 function requireDatabaseUrl(): string {
   const url = process.env.DATABASE_URL?.trim();

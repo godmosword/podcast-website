@@ -12,6 +12,32 @@ export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 export const FEEDBACK_DEFAULT_STATUS: FeedbackStatus = "pending";
 export const FEEDBACK_DEFAULT_KIND: FeedbackKind = "general";
 
+/**
+ * 狀態機：pending → published → hidden，且 hidden 可回 published 或退回待審。
+ * 已公開的留言不能直接跳回 pending（要先隱藏，公開牆才會立即撤下）。
+ * 後台與 Email 審核共用這一份。
+ */
+const ALLOWED_STATUS_TRANSITIONS: Record<
+  FeedbackStatus,
+  readonly FeedbackStatus[]
+> = {
+  pending: ["pending", "published", "hidden"],
+  published: ["published", "hidden"],
+  hidden: ["hidden", "published", "pending"],
+};
+
+export function canTransitionFeedbackStatus(
+  from: FeedbackStatus,
+  to: FeedbackStatus,
+): boolean {
+  return ALLOWED_STATUS_TRANSITIONS[from].includes(to);
+}
+
+/** 留言 id：十進位數字字串、不補零（BIGSERIAL 可能超過 JS 安全整數，不轉 number）。 */
+export function isFeedbackId(value: unknown): value is string {
+  return typeof value === "string" && /^(?:0|[1-9]\d{0,18})$/.test(value);
+}
+
 const FEEDBACK_NICKNAME_MAX = 40;
 export const FEEDBACK_MESSAGE_MAX = 200;
 

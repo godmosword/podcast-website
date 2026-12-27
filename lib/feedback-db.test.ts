@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  FEEDBACK_MODERATION_VIEW_COLUMNS,
   FEEDBACK_PUBLIC_COLUMNS,
   insertFeedbackMessage,
   isFeedbackDbConfigured,
+  moderateFeedbackByEmailLink,
+  selectFeedbackForEmailModeration,
   selectPublishedFeedbackRows,
   toPublicDto,
   type FeedbackPublicRow,
@@ -13,6 +16,8 @@ type SqlCall = { text: string; values: unknown[] };
 const state = vi.hoisted(() => ({
   calls: [] as { text: string; values: unknown[] }[],
   rows: [] as unknown[],
+  /** 依序回給每次查詢；用完才退回 rows。 */
+  queue: [] as unknown[][],
 }));
 
 // 以假的 tagged template 取代 neon，用來檢查實際送出的 SQL 與參數。
@@ -21,7 +26,7 @@ vi.mock("@neondatabase/serverless", () => ({
     () =>
     (strings: TemplateStringsArray, ...values: unknown[]) => {
       state.calls.push({ text: strings.join(" ? "), values });
-      return Promise.resolve(state.rows);
+      return Promise.resolve(state.queue.shift() ?? state.rows);
     },
 }));
 
@@ -34,6 +39,7 @@ function lastCall(): SqlCall {
 beforeEach(() => {
   state.calls.length = 0;
   state.rows = [];
+  state.queue = [];
   vi.stubEnv("DATABASE_URL", "postgresql://user:pw@localhost/db");
 });
 
@@ -190,5 +196,147 @@ describe("insertFeedbackMessage", () => {
   it("無 DATABASE_URL 就丟錯", async () => {
     vi.stubEnv("DATABASE_URL", "");
     await expect(insertFeedbackMessage(input)).rejects.toThrow("DATABASE_URL 未設定");
+  });
+});
+
+describe("selectFeedbackForEmailModeration", () => {
+  const row = {
+    id: 12,
+    nickname: "馬米",
+    message: "你好",
+    status: "pending",
+    needs_review: true,
+    created_at: "2026-09-05T02:00:00.000Z",
+    email: "parent@example.com",
+  };
+
+  it("SQL 明確列欄位，不查 email", async () => {
+    state.rows = [row];
+    await selectFeedbackForEmailModeration("12");
+
+    const { text, values } = lastCall();
+    expect(text).not.toContain("SELECT *");
+    expect(text).not.toContain("email");
+    for (const column of FEEDBACK_MODERATION_VIEW_COLUMNS) expect(text).toContain(column);
+    expect(values).toEqual(["12"]);
+  });
+
+  it("轉成確認頁用的資料，就算 row 夾帶 email 也不帶出去", async () => {
+    state.rows = [row];
+    await expect(selectFeedbackForEmailModeration("12")).resolves.toEqual({
+      id: "12",
+      nickname: "馬米",
+      message: "你好",
+      status: "pending",
+      needsReview: true,
+      createdAt: "2026-09-05T02:00:00.000Z",
+    });
+  });
+
+  it("查無資料回 null；id 不合法不查資料庫", async () => {
+    await expect(selectFeedbackForEmailModeration("999")).resolves.toBeNull();
+    expect(state.calls).toHaveLength(1);
+    await expect(selectFeedbackForEmailModeration("1 OR 1=1")).resolves.toBeNull();
+    expect(state.calls).toHaveLength(1);
+  });
+});
+
+describe("moderateFeedbackByEmailLink", () => {
+  const updates = () => state.calls.filter((call) => call.text.includes("UPDATE"));
+
+  it.each([
+    ["pending", "published"],
+    ["pending", "hidden"],
+    ["published", "hidden"],
+    ["hidden", "published"],
+  ] as const)("%s → %s 寫入一次，且只在狀態沒被改過時才寫", async (from, to) => {
+    state.queue = [[{ status: from }], [{ status: to }]];
+
+    await expect(moderateFeedbackByEmailLink("12", to)).resolves.toEqual({
+      ok: true,
+      outcome: "updated",
+      previousStatus: from,
+      status: to,
+    });
+    expect(updates()).toHaveLength(1);
+    expect(updates()[0]?.text).toMatch(/WHERE id = .*::bigint AND status = /);
+    expect(updates()[0]?.values).toEqual([to, "12", from]);
+    expect(state.calls.map((call) => call.text).join()).not.toContain("email");
+  });
+
+  it("已經是目標狀態：回 unchanged，不發 UPDATE", async () => {
+    state.queue = [[{ status: "published" }]];
+    await expect(moderateFeedbackByEmailLink("12", "published")).resolves.toEqual({
+      ok: true,
+      outcome: "unchanged",
+      previousStatus: "published",
+      status: "published",
+    });
+    expect(updates()).toHaveLength(0);
+  });
+
+  it("查無資料 not_found；id 不合法不查資料庫", async () => {
+    await expect(moderateFeedbackByEmailLink("12", "published")).resolves.toEqual({
+      ok: false,
+      reason: "not_found",
+    });
+    expect(state.calls).toHaveLength(1);
+    await expect(moderateFeedbackByEmailLink("abc", "published")).resolves.toEqual({
+      ok: false,
+      reason: "not_found",
+    });
+    expect(state.calls).toHaveLength(1);
+  });
+
+  it("別人剛改成同一個狀態：重讀後回 unchanged", async () => {
+    state.queue = [[{ status: "pending" }], [], [{ status: "published" }]];
+    await expect(moderateFeedbackByEmailLink("12", "published")).resolves.toMatchObject({
+      ok: true,
+      outcome: "unchanged",
+    });
+  });
+
+  it("更新前被刪掉：重讀後回 not_found", async () => {
+    state.queue = [[{ status: "pending" }], [], []];
+    await expect(moderateFeedbackByEmailLink("12", "published")).resolves.toEqual({
+      ok: false,
+      reason: "not_found",
+    });
+  });
+
+  it("一直被別人搶先改：最多寫兩次就回衝突，不會無限重試", async () => {
+    state.queue = [
+      [{ status: "pending" }],
+      [],
+      [{ status: "hidden" }],
+      [],
+      [{ status: "pending" }],
+    ];
+    await expect(moderateFeedbackByEmailLink("12", "published")).resolves.toEqual({
+      ok: false,
+      reason: "invalid_transition",
+      currentStatus: "pending",
+    });
+    expect(updates()).toHaveLength(2);
+  });
+
+  it("畫面看到待審、實際已被隱藏：不蓋掉別人的決定", async () => {
+    state.queue = [[{ status: "hidden" }]];
+    await expect(moderateFeedbackByEmailLink("12", "published", "pending")).resolves.toEqual({
+      ok: false,
+      reason: "invalid_transition",
+      currentStatus: "hidden",
+    });
+    expect(updates()).toHaveLength(0);
+  });
+
+  it("畫面看到的狀態在寫入前一刻才變：也不重試蓋掉", async () => {
+    state.queue = [[{ status: "pending" }], [], [{ status: "hidden" }]];
+    await expect(moderateFeedbackByEmailLink("12", "published", "pending")).resolves.toEqual({
+      ok: false,
+      reason: "invalid_transition",
+      currentStatus: "hidden",
+    });
+    expect(updates()).toHaveLength(1);
   });
 });

@@ -175,6 +175,22 @@ test.describe("站內留言牆 /feedback", () => {
     await expect(drawer.getByRole("link", { name: "留言", exact: true })).toHaveCount(0);
   });
 
+  test("審核確認頁：無效連結只顯示說明，不進索引、不快取、不送 Referer", async ({ page, request }) => {
+    const response = await page.goto("/feedback/moderate?id=1&action=published&exp=1&sig=x");
+    expect(response?.ok()).toBeTruthy();
+    const headers = response!.headers();
+    expect(headers["x-robots-tag"]).toContain("noindex");
+    expect(headers["cache-control"]).toBe("no-store");
+    expect(headers["referrer-policy"]).toBe("no-referrer");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.getByRole("heading", { name: "留言審核確認", level: 1 })).toBeVisible();
+    await expect(page.getByText("這個審核連結無效")).toBeVisible();
+    await expect(page.getByRole("button", { name: /確認/ })).toHaveCount(0);
+
+    // 信箱掃描會預先打開連結：GET 不能有任何審核入口
+    expect((await request.get("/api/feedback/moderate")).status()).toBe(405);
+  });
+
   test("/studio/feedback 不進索引", async ({ page }) => {
     const response = await page.goto("/studio/feedback");
     expect(response?.ok()).toBeTruthy();

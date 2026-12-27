@@ -70,6 +70,8 @@ const VISUAL_PAGES = [
   { id: "about", name: "關於", path: "/about" },
   { id: "subscribe", name: "訂閱", path: "/subscribe" },
   { id: "feedback", name: "留言", path: "/feedback" },
+  // 沒有簽章參數＝連結無效的說明頁；確認留言的畫面要有資料庫，由元件測試守。
+  { id: "feedback-moderate", name: "留言審核連結無效", path: "/feedback/moderate" },
   // T0.2：play-map 是 --cta-warm token 的消費者、D3 語彙來源、D5 拆檔對象，
   // 卻一直不在視覺回歸內——那是動它之前最需要的安全網。
   {
@@ -185,6 +187,7 @@ function volatileMasks(page: Page, pageId: VisualPageId): Locator[] {
     case "about":
     case "subscribe":
     case "feedback":
+    case "feedback-moderate":
     case "place":
       // 有易變內容（「資料於 2026 年 8 月核對」、附近景點的距離與排序），
       // 但同樣依 MASK_DOCTRINE 不遮：那些是該被看見的內容變更。

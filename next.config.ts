@@ -125,6 +125,23 @@ const nextConfig: NextConfig = {
         source: "/:asset((?!_next/).+\\.mp3)",
         headers: [{ key: "Cache-Control", value: PUBLIC_AUDIO_CACHE_CONTROL }],
       },
+      // 留言審核的 Email 連結：網址帶簽章，等同審核權限。不進索引、不快取、不經 Referer 外流。
+      // 不寫進 robots.txt：擋了爬取，爬蟲反而讀不到 noindex。要排在 "/:path*" 之後才蓋得掉 Referrer-Policy。
+      {
+        source: "/feedback/moderate",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Cache-Control", value: "no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
+        source: "/api/feedback/moderate",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
     ];
   },
 };

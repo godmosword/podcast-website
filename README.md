@@ -182,7 +182,7 @@ NEXT_PUBLIC_SITE_URL=https://你的網域
 | `NEXT_PUBLIC_SITE_URL` | 站點 canonical URL（**必填於 production**） |
 | `NEXT_PUBLIC_AUDIO_BASE_URL` | 可選的公開音檔 CDN／物件儲存 origin；未設定時 fallback 至 `/stories/`。外部 origin 須支援音檔 Range request；跨網域播放請允許本站來源（會員私有音檔不在本輪） |
 | `DATABASE_URL` | 樂園許願 + email 訂閱 + 站內留言牆（Neon）；未設則許願→mailto、訂閱→`#connect`；`/feedback` 仍 200 且表單可填；無資料庫時停用站內送出，並顯示 email 備援 |
-| `FEEDBACK_MODERATION_SECRET` | `/studio/feedback` 審核密語（server-only）。未設則後台顯示提示、審核 API 503。**不要**加 `NEXT_PUBLIC_` |
+| `FEEDBACK_MODERATION_SECRET` | `/studio/feedback` 審核密語（server-only）。未設則後台顯示提示、審核 API 503。審核通知信的簽章連結（`/feedback/moderate`，7 天有效）也由它衍生金鑰，規格見 `lib/feedback-moderation-token.ts`；換掉密語會讓已寄出的連結和後台登入一起失效，寄信排程那邊要同步更新。**不要**加 `NEXT_PUBLIC_` |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | 公開表單與審核登入的分散式節流；production 未設時 POST／登入 fail-closed 503，GET 牆仍可空狀態 |
 | `RESEND_API_KEY` / `SUBSCRIBE_FROM_EMAIL` | 名單確認信（只用來驗證信箱；目前不寄新集上線信）；任一未設時訂閱 API 安全降級為不可用 |
 | `OPENAI_API_KEY` | 僅本機 `illustrate`／地圖資產生成；**CI 不放** |

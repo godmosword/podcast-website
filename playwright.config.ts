@@ -33,6 +33,8 @@ export default defineConfig({
         process.env.NEXT_PUBLIC_SITE_URL ?? CANONICAL_SITE_URL,
       // build 與 start 都要帶，next.config 才會用同一個 .next-visual
       VISUAL_FIXTURE: process.env.VISUAL_FIXTURE === "1" ? "1" : "",
+      // 測試專用的假密語：審核頁的畫面不隨本機 .env.local 有沒有設而變，也不會用到真的密語。
+      FEEDBACK_MODERATION_SECRET: "e2e-only-not-a-secret",
     },
     url: BASE_URL,
     // 只有明確指定 production server 才重用；避免把 `next dev` 當成 E2E

@@ -7,11 +7,11 @@ import "./fonts/brand/brand-fonts.css";
 import ContentProtection from "@/components/ContentProtection";
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Gochi_Hand } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react";
 import HtmlLangSync from "@/components/HtmlLangSync";
 import JsonLd from "@/components/JsonLd";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import ReturnVisitPing from "@/components/ReturnVisitPing";
+import SiteAnalytics from "@/components/SiteAnalytics";
 import SiteNavBar from "@/components/landing/SiteNavBar";
 import SkipLink from "@/components/SkipLink";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -132,7 +132,7 @@ export default function RootLayout({
           <HtmlLangSync />
           <ServiceWorkerRegister />
           <ReturnVisitPing />
-          <Analytics />
+          <SiteAnalytics />
         </ThemeProvider>
       </body>
     </html>
