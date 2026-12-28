@@ -128,7 +128,7 @@ describe("StoryFilter", () => {
     expect(html).not.toMatch(/fieldLabel|>車車<|>主題</);
   });
 
-  test("找故事列出縮圖／完整切換，卡片走 catalog", () => {
+  test("找故事列出大圖／列表切換，卡片走 catalog", () => {
     const html = renderToStaticMarkup(
       <StoryFilter
         stories={stories}
@@ -140,8 +140,8 @@ describe("StoryFilter", () => {
       />,
     );
     expect(html).toContain('aria-label="故事列表顯示方式"');
-    expect(html).toContain("縮圖");
-    expect(html).toContain("完整");
+    expect(html).toContain("大圖");
+    expect(html).toContain("列表");
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain("/story/ep-12");
     expect(html).toContain("/story/ep-11");

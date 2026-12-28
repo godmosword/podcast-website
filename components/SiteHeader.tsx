@@ -1,10 +1,9 @@
-import { markedImage } from "@/lib/marked-image";
 import { modernRasterPaths } from "@/lib/modern-image-src";
 import { zhI18n, type I18n } from "@/lib/i18n/i18n";
 import styles from "./SiteHeader.module.css";
 
-/** 內頁 header LCP（非首頁 segment-stories*） */
-const HERO_PATHS = modernRasterPaths(markedImage("/hero-home-v2.jpg"));
+/** 內頁 header LCP（非首頁 segment-stories*）。這張主圖不加署名，直接用原圖。 */
+const HERO_PATHS = modernRasterPaths("/hero-home-v2.jpg");
 
 /** 首頁次級連結：以環境變數設定，未設定則不渲染。 */
 const ACTION_DEFS = [
@@ -35,7 +34,7 @@ function visibleActions() {
 
 type SiteHeaderProps = {
   /**
-   * 大圖不在第一屏時設 true（/stories 把它排到列表之後）：
+   * 大圖不在第一屏時設 true（/picture-books 把它排到列表之後）：
    * 不搶 LCP 的下載優先權，捲到附近才載入。
    */
   deferred?: boolean;
@@ -54,7 +53,7 @@ export default function SiteHeader({ deferred = false, i18n = zhI18n }: SiteHead
           <source
             media="(max-width: 640px)"
             type="image/avif"
-            srcSet={`${markedImage("/hero-home-v2-mobile.avif")} 768w`}
+            srcSet="/hero-home-v2-mobile.avif 768w"
           />
           <source type="image/avif" srcSet={HERO_PATHS.avif} />
           <source type="image/webp" srcSet={HERO_PATHS.webp} />

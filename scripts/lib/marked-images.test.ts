@@ -62,9 +62,9 @@ describe("署名顏色", () => {
 });
 
 describe("listMarkedSources", () => {
-  it("涵蓋首頁、內頁主視覺、角色與每集插圖，不含已產出的展示圖", () => {
+  it("涵蓋首頁、角色與每集插圖；內頁主圖不加署名，也不含已產出的展示圖", () => {
     const sources = listMarkedSources(PUBLIC_DIR).map(({ src }) => src);
-    expect(sources).toContain("/hero-home-v2.jpg");
+    expect(sources).not.toContain("/hero-home-v2.jpg");
     expect(sources).toContain("/landing/segment-stories-portrait.jpg");
     expect(sources).toContain("/stories/ep-39/01.jpg");
     expect(sources.some((src) => src.startsWith("/characters/"))).toBe(true);
@@ -76,7 +76,6 @@ describe("listMarkedSources", () => {
     const mobile = listMarkedSources(PUBLIC_DIR)
       .filter(({ outputs }) => outputs.some(({ suffix }) => suffix === "-mobile.avif"))
       .map(({ src }) => src);
-    expect(mobile).toContain("/hero-home-v2.jpg");
     expect(mobile).toContain("/landing/segment-stories-portrait.jpg");
     expect(mobile).toContain("/stories/ep-39/01.jpg");
     expect(mobile).not.toContain("/stories/ep-39/02.jpg");
@@ -99,7 +98,7 @@ describe("ensureMarkedImages", () => {
     publicDir = join(root, "public");
     cacheDir = join(root, "cache");
     const image = await paint("#446688");
-    for (const { src } of listMarkedSources(PUBLIC_DIR).filter(({ src }) => /^\/(?:landing|hero)/.test(src))) {
+    for (const { src } of listMarkedSources(PUBLIC_DIR).filter(({ src }) => /^\/landing/.test(src))) {
       mkdirSync(join(publicDir, src, ".."), { recursive: true });
       writeFileSync(join(publicDir, src), image);
     }
@@ -150,7 +149,7 @@ describe("ensureMarkedImages", () => {
   it("missingMarkedImages 找出頁面用到但沒產出的圖", async () => {
     await run();
     const pages = [
-      ["a.html", '<img src="/_next/image?url=%2Fstories%2Fep-1%2Fmarked%2F01.jpg&w=640"><source srcset="/marked/hero-home-v2-mobile.avif 768w">'],
+      ["a.html", '<img src="/_next/image?url=%2Fstories%2Fep-1%2Fmarked%2F01.jpg&w=640"><source srcset="/marked/landing/segment-stories-portrait-mobile.avif 1024w">'],
       ["b.html", '<img src="/stories/ep-1/marked/09.jpg">'],
     ] as const;
     expect(missingMarkedImages(pages, publicDir)).toEqual(["找不到展示圖 /stories/ep-1/marked/09.jpg"]);

@@ -27,7 +27,7 @@ type StoryCardProps = {
   /** D4 fallback：列表封面 DOM 標記；同頁可能重複 slug 時關閉 */
   sharedCoverMorph?: boolean;
   /**
-   * `/stories` 找故事目錄。桌機縮圖／完整只靠 `<html>` 旗標切 CSS，
+   * `/stories` 找故事目錄。桌機大圖／列表只靠 `<html>` 旗標切 CSS，
    * 不走 variant，避免切換 remount。
    */
   catalog?: boolean;

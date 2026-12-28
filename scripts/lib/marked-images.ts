@@ -62,11 +62,9 @@ export type MarkedSource = Placement & { src: string; outputs: Output[] };
 function mobileOutput(src: string): Output[] {
   const spec = /^\/stories\/[^/]+\/01\.jpg$/.test(src)
     ? { width: STORY_COVER_MOBILE_WIDTH, quality: LCP_AVIF_QUALITY }
-    : src === "/hero-home-v2.jpg"
-      ? { width: 768, quality: LCP_AVIF_QUALITY }
-      : src === "/landing/segment-stories-portrait.jpg"
-        ? { width: 1024, quality: 32 }
-        : null;
+    : src === "/landing/segment-stories-portrait.jpg"
+      ? { width: 1024, quality: 32 }
+      : null;
   return spec ? [{ suffix: "-mobile.avif", format: "avif", ...spec }] : [];
 }
 
@@ -92,7 +90,6 @@ export function markedSource(src: string): MarkedSource {
 export function listMarkedSources(publicDir: string): MarkedSource[] {
   const names = (dir: string) => (existsSync(join(publicDir, dir)) ? readdirSync(join(publicDir, dir)).sort() : []);
   return [
-    "/hero-home-v2.jpg",
     ...LANDING_SEGMENTS.flatMap(({ heroImage, heroImagePortrait }) => [heroImage, heroImagePortrait]),
     ...names("characters").filter((name) => name.endsWith(".jpg")).map((name) => `/characters/${name}`),
     ...names("stories")

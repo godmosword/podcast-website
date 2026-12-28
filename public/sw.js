@@ -9,7 +9,7 @@ const MAX_STORY_CACHE_ENTRIES = 96;
 const SHELL = [
   "/",
   "/manifest.json",
-  "/marked/hero-home-v2.avif",
+  "/hero-home-v2.avif",
   "/icon-192.png",
   "/icon-512.png",
 ];

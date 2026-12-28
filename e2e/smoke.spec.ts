@@ -351,7 +351,7 @@ test("Landing 分區 CTA 進全部故事（桌面）", async ({ page }) => {
   await expectStoriesFromLanding(page);
 });
 
-test("全部故事頁第一屏是最新一集，品牌大圖在列表之後、延後載入", async ({ page }) => {
+test("全部故事頁主圖在最上面、優先下載，而且沒有署名", async ({ page }) => {
   for (const viewport of [
     { width: 390, height: 844 },
     { width: 1440, height: 900 },
@@ -359,24 +359,25 @@ test("全部故事頁第一屏是最新一集，品牌大圖在列表之後、�
     await page.setViewportSize(viewport);
     await page.goto("/stories");
     const main = page.locator("main");
+    const brand = main.getByRole("img", { name: /日間遊樂園的黏土車車/ });
+    const title = main.getByRole("heading", { level: 1, name: "全部故事" });
     const watch = main.getByText("立即看故事", { exact: true });
     const filter = main.getByRole("heading", { name: "找故事" });
-    const brand = main.getByRole("img", { name: /日間遊樂園的黏土車車/ });
     const footer = page.locator("footer").last();
 
-    // 「立即看故事」在第一屏，不用先捲過品牌大圖
-    const watchBox = (await watch.boundingBox())!;
-    expect(watchBox.y + watchBox.height, `${viewport.width}`).toBeLessThanOrEqual(viewport.height);
+    // 主圖整張在第一屏，不用捲
+    await expect(brand).toBeInViewport({ ratio: 1 });
 
-    // 畫面上的實際順序：最新一集 → 找故事 → 品牌大圖 → 頁尾
+    // 畫面上的實際順序：主圖 → 標題 → 最新一集 → 找故事 → 頁尾
     const tops = await Promise.all(
-      [watch, filter, brand, footer].map(async (l) => (await l.boundingBox())!.y + (await page.evaluate(() => window.scrollY))),
+      [brand, title, watch, filter, footer].map(async (l) => (await l.boundingBox())!.y + (await page.evaluate(() => window.scrollY))),
     );
     expect([...tops].sort((a, b) => a - b), `${viewport.width}`).toEqual(tops);
 
-    // 同一頁只有一張優先下載的大圖：品牌大圖不搶
-    await expect(brand).toHaveAttribute("loading", "lazy");
-    await expect(brand).not.toHaveAttribute("fetchpriority", "high");
+    await expect(brand).toHaveAttribute("fetchpriority", "high");
+    await expect(brand).not.toHaveAttribute("loading", "lazy");
+    await expect.poll(() => brand.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+    expect(await brand.evaluate((el: HTMLImageElement) => el.currentSrc)).not.toContain("/marked/");
   }
 });
 
