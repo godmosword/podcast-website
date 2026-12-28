@@ -65,11 +65,6 @@ describe("LatestHero", () => {
     expect(html).toContain(`data-sizes="${LATEST_HERO_COVER_SIZES}"`);
   });
 
-  test("priority：封面是第一屏最大的圖時優先下載（/stories）", async () => {
-    const { default: LatestHero } = await import("./LatestHero");
-    const html = renderToStaticMarkup(<LatestHero story={story} priority />);
-    expect(html).toContain('data-priority="high"');
-  });
 });
 
 describe("LatestHero.module.css 摘要 clamp 契約", () => {

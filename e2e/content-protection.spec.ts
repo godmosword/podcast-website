@@ -38,9 +38,9 @@ test("原創圖文限制原生操作，仍能分享連結和閱讀逐字稿", as
   expect((await page.request.get("/story/ep-1/transcript.vtt")).status()).toBe(200);
 });
 
-test("首頁、角色和大封面使用展示圖，故事縮圖只限操作", async ({ page }) => {
+test("角色和大封面使用展示圖，首頁主圖與故事縮圖只限操作", async ({ page }) => {
   for (const [path, selector, marked] of [
-    ["/", "#segment-stories picture img", true],
+    ["/", "#segment-stories picture img", false],
     ["/characters", "article img", true],
     ["/stories", 'a[href^="/story/"] img[data-protected]', true],
     ["/stories", 'a[href^="/story/"] img[data-protected]:not([src*="marked"])', false],

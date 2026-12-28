@@ -41,12 +41,12 @@ afterEach(() => {
 });
 
 describe("StoriesViewToggle", () => {
-  test("點完整會寫 html 旗標與 localStorage，縮圖會清掉屬性", async () => {
+  test("點列表會寫 html 旗標與 localStorage，大圖會清掉屬性", async () => {
     const { default: StoriesViewToggle } = await import("./StoriesViewToggle");
     render(<StoriesViewToggle />);
 
-    const listBtn = screen.getByRole("button", { name: "完整" });
-    const gridBtn = screen.getByRole("button", { name: "縮圖" });
+    const listBtn = screen.getByRole("button", { name: "列表" });
+    const gridBtn = screen.getByRole("button", { name: "大圖" });
 
     expect(gridBtn.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(listBtn);

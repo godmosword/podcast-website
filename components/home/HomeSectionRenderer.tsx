@@ -14,8 +14,6 @@ export type HomeSectionProps = {
   listStories: Story[];
   vehicles: string[];
   tags: string[];
-  /** 最新一集排在第一屏時，封面優先下載（此時品牌大圖要設 deferred）。 */
-  latestPriority?: boolean;
   /** 語系；英文頁由頁面傳入，中文頁不必傳。 */
   i18n?: I18n;
 };
@@ -32,7 +30,7 @@ function renderSection(id: HomeSectionId, props: HomeSectionProps) {
   const i18n = props.i18n ?? zhI18n;
   switch (id) {
     case "latestHero":
-      return props.latest ? <LatestHero story={props.latest} priority={props.latestPriority} i18n={i18n} /> : null;
+      return props.latest ? <LatestHero story={props.latest} i18n={i18n} /> : null;
     case "storyFilter": {
       const filterProps = storyFilterProps(props);
       return (

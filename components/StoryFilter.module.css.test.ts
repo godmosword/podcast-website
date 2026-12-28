@@ -17,7 +17,7 @@ describe("StoryFilter.module.css 桌機目錄網格", () => {
     expect(beforeDesktop).toMatch(/\.list\s*\{[\s\S]*?flex-direction:\s*column/);
   });
 
-  it("≥768 縮圖兩欄、完整限寬 56rem；≥1280 才三欄", () => {
+  it("≥768 大圖兩欄、列表限寬 56rem；≥1280 才三欄", () => {
     const desktop = css.slice(css.indexOf("@media (min-width: 768px)"));
     const wide = css.slice(css.indexOf("@media (min-width: 1280px)"));
     expect(desktop).toMatch(
