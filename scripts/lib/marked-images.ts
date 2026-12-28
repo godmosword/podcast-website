@@ -20,7 +20,6 @@ import { availableParallelism } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { LANDING_SEGMENTS } from "../../data/landing-segments";
 import { markedImage } from "../../lib/marked-image";
 import { STORY_COVER_MOBILE_WIDTH } from "../../lib/story-play-image";
 import { LCP_AVIF_QUALITY, qualityFor } from "./lcp-image-optimize";
@@ -34,16 +33,8 @@ const JPG_QUALITY = 90;
 const CACHE_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 
 const DEFAULT_INSET: Inset = { right: 0.05, bottom: 0.05 };
-/** 首頁直版圖會依螢幕裁掉四周，下緣還有文字和按鈕，署名往內放才看得到。 */
-const LANDING_PORTRAIT_INSET: Inset = { right: 0.16, bottom: 0.17 };
-/** 右下角是角色或主要道具的圖，改放右上方的天空（各種螢幕都裁不到的位置）。 */
-const SKY_INSET: Inset = { right: 0.29, bottom: 0.83 };
 /** 預設位置會壓到角色、圖上的字，或背景一半亮一半暗看不清楚的圖，逐張指定。 */
 export const INSET_OVERRIDES: Readonly<Record<string, Inset>> = {
-  "/landing/segment-stories.jpg": SKY_INSET,
-  "/landing/segment-health.jpg": SKY_INSET,
-  "/landing/segment-picture-books.jpg": SKY_INSET,
-  "/landing/segment-picture-books-portrait.jpg": SKY_INSET,
   "/stories/ep-10/01.jpg": { right: 0.27, bottom: 0.05 },
   "/stories/ep-13/12.jpg": { right: 0.05, bottom: 0.13 },
   "/stories/ep-13/13.jpg": { right: 0.83, bottom: 0.05 },
@@ -53,7 +44,7 @@ export const INSET_OVERRIDES: Readonly<Record<string, Inset>> = {
 };
 
 function insetFor(src: string): Inset {
-  return INSET_OVERRIDES[src] ?? (src.startsWith("/landing/") ? LANDING_PORTRAIT_INSET : DEFAULT_INSET);
+  return INSET_OVERRIDES[src] ?? DEFAULT_INSET;
 }
 
 export type MarkedSource = Placement & { src: string; outputs: Output[] };
@@ -62,9 +53,7 @@ export type MarkedSource = Placement & { src: string; outputs: Output[] };
 function mobileOutput(src: string): Output[] {
   const spec = /^\/stories\/[^/]+\/01\.jpg$/.test(src)
     ? { width: STORY_COVER_MOBILE_WIDTH, quality: LCP_AVIF_QUALITY }
-    : src === "/landing/segment-stories-portrait.jpg"
-      ? { width: 1024, quality: 32 }
-      : null;
+    : null;
   return spec ? [{ suffix: "-mobile.avif", format: "avif", ...spec }] : [];
 }
 
@@ -87,10 +76,10 @@ export function markedSource(src: string): MarkedSource {
   };
 }
 
+/** 首頁與內頁的主圖刻意不加署名（使用者要求），只列角色圖和故事插圖。 */
 export function listMarkedSources(publicDir: string): MarkedSource[] {
   const names = (dir: string) => (existsSync(join(publicDir, dir)) ? readdirSync(join(publicDir, dir)).sort() : []);
   return [
-    ...LANDING_SEGMENTS.flatMap(({ heroImage, heroImagePortrait }) => [heroImage, heroImagePortrait]),
     ...names("characters").filter((name) => name.endsWith(".jpg")).map((name) => `/characters/${name}`),
     ...names("stories")
       .filter((slug) => /^ep-\d+$/.test(slug))
@@ -98,7 +87,6 @@ export function listMarkedSources(publicDir: string): MarkedSource[] {
         names(`stories/${slug}`).filter((name) => /^\d{2}\.jpg$/.test(name)).map((name) => `/stories/${slug}/${name}`),
       ),
   ]
-    .filter((src): src is string => Boolean(src))
     .map(markedSource);
 }
 
