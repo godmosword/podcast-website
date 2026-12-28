@@ -22,6 +22,13 @@ describe("SiteHeader", () => {
     expect(html).not.toMatch(/<h1/);
   });
 
+  test("主圖用沒有署名的原圖", async () => {
+    const { default: SiteHeader } = await import("./SiteHeader");
+    const html = renderToStaticMarkup(<SiteHeader />);
+    expect(html).toContain('src="/hero-home-v2.jpg"');
+    expect(html).not.toContain("/marked/");
+  });
+
   test("預設大圖在第一屏：優先下載、不 lazy", async () => {
     const { default: SiteHeader } = await import("./SiteHeader");
     const html = renderToStaticMarkup(<SiteHeader />);

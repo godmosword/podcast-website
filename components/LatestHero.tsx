@@ -21,13 +21,11 @@ export const LATEST_HERO_COVER_SIZES = "(max-width: 767px) 40vw, (max-width: 979
 
 type LatestHeroProps = {
   story: Story;
-  /** 這張封面是頁面第一屏最大的圖（/stories）時設 true，讓它優先下載。 */
-  priority?: boolean;
   /** 語系；英文頁由頁面傳入，中文頁不必傳。 */
   i18n?: I18n;
 };
 
-export default function LatestHero({ story, priority = false, i18n = zhI18n }: LatestHeroProps) {
+export default function LatestHero({ story, i18n = zhI18n }: LatestHeroProps) {
   const { locale, dict } = i18n;
   return (
     <Link
@@ -40,10 +38,9 @@ export default function LatestHero({ story, priority = false, i18n = zhI18n }: L
       </div>
 
       <div className={styles.coverWrap}>
-        {/* 同一頁只能有一張優先下載的大圖：由頁面決定是這張還是 SiteHeader 的品牌大圖。 */}
+        {/* 不設 priority：同一頁只有一張優先下載的大圖，是上面 SiteHeader 的主圖。 */}
         <StoryImage
           large
-          priority={priority}
           sizes={LATEST_HERO_COVER_SIZES}
           src={storyCoverPath(story.slug)}
           alt={fill(dict.story.coverAlt, { title: storyDisplayTitle(story) })}

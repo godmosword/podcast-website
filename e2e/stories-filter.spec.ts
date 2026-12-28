@@ -110,15 +110,15 @@ test.describe("/stories 可分享篩選", () => {
     expect(href).not.toContain("vehicle=");
   });
 
-  test("桌機可切換縮圖／完整，重整維持完整且不先閃縮圖", async ({
+  test("桌機可切換大圖／列表，重整維持列表且不先閃大圖", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/stories");
     const group = page.getByRole("group", { name: "故事列表顯示方式" });
     await expect(group).toBeVisible();
-    const gridBtn = page.getByRole("button", { name: "縮圖" });
-    const listBtn = page.getByRole("button", { name: "完整" });
+    const gridBtn = page.getByRole("button", { name: "大圖", exact: true });
+    const listBtn = page.getByRole("button", { name: "列表", exact: true });
     await expect(gridBtn).toHaveAttribute("aria-pressed", "true");
 
     const firstCatalog = page
@@ -167,7 +167,7 @@ test.describe("/stories 可分享篩選", () => {
     }
   });
 
-  test("768 起兩欄縮圖，切換鈕可見", async ({ page }) => {
+  test("768 起兩欄大圖，切換鈕可見", async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 800 });
     await page.goto("/stories");
     await expect(
@@ -193,9 +193,8 @@ test.describe("/stories 可分享篩選", () => {
   });
 });
 
-// 看板 3-3：iPhone Safari 扣掉網址列與工具列後約 390×664。最新一集改成封面在左、文案在右，
-// 「找故事」兩個選單要在第一屏，不用捲就能選主題。這裡跑的是 Chromium，Safari 以真機驗收為準。
-test.describe("/stories 手機第一屏", () => {
+// iPhone Safari 扣掉網址列與工具列後約 390×664。這裡跑的是 Chromium，Safari 以真機驗收為準。
+test.describe("/stories 手機版面", () => {
   test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
 
   // /stories 先用系統字、品牌字型載完才換（main[data-brand-fonts="ready"]）；換完再量，版面才是最終的。
@@ -205,9 +204,12 @@ test.describe("/stories 手機第一屏", () => {
     await page.evaluate(() => document.fonts.ready);
   }
 
-  test("不捲動就看得到最新一集的「立即看故事」與「選擇主題」", async ({ page }) => {
+  test("不捲動就看得到整張主圖；最新一集和兩個選單在同一個畫面放得下", async ({ page }) => {
     await gotoStoriesSettled(page);
-    await expect(page.getByText("立即看故事")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("img", { name: /日間遊樂園的黏土車車/ })).toBeInViewport({ ratio: 1 });
+    const watch = page.getByText("立即看故事");
+    await watch.evaluate((el) => el.closest("a")!.scrollIntoView({ block: "start" }));
+    await expect(watch).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("button", { name: "選擇車車" })).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("button", { name: "選擇主題" })).toBeInViewport({ ratio: 1 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -215,14 +217,13 @@ test.describe("/stories 手機第一屏", () => {
   });
 
   // 收藏是 hydration 後才讀 localStorage 插進來的；排在選單下面，才不會把已經看到的選單推走。
-  test("有收藏時，「常聽的故事」排在選單下面，選單仍在第一屏，目錄有自己的標題", async ({ page }) => {
+  test("有收藏時，「常聽的故事」排在選單下面，目錄有自己的標題", async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem("chechecar-favorites", JSON.stringify(["ep-1", "ep-5"]));
     });
     await gotoStoriesSettled(page);
     const favorites = page.getByRole("heading", { name: "常聽的故事" });
     await expect(favorites).toBeVisible();
-    await expect(page.getByRole("button", { name: "選擇主題" })).toBeInViewport({ ratio: 1 });
     const topic = await page.getByRole("button", { name: "選擇主題" }).boundingBox();
     const favoritesBox = await favorites.boundingBox();
     expect((favoritesBox?.y ?? 0) - (topic?.y ?? 0)).toBeGreaterThan(0);
