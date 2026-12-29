@@ -24,6 +24,15 @@ describe("StoryCoListen", () => {
     expect(container.textContent).toContain(story.reflectionPrompt!.parentFollowUp);
   });
 
+  it("可以傳多題提問，取代原本那一題（英文版每集兩題）", () => {
+    const { container } = render(
+      <StoryCoListen story={story} questions={["Question one?", "Question two?"]} />,
+    );
+    expect(screen.getByText("Question one?")).toBeTruthy();
+    expect(screen.getByText("Question two?")).toBeTruthy();
+    expect(container.textContent).not.toContain(story.reflectionPrompt!.child);
+  });
+
   it("沒有共讀內容的集數不渲染", () => {
     const bare = { ...story, familyActivity: undefined, parentGuide: undefined, reflectionPrompt: undefined };
     expect(hasStoryCoListen(bare)).toBe(false);

@@ -200,6 +200,7 @@ describe("守門工具本身抓得到問題", () => {
         <span lang="zh-Hant">鈴鈴</span>
         <button aria-label="播放" />
         <a href="/stories">Stories</a>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 測守門工具，不是真的連結 */}
         <a href="/en/stories">Stories</a>
       </div>,
     );

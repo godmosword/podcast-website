@@ -32,6 +32,12 @@ const PUBLIC_PAGES = [
   { name: "故事播放", path: "/story/ep-3/play" },
   { name: "宇宙地圖入口", path: "/adventures" },
   { name: "景點集合", path: "/for-parents/play-map/collections" },
+  { name: "英文首頁", path: "/en" },
+  { name: "英文故事列表", path: "/en/stories" },
+  { name: "英文故事詳情", path: "/en/story/ep-4" },
+  { name: "英文故事播放", path: "/en/story/ep-4/play" },
+  { name: "英文角色", path: "/en/characters" },
+  { name: "英文關於", path: "/en/about" },
 ] as const;
 
 const BLOCKING_IMPACTS = new Set(["critical", "serious"]);

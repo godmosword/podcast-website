@@ -739,7 +739,7 @@ Stories in Mandarin, guides in English.
 - English Title: Little Red Bean's Brave First Day of Preschool
 - Subtitle: What to do when you miss Mom
 - Card Blurb: For the first weeks of school, when drop-off ends in tears.
-- About this story: It's the first day of preschool, and Little Red Bean would much rather stay with Mom. Mom describes three little missions waiting at school, and promises to come back after snack time. Will Little Red Bean make it through the day?
+- About this story: It's the first day of preschool, and Little Red Bean would much rather stay with Mom. Mom says three little missions are waiting at school, and promises to come back after snack time. Will Little Red Bean make it through the day?
 - Talk about it together:
   1. What were Little Red Bean's three missions? Which one would you like best?
   2. Do you have a comfort buddy, like Little Red Bean's little deer blanket?
@@ -750,7 +750,7 @@ Stories in Mandarin, guides in English.
   - 說明文字: Here are a few key moments to give you an idea of the story. For the full story, listen together.
   1. A listener's mom asks for a story about starting school.
   2. On the first day of preschool, Little Red Bean doesn't want to leave Mom.
-  3. Mom describes three missions and promises to be back after snack time.
+  3. Mom says three missions are waiting and promises to be back after snack time.
   4. Mission one: Little Red Bean finds the cubby with the little red car picture.
   5. Mission two: Diandian asks to play, and they build a three-story parking garage.
   6. At nap time, Little Red Bean misses Mom, and Teacher Nuannuan suggests a comfort buddy.
@@ -1030,7 +1030,7 @@ Stories in Mandarin, guides in English.
 | 目錄標題 | 全部 {n} 則故事 | All {n} stories |
 | 篩選標題 | 找故事 | Find a story |
 | 顯示方式 `aria-label` | 故事列表顯示方式 | Story list view |
-| 顯示方式 | 縮圖／完整 | Covers／Details |
+| 顯示方式 | 大圖／列表 | Pictures／List |
 | 車種下拉 | 車車（`aria-label`：選擇車車） | Vehicle（`Vehicle: {目前選項}`） |
 | 主題下拉 | 主題（`aria-label`：選擇主題） | Theme（`Theme: {目前選項}`） |
 | 網址帶關鍵字時 | 搜尋「{q}」 | Search: "{q}" |

@@ -7,6 +7,7 @@ import {
   storyCoverMobileAvif,
   storyPlayCoverPreloads,
   storyPlayImageSources,
+  storyPlayImages,
 } from "./story-play-image";
 
 describe("story-play-image", () => {
@@ -30,6 +31,19 @@ describe("story-play-image", () => {
     ]);
     expect(storyPlayCoverPreloads(undefined)).toEqual([]);
     expect(storyPlayCoverPreloads("/games/cover.webp")).toEqual([]);
+  });
+
+  it("播放頁插圖：多圖集照頁數，單圖集看有沒有字幕決定要不要複製封面", () => {
+    const names = (paths: string[]) => paths.map((path) => path.split("/").at(-1));
+    expect(names(storyPlayImages({ slug: "ep-3", pageCount: 3, captions: [] }, true))).toEqual([
+      "01.jpg",
+      "02.jpg",
+      "03.jpg",
+    ]);
+    const single = { slug: "ep-8", pageCount: 1, captions: ["一", "二"] };
+    expect(names(storyPlayImages(single, true))).toEqual(["01.jpg"]);
+    expect(names(storyPlayImages(single, false))).toEqual(["01.jpg", "01.jpg"]);
+    expect(names(storyPlayImages({ ...single, captions: [] }, false))).toEqual(["01.jpg"]);
   });
 
   it("手機版只有封面有，後續幕沒有", () => {

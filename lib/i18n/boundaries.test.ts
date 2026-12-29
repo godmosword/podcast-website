@@ -76,12 +76,12 @@ describe("英文版的引用邊界", () => {
     const clientModules = reachableFromClient();
     // 沒有寫 "use client" 的共用元件，也會跟著引用它的 Client 元件一起打包。
     expect(clientModules.has("components/StoryCard.tsx")).toBe(true);
-    const heavy = /^lib\/i18n\/(?:en|en-i18n|en-stories|source-hash)\.ts$|^data\/en\/(?:stories|catalog)\.ts$/;
+    const heavy = /^lib\/i18n\/(?:en|en-i18n|en-stories|source-hash)\.ts$|^data\/en\/(?:stories|catalog|site|characters)\.ts$/;
     expect([...clientModules].filter((file) => heavy.test(file))).toEqual([]);
   });
 
   it("命令列腳本不引用 server-only 的英文稿，也不讓發行開關帶進它", () => {
-    expect(importers(/^data\/en\/(?:stories|catalog)$/).filter((file) => file.startsWith("scripts/"))).toEqual([]);
+    expect(importers(/^data\/en\/(?:stories|catalog|site|characters)$/).filter((file) => file.startsWith("scripts/"))).toEqual([]);
     expect(importsOf(readFileSync(join(ROOT, "data/en/release.ts"), "utf8"))).not.toContain("server-only");
   });
 });

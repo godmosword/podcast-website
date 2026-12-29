@@ -1376,6 +1376,50 @@ for (const { id, path, prepare } of LANDSCAPE_SHOTS) {
   }
 }
 
+/**
+ * 英文版 `/en`：手機 390 日夜；首頁另加 320（短說明在這個寬度折成兩行）。
+ * 單集與播放器用 ep-6：凍結資料裡只有它有英文稿。
+ */
+const ENGLISH_SHOTS: readonly {
+  id: string;
+  path: string;
+  width?: number;
+  fullPage?: boolean;
+  prepare?: (page: Page) => Promise<void>;
+}[] = [
+  { id: "home", path: "/en" },
+  { id: "home", path: "/en", width: 320 },
+  { id: "stories", path: "/en/stories", fullPage: true },
+  { id: "story-ep-6", path: "/en/story/ep-6", fullPage: true },
+  { id: "characters", path: "/en/characters" },
+  {
+    id: "player-ep-6",
+    path: "/en/story/ep-6/play",
+    prepare: (page) => expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible(),
+  },
+  {
+    id: "drawer",
+    path: "/en/stories",
+    prepare: (page) => page.getByRole("button", { name: "Menu", exact: true }).click(),
+  },
+];
+
+for (const { id, path, width = 390, fullPage = false, prepare } of ENGLISH_SHOTS) {
+  for (const theme of THEMES) {
+    test(`visual：英文版 ${id} ${width} ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 320 ? 640 : 844 });
+      await page.goto(path);
+      await stabilizeVisualPage(page, { theme });
+      await prepare?.(page);
+      await expect(page).toHaveScreenshot(`en-${id}-${width}-${theme}.png`, {
+        fullPage,
+        maxDiffPixelRatio: theme === "night" ? 0.03 : 0.02,
+        animations: "disabled",
+      });
+    });
+  }
+}
+
 test("visual：內頁不顯示 KidsPlayDock", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/stories");
