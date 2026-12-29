@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import IntroOverlay from "@/components/landing/IntroOverlay";
 import LandingHub from "@/components/landing/LandingHub";
+import { pairedAlternates } from "@/data/en/output";
 import { HOME_PAGE_META_DESCRIPTION } from "@/lib/home-geo";
 import { defaultOgImage } from "@/lib/site-url";
 import { INTRO_GATE_INERT_SCRIPT, INTRO_PORTAL_ENABLED } from "@/lib/intro-gate";
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   title: "車車遊樂園 · 親子故事與手作",
   description: HOME_PAGE_META_DESCRIPTION,
   alternates: {
-    canonical: "/",
+    ...pairedAlternates("/", "/"),
     types: { "application/rss+xml": "/feed.xml" },
   },
   openGraph: {

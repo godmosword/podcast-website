@@ -59,13 +59,16 @@ export default function SiteFooter({
         className={`${decor.doodle}`}
         style={{ right: "10px", top: "12px", opacity: 0.45 }}
       />
-      <Doodle
-        kind="loop"
-        size={28}
-        color="var(--c-yellow)"
-        className={`${decor.doodle}`}
-        style={{ left: "10px", bottom: "8px", opacity: 0.4 }}
-      />
+      {/* 英文頁尾最後多一行字，左下角的塗鴉會疊到字上。 */}
+      {i18n.locale === "en" ? null : (
+        <Doodle
+          kind="loop"
+          size={28}
+          color="var(--c-yellow)"
+          className={`${decor.doodle}`}
+          style={{ left: "10px", bottom: "8px", opacity: 0.4 }}
+        />
+      )}
       {parentNote ? (
         <p className={styles.parentNote}>{parentNote}</p>
       ) : null}

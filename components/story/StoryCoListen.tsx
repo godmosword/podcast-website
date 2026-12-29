@@ -19,6 +19,8 @@ export function hasStoryCoListen(story: CoListenFields): boolean {
 
 type StoryCoListenProps = {
   story: Story;
+  /** 給孩子的提問。不傳就只有 `reflectionPrompt` 那一題；英文版每集有兩題。 */
+  questions?: readonly string[];
   /** 外框沿用故事頁「故事大綱」的卡片與摘要樣式，兩個收合區長得一樣。 */
   className?: string;
   summaryClassName?: string;
@@ -34,6 +36,7 @@ type StoryCoListenProps = {
  */
 export default function StoryCoListen({
   story,
+  questions = story.reflectionPrompt ? [story.reflectionPrompt.child] : [],
   className,
   summaryClassName,
   iconClassName,
@@ -60,7 +63,11 @@ export default function StoryCoListen({
         ) : null}
         {story.reflectionPrompt ? (
           <div className={styles.reflection}>
-            <p className={styles.reflectionChild}>{story.reflectionPrompt.child}</p>
+            {questions.map((question) => (
+              <p key={question} className={styles.reflectionChild}>
+                {question}
+              </p>
+            ))}
             <p className={styles.reflectionParent}>
               {i18n.dict.story.forParents}{story.reflectionPrompt.parentFollowUp}
             </p>

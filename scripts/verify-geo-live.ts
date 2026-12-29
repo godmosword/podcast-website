@@ -14,6 +14,7 @@
  */
 
 import { allVehicles, getStories, storiesByNewest } from "../data/content";
+import { EN_OFFICIAL_ENABLED } from "../data/en/release";
 import { getSubtitles } from "../lib/subtitles";
 import { hasFullTranscript } from "../lib/transcript";
 import {
@@ -200,6 +201,27 @@ async function checkNotFoundPage(baseUrl: string): Promise<void> {
     return;
   }
   pass("GET 404 頁面");
+}
+
+/**
+ * 英文版依發行開關檢查。正式站：開關關閉時 `/en` 用 307 轉回中文，打開時是 200。
+ * 其他網址（實驗站、預覽）不看開關，一直是 200。
+ */
+async function checkEnglishSite(baseUrl: string): Promise<void> {
+  const expected = isConfiguredProductionOrigin(baseUrl) && !EN_OFFICIAL_ENABLED ? 307 : 200;
+  for (const path of ["/en", "/en/stories"]) {
+    const label = `GET ${path}`;
+    try {
+      const res = await fetch(`${baseUrl}${path}`, {
+        redirect: "manual",
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
+      if (res.status === expected) pass(label, `HTTP ${expected}`);
+      else fail(label, `預期 HTTP ${expected}，實際 ${res.status}`);
+    } catch (e) {
+      fail(label, (e as Error).message);
+    }
+  }
 }
 
 type AssetCheck = {
@@ -472,6 +494,7 @@ async function main(): Promise<void> {
   if (homeHtml) checkJsonLdParseable(homeHtml, "首頁 JSON-LD 可解析");
   if (productionOnly) await checkProductionHeaders(baseUrl);
   await checkNotFoundPage(baseUrl);
+  await checkEnglishSite(baseUrl);
 
   await checkAsset(baseUrl, {
     label: "GET 最新集主要圖片",

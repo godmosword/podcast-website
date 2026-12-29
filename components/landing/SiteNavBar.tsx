@@ -74,8 +74,7 @@ const MENU_ROWS: readonly {
   { id: "play-map", icon: "map-pin" },
 ] as const;
 
-/** 英文版抽屜。遊樂園、宇宙地圖與留言還沒有英文版；給爸媽那一組是台灣在地內容，不做英文。
- *  第一列「中文」（計畫 4.5）和中文版抽屜的 `English` 一起在 M2c 補。 */
+/** 英文版抽屜。遊樂園、宇宙地圖與留言還沒有英文版；給爸媽那一組是台灣在地內容，不做英文。 */
 const EN_MENU_ROWS = MENU_ROWS.filter((row) =>
   (["stories", "characters", "about"] as NavItemId[]).includes(row.id),
 );
@@ -205,6 +204,37 @@ function EnglishNavLinks({
   );
 }
 
+/**
+ * 抽屜最上面的語言切換：靠右小列，離兒童的主列遠一點，避免誤點。
+ * 和頂欄的「中文」一樣用一般 `<a>` 整頁載入，理由同上。
+ */
+function LanguageRow({
+  pathname,
+  locale,
+  englishSlugs = [],
+  onNavigate,
+}: {
+  pathname: string;
+  locale: Locale;
+  englishSlugs?: readonly string[];
+  onNavigate: () => void;
+}) {
+  const target = locale === "en" ? "zh-Hant" : "en";
+  return (
+    <div className={styles.languageRow}>
+      <a
+        href={counterpartPath(pathname, englishSlugs)}
+        className={styles.languageLink}
+        hrefLang={target}
+        lang={target}
+        onClick={onNavigate}
+      >
+        {target === "en" ? "English" : "中文"}
+      </a>
+    </div>
+  );
+}
+
 /** 同時只允許一個浮層開著——兩個 focus trap 同時 active 會互搶 Tab。 */
 type OpenMenu = "none" | "channels" | "socials" | "nav";
 
@@ -257,16 +287,17 @@ function useMoreBelow(
 /**
  * 全站導覽。它在根 layout，不在 `/en` 的 layout 底下，所以自己看網址判斷語系，
  * 並替裡面的日夜切換補上語系。
+ * `englishSlugs` 是有英文版的集數；英文版沒有輸出時不傳，中文抽屜就沒有 `English`。
  */
-export default function SiteNavBar() {
+export default function SiteNavBar({ englishSlugs }: { englishSlugs?: readonly string[] }) {
   return (
     <LocaleProvider i18n={chromeI18n(localeFromPath(usePathname()))}>
-      <SiteNavBarContent />
+      <SiteNavBarContent englishSlugs={englishSlugs} />
     </LocaleProvider>
   );
 }
 
-function SiteNavBarContent() {
+function SiteNavBarContent({ englishSlugs }: { englishSlugs?: readonly string[] }) {
   const { locale, dict } = useI18n();
   const t = dict.nav;
   const pathname = usePathname();
@@ -546,6 +577,14 @@ function SiteNavBarContent() {
           {...(open && moreBelow ? { "data-more-below": "true" } : {})}
           {...(open ? {} : { inert: true })}
         >
+          {locale === "en" || englishSlugs ? (
+            <LanguageRow
+              pathname={pathname}
+              locale={locale}
+              englishSlugs={englishSlugs}
+              onNavigate={closeAll}
+            />
+          ) : null}
           {/* 兩個 list：`list-style: none` 在 Safari/VoiceOver 會移除清單語意，
             故顯式 `role="list"`；家長組另以 `aria-labelledby` 綁小標，
             讓 AT 拿到與視覺分組對等的語意（磁貼牆同一作法）。 */}

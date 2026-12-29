@@ -219,6 +219,14 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+/** 離線時：先找原本要的，英文頁再退回英文首頁，最後才是中文首頁。 */
+async function offlineFallback(request, url) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const english = /^\/en(?:\/|$)/.test(url.pathname) ? await caches.match("/en") : undefined;
+  return english ?? caches.match("/");
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -265,6 +273,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  const isEnglishHome = request.mode === "navigate" && url.pathname === "/en";
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -280,9 +289,19 @@ self.addEventListener("fetch", (event) => {
             // 解析失敗就用原本的回應。
           }
         }
+        // 英文首頁不放進 SHELL：正式站還沒開放英文版時，它會轉回中文首頁。去過一次才存。
+        if (isEnglishHome && response.status === 200 && !response.redirected) {
+          const copy = response.clone();
+          event.waitUntil(
+            caches
+              .open(CACHE_NAME)
+              .then((cache) => cache.put("/en", copy))
+              .catch(() => undefined),
+          );
+        }
         return response;
       })
-      .catch(() => caches.match(request).then((response) => response ?? caches.match("/"))),
+      .catch(() => offlineFallback(request, url)),
   );
 });
 

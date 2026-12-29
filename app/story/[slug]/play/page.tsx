@@ -1,12 +1,11 @@
-import { markedImage } from "@/lib/marked-image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getStory, getNextStory, getStories } from "@/data/content";
 import { storyPlayMetadata } from "@/lib/story-metadata";
 import { storyDisplayTitle } from "@/lib/story-title";
 import { getSubtitles } from "@/lib/subtitles";
-import { storyPlayCoverPreloads } from "@/lib/story-play-image";
-import { pad2, storyAudioUrl, storyCoverPath } from "@/lib/story-utils";
+import { storyPlayCoverPreloads, storyPlayImages } from "@/lib/story-play-image";
+import { storyAudioUrl } from "@/lib/story-utils";
 import StoryPlayer from "@/components/StoryPlayerClient";
 
 export function generateStaticParams() {
@@ -39,23 +38,8 @@ export default async function StoryPlayPage({
   }
 
   const nextStory = getNextStory(slug);
-  const base = `/stories/${story.slug}`;
   const subtitles = getSubtitles(story.slug);
-  const cover = storyCoverPath(story.slug);
-
-  // 單圖集：有即時字幕時只需一張封面（字幕獨立跑時間軸）；
-  // 沒字幕時沿用舊行為（用句數複製封面，靠 captions 翻「頁」）。
-  const segments = story.captions?.length ?? story.pageCount;
-  const images = (
-    story.pageCount <= 1
-      ? subtitles?.length
-        ? [cover]
-        : Array.from({ length: Math.max(1, segments) }, () => cover)
-      : Array.from({ length: story.pageCount }, (_, i) =>
-          `${base}/${pad2(i + 1)}.jpg`,
-        )
-  ).map(markedImage);
-
+  const images = storyPlayImages(story, Boolean(subtitles?.length));
   const coverPreloads = storyPlayCoverPreloads(images[0]);
 
   return (

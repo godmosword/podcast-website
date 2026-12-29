@@ -1,3 +1,6 @@
+import type { Story } from "@/data/content";
+import { markedImage } from "./marked-image";
+import { pad2, storyCoverPath } from "./story-utils";
 import { modernRasterPaths, type ModernRasterPaths } from "./modern-image-src";
 
 const STORY_COVER_RE = /\/stories\/[^/]+\/(?:marked\/)?01\.jpe?g$/i;
@@ -34,6 +37,27 @@ export function storyCoverMobileAvif(src: string): string | null {
 }
 
 export type StoryPlayCoverPreload = { href: string; type: "image/avif"; media?: string };
+
+/**
+ * 播放頁的插圖，依頁序。中英播放頁共用，傳中文集數。
+ *
+ * 單圖集：有即時字幕時只需一張封面（字幕獨立跑時間軸）；
+ * 沒字幕時用句數複製封面，靠 captions 翻「頁」。
+ */
+export function storyPlayImages(
+  story: Pick<Story, "slug" | "pageCount" | "captions">,
+  hasSubtitles: boolean,
+): string[] {
+  const cover = storyCoverPath(story.slug);
+  const paths =
+    story.pageCount > 1
+      ? Array.from({ length: story.pageCount }, (_, i) => `/stories/${story.slug}/${pad2(i + 1)}.jpg`)
+      : Array.from(
+          { length: hasSubtitles ? 1 : Math.max(1, story.captions?.length ?? story.pageCount) },
+          () => cover,
+        );
+  return paths.map(markedImage);
+}
 
 /** 播放頁第一張插圖的預載：讓手機在解析 HTML 時就開始抓封面。條件要跟 <picture> 一致，否則會抓兩張。 */
 export function storyPlayCoverPreloads(src: string | undefined): StoryPlayCoverPreload[] {

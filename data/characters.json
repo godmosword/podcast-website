@@ -33,7 +33,8 @@
       "ep-15",
       "ep-17",
       "ep-19",
-      "ep-22"
+      "ep-22",
+      "ep-42"
     ]
   },
   {
@@ -73,7 +74,8 @@
       "ep-16",
       "ep-18",
       "ep-23",
-      "ep-24"
+      "ep-24",
+      "ep-42"
     ]
   },
   {
@@ -103,7 +105,10 @@
     "vehicle": "taxi",
     "desc": "a cute claymation bright yellow taxi named the yellow taxi (黃色計程車), light-blue windshield with eyebrows and big round eyes on the glass, a wide smile on the front panel below the glass, round headlights with yellow centers, small orange indicator lights, a grey bumper, a yellow roof sign reading TAXI in black letters, a black-and-white checker stripe along the side, blue side windows, a yellow side mirror, black wheels with yellow hubs. No arms, no hands, no human limbs. Distinct from the white self-driving taxi 知知",
     "ref": "characters/黃色計程車.jpg",
-    "firstSeen": "ep-3"
+    "firstSeen": "ep-3",
+    "alsoIn": [
+      "ep-4"
+    ]
   },
   {
     "name": "猛猛",
@@ -395,6 +400,7 @@
     "ref": "characters/消防車點點.jpg",
     "firstSeen": "ep-14",
     "alsoIn": [
+      "ep-27",
       "ep-39"
     ]
   },

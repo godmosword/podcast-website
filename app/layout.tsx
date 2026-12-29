@@ -14,6 +14,7 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import ReturnVisitPing from "@/components/ReturnVisitPing";
 import SiteNavBar from "@/components/landing/SiteNavBar";
 import SkipLink from "@/components/SkipLink";
+import { visibleEnglishSlugs } from "@/data/en/output";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { BRAND_FONTS_INIT_SCRIPT } from "@/lib/deferred-brand-font";
 import { INTRO_GATE_INIT_SCRIPT, INTRO_PORTAL_ENABLED } from "@/lib/intro-gate";
@@ -125,7 +126,7 @@ export default function RootLayout({
           <SkipLink />
           <ContentProtection />
           <div className="site-backdrop" aria-hidden />
-          <SiteNavBar />
+          <SiteNavBar englishSlugs={visibleEnglishSlugs()} />
           <div id="main-content" tabIndex={-1} className="site-root">
             {children}
           </div>
