@@ -2,20 +2,24 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import AboutParentFaq from "@/components/about/AboutParentFaq";
+import JsonLd from "@/components/JsonLd";
 import SiteFooter from "@/components/SiteFooter";
 import Icon from "@/components/ui/Icon";
 import { englishStories } from "@/data/en/catalog";
+import { englishBreadcrumbJsonLd } from "@/data/en/json-ld";
+import { pairedAlternates } from "@/data/en/output";
 import { EN_ABOUT, EN_SITE_NAME, englishParentFaq } from "@/data/en/site";
 import { representativeParentStories } from "@/lib/for-parents";
 import { enI18n } from "@/lib/i18n/en-i18n";
 import { fill } from "@/lib/i18n/locale";
+import { faqPageJsonLd } from "@/lib/json-ld";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import styles from "../../about/page.module.css";
 
 export const metadata: Metadata = {
   title: EN_ABOUT.title,
   description: EN_ABOUT.description,
-  alternates: { canonical: "/en/about" },
+  alternates: pairedAlternates("/en/about", "/about"),
   ...pageSocialMetadata({
     title: `${EN_ABOUT.title} · ${EN_SITE_NAME}`,
     description: EN_ABOUT.description,
@@ -31,8 +35,12 @@ const HOSTS = [
 ] as const;
 
 export default function EnglishAboutPage() {
+  const faq = englishParentFaq();
+
   return (
     <main className={styles.main}>
+      <JsonLd data={faqPageJsonLd(faq.questions.map(({ question, answer }) => ({ question, answer })))} />
+      <JsonLd data={englishBreadcrumbJsonLd([{ name: EN_ABOUT.title, path: "/en/about" }])} />
       <Link href="/en/stories" className={styles.back}>
         <Icon name="arrow-left" size={16} className="icon-lead" />
         {EN_ABOUT.back}
@@ -71,7 +79,7 @@ export default function EnglishAboutPage() {
       </section>
 
       <AboutParentFaq
-        content={englishParentFaq()}
+        content={faq}
         stories={representativeParentStories(englishStories())}
         i18n={enI18n}
       />

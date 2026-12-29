@@ -45,7 +45,7 @@
     "verify:map-art": "tsx scripts/verify-map-art.ts",
     "verify:function-size": "tsx scripts/verify-function-size.ts",
     "verify:no-public-fs": "tsx scripts/verify-no-public-fs.ts",
-    "verify:geo": "tsx scripts/verify-geo.ts",
+    "verify:geo": "tsx --conditions=react-server scripts/verify-geo.ts",
     "verify:geo-live": "tsx scripts/verify-geo-live.ts",
     "audit:assets": "tsx scripts/audit-assets.ts",
     "audit:colors": "tsx scripts/audit-colors.ts",

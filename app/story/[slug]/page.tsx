@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCharactersForStory } from "@/data/characters";
 import { getStory, getRelated, getNextStory, getStories } from "@/data/content";
+import { pairedAlternates } from "@/data/en/output";
 import { breadcrumbListJsonLd, podcastEpisodeJsonLd } from "@/lib/json-ld";
 import { lineShareUrl, storyLineShareText, storyShareUrl } from "@/lib/share-story";
 import { storyDefinitionSummary } from "@/lib/story-geo";
@@ -53,7 +54,9 @@ export async function generateMetadata({
   if (!story) {
     return { title: "找不到故事" };
   }
-  return storyDetailMetadata(story);
+  const metadata = storyDetailMetadata(story);
+  const path = `/story/${slug}`;
+  return { ...metadata, alternates: { ...metadata.alternates, ...pairedAlternates(path, path) } };
 }
 
 export default async function StoryDetailPage({

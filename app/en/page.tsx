@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import LandingHub from "@/components/landing/LandingHub";
+import { englishSeriesJsonLd } from "@/data/en/json-ld";
+import { pairedAlternates } from "@/data/en/output";
 import { EN_HOME, EN_HOME_SEGMENTS } from "@/data/en/site";
 import { enI18n } from "@/lib/i18n/en-i18n";
 import { localePath } from "@/lib/i18n/locale";
@@ -10,7 +12,7 @@ import styles from "../page.module.css";
 export const metadata: Metadata = {
   title: { absolute: EN_HOME.title },
   description: EN_HOME.description,
-  alternates: { canonical: "/en" },
+  alternates: pairedAlternates("/en", "/"),
   ...pageSocialMetadata({
     title: EN_HOME.title,
     description: EN_HOME.description,
@@ -47,6 +49,7 @@ export default function EnglishHomePage() {
         heading={EN_HOME.heading}
         siteIntro={EN_HOME.siteIntro}
         segments={englishSegments()}
+        seriesJsonLd={englishSeriesJsonLd()}
         i18n={enI18n}
       />
     </main>

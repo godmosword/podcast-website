@@ -222,6 +222,33 @@
   padding: 0;
 }
 
+/* 語言切換：靠右小字，不和主列搶；整列高 44px，只有字的範圍點得到。 */
+.languageRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-2);
+}
+
+.languageLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.languageLink:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
 /* 換組（探索 → 家長）：內縮短分隔線＋間距。
  * 不對稱分組——探索組不加標題（對不識字兒童零資訊），家長組才有小標。 */
 .menuGroupLabel {

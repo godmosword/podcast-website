@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { HomeSectionList } from "@/components/home/HomeSectionRenderer";
+import JsonLd from "@/components/JsonLd";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { StoriesIndexHeader } from "@/components/stories/StoriesIndexHeader";
 import { englishStories } from "@/data/en/catalog";
+import { englishSeriesJsonLd } from "@/data/en/json-ld";
+import { pairedAlternates } from "@/data/en/output";
 import { EN_SITE_NAME, EN_STORIES } from "@/data/en/site";
 import { enI18n } from "@/lib/i18n/en-i18n";
 import { englishThemes, englishVehicles } from "@/lib/i18n/en-stories";
@@ -13,7 +16,7 @@ import styles from "../../stories/page.module.css";
 export const metadata: Metadata = {
   title: EN_STORIES.title,
   description: EN_STORIES.description,
-  alternates: { canonical: "/en/stories" },
+  alternates: pairedAlternates("/en/stories", "/stories"),
   ...pageSocialMetadata({
     title: `${EN_STORIES.title} · ${EN_SITE_NAME}`,
     description: EN_STORIES.description,
@@ -29,6 +32,7 @@ export default function EnglishStoriesPage() {
   return (
     <div className={styles.page}>
       <main className={styles.main} data-deferred-brand-font="stories">
+        <JsonLd data={englishSeriesJsonLd()} />
         <SiteHeader i18n={enI18n} />
         <StoriesIndexHeader
           title={EN_STORIES.title}

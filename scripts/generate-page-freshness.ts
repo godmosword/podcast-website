@@ -20,6 +20,10 @@ const ROUTE_SOURCES: Record<string, string[]> = {
     "app/characters/page.module.css",
     "data/characters.json",
   ],
+  "/en": ["app/en/page.tsx", "data/en/site.ts", "data/en/stories.ts"],
+  "/en/stories": ["app/en/stories/page.tsx", "data/en/site.ts", "data/en/stories.ts"],
+  "/en/characters": ["app/en/characters/page.tsx", "data/en/characters.ts"],
+  "/en/about": ["app/en/about/page.tsx", "data/en/site.ts"],
   "/for-parents/play-map": [
     "app/for-parents/play-map/page.tsx",
     "app/for-parents/play-map/page.module.css",

@@ -228,10 +228,14 @@ describe("導覽列", () => {
     renderEnglish(<SiteNavBar />);
     const home = screen.getByRole("link", { name: "Home" });
     expect(home.getAttribute("aria-current")).toBeNull();
-    const zhLink = screen.getByRole("link", { name: "中文" });
-    expect(zhLink.getAttribute("href")).toBe("/story/ep-4");
-    expect(zhLink.getAttribute("lang")).toBe("zh-Hant");
-    expect(zhLink.getAttribute("hreflang")).toBe("zh-Hant");
+    // 頂欄一個、抽屜最上面一個，去處相同。
+    const zhLinks = screen.getAllByRole("link", { name: "中文" });
+    expect(zhLinks).toHaveLength(2);
+    for (const zhLink of zhLinks) {
+      expect(zhLink.getAttribute("href")).toBe("/story/ep-4");
+      expect(zhLink.getAttribute("lang")).toBe("zh-Hant");
+      expect(zhLink.getAttribute("hreflang")).toBe("zh-Hant");
+    }
 
     cleanup();
     nav.pathname = "/en";
@@ -243,7 +247,8 @@ describe("導覽列", () => {
     renderEnglish(<SiteNavBar />);
     const drawer = document.querySelector('nav[aria-label="Site menu"]')!;
     const hrefs = [...drawer.querySelectorAll("a")].map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/en/stories", "/en/characters", "/en/about"]);
+    expect(hrefs).toEqual(["/", "/en/stories", "/en/characters", "/en/about"]);
+    expect(drawer.querySelector("a")!.textContent).toBe("中文");
   });
 });
 

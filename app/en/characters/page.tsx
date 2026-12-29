@@ -1,19 +1,27 @@
 import type { Metadata } from "next";
 import CharacterCatalogGrid from "@/components/characters/CharacterCatalogGrid";
 import CharacterCatalogMeta from "@/components/characters/CharacterCatalogMeta";
+import JsonLd from "@/components/JsonLd";
 import SiteFooter from "@/components/SiteFooter";
 import { englishEpisodesFor } from "@/data/en/catalog";
 import { englishCharacters } from "@/data/en/characters";
+import {
+  ENGLISH_CHARACTER_FAQS,
+  englishBreadcrumbJsonLd,
+  englishCharactersJsonLd,
+} from "@/data/en/json-ld";
+import { pairedAlternates } from "@/data/en/output";
 import { EN_CHARACTERS, EN_SITE_NAME } from "@/data/en/site";
 import { sortCatalogCharacters } from "@/lib/character-catalog";
 import { enI18n } from "@/lib/i18n/en-i18n";
+import { faqPageJsonLd } from "@/lib/json-ld";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import styles from "../../characters/page.module.css";
 
 export const metadata: Metadata = {
   title: EN_CHARACTERS.title,
   description: EN_CHARACTERS.description,
-  alternates: { canonical: "/en/characters" },
+  alternates: pairedAlternates("/en/characters", "/characters"),
   ...pageSocialMetadata({
     title: `${EN_CHARACTERS.title} · ${EN_SITE_NAME}`,
     description: EN_CHARACTERS.description,
@@ -31,6 +39,12 @@ export default function EnglishCharactersPage() {
 
   return (
     <main className={styles.main}>
+      <JsonLd data={englishCharactersJsonLd(characters)} />
+      <JsonLd data={faqPageJsonLd(ENGLISH_CHARACTER_FAQS)} />
+      <JsonLd
+        data={englishBreadcrumbJsonLd([{ name: EN_CHARACTERS.title, path: "/en/characters" }])}
+      />
+
       <header className={styles.header}>
         <h1 id="characters-title" className={styles.title}>
           {EN_CHARACTERS.title}

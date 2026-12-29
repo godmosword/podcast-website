@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CharacterCastBar from "@/components/characters/CharacterCastBar";
 import FavoriteButton from "@/components/FavoriteButton";
+import JsonLd from "@/components/JsonLd";
 import PlayButton from "@/components/PlayButton";
 import RelatedStories from "@/components/RelatedStories";
 import ShareButton from "@/components/ShareButton";
@@ -23,7 +24,9 @@ import {
   englishStoryEntry,
 } from "@/data/en/catalog";
 import { englishCharactersForStory } from "@/data/en/characters";
-import { EN_STORY } from "@/data/en/site";
+import { englishBreadcrumbJsonLd, englishEpisodePageJsonLd } from "@/data/en/json-ld";
+import { pairedAlternates } from "@/data/en/output";
+import { EN_STORIES, EN_STORY } from "@/data/en/site";
 import { enI18n } from "@/lib/i18n/en-i18n";
 import { fill } from "@/lib/i18n/locale";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
@@ -49,7 +52,7 @@ export async function generateMetadata({ params }: StoryPageProps): Promise<Meta
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: pairedAlternates(path, `/story/${slug}`),
     ...pageSocialMetadata({
       title,
       description,
@@ -77,6 +80,19 @@ export default async function EnglishStoryPage({ params }: StoryPageProps) {
 
   return (
     <main className={styles.main} data-deferred-brand-font="story-detail">
+      <JsonLd
+        data={englishEpisodePageJsonLd(
+          zhStory,
+          entry,
+          fill(EN_STORY.metaDescription, { blurb: entry.blurb }),
+        )}
+      />
+      <JsonLd
+        data={englishBreadcrumbJsonLd([
+          { name: EN_STORIES.title, path: "/en/stories" },
+          { name: entry.title, path: `/en/story/${slug}` },
+        ])}
+      />
       <Link href="/en/stories" className={styles.back}>
         <Icon name="arrow-left" size={16} className="icon-lead" />
         {EN_STORY.back}
