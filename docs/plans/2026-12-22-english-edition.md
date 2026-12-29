@@ -4,7 +4,7 @@
 - 對照版本：`godmosword/podcast-website` `main` `2d1a13a`
 - 正式站：`https://carcarplayground.com`（Vercel `podcast-website-official`，`release` 分支，`npm run build:official`）
 - 定位：給**海外華語／雙語家庭**。沿用中文 Podcast 原音與中文字幕，讀懂整站後以自然英文重寫網頁文案與家長導讀。
-- 狀態：**Approved（2026-12-22）**。三審完成，必改項已併入，決定全部拍板。從 M2a 開始；附錄 B 文案要在 M2b 寫進 `data/en/` 前由負責人看過。
+- 狀態：**Approved（2026-12-22）**。三審完成，必改項已併入，決定全部拍板。M2a、M2b、M2c 已完成；附錄 B 文案負責人 2026-12-29 決定不先看稿。M2b 與 M2c 合成一個 PR。
 
 ---
 
@@ -279,7 +279,7 @@ M3 的網址是 `noindex`，canonical 也不是正式網域，所以 SEO 只能�
 | 設計審 | 完成，2026-12-22：修改後可核准，必改 5 項已併入 |
 | `TODOS.md` 加入現役隊列 | 完成 |
 | 附錄 A、E 文案 | 已審，2026-12-22；三審後的 8 處小改也已同意並寫入 |
-| 附錄 B 文案（About、列表、5 集試點） | 初稿；寫進 `data/en/` 前（M2b）由負責人最後看過 |
+| 附錄 B 文案（About、列表、5 集試點） | 負責人 2026-12-29 決定不先看稿，直接製作 |
 | 中文站 `ep-1` 家長指引與劇情不符 | 已更正，`2d1a13a`（#422） |
 | M6 三個門檻 | 待負責人填，M5 前 |
 | 隱私條款是否需要英文版 | 負責人：待填；預計回覆日：待填（M5 前填好）。不擋上線 |
@@ -739,7 +739,7 @@ Stories in Mandarin, guides in English.
 - English Title: Little Red Bean's Brave First Day of Preschool
 - Subtitle: What to do when you miss Mom
 - Card Blurb: For the first weeks of school, when drop-off ends in tears.
-- About this story: It's the first day of preschool, and Little Red Bean would much rather stay with Mom. Mom describes three little missions waiting at school, and promises to come back after snack time. Will Little Red Bean make it through the day?
+- About this story: It's the first day of preschool, and Little Red Bean would much rather stay with Mom. Mom says three little missions are waiting at school, and promises to come back after snack time. Will Little Red Bean make it through the day?
 - Talk about it together:
   1. What were Little Red Bean's three missions? Which one would you like best?
   2. Do you have a comfort buddy, like Little Red Bean's little deer blanket?
@@ -750,7 +750,7 @@ Stories in Mandarin, guides in English.
   - 說明文字: Here are a few key moments to give you an idea of the story. For the full story, listen together.
   1. A listener's mom asks for a story about starting school.
   2. On the first day of preschool, Little Red Bean doesn't want to leave Mom.
-  3. Mom describes three missions and promises to be back after snack time.
+  3. Mom says three missions are waiting and promises to be back after snack time.
   4. Mission one: Little Red Bean finds the cubby with the little red car picture.
   5. Mission two: Diandian asks to play, and they build a three-story parking garage.
   6. At nap time, Little Red Bean misses Mom, and Teacher Nuannuan suggests a comfort buddy.
@@ -1030,7 +1030,7 @@ Stories in Mandarin, guides in English.
 | 目錄標題 | 全部 {n} 則故事 | All {n} stories |
 | 篩選標題 | 找故事 | Find a story |
 | 顯示方式 `aria-label` | 故事列表顯示方式 | Story list view |
-| 顯示方式 | 縮圖／完整 | Covers／Details |
+| 顯示方式 | 大圖／列表 | Pictures／List |
 | 車種下拉 | 車車（`aria-label`：選擇車車） | Vehicle（`Vehicle: {目前選項}`） |
 | 主題下拉 | 主題（`aria-label`：選擇主題） | Theme（`Theme: {目前選項}`） |
 | 網址帶關鍵字時 | 搜尋「{q}」 | Search: "{q}" |

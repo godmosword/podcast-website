@@ -29,12 +29,12 @@ async function renderNavBarHtml() {
   );
 }
 
-async function renderNavBar() {
+async function renderNavBar(props: { englishSlugs?: readonly string[] } = {}) {
   const { default: SiteNavBar } = await import("./SiteNavBar");
   const { ThemeProvider } = await import("@/components/ThemeProvider");
   return render(
     <ThemeProvider>
-      <SiteNavBar />
+      <SiteNavBar {...props} />
     </ThemeProvider>,
   );
 }
@@ -304,6 +304,20 @@ describe("SiteNavBar", () => {
     const firstLink = panel.querySelector("a");
     expect(firstLink?.getAttribute("href")).toBe("/stories");
     expect(firstLink?.textContent).toContain("全部故事");
+  });
+
+  test("有英文版時，語言切換在抽屜最上面，指到對應的英文頁；沒有就不出現", async () => {
+    const view = await renderNavBar();
+    expect(view.queryByText("English")).toBeNull();
+    cleanup();
+
+    const withEnglish = await renderNavBar({ englishSlugs: ["ep-4"] });
+    const panel = withEnglish.container.querySelector('nav[aria-label="網站選單"]')!;
+    const first = panel.querySelector("a")!;
+    expect(first.textContent).toBe("English");
+    expect(first.getAttribute("href")).toBe("/en");
+    expect(first.getAttribute("hreflang")).toBe("en");
+    expect(first.getAttribute("lang")).toBe("en");
   });
 
   test("探索組最後一列為關於我們，不進給爸媽組", async () => {

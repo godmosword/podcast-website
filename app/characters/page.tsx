@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pairedAlternates } from "@/data/en/output";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import { getCharacters } from "@/data/characters";
 import CharacterCatalogGrid from "@/components/characters/CharacterCatalogGrid";
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
   title: "角色圖鑑",
   description:
     "車車遊樂園原創角色圖鑑：認識 Bonbon、馬米和每一台車車朋友，查看角色個性與出場故事。",
-  alternates: { canonical: "/characters" },
+  alternates: pairedAlternates("/characters", "/characters"),
   other: { dateModified: STATIC_PAGE_MODIFIED_DATES["/characters"] },
   ...pageSocialMetadata({
     title: "角色圖鑑 · 車車遊樂園",

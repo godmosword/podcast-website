@@ -2,12 +2,15 @@ import type { MetadataRoute } from "next";
 import { allVehicles, getStories, publicTopicTags } from "@/data/content";
 import { storyDateModified } from "@/data/story-dates";
 import { listPlaygrounds } from "@/data/playgrounds";
+import { englishStoryEntry } from "@/data/en/catalog";
+import { visibleEnglishSlugs } from "@/data/en/output";
 import { universe } from "@/data/universe";
 import {
   assertCollectionDefinitions,
   collectionPath,
   listCollectionDefinitions,
 } from "@/lib/playground-collections";
+import { englishSitemapPaths } from "@/lib/i18n/seo";
 import {
   collectionModifiedDate,
   STATIC_PAGE_MODIFIED_DATES,
@@ -224,6 +227,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ];
 
+  const englishSlugs = visibleEnglishSlugs();
+  const englishPages: MetadataRoute.Sitemap = englishSitemapPaths({
+    visible: englishSlugs !== undefined,
+    slugs: englishSlugs ?? [],
+  }).map((path) => {
+    const slug = /^\/en\/story\/(.+)$/.exec(path)?.[1];
+    return {
+      url: `${baseUrl}${path}`,
+      // 單集用英文自己的審定日；中文改稿不代表英文頁有更新。
+      lastModified: slug ? englishStoryEntry(slug)?.reviewedOn : STATIC_PAGE_MODIFIED_DATES[path],
+      changeFrequency: "monthly",
+      priority: slug ? 0.6 : 0.7,
+    };
+  });
+
   return [
     ...staticPages,
     ...parentArticlePages,
@@ -234,5 +252,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...storyPages,
     ...topicPages,
     ...vehiclePages,
+    ...englishPages,
   ];
 }

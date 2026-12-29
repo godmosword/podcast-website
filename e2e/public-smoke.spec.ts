@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { PROGRESS_STORAGE_KEY } from "../lib/progress-store";
 
 /**
  * Production release gate for the public site. Keep this suite deliberately
@@ -31,6 +32,12 @@ const PUBLIC_ROUTES = [
   "/story/ep-3",
   "/story/ep-3/play",
   "/adventures",
+  "/en",
+  "/en/stories",
+  "/en/story/ep-4",
+  "/en/story/ep-4/play",
+  "/en/characters",
+  "/en/about",
 ] as const;
 
 function collectRuntimeFailures(page: Page): string[] {
@@ -115,4 +122,103 @@ test.describe("public production smoke · mobile emulation", () => {
     await expect(page).toHaveURL(/\/stories/);
     await expect(page.getByRole("heading", { name: "找故事" })).toBeVisible();
   });
+});
+
+test.describe("英文版 /en", () => {
+  test("播放頁的關閉鈕點得到，回到英文單集頁", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/en/story/ep-4/play");
+    await page.getByRole("button", { name: "Play", exact: true }).waitFor();
+    // 不用 force：關閉鈕要是被導覽列或別的圖層蓋住，這裡會失敗。
+    await page.getByRole("link", { name: "Close", exact: true }).click();
+    await expect(page).toHaveURL(/\/en\/story\/ep-4$/);
+  });
+
+  test("選了篩選仍留在 /en/stories，網址帶得走", async ({ page }) => {
+    await page.goto("/en/stories");
+    const cards = page.locator('main a[href^="/en/story/"]');
+    await page.getByRole("button", { name: /^Theme:/ }).click();
+    await page.getByRole("option").nth(1).click();
+    await expect(page).toHaveURL(/\/en\/stories\?.+/);
+    await expect(cards.first()).toBeVisible();
+    await page.reload();
+    await expect(page).toHaveURL(/\/en\/stories\?.+/);
+    await expect(page.getByRole("button", { name: /^Theme:/ })).not.toContainText("All themes");
+  });
+
+  test("站內連結都留在 /en，只有中文切換、條款與中文逐字稿會離開", async ({ page }) => {
+    const queue = ["/en"];
+    const seen = new Set(queue);
+    for (const path of queue) {
+      const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(response?.status(), path).toBe(200);
+      const links = await page.locator("a[href]").evaluateAll((nodes) =>
+        nodes.map((node) => ({
+          href: node.getAttribute("href")!,
+          hreflang: node.getAttribute("hreflang"),
+        })),
+      );
+      const internal = links.filter(({ href }) => href.startsWith("/"));
+      const leaving = internal.filter(
+        ({ href, hreflang }) =>
+          !/^\/en(?:[/?#]|$)/.test(href) && hreflang !== "zh-Hant" && href !== "/privacy",
+      );
+      expect(leaving, path).toEqual([]);
+      for (const { href } of internal) {
+        const next = href.split(/[?#]/)[0]!;
+        if (/^\/en(?:\/|$)/.test(next) && !seen.has(next)) {
+          seen.add(next);
+          queue.push(next);
+        }
+      }
+    }
+    expect([...seen]).toEqual(
+      expect.arrayContaining(["/en/stories", "/en/characters", "/en/about", "/en/story/ep-4"]),
+    );
+  });
+
+  test("收藏了還沒有英文的集數，英文列表不會出現它", async ({ page }) => {
+    await page.addInitScript(
+      ({ key }) => localStorage.setItem(key, JSON.stringify({ favorites: ["ep-7", "ep-4"] })),
+      { key: PROGRESS_STORAGE_KEY },
+    );
+    await page.goto("/en/stories");
+    // 收藏的 ep-4 認得出來，才代表收藏真的有讀進來。
+    await expect(page.locator("main").getByRole("heading", { name: "Your favorites" })).toBeVisible();
+    await expect(page.locator('a[href*="ep-7"]')).toHaveCount(0);
+  });
+
+  for (const width of [320, 390, 480, 980]) {
+    test(`${width} 寬：頂欄不重疊、觸控至少 44px、不橫向捲動、首頁說明最多兩行`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("/en");
+      const note = page.getByText("Stories in Mandarin, guides in English.").first();
+      await expect(note).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const items = await page
+        .locator("header a:visible, header button:visible")
+        .evaluateAll((nodes) =>
+          nodes
+            .map((node) => node.getBoundingClientRect())
+            .map(({ left, right, height }) => ({ left, right, height }))
+            .sort((a, b) => a.left - b.left),
+        );
+      expect(items.length).toBeGreaterThanOrEqual(5);
+      items.forEach((item, index) => {
+        expect(item.height).toBeGreaterThanOrEqual(44);
+        expect(item.right).toBeLessThanOrEqual(width);
+        if (index > 0) expect(item.left).toBeGreaterThanOrEqual(items[index - 1]!.right);
+      });
+      const lines = await note.evaluate((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+      });
+      expect(lines).toBeLessThanOrEqual(2);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
 });

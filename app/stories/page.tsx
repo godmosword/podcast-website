@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { allVehicles, storiesByNewest } from "@/data/content";
+import { pairedAlternates } from "@/data/en/output";
 import { STORY_FINDER_THEMES } from "@/data/episode-themes";
 import { HomeSectionList } from "@/components/home/HomeSectionRenderer";
 import type { HomeSectionProps } from "@/components/home/HomeSectionRenderer";
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "全部故事",
     description,
-    alternates: { canonical: "/stories" },
+    alternates: pairedAlternates("/stories", "/stories"),
     ...pageSocialMetadata({
       title: "全部故事 · 車車遊樂園",
       description,

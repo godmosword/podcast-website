@@ -26,12 +26,27 @@ export default function RelatedStories({
   const t = i18n.dict.story;
   if (stories.length === 0 && !nextStory && !zone) return null;
 
+  // 英文最早一集沒有「接著聽」，下面的卡片會直接接在上一區後面，要補看得到的標題。中文版面不動。
+  const relatedAsHeading = i18n.locale === "en" && !nextStory && stories.length > 0;
+
   return (
     <section
       className={styles.section}
       // 有「接著聽」標題時用它命名這一區，讀屏不會先後念出兩個不同的名字。
-      {...(nextStory ? { "aria-labelledby": NEXT_HEADING_ID } : { "aria-label": t.related })}
+      {...(nextStory
+        ? { "aria-labelledby": NEXT_HEADING_ID }
+        : relatedAsHeading
+          ? { "aria-labelledby": RELATED_HEADING_ID }
+          : { "aria-label": t.related })}
     >
+      {relatedAsHeading ? (
+        <div className={styles.nextHead}>
+          <h2 id={RELATED_HEADING_ID} className={styles.nextLabel}>
+            {t.related}
+          </h2>
+        </div>
+      ) : null}
+
       {nextStory || zone ? (
         <div className={styles.nextHead}>
           {nextStory ? (
@@ -61,7 +76,7 @@ export default function RelatedStories({
         <ul
           className={styles.list}
           // 有可見小標就用它命名，讀屏不會把「相關故事」念兩次。
-          {...(nextStory
+          {...(nextStory || relatedAsHeading
             ? { "aria-labelledby": RELATED_HEADING_ID }
             : { "aria-label": t.related })}
         >

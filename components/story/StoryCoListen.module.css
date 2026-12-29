@@ -21,6 +21,10 @@
   color: var(--ink);
 }
 
+.reflectionChild + .reflectionChild {
+  margin-top: 8px;
+}
+
 .reflectionParent {
   margin: 8px 0 0;
   font-size: var(--fs-control);

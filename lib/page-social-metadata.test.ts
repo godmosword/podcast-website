@@ -31,6 +31,21 @@ describe("pageSocialMetadata", () => {
     ]);
   });
 
+  it("英文頁用 en_US 與英文替代文字，圖片同一張", () => {
+    const meta = pageSocialMetadata({
+      title: "About",
+      description: "About the show",
+      url: "/en/about",
+      type: "website",
+      locale: "en",
+    });
+
+    expect(meta.openGraph?.locale).toBe("en_US");
+    expect(meta.openGraph?.images).toEqual([
+      { ...defaultOgImage(), alt: "Car Car Playground home page" },
+    ]);
+  });
+
   it("有自己的封面時不套用首頁圖的寬高", () => {
     const meta = pageSocialMetadata({
       title: "文章標題",
