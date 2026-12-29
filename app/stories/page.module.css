@@ -47,6 +47,11 @@
   color: var(--ink);
 }
 
+/* 標題下接著一句短說明（英文版）時靠近一點，看得出是同一組。 */
+.title:has(+ .lede) {
+  margin-bottom: var(--space-2);
+}
+
 .lede {
   margin: 0 0 var(--space-6);
   font-size: var(--fs-body);

@@ -226,7 +226,8 @@
 .languageRow {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: var(--space-2);
+  /* 吃掉一部分面板上緣留白：抽屜在 844 高的手機上仍留得出下方遮罩可點。 */
+  margin-top: -12px;
 }
 
 .languageLink {

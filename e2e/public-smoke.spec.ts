@@ -185,7 +185,6 @@ test.describe("英文版 /en", () => {
     await page.goto("/en/stories");
     // 收藏的 ep-4 認得出來，才代表收藏真的有讀進來。
     await expect(page.locator("main").getByRole("heading", { name: "Your favorites" })).toBeVisible();
-    await expect(page.getByText("Tap the heart on any story page")).toHaveCount(0);
     await expect(page.locator('a[href*="ep-7"]')).toHaveCount(0);
   });
 

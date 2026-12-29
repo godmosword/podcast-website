@@ -223,6 +223,11 @@
     font-size: var(--fs-label);
     -webkit-line-clamp: 2;
   }
+
+  /* 英文說明比較長，兩行會切掉家長挑故事要看的後半句。 */
+  :global([lang="en"]) .summary {
+    -webkit-line-clamp: 3;
+  }
 }
 
 /* DESIGN.md：prefers-reduced-motion 一律關閉非必要位移。

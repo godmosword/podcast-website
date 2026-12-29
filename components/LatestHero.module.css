@@ -134,6 +134,11 @@
     -webkit-line-clamp: 2;
   }
 
+  /* 英文說明比較長，兩行會切掉家長挑故事要看的後半句。 */
+  :global([lang="en"]) .summary {
+    -webkit-line-clamp: 3;
+  }
+
   /* 320px 文字欄約 140px，「立即看故事」縮左右內距才放得下。 */
   .cta {
     margin-top: var(--space-3);
