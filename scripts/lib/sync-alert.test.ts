@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildIssueBody } from "../post-sync-notify";
 import {
   buildReconcilePendingSlugs,
@@ -14,39 +15,27 @@ import {
 } from "../sync-alert";
 import type { SyncRunReport } from "./sync-report";
 
-function tryGitShortRev(rev: string): string | undefined {
-  try {
-    const sha = execFileSync("git", ["rev-parse", "--short", rev], {
+/**
+ * 建一個兩顆 commit 的暫存 repo，回傳路徑與 HEAD~1。
+ * 不拿工作區的歷史來測：release PR 的 merge commit 會累積發行合併紀錄，距離遲早超過
+ * MAX_NOTIFY_GIT_HEAD_AHEAD；GHA 淺 clone 也沒有 HEAD~1。
+ */
+function initTwoCommitRepo(): { root: string; parentShort: string } {
+  const root = mkdtempSync(join(tmpdir(), "sync-alert-git-"));
+  const git = (...args: string[]) =>
+    execFileSync("git", args, {
+      cwd: root,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     }).trim();
-    return sha || undefined;
-  } catch {
-    return undefined;
-  }
+  git("init", "-b", "main");
+  git("config", "user.email", "sync-test@example.com");
+  git("config", "user.name", "sync-test");
+  git("config", "commit.gpgsign", "false");
+  git("commit", "--allow-empty", "-m", "sync 前");
+  git("commit", "--allow-empty", "-m", "sync 後");
+  return { root, parentShort: git("rev-parse", "--short", "HEAD~1") };
 }
-
-/**
- * 「目前 HEAD 的前一個 commit」。PR 的 CI 跑在 GitHub 合成的 merge commit 上：第一個 parent 是 main，
- * HEAD~1..HEAD 會把整個 PR 的 commit 都算進去，PR 超過 MAX_NOTIFY_GIT_HEAD_AHEAD 個 commit 時這條就紅。
- * HEAD 是 merge commit 時改拿第二個 parent（PR 的 head），才是線性歷史上的前一個。
- */
-function headParentRev(): string {
-  try {
-    const parents = execFileSync("git", ["rev-list", "--parents", "-n", "1", "HEAD"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    })
-      .trim()
-      .split(" ");
-    return parents.length > 2 ? "HEAD^2" : "HEAD~1";
-  } catch {
-    return "HEAD~1";
-  }
-}
-
-/** Apple sync GHA checkout 預設 fetch-depth:1，沒有 HEAD~1。 */
-const headParentShort = tryGitShortRev(headParentRev());
 
 const freshRunAt = new Date().toISOString();
 
@@ -361,9 +350,10 @@ describe("sync-alert notify-live", () => {
     }
   });
 
-  it.skipIf(!headParentShort)(
-    "gitHead 為目前 HEAD 的祖先時仍開單（GHA 先寫 report 再 commit）",
-    () => {
+  it("gitHead 為目前 HEAD 的祖先時仍開單（GHA 先寫 report 再 commit）", () => {
+    const { root, parentShort } = initTwoCommitRepo();
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(root);
+    try {
       const { deps, calls } = makeDeps({
         "issue list --search in:title ep-18 待生圖 --state open --json number,title,url,labels --limit 20":
           "[]",
@@ -374,7 +364,7 @@ describe("sync-alert notify-live", () => {
           readFile: () =>
             JSON.stringify({
               ...sampleReport,
-              gitHead: headParentShort,
+              gitHead: parentShort,
             }),
         },
         {},
@@ -383,8 +373,11 @@ describe("sync-alert notify-live", () => {
       expect(
         calls.some((args) => args[0] === "issue" && args[1] === "create"),
       ).toBe(true);
-    },
-  );
+    } finally {
+      cwd.mockRestore();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 
   it("gh issue list 失敗時計入 FAILED 且不 create", () => {
     const { deps, calls, warns } = makeDeps({});
