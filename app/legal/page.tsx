@@ -276,6 +276,7 @@ export default function LegalPage() {
               收集<strong>匿名</strong>的頁面瀏覽與自訂事件（例如「點了哪個收聽平台」「聽完了哪一集」「隔了幾天回來」——只記集數編號與天數區間）。我們<strong>不</strong>
               收集孩子姓名、年齡或其他可識別個人身分的欄位；亦不在播放器內嵌入第三方廣告追蹤。
             </li>
+            <li>本站使用 Google Analytics 統計流量。</li>
             <li>
               <strong>錯誤回報</strong>：為了找出並修正網站問題（例如播放器載不出來、遊戲當掉），網站出錯時會把錯誤資訊送到{" "}
               <a href="https://sentry.io/">Sentry</a>
@@ -301,6 +302,7 @@ export default function LegalPage() {
             <li>
               網站託管、網站分析與部署可能使用 Vercel；匿名頁面瀏覽與事件依 Vercel Web Analytics 服務處理。
             </li>
+            <li>網站流量統計可能使用 Google Analytics。</li>
             <li>
               錯誤回報使用 Sentry（Functional Software, Inc.，美國），只接收上方「錯誤回報」所列的資料，並依其政策與資料處理條款處理。
             </li>
