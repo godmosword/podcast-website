@@ -8,6 +8,7 @@ import ContentProtection from "@/components/ContentProtection";
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Gochi_Hand } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 import HtmlLangSync from "@/components/HtmlLangSync";
 import JsonLd from "@/components/JsonLd";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
@@ -134,6 +135,7 @@ export default function RootLayout({
           <ServiceWorkerRegister />
           <ReturnVisitPing />
           <Analytics />
+          <GoogleAnalytics />
         </ThemeProvider>
       </body>
     </html>

@@ -22,6 +22,7 @@ const ENV_PROCESSORS: Record<string, string> = {
   NOTION_NEWSLETTER_DB_ID: "Notion",
   SENTRY_DSN: "Sentry",
   NEXT_PUBLIC_SENTRY_DSN: "Sentry",
+  NEXT_PUBLIC_GA_ID: "Google Analytics",
 };
 
 /** 不代表對外服務的設定。 */
@@ -53,6 +54,10 @@ const CSP_HOST_PROCESSORS: Record<string, string> = {
   "*.ingest.sentry.io": "Sentry",
   "*.ingest.us.sentry.io": "Sentry",
   "*.ingest.de.sentry.io": "Sentry",
+  "www.googletagmanager.com": "Google Analytics",
+  "www.google-analytics.com": "Google Analytics",
+  "*.google-analytics.com": "Google Analytics",
+  "*.analytics.google.com": "Google Analytics",
 };
 
 function runtimeSources(): string[] {

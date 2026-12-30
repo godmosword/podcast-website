@@ -43,4 +43,9 @@ describe("公開留言牆 legal 契約", () => {
     expect(disclaimer).toContain("Sentry");
     expect(disclaimer).toContain("大略所在城市");
   });
+
+  it("隱私頁寫明本站使用 Google Analytics 統計流量", () => {
+    const privacy = legal.slice(legal.indexOf('id="privacy"'), legal.indexOf('id="providers"'));
+    expect(privacy).toContain("本站使用 Google Analytics 統計流量。");
+  });
 });
