@@ -48,6 +48,7 @@ export const storyModifiedDates: Record<string, string> = {
   "ep-42": "2026-12-09T11:18:07.691Z",
   "ep-43": "2026-12-17T07:59:35.585Z",
   "ep-44": "2026-12-24T14:38:45.101Z",
+  "ep-45": "2026-12-30T10:01:03.318Z",
 };
 
 export const STORY_MODIFIED_DATE_SOURCE: Record<string, string> = {
@@ -95,6 +96,7 @@ export const STORY_MODIFIED_DATE_SOURCE: Record<string, string> = {
   "ep-42": "b4f6528 sync Apple RSS MVP",
   "ep-43": "fc4fa33 sync Apple RSS MVP",
   "ep-44": "b5324d1 sync Apple RSS MVP",
+  "ep-45": "95e5e52 sync Apple RSS MVP",
 };
 
 export function storyDateModified(story: StoryDateInput): string {

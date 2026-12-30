@@ -216,6 +216,11 @@ const REFLECTION_PROMPTS: Record<
     parentFollowUp:
       "先問問孩子，小捷又緊張又想哭的時候，心裡在想什麼。再像玩遊戲一樣練習說出爸爸媽媽的名字和手機號碼；下次到人多的地方，可以一起找找服務台在哪裡、穿制服的工作人員長什麼樣子。",
   },
+  "ep-45": {
+    child: "堆高機阿力的101跨年任務。聽完這個故事，你心裡最先想到什麼？",
+    parentFollowUp:
+      "先接住孩子的感覺，再一起聊聊故事裡學到的一件小事，不必急著給標準答案。",
+  },
 };
 
 export function getReflectionPrompt(slug: string) {
