@@ -14,6 +14,8 @@ const GOOGLE_ANALYTICS_CONNECT = [
   "https://www.google-analytics.com",
   "https://*.google-analytics.com",
   "https://*.analytics.google.com",
+  // GA4 也會把 collect 送到 www.google.com/g/collect。
+  "https://www.google.com",
 ] as const;
 
 const GOOGLE_ANALYTICS_IMG = [

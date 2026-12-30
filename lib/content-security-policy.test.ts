@@ -14,6 +14,7 @@ describe("Content-Security-Policy-Report-Only", () => {
     expect(policy).toContain("https://www.google-analytics.com");
     expect(policy).toContain("https://*.google-analytics.com");
     expect(policy).toContain("https://*.analytics.google.com");
+    expect(policy).toContain("https://www.google.com");
     expect(policy).toContain("media-src 'self' blob:");
     expect(policy).toContain("font-src 'self' data: https://tiles.openfreemap.org");
     expect(policy).toContain("https://vitals.vercel-insights.com");

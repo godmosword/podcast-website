@@ -58,6 +58,7 @@ const CSP_HOST_PROCESSORS: Record<string, string> = {
   "www.google-analytics.com": "Google Analytics",
   "*.google-analytics.com": "Google Analytics",
   "*.analytics.google.com": "Google Analytics",
+  "www.google.com": "Google Analytics",
 };
 
 function runtimeSources(): string[] {
