@@ -100,7 +100,8 @@ export const zh = {
     count: "{n} 則故事",
     countOne: "{n} 則故事",
     clear: "清除篩選",
-    empty: "沒有符合的故事，試試其他車車或主題吧",
+    empty: "沒有符合的故事。按清除篩選看全部。",
+    emptyDudu: "找不到故事",
     brandHeroAlt: "陪孩子，成長的路上：卡通車車在遊樂園裡開心玩耍的黏土風格插畫",
   },
   story: {

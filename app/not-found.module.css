@@ -15,7 +15,8 @@
 }
 
 .title {
-  font-size: 1.8rem;
+  font-family: var(--font-stack-display);
+  font-size: var(--fs-h1);
   font-weight: 700;
   margin: 0 0 8px;
 }
@@ -38,16 +39,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: 48px;
   min-width: 10rem;
   padding: 14px 28px;
-  border-radius: var(--radius-md);
-  background: var(--card);
-  border: 3px solid var(--ink);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-lg);
+  background: var(--cta-solid-bg);
+  color: var(--cta-solid-fg);
+  border: 0;
+  box-shadow: var(--elev-1);
   font-size: var(--fs-h4);
   font-weight: 700;
-  transition: transform var(--motion-press), box-shadow var(--motion-press);
+  transition:
+    transform var(--motion-press),
+    opacity var(--motion-press),
+    box-shadow var(--motion-press);
 }
 
 .ctaSecondary {
@@ -60,15 +65,38 @@
 
 .cta:active {
   transform: scale(0.98);
+  opacity: 0.94;
 }
 
 @media (hover: hover) {
   .cta:hover {
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--elev-2);
   }
 
   .ctaSecondary:hover {
     color: var(--cta-soft-fg);
+    box-shadow: var(--elev-1);
+  }
+}
+
+/* 夜間深墨主鈕壓在深色頁底上，加一圈淺描邊才看得出輪廓（同 PlayButton）。 */
+:global([data-theme="night"]) .cta:not(.ctaSecondary) {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--on-dark) 40%, transparent),
+    var(--elev-1);
+}
+
+@media (hover: hover) {
+  :global([data-theme="night"]) .cta:not(.ctaSecondary):hover {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--on-dark) 40%, transparent),
+      var(--elev-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta,
+  .cta:active {
+    transform: none;
+    transition: none;
   }
 }
 

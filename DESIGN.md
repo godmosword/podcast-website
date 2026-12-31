@@ -1,3 +1,411 @@
+---
+version: alpha
+name: 車車遊樂園
+description: 給約 5 歲孩子與陪同家長的親子 Podcast「看圖聽故事」網站。暖色粉彩黏土插畫當主角，介面克制、圓潤、柔和，手機優先。
+
+# 來源：repo main 分支（godmosword/podcast-website）。token 名稱沿用 app/globals.css 的 CSS 變數名（去掉 --），方便 agent 直接對回程式。
+# 規格：Google Stitch DESIGN.md（google-labs-code/design.md docs/spec.md，version alpha）。
+
+colors:
+  # 日間（:root，app/globals.css）
+  primary: "#3A2410"            # --cta-solid-bg = --landing-brand-ink：唯一主按鈕底，白字
+  on-primary: "#FFFFFF"         # --cta-solid-fg = --on-dark
+  brand: "#FF8C2B"              # --landing-brand：品牌識別，不是主按鈕
+  accent: "#2A9D8F"             # --accent = --landing-heading：邊框／底色／裝飾，不可當文字
+  accent-ink: "#1F7268"         # --accent-ink：強調色的文字／圖示版
+  background: "#FFFFFF"         # --bg
+  background-alt: "#FBFBFD"     # --bg-2
+  ink: "#34302B"                # --ink：主文字
+  ink-soft: "#7A7268"           # --ink-soft：次要文字
+  card: "#FFFFFF"               # --card
+  card-alt: "#FCFDFF"           # --card-2
+  hairline: "rgba(0, 0, 0, 0.08)" # --hairline = --line
+  on-dark: "#FFFFFF"            # --on-dark
+  error: "#B42318"              # --status-error
+  support-from: "#C94A1E"       # --support-from：著色頁主按鈕磚紅例外（起）
+  support-to: "#A93A12"         # --support-to：著色頁主按鈕磚紅例外（迄）
+  support-fg: "#FFFFFF"         # --support-fg
+  nav-cta-bg: "#FFF8F2"         # --landing-nav-cta-bg：頂欄桃色填色
+  surface-game: "#FFF7ED"       # --surface-game：遊戲頁奶油底
+  surface-game-warm: "#FFF9EE"  # --surface-game-warm
+  play-map-page: "#FFF9EE"      # --pm-page
+  play-map-card-base: "#E3CDB0" # --pm-card-base：情境卡硬底邊色
+  pastel:
+    pink: "#F7A8C4"             # --c-pink
+    yellow: "#FFD866"           # --c-yellow
+    mint: "#B7DF9B"             # --c-mint
+    sky: "#8FCDE8"              # --c-sky
+    teal: "#79C8C1"             # --c-teal
+    lilac: "#C5B3E6"            # --c-lilac
+  dark:                         # 夜間 [data-theme="night"]（睡前・暖炭黑）
+    primary: "#F0EAD8"          # --cta-solid-bg = --ink：奶油底
+    on-primary: "#2A1808"       # --cta-solid-fg = --landing-brand-ink
+    brand: "#D9701A"            # --landing-brand
+    accent: "#549890"           # --landing-heading
+    accent-ink: "#7FBDB5"       # --accent-ink
+    background: "#141312"       # --bg
+    background-alt: "#1C1A18"   # --bg-2
+    ink: "#F0EAD8"              # --ink
+    ink-soft: "#BDB6A4"         # --ink-soft
+    card: "#272422"             # --card
+    card-alt: "#312E2A"         # --card-2
+    hairline: "rgba(255, 255, 255, 0.12)" # --hairline
+    error: "#FFB4AB"            # --status-error
+    focus-ring: "#D4B45A"       # --focus-ring = --c-yellow（夜間）
+    pastel:
+      pink: "#C4899A"           # --c-pink
+      yellow: "#D4B45A"         # --c-yellow
+      mint: "#7FA86C"           # --c-mint
+      sky: "#5F98B0"            # --c-sky
+      teal: "#549890"           # --c-teal
+      lilac: "#8F82B0"          # --c-lilac
+
+typography:
+  # 字型堆疊（app/globals.css :root；字型載入 app/layout.tsx、app/fonts/brand/brand-fonts.css）
+  # 內文 --font-stack-body：Fredoka（拉丁）→ 粉圓 huninn（中文）→ PingFang TC → Microsoft JhengHei → Noto Sans TC
+  # 標題 --font-stack-display：Fredoka → 源泉圓體 gensenRounded Bold → 粉圓 → 同上 fallback
+  h1:
+    fontFamily: "Fredoka, gensenRounded, huninn, PingFang TC, Microsoft JhengHei, Noto Sans TC, sans-serif"
+    fontSize: 1.85rem           # --fs-h1 頁標題
+  h2:
+    fontFamily: "Fredoka, gensenRounded, huninn, PingFang TC, Microsoft JhengHei, Noto Sans TC, sans-serif"
+    fontSize: 1.35rem           # --fs-h2 頁內 hero
+  h3:
+    fontFamily: "Fredoka, gensenRounded, huninn, PingFang TC, Microsoft JhengHei, Noto Sans TC, sans-serif"
+    fontSize: 1.25rem           # --fs-h3 卡片標題
+    fontWeight: 700             # components/StoryCard.module.css .title
+    lineHeight: 1.25            # components/StoryCard.module.css .title
+  h3-compact:
+    fontFamily: "Fredoka, gensenRounded, huninn, PingFang TC, Microsoft JhengHei, Noto Sans TC, sans-serif"
+    fontSize: 1.15rem           # --fs-h3-compact 卡片標題密集變體
+  h4:
+    fontFamily: "Fredoka, gensenRounded, huninn, PingFang TC, Microsoft JhengHei, Noto Sans TC, sans-serif"
+    fontSize: 1.05rem           # --fs-h4 小標題
+  body:
+    fontFamily: "Fredoka, huninn, PingFang TC, Microsoft JhengHei, Noto Sans TC, sans-serif"
+    fontSize: 1rem              # --fs-body
+  control:
+    fontFamily: "Fredoka, huninn, PingFang TC, Microsoft JhengHei, Noto Sans TC, sans-serif"
+    fontSize: 0.94rem           # --fs-control 按鈕、chip、返回連結
+  label:
+    fontFamily: "Fredoka, huninn, PingFang TC, Microsoft JhengHei, Noto Sans TC, sans-serif"
+    fontSize: 0.85rem           # --fs-label
+  meta:
+    fontFamily: "Fredoka, huninn, PingFang TC, Microsoft JhengHei, Noto Sans TC, sans-serif"
+    fontSize: 0.78rem           # --fs-meta 最小註記
+
+rounded:
+  xs: 8px                       # --radius-xs
+  sm: 14px                      # --radius-sm
+  md: 20px                      # --radius-md
+  lg: 28px                      # --radius-lg
+  xl: 32px                      # --radius-xl
+  pill: 999px                   # --radius-pill
+  # --radius-circle: 50% 不放進前置區：規格的 Dimension 只接受 px／rem／em，寫 50% 會被 npx @google/design.md lint 判為錯誤。見正文 Shapes。
+
+spacing:
+  space-2: 8px                  # --space-2
+  space-3: 12px                 # --space-3
+  space-4: 16px                 # --space-4
+  space-6: 24px                 # --space-6
+  space-8: 32px                 # --space-8
+  section: 40px                 # --space-section
+  page: 20px                    # --space-page
+  touch-min: 44px               # 全站最低觸控（DESIGN.md、VISUAL-ACCEPTANCE C）
+  touch-child: 48px             # 兒童主操作（STYLE-BIBLE §3）
+  touch-gap: 8px                # 相鄰可點間距（STYLE-BIBLE §3）
+  content-max: 640px            # 內容欄寬（DESIGN.md 裝置）
+
+motion:
+  press:                        # --motion-press 日間 0.12s ease
+    duration: 120ms
+    timingFunction: ease
+  page:                         # --motion-page 日間 0.24s
+    duration: 240ms
+    timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)"
+  pop:                          # --motion-pop 日間 0.24s var(--ease-spring)
+    duration: 240ms
+    timingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)"
+  press-squash:                 # app/motion.css .press-squash
+    duration: 160ms
+    timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)"
+  clay-press:                   # components/games/DinoSushiView.module.css 硬底邊鈕
+    duration: 120ms
+    timingFunction: ease-out
+  star-burst:                   # app/motion.css .star-burst-particle 0.45s ease-out
+    duration: 450ms
+    timingFunction: ease-out
+
+components:
+  button-primary:               # components/PlayButton.module.css .button
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.h3}"
+    rounded: "{rounded.lg}"
+    padding: 16px               # var(--space-4)
+    height: 48px                # min-height: 48px
+  button-primary-active:
+    backgroundColor: "{colors.primary}"   # :active transform scale(0.98)、opacity 0.94
+  button-primary-night:
+    backgroundColor: "{colors.dark.primary}"
+    textColor: "{colors.dark.on-primary}"
+  button-support-coloring:      # 著色頁主按鈕磚紅例外
+    backgroundColor: "{colors.support-from}"
+    textColor: "{colors.support-fg}"
+    height: 52px                # components/coloring/ColoringCanvas.module.css min-height: 52px
+    rounded: "{rounded.pill}"
+  button-clay-game:             # 遊戲抬頭返回鈕 components/games/GamePageShell.module.css .back
+    rounded: "{rounded.sm}"
+    height: 48px
+  button-icon:
+    rounded: "{rounded.sm}"
+    size: 44px                  # components/ui/IconButton.module.css min 44px
+  card-story:                   # components/StoryCard.module.css .card
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.xl}"
+    padding: 16px               # var(--space-4)
+  card-story-thumb:
+    rounded: "{rounded.md}"
+  chip-episode:                 # StoryCard EP chip 固定 .marker-lilac
+    backgroundColor: "{colors.pastel.lilac}"
+    textColor: "{colors.ink}"   # --marker-ink #34302b
+    rounded: "{rounded.pill}"
+  card-play-map-scenario:       # components/for-parents/PlayMapScenarioGrid.module.css
+    rounded: "{rounded.md}"
+---
+
+# 車車遊樂園 DESIGN.md（濃縮層草稿）
+
+> 草稿 v3 試做，已加在本檔最前面；原有〈設計系統 v0.2〉全文保留在後半。讀取基準：`godmosword/podcast-website` `main` 分支；初稿 2026-12-29，v2、v3 於 2026-12-31 核對（台北時間）。
+>
+> **優先順序（請先讀）**：`docs/STYLE-BIBLE.md` 與 `docs/VISUAL-ACCEPTANCE.md` 是視覺決策與驗收的最高準則。本檔是給 AI 寫程式工具的濃縮版，只整理全站 UI 的 token 與規則。三者衝突時，以 `docs/STYLE-BIBLE.md` 與 `docs/VISUAL-ACCEPTANCE.md` 為準；元件細節以本檔後半「原有設計系統內容」為準。
+>
+> 外部設計指引（包含 `anthropics/skills` 的 frontend-design、Google 的設計技能與提示詞指南）只補充本站尚未規定的細節。與 `docs/STYLE-BIBLE.md` 衝突時以風格聖經為準，其次是 `docs/VISUAL-ACCEPTANCE.md`。
+>
+> 前置區 YAML 與本檔後半的數值若不同，或 YAML 與實際 CSS 不同，停下來回報差異，依 `app/globals.css` 和 `docs/STYLE-BIBLE.md` 核對後同步修正，不要依其中一份另創樣式。
+>
+> **重要**：repo 根目錄已經有一份 `DESIGN.md`（〈車車遊樂園 — 設計系統 v0.2〉，約 5.4 萬字元），`docs/STYLE-BIBLE.md` 與 `CLAUDE.md` 都連到它。這份草稿的定位是「在現有 `DESIGN.md` 最前面加上 YAML token 前置區與下面的濃縮段落」，原有內容整段保留在後面，不覆蓋、不刪除。
+
+## 文件關係
+
+| 文件 | 管什麼 |
+|------|--------|
+| `docs/STYLE-BIBLE.md` | 跨網站、著色、遊戲的視覺決策：主色角色、四套畫風、兒童觸控、圖內文字例外、按鈕陰影 |
+| `docs/VISUAL-ACCEPTANCE.md` | 視覺改動的勾選驗收清單 |
+| `DESIGN.md`（本檔） | 全站 UI：字級、圓角、間距、CTA 三階、互動、無障礙底線 |
+| `docs/UNIVERSE-ART-BIBLE.md` | 宇宙地圖的島、海、天 |
+| `docs/GAMEKIT-ART-BIBLE.md` | 尚未接到上線遊戲的像素 runtime，不用來改現有畫面 |
+
+## Overview
+
+**整體氛圍**
+
+- **受眾**：約 5 歲的孩子負責操作，家長負責決定（`docs/STYLE-BIBLE.md` 開頭）。原有 `DESIGN.md` 寫「3–7 歲兒童」。
+- **感覺**：溫暖、圓潤、像一本繪本。童趣來自暖色粉彩黏土插畫與色彩，不靠麥克筆描邊或密集塗鴉（原有 `DESIGN.md`「視覺方針」）。
+- **插畫主導、介面克制**：黏土插畫與故事封面是主角，UI 退讓、留白，裝飾預設關閉。
+- **首屏讓孩子先看到故事或角色**：新畫面的第一屏優先放該頁實際的黏土插畫、故事封面或可操作的遊戲物件，搭配一個明確的主行動。孩子可能還不太會讀字，主要操作同時用現有圖示或圖片表達，圖示仍要有可及名稱。已登記版面的頁面（首頁、集數頁、遊樂園等）照原有 `DESIGN.md` 的規格。
+- **每頁一個視覺焦點**：讓插畫或故事內容成為最醒目的部分，周圍控制元件維持安靜。新增裝飾前先用既有插畫、留白與元件完成需求；不為了讓畫面「更有特色」更換色票、字型或畫風。
+- **教學與設計時使用真實內容**：用現有集數名稱、封面、角色定裝照與實際介面文字排版，檢查最長的標題在約 390px 寬手機上的換行。不要放無意義的假故事、假封面或尚未承諾的功能。
+- 外部指南列出的常見 AI 設計樣式包含暖色、奶油底與圓角卡片；本站已決定的設計不因此更改。遊戲頁的奶油底、磚紅按鈕例外、圓角卡片與柔影都依 `docs/STYLE-BIBLE.md` 保留。
+- **畫風只有四套**（`docs/STYLE-BIBLE.md` §2）：暖色粉彩黏土照片／貼紙（故事插畫、Landing、角色、宇宙、封面）、著色頁純黑粗線稿＋白底、消消樂棋子與親子遊樂地圖情境的向量黏土 SVG、已下架的方塊轉轉。不開第五套。
+- **手機優先**：內容欄寬 `max-width: 640px` 置中（原有 `DESIGN.md`「裝置」）。
+- **日夜兩套**：日間純白底配粉彩；夜間是睡前用的「暖炭黑」，不用純黑 `#000`。
+- **插畫提示詞**：產生或修改故事插畫時，先附對應角色的定裝照或已核准的同類插畫（多多遊戲內圖片依 `docs/STYLE-BIBLE.md` §2.1），再寫成一段完整的話，包含主體、動作、場景、構圖與畫風。插畫的長寬比配合實際放置的容器，文字與按鈕仍然用網頁 HTML 呈現。
+- **修改既有插畫**：一次只改一個明確指出的地方，並寫清楚要保留的角色外觀、構圖、角度、光源與背景。修改以已核准的原圖為起點，不連續修改多次生成的結果。只使用 `docs/STYLE-BIBLE.md` 與 `app/globals.css` 已有的顏色；圖內文字仍依 `docs/STYLE-BIBLE.md` §4，不採用外部指南中在圖內產生文字、標誌或字型的用法。完成後依 `docs/VISUAL-ACCEPTANCE.md` 人工審圖。生圖次數、重抽與核准仍遵守 `.cursor/rules/podcast-image-cost.mdc`，這些提示詞寫法不授權重生或重畫既有角色。
+
+## Colors
+
+**色票與用途**
+
+日間三個角色不要都叫「主色」（`docs/STYLE-BIBLE.md` §1）：
+
+| 角色 | CSS 變數 | 日間 | 夜間 | 用途 |
+|------|----------|------|------|------|
+| 品牌 | `--landing-brand` | `#FF8C2B` | `#D9701A` | 品牌識別。頂欄填色是桃色 `--landing-nav-cta-bg` `#FFF8F2`，不是橘色滿版 |
+| 唯一主按鈕 | `--cta-solid-bg` | `#3A2410` | `#F0EAD8`（奶油底＋深墨字） | 每頁一顆主行動；日間白字 |
+| 互動強調 | `--accent` | `#2A9D8F` | `#549890` | 邊框、底色、裝飾。對白底約 3.3:1，**不能當文字**；文字用 `--accent-ink` `#1F7268`（夜間 `#7FBDB5`） |
+
+- **著色頁磚紅例外**：著色頁主按鈕與支持頁尾用 `--support-from` `#C94A1E`／`--support-to` `#A93A12` 配白字，不改綁深墨主按鈕（`docs/STYLE-BIBLE.md` §1）。
+- **粉彩六色** `--c-pink` `--c-yellow` `--c-mint` `--c-sky` `--c-teal` `--c-lilac`：只做裝飾、chip、淡底與每集色輪替，主按鈕不染色。
+- **表面與文字**：頁底 `--bg` `#FFFFFF`、主文字 `--ink` `#34302B`、次要文字 `--ink-soft` `#7A7268`、分隔線 `--hairline`。遊戲頁底 `--surface-game` `#FFF7ED`，親子遊樂地圖頁底 `--pm-page` `#FFF9EE`。
+- **夜間**：`--bg` `#141312`、`--card` `#272422`，黑底上陰影幾乎看不見，層次靠明度差。遊戲頁（消消樂、壽司屋、著色本）夜間仍鎖奶油底與日間墨色。地圖印刷色 `--map-chip-*` 日夜不反轉。
+- **新 CSS 不直接寫品牌色、白字或錯誤色**，用既有 token（原有 `DESIGN.md`「色彩」）。
+
+## Typography
+
+**字型層級**
+
+| 用途 | 字型 | 來源 |
+|------|------|------|
+| 拉丁與數字 | Fredoka（`next/font/google`，`--font-latin`） | `app/layout.tsx` |
+| 中文內文 | jf open 粉圓 huninn（自託管分段，`--font-huninn`） | `app/fonts/brand/brand-fonts.css` |
+| 中文標題 | 源泉圓體 TW Bold（`--font-gensen`，`font-weight: 700`） | `app/fonts/brand/brand-fonts.css` |
+| 拉丁點綴 | Gochi Hand（`--font-marker`） | `app/layout.tsx` |
+| 後備 | PingFang TC、Microsoft JhengHei、Noto Sans TC | `app/globals.css` |
+
+- `h1`、`h2`、`h3` 用 `--font-stack-display`，其餘用 `--font-stack-body`。
+- `body` 設 `font-synthesis-weight: none`：粉圓只有一種字重，合成假粗會糊掉筆畫，影響孩子認字。不要為了加粗而打開它。
+- 字級一律用 `--fs-*`：`--fs-h1` 1.85rem、`--fs-h2` 1.35rem、`--fs-h3` 1.25rem、`--fs-h3-compact` 1.15rem、`--fs-h4` 1.05rem、`--fs-body` 1rem、`--fs-control` 0.94rem、`--fs-label` 0.85rem、`--fs-meta` 0.78rem。
+- 不用 `clamp()` 加 `vw` 做流體字級：內容欄固定 640px（`app/globals.css` 字階註解）。
+- 標題不再用 `-webkit-text-stroke` 仿麥克筆描邊。
+- 新增標題時整句使用同一種樣式，不為裝飾而把其中一個詞改成斜體、另一種顏色或合成粗體。既有集數 EP chip、每集色與 `.marker` 用法照原規定保留。
+- 新增長段落沿用純文字段落最寬 640px 與內文 `line-height` ≥ 1.5。兒童操作畫面的文字越短越好，字級、標題 ≤ 8 字與 CTA ≤ 6 字仍依本檔既有規則。
+- 內文 `line-height` ≥ 1.5（標籤型小字例外，原有 `DESIGN.md`「間距」）。
+
+## Layout
+
+**版面與間距**
+
+- 間距 token 全部是 px：`--space-2` 8px、`--space-3` 12px、`--space-4` 16px、`--space-6` 24px、`--space-8` 32px、`--space-section` 40px、`--space-page` 20px。
+- **rem 間距不得換成 `--space-*`**：px 不會隨使用者放大字級，換掉會讓放大字時版面擠在一起（原有 `DESIGN.md`「rem 不得換成 space token」）。
+- viewport 斷點只用四層：`480px`、`640px`、`768px`、`980px`。`max-width: 359px` 只用來收內距與尺寸。手機橫放一律 `(orientation: landscape) and (max-height: 499px) and (min-width: 560px)`。不新增任意斷點（原有 `DESIGN.md`「響應式斷點」）。
+- 密度底線：卡片 grid 間距 ≥ 12px；區塊垂直間距手機 ≥ 24px；純文字段落最寬 640px。
+- 新增分隔線、編號、外框或小標籤前，確認它能說明內容的分組、順序或狀態。故事分幕、系列閱讀順序與遊戲步驟可以編號；沒有順序的並列內容不加裝飾性編號。EP 編號代表集數，照常顯示。
+- CSS Modules 以類別選擇器設定元件，檢查新增的類別是否與全域樣式衝突，避免上下區塊的 padding 或 margin 互相覆蓋。
+- **巢狀卡片**：新增內容優先用留白、既有 `--hairline` 或表面底色分組，避免在有底色或陰影的卡片裡再放一張同樣明顯的卡片。原有 `DESIGN.md` 已登記的巢狀結構照原規定保留。
+
+## Elevation & Depth
+
+**高度與陰影**
+
+- 一般頁面用柔影高度階梯，同一光源方向，越高偏移與模糊越大：`--elev-1`（貼地卡片）、`--elev-2`（sticky、浮起面、列表卡 hover）、`--elev-3`（浮層）。`--shadow-card` 是 `--elev-1` 的別名；`--shadow-sm`／`--shadow-md` 給元件互動態。
+- `--gloss`（上緣內高光）只用在 Landing 分區 CTA 與 `.playCta`，不加在內容卡。
+- 有封面的內容卡（`StoryCard`、`LatestHero`）不畫盒子描邊，靠 `--elev-*`；沒有影像的抬升塊用 `--hairline`。
+- **硬底邊只在指定範圍**（`docs/STYLE-BIBLE.md` §5）：遊戲、著色、親子遊樂地圖情境卡與位置觸發鈕，底邊 4px，按下收成 2px 並往下沉 2px。名單卡片、詳情 sheet、宇宙地圖與其他頁面仍用柔影。
+  - 遊戲抬頭：`box-shadow: 0 4px 0 color-mix(in srgb, var(--ink) 10%, transparent)`（`components/games/GamePageShell.module.css`）
+  - 著色色票：`0 4px 0`，按下 `0 2px 0`（`components/coloring/ColoringPalette.module.css`）
+  - 壽司屋開始鈕：`0 4px 0 #2a180c`，`:active` 時 `translateY(2px)` 並收成 `0 2px 0`（`components/games/DinoSushiView.module.css`）
+  - 親子遊樂地圖情境卡：沒選 `0 4px 0 var(--pm-card-base)`，按下與選中 `0 2px 0`（`components/for-parents/PlayMapScenarioGrid.module.css`）
+- 插畫光影：單一光源、柔和、低對比、沒有硬投影或反光，接地影短（`docs/VISUAL-ACCEPTANCE.md` B）。
+
+## Shapes
+
+**圓角**
+
+圓角一律用 `--radius-*`：`xs` 8px、`sm` 14px、`md` 20px、`lg` 28px、`xl` 32px、`pill` 999px、`circle` 50%。不對稱的多值圓角（島嶼有機形、單邊膠囊）不拆成 token。實例：`StoryCard` 卡片 `--radius-xl`、縮圖 `--radius-md`；`PlayButton` `--radius-lg`；`IconButton` `--radius-sm`；EP chip `--radius-pill`。
+
+## Motion & Micro-interaction
+
+**動效**
+
+- 只動 `transform` 與 `opacity`。
+- 新增或修改 CSS 過場時，逐一寫出會變化的屬性，例如 `transition-property: transform, opacity`，並沿用既有動效 token；不要用 `transition: all`。
+- 一般按壓：`:active { transform: scale(0.98) }` 或微降透明度（`StoryCard` 0.98／0.96，`PlayButton` 0.98／0.94）。全域 `.press-squash` 按下 `scale(0.96)`。放品牌標誌的可點元件不縮放，改 `translateY(1px)`。
+- 硬底邊按鈕按下是往下沉 2px，不是縮小。
+- 進場 `.pop-in` 用 `--motion-pop`；捲動進場 `.scrollEnter` 只在支援 `animation-timeline: view()` 時啟用，預設靜態可見（`app/scroll-driven.css`）。氛圍浮動 `.gentle-float` 全站只掛 2 處。
+- 夜間動效放慢：`--motion-press` 0.16s、`--motion-page` 與 `--motion-pop` 0.28s、`--motion-float` 9s。
+- `prefers-reduced-motion: reduce`：`app/globals.css` 把所有動畫與過場縮到 0.001ms；各元件另外把位移歸零。減少動態時不能有位移動畫，也不能每秒閃超過 3 次（`docs/VISUAL-ACCEPTANCE.md` C）。
+- 外來動畫審查 skill 只供審查，不授權新增或改動動態（`AGENTS.md`）。
+- 新增互動需要回饋時，優先沿用既有按壓、展開與確認的 CSS 動態，讓孩子知道哪裡被按到、發生了什麼。外部指南允許的自動進場或展示動畫，不構成本站新增動態的授權；新的自動動畫先問 Kaiyi。
+- 繼續使用 CSS、CSS Modules 與現有 React，不引入 GSAP、Lenis 或其他 UI、動畫、平滑捲動套件。多多待機、遊戲卡片示範等已登記動態照原規格保留，並遵守減少動態設定。
+- **瀏覽器原生功能**：需要新寫互動或查相容性時，先讀 `node_modules/next/dist/docs/`，再考慮瀏覽器原生 HTML／CSS。使用較新的功能前，確認不支援的瀏覽器仍能看到內容並完成操作；捲動進場沿用 `app/scroll-driven.css` 的方式，預設靜態可見，只在支援時啟用。開了減少動態仍不得有位移動畫。不為了使用新功能而引入 polyfill 套件、重寫既有元件或恢復已回退的 View Transitions（`docs/D4-VIEW-TRANSITIONS-SPIKE.md`）。
+
+## Voice & Content Strategy
+
+**文案**
+
+- 品牌固定寫「車車遊樂園」；`Podcast` 固定大寫；平台名固定「Apple Podcasts」。
+- `/stories` 導覽名稱固定「全部故事」。「播放」指站內播放器，「收聽」指 Podcast 平台。
+- 兒童動線頁不放超過一行的家長散文；標題 ≤ 8 字、CTA ≤ 6 字（Landing 四段分區 CTA 例外）。
+- 沒有 Game Over 之類的壓力文案；載入、空、失敗各有畫面。
+- 按鈕寫孩子按下去會發生的事，例如「開始看故事」「再聽一次」。孩子的畫面用短句與具體的物件名稱；給家長看的隱私、訂閱與付款說明可以寫得完整，放在家長區域。
+- 同一個動作從入口到完成提示使用相同稱呼。沿用「播放」指站內播放器、「收聽」指 Podcast 平台，以及既有導覽名稱。
+- 新增空狀態時，說明目前沒有什麼，並提供下一步，例如到 `/stories` 的「全部故事」。新增失敗狀態時，說明發生什麼與可以怎麼做，例如重試或返回；不責怪孩子、不加錯誤音效。技術錯誤碼留給開發者紀錄。
+- 已登記的特殊狀態照原規格：例如播放器載入骨架不另外加載入提示，睡前定時結束使用「晚安」畫面。
+
+## Components
+
+**元件**
+
+**CTA 三階**（原有 `DESIGN.md`「色彩」）：
+
+| 階 | Token | 長相 | 用途 |
+|----|-------|------|------|
+| solid | `--cta-solid-bg`／`--cta-solid-fg` | 日間深墨底白字；夜間奶油底深墨字 | 每頁唯一主行動 |
+| soft | `--cta-soft-bg`／`--cta-soft-fg`／`--cta-soft-line` | 卡片底、深墨字、細線、`--elev-1` | 次行動 |
+| quiet | `--cta-quiet-fg` | 透明底、底線、`--accent-ink`、觸控 ≥ 44px | 三次／備援出口 |
+
+- 不建共用 React `Button`。每集色不進主按鈕。
+- `PlayButton`：全寬、`min-height: 48px`、`--radius-lg`、`--elev-1`；夜間加深墨鈕時加 1.5px inset 淺描邊。
+- `StoryCard`：`--radius-xl`、內距 `--space-4`、`--elev-1`，hover 升 `--elev-2` 並上移 2px；按下 `scale(0.98)`；focus 3px `--focus-ring`、offset 3px。≤480px 縮圖 120px。
+- 介面圖示用共用線性 `Icon`（`components/ui/Icon`），不用「←」「→」等文字符號或 emoji。
+- **模態對話框與抽屜**：開啟時把焦點移入，背景不可操作，可用 Esc 關閉，關閉後焦點回到開啟它的控制項。新增全站選單或類似的模態面板時，優先沿用 `hooks/useModalLayer.ts` 與既有焦點管理；非模態抽屜照原有 `DESIGN.md` 的規格。全新且獨立的對話框可以評估原生 `<dialog>`，但要先確認與 Next.js、Safari 及既有樣式相容，不把既有抽屜整批改寫。
+- 麥克筆式粗糙外框已全站移除；`SiteHeader`／`SiteFooter` 塗鴉合計各 ≤ 2；容器不做左緣色條。
+
+## 無障礙（Accessibility）
+
+- **對比**：一般文字 ≥ 4.5:1；大字（≥ 18.66px 粗體或 ≥ 24px）≥ 3:1；夜間文字 ≥ 4.5:1（`docs/VISUAL-ACCEPTANCE.md` B、C）。`--accent` 不當文字色。
+- **觸控**：全站可點元素最低 44px；兒童主操作 ≥ 48px，相鄰可點間距 ≥ 8px（`docs/STYLE-BIBLE.md` §3）。已登記的窄螢幕例外：著色色票在畫面 < 340px 時收到 44px；寬度 < 360px 的遊戲抬頭維持 44px、間距 4px。
+- **焦點**：`:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px }`，日間 `--focus-ring` 是 `--ink`，夜間是 `--c-yellow`。壓在影像上的控制項改用 `--on-dark` 外框；播放器內是雙色環。
+- **狀態不只靠顏色**：紅／綠、橘／綠並排時要有圖示或文字。
+- **鍵盤**：Tab 到得了互動元素；圖示有可及名稱；頁首有「跳到主內容」連結。
+- **標題與閱讀順序**：新增或修改頁面時，標題依 `h1` 到 `h6` 的層級編排，不為了調整字級大小而跳級；用 CSS 改變排列後，畫面上看起來的閱讀順序仍要與 HTML 順序一致。遊樂園首頁等原有 `DESIGN.md` 已登記的標題寫法保留。
+- **表單與圖片**：輸入欄位要有對應且看得見的標籤，不用 placeholder 代替標籤。有內容意義的圖片寫出替代文字，純裝飾圖片設 `alt=""`。
+- **彈出後的狀態也要檢查**：抽屜、對話框、播放器選單與錯誤訊息打開時，同樣檢查可及名稱、焦點與對比。文字壓在圖片、漸層或半透明底上時，除了自動檢查，還要看日夜截圖確認實際對比。
+- **無障礙檢查工具**：用 repo 既有的 Playwright 與 `@axe-core/playwright`（`e2e/a11y.spec.ts`）。確認中文頁為 `lang="zh-Hant"`，英文頁語言正確，且沒有禁止使用者縮放。觸控尺寸依本站標準與已登記例外。
+- **減少動態**：見上一節。
+
+## Do's and Don'ts
+
+**Do**
+
+- Do 用既有 token（`--fs-*`、`--radius-*`、`--space-*`、色彩 token），不新增硬寫色碼或斷點。
+- Do 讓每頁只有一顆 solid 主行動，用深墨 `--cta-solid-bg`。
+- Do 讓黏土插畫當主角，介面保持留白與柔影。
+- Do 在遊戲、著色、親子遊樂地圖沿用 4px／按下 2px 的硬底邊。
+- Do 日夜兩套都檢查對比，並附約 390px 寬的日夜截圖。
+- Do 改畫面前先讀 `docs/STYLE-BIBLE.md`，交付前逐項勾 `docs/VISUAL-ACCEPTANCE.md`。
+
+**Don't**
+
+- Don't 把品牌橘 `--landing-brand` 或青綠 `--accent` 當主按鈕底色。
+- Don't 用 `--accent` 當文字色。
+- Don't 在一般頁面加硬底邊、厚底影下沉或 hover 歪斜旋轉。
+- Don't 用螢光色或純飽和色；插畫不要硬投影或反光。
+- Don't 復活麥克筆粗糙外框、`-webkit-text-stroke` 描邊或容器左緣色條。
+- Don't 在圖內放文字、字母或數字（唯一例外是小紅賽車車身的「2」）。
+- Don't 把夜間背景做成 `#000`，也不要把地圖反轉成夜色。
+- Don't 加入液態玻璃、毛玻璃、霓虹或粒子效果；Landing 分區 CTA 刻意不用 `backdrop-filter`。
+- Don't 動畫 `width`、`height`、`top` 等會觸發重新排版的屬性。
+- Don't 把 rem 間距換成 px 的 `--space-*`。
+
+## 前端設計流程（Design Process）
+
+1. **寫程式前**：讀 `docs/STYLE-BIBLE.md`、`docs/VISUAL-ACCEPTANCE.md` 與本檔濃縮層，再查本檔後半該頁面或元件的既有規格。先找可以重用的 `components/` 元件與 `app/globals.css` token。
+2. **新增頁面或區塊**：在工作紀錄或 PR 說明中簡短寫下誰會使用（孩子、家長或兩者）、首屏主角、唯一主行動、使用哪些既有元件，以及載入、空、失敗時顯示什麼。小幅修改文字或修正單一元件時不必另寫設計提案。
+3. **大幅修改**：更換美術風格、色票分工、字型、架構或刪除功能前，先問 Kaiyi。
+4. **完成後自查**：用 repo 已有的 Playwright 操作改到的功能，附約 390px 寬的日間與夜間截圖；檢查鍵盤焦點、觸控尺寸與 `prefers-reduced-motion`。先刪掉這次新增、沒有用途的裝飾，再對照 `docs/VISUAL-ACCEPTANCE.md` 逐項驗收。生圖成本仍依 `.cursor/rules/podcast-image-cost.mdc`。
+5. **請 Kaiyi 合併前**：依團隊規則在 PR 說明附上 Playwright 錄影；沒有畫面的改動寫「無畫面可錄」。
+
+參考來源：`anthropics/skills` 的 `skills/frontend-design/SKILL.md`（Apache-2.0）。本檔新增的設計流程與文案指引，是依車車遊樂園既有規範重新撰寫的繁體中文內容。
+
+v3 另外參考以下資料，同樣依本站規範改寫成繁體中文：
+
+- [google-gemini/demolab：gemini-frontend-design](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design)（Apache-2.0）
+- [google-labs-code/design.md：規格](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)（Apache-2.0）
+- [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)：`scroll-entry-exit-effects`、`dialog`（指南內容 CC-BY 4.0）
+- [ChromeDevTools/chrome-devtools-mcp：a11y-debugging](https://github.com/ChromeDevTools/chrome-devtools-mcp/tree/main/skills/a11y-debugging)（BSD-3-Clause）
+- [Google Cloud：The ultimate Nano Banana prompting guide](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana)
+
+## 給 Agent 的提示（Agent Notes）
+
+1. 改任何孩子看得到的畫面前，先讀 `docs/STYLE-BIBLE.md` 與 `docs/VISUAL-ACCEPTANCE.md`；本檔只是濃縮。
+2. 需要精確數值時，以 `app/globals.css` 的實際 token 為準，不要從本檔前置區的別名反推新名字。
+3. 大幅修改（美術風格、架構、刪功能）先問 Kaiyi。
+4. 交付前跑 `npm run lint`、`npm run typecheck`、`npm test`，視覺改動附日夜截圖。
+
+## 待補（Known Gaps）
+
+- 內文字重、標題字重沒有 token；`StoryCard` 標題是 700、摘要 500，遊戲返回鈕寫 800（因 `font-synthesis-weight: none` 不會合成假粗）。前置區只在 `h3` 填了實測到的 700。
+- 內文 `line-height` 沒有 token，`app/globals.css` 沒有全域 `line-height`；只有「≥ 1.5」的規則與 `StoryCard` 的 1.25／1.5。
+- 播放器字幕 1.15rem（原有 `DESIGN.md`「字型」）沒有對應的 `--fs-*` token。
+- `SiteHeader` 標題 2.3rem（`app/globals.css` 字階註解）沒有 token。
+- 夜間動效值沒有放進前置區（規格沒有主題分組的 motion），只寫在正文。
+
+---
+
+<!-- 以下接回 repo 現有 DESIGN.md 的全部內容（〈車車遊樂園 — 設計系統 v0.2〉），一字不刪。 -->
+
 # 車車遊樂園 — 設計系統 v0.2
 
 Bonbon & 馬米親子 Podcast「看圖聽故事」網站的視覺與互動規範。
