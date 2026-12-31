@@ -71,6 +71,7 @@ export const EPISODE_THEMES: readonly EpisodeThemeRow[] = [
   { ep: 42, slug: "ep-42", title: "恐龍車多多不想睡覺", theme: "生活好習慣" },
   { ep: 43, slug: "ep-43", title: "聖誕樹上的小秘密", theme: "交友與合作助人" },
   { ep: 44, slug: "ep-44", title: "找不到爸爸媽媽該怎麼辦？", theme: "安全與自我保護" },
+  { ep: 45, slug: "ep-45", title: "堆高機阿力的101跨年任務", theme: "交友與合作助人" },
 ];
 
 const themeSet = new Set<string>(STORY_FINDER_THEMES);
