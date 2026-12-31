@@ -16,3 +16,4 @@ alwaysApply: false
 - 互動元素使用真正的 `<button>`／`<a>`，提供可理解的 accessible name；純裝飾 SVG 使用 `aria-hidden`。
 - 兒童主要操作觸控目標至少 44px；維持既有地圖、播放器、故事資料契約與 Protected path 約束。
 - 中文內容遵守 `docs/AGENT-DOMAIN.md` 的內容與模型規則；不要用 Grok 校對字幕或中文文案。
+- 修改畫面前依序閱讀 `docs/STYLE-BIBLE.md`、`docs/VISUAL-ACCEPTANCE.md` 與 `DESIGN.md` 開頭濃縮層。衝突時以風格聖經與視覺驗收為準。

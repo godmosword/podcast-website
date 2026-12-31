@@ -3,7 +3,7 @@
 Bonbon & 馬米的親子 podcast「看圖聽故事」網站（Next.js App Router + TypeScript）。
 
 - 任務與路線圖：[TODOS.md](./TODOS.md)
-- 設計規範：[DESIGN.md](./DESIGN.md)
+- 設計規範：[DESIGN.md](./DESIGN.md)（先讀開頭濃縮層；衝突時以 [docs/STYLE-BIBLE.md](./docs/STYLE-BIBLE.md) 與 [docs/VISUAL-ACCEPTANCE.md](./docs/VISUAL-ACCEPTANCE.md) 為準）
 - 每集營運流程：[docs/EPISODE-WORKFLOW.md](./docs/EPISODE-WORKFLOW.md)
 - Agent 流程唯一來源：[docs/AGENT-WORKFLOW.md](./docs/AGENT-WORKFLOW.md)
 - 專案紅線與驗證：[docs/AGENT-DOMAIN.md](./docs/AGENT-DOMAIN.md)

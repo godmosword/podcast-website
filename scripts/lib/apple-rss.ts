@@ -119,6 +119,21 @@ const LEADING_SITE_ANNOUNCEMENT_PATTERNS: RegExp[] = [
   new RegExp(String.raw`^${LEADING_DECOR}官網持續更新中${TRAILING_PUNCT}`, "u"),
 ];
 
+/** 節日名稱。問候清理用，不綁單一節日或單一集數。 */
+const HOLIDAY_NAME =
+  String.raw`(?:新年|新春|春節|過年|聖誕節?|中秋節?|端午節?|元宵節?|母親節|父親節|兒童節|教師節|萬聖節|情人節|國慶節?|跨年)`;
+
+/**
+ * 開頭短問候。可帶表情符號與「祝／大家」。
+ * 只在後面緊接官網公告時剝掉，避免誤刪故事簡介自己的節日開場。
+ */
+const LEADING_SHORT_GREETING = new RegExp(
+  String.raw`^${LEADING_DECOR}(?:(?:(?:祝|恭喜)(?:大家|各位|你們)?|(?:大家|各位))?(?:${HOLIDAY_NAME})快樂|恭喜發財|過年好|新年好)${TRAILING_PUNCT}`,
+  "u",
+);
+
+const MAX_LEADING_GREETINGS = 2;
+
 /** 截斷宣傳尾段（marker 取最早 match）。 */
 function trimSummaryPromo(text: string): string {
   let cutAt = text.length;
@@ -129,9 +144,30 @@ function trimSummaryPromo(text: string): string {
   return text.slice(0, cutAt).trim();
 }
 
-/** 去掉開頭官網公告與官網網址，保留後面的故事簡介。 */
+function looksLikeLeadingSiteAnnouncement(text: string): boolean {
+  const current = text.trim();
+  return LEADING_SITE_ANNOUNCEMENT_PATTERNS.some((pattern) => pattern.test(current));
+}
+
+/**
+ * 公告前若有一兩句短問候，先拿掉問候。
+ * 後面不是官網公告時整段保留，故事自己開頭的節日句不動。
+ */
+function stripLeadingGreetingsBeforeAnnouncement(text: string): string {
+  const original = text.trim();
+  let peeled = original;
+  for (let i = 0; i < MAX_LEADING_GREETINGS; i++) {
+    const next = peeled.replace(LEADING_SHORT_GREETING, "").trim();
+    if (!next || next === peeled) break;
+    peeled = next;
+    if (looksLikeLeadingSiteAnnouncement(peeled)) return peeled;
+  }
+  return original;
+}
+
+/** 去掉開頭短問候、官網公告與官網網址，保留後面的故事簡介。 */
 function stripLeadingSiteAnnouncement(text: string): string {
-  let current = text.trim();
+  let current = stripLeadingGreetingsBeforeAnnouncement(text);
   let changed = true;
   while (changed && current) {
     changed = false;

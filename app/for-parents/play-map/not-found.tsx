@@ -11,7 +11,7 @@ export default function PlayMapNotFound() {
   return (
     <SegmentNotFound
       title="找不到這個景點"
-      message="可能是網址打錯了，或這個地點還沒收錄。"
+      message="找不到這個景點。按下面可以回親子景點地圖。"
       backHref="/for-parents/play-map"
       backLabel="回親子景點地圖"
     />

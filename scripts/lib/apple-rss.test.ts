@@ -133,65 +133,128 @@ describe("cleanEpisodeSummary", () => {
     expect(result).not.toContain("👶");
   });
 
-  const EP44_STORY =
+  const SAMPLE_STORY =
     "三輪車小捷開心地追著泡泡，卻不小心跟爸爸媽媽走散了！害怕又緊張的小捷，該怎麼做才能安全地找到爸爸媽媽呢？";
 
-  const EP44_RSS_DUMP =
+  const SITE_ANNOUNCEMENT =
+    '我們的官網上線囉，裡面有角色圖鑑及主題故事 \n<a href="https://carcarplayground.com/">https://carcarplayground.com/</a>  🚗官網持續更新中';
+
+  const HISTORICAL_ANNOUNCEMENT_DUMP =
     '我們的官網上線囉，裡面有角色圖鑑及主題故事 \n<a href="https://carcarplayground.com/">https://carcarplayground.com/</a>  官網持續更新中 \n \n三輪車小捷開心地追著泡泡，卻不小心跟爸爸媽媽走散了！害怕又緊張的小捷，該怎麼做才能安全地找到爸爸媽媽呢？ \n \n馬米每一集都花了好多心思，從故事創作到配音，希望透過有趣的車車故事，陪伴孩子們渡過快樂的時光。 \n你們的追蹤和五星好評，是馬米持續創作最大的動力與鼓勵！謝謝你們的收聽與陪伴 \n \n \n💌 歡迎Apple Podcast 留言給我們 \n<a href="https://podcasts.apple.com/tw/podcast/id1896610920">https://podcasts.apple.com/tw/podcast/id1896610920</a> \n小朋友，你最喜歡哪一台車車呢？還有想聽什麼故事呢？ \n進入節目後，往下滑至「撰寫評論」，即可留言 \n--\nHosting provided by <a href="https://www.soundon.fm/">SoundOn</a>';
 
-  it("ep-44：開頭官網公告與網址清掉，故事簡介完整且無 http", () => {
-    const result = cleanEpisodeSummary(EP44_RSS_DUMP);
-    expect(result).toBe(EP44_STORY);
+  const EP44_RSS_ORIGINAL =
+    '我們的官網上線囉，裡面有角色圖鑑及主題故事 \n<a href="https://carcarplayground.com/">https://carcarplayground.com/</a>  🚗官網持續更新中 \n \n三輪車小捷開心追著泡泡，卻不小心跟爸爸媽媽走散了！害怕又緊張的小捷，該怎麼做才能安全的找到爸爸媽媽呢？ \n \n \n馬米是非專業錄音者，但每集都花很多心力製作故事給孩子們聽，讓我們陪伴孩子一起渡過快樂時光。也歡迎留言跟我們分享有趣或頭疼的事。你們的追蹤和五星好評，是馬米持續創作最大的動力與鼓勵！謝謝你們的收聽與陪伴 \n \n \n💌 歡迎Apple Podcast 留言給我們 \n<a href="https://podcasts.apple.com/tw/podcast/id1896610920">https://podcasts.apple.com/tw/podcast/id1896610920</a> \n小朋友，你喜歡什麼車呢？還有想聽什麼故事呢？ \n進入節目後，往下滑至「撰寫評論」，即可留言 \n我們很期待你的分享哦❤️ \n--\nHosting provided by <a href="https://www.soundon.fm/">SoundOn</a> ';
+
+  const EP44_RSS_STORY =
+    "三輪車小捷開心追著泡泡，卻不小心跟爸爸媽媽走散了！害怕又緊張的小捷，該怎麼做才能安全的找到爸爸媽媽呢？";
+
+  const EP45_RSS_ORIGINAL =
+    '㊗️大家新年快樂 \n我們的官網上線囉，裡面有角色圖鑑及主題故事 \n<a href="https://carcarplayground.com/">https://carcarplayground.com/</a>  🚗官網持續更新中 \n \n堆高機阿力和大吊車阿公在今年的最後一天緊急收到搭舞台的跨年任務！我們一起來認識工程車與救援車的工作吧！開開心心倒數迎接新年 \n \n \n馬米是非專業錄音者，但每集都花很多心力製作故事給孩子們聽，讓我們陪伴孩子一起渡過快樂時光。也歡迎留言跟我們分享有趣或頭疼的事。你們的追蹤和五星好評，是馬米持續創作最大的動力與鼓勵！謝謝你們的收聽與陪伴 \n \n \n💌 歡迎Apple Podcast 留言給我們 \n<a href="https://podcasts.apple.com/tw/podcast/id1896610920">https://podcasts.apple.com/tw/podcast/id1896610920</a> \n小朋友，你喜歡什麼車呢？還有想聽什麼故事呢？ \n進入節目後，往下滑至「撰寫評論」，即可留言 \n我們很期待你的分享哦❤️ \n--\nHosting provided by <a href="https://www.soundon.fm/">SoundOn</a> ';
+
+  const EP45_RSS_STORY =
+    "堆高機阿力和大吊車阿公在今年的最後一天緊急收到搭舞台的跨年任務！我們一起來認識工程車與救援車的工作吧！開開心心倒數迎接新年";
+
+  it("開頭官網公告與網址清掉，故事簡介完整且無 http", () => {
+    const result = cleanEpisodeSummary(HISTORICAL_ANNOUNCEMENT_DUMP);
+    expect(result).toBe(SAMPLE_STORY);
     expect(result).not.toMatch(/http/i);
     expect(result).not.toContain("官網");
     expect(result).not.toContain("carcarplayground");
     expect(unicodeLen(result!)).toBeLessThanOrEqual(EPISODE_SUMMARY_MAX_LEN);
   });
 
+  it("RSS 原文：開頭就是官網公告時，只留故事簡介", () => {
+    const result = cleanEpisodeSummary(EP44_RSS_ORIGINAL);
+    expect(result).toBe(EP44_RSS_STORY);
+    expect(result).not.toMatch(/http/i);
+    expect(result).not.toContain("官網");
+    expect(result).not.toContain("carcarplayground");
+    expect(result).not.toContain("新年快樂");
+    expect(unicodeLen(result!)).toBeLessThanOrEqual(EPISODE_SUMMARY_MAX_LEN);
+  });
+
+  it("RSS 原文：公告前有節日問候時，問候、公告與網址都清掉", () => {
+    const result = cleanEpisodeSummary(EP45_RSS_ORIGINAL);
+    expect(result).toBe(EP45_RSS_STORY);
+    expect(result).not.toMatch(/http/i);
+    expect(result).not.toContain("官網");
+    expect(result).not.toContain("carcarplayground");
+    expect(result).not.toContain("新年快樂");
+    expect(result).not.toContain("㊗");
+    expect(unicodeLen(result!)).toBeLessThanOrEqual(EPISODE_SUMMARY_MAX_LEN);
+  });
+
   it.each([
     [
       "換行",
-      `我們的官網上線囉，裡面有角色圖鑑及主題故事\nhttps://carcarplayground.com/\n官網持續更新中\n\n${EP44_STORY}`,
+      `我們的官網上線囉，裡面有角色圖鑑及主題故事\nhttps://carcarplayground.com/\n官網持續更新中\n\n${SAMPLE_STORY}`,
     ],
     [
       "無結尾斜線",
-      `我們的官網上線囉…https://carcarplayground.com 官網持續更新中 ${EP44_STORY}`,
+      `我們的官網上線囉…https://carcarplayground.com 官網持續更新中 ${SAMPLE_STORY}`,
     ],
     [
       "http 協定",
-      `我們的官網上線囉 http://carcarplayground.com/ 官網持續更新中 ${EP44_STORY}`,
+      `我們的官網上線囉 http://carcarplayground.com/ 官網持續更新中 ${SAMPLE_STORY}`,
     ],
     [
       "HTTPS 大寫",
-      `我們的官網上線囉 HTTPS://carcarplayground.com/ 官網持續更新中 ${EP44_STORY}`,
+      `我們的官網上線囉 HTTPS://carcarplayground.com/ 官網持續更新中 ${SAMPLE_STORY}`,
     ],
     [
       "網址前後括號",
-      `我們的官網上線囉（https://carcarplayground.com/）官網持續更新中 ${EP44_STORY}`,
+      `我們的官網上線囉（https://carcarplayground.com/）官網持續更新中 ${SAMPLE_STORY}`,
     ],
     [
       "網址前後標點",
-      `我們的官網上線囉：https://carcarplayground.com/，官網持續更新中！${EP44_STORY}`,
+      `我們的官網上線囉：https://carcarplayground.com/，官網持續更新中！${SAMPLE_STORY}`,
     ],
     [
       "開頭直接放官網網址",
-      `https://carcarplayground.com/ 官網持續更新中 ${EP44_STORY}`,
+      `https://carcarplayground.com/ 官網持續更新中 ${SAMPLE_STORY}`,
     ],
     [
-      "公告中間有表情符號（2026-12-25 實際 RSS）",
-      `我們的官網上線囉，裡面有角色圖鑑及主題故事 \n<a href="https://carcarplayground.com/">https://carcarplayground.com/</a>  🚗官網持續更新中 \n \n${EP44_STORY}`,
+      "公告中間有表情符號",
+      `${SITE_ANNOUNCEMENT} \n \n${SAMPLE_STORY}`,
     ],
-    ["公告前面有表情符號", `🚗✨我們的官網上線囉 https://carcarplayground.com/ 官網持續更新中 ${EP44_STORY}`],
-    ["公告後面有表情符號", `我們的官網上線囉 https://carcarplayground.com/ 官網持續更新中❤️👍🏻 ${EP44_STORY}`],
-    ["只剩表情符號和更新公告", `🚗 官網持續更新中 ${EP44_STORY}`],
+    ["公告前面有表情符號", `🚗✨我們的官網上線囉 https://carcarplayground.com/ 官網持續更新中 ${SAMPLE_STORY}`],
+    ["公告後面有表情符號", `我們的官網上線囉 https://carcarplayground.com/ 官網持續更新中❤️👍🏻 ${SAMPLE_STORY}`],
+    ["只剩表情符號和更新公告", `🚗 官網持續更新中 ${SAMPLE_STORY}`],
   ])("開頭官網公告變體（%s）清完後保留故事簡介", (_label, raw) => {
     const result = cleanEpisodeSummary(raw);
-    expect(result).toBe(EP44_STORY);
+    expect(result).toBe(SAMPLE_STORY);
     expect(result).not.toMatch(/http/i);
   });
 
+  it.each([
+    ["新年快樂", `新年快樂 ${SITE_ANNOUNCEMENT} ${SAMPLE_STORY}`],
+    ["大家新年快樂含表情", `㊗️大家新年快樂 ${SITE_ANNOUNCEMENT} ${SAMPLE_STORY}`],
+    ["聖誕快樂", `聖誕快樂！${SITE_ANNOUNCEMENT} ${SAMPLE_STORY}`],
+    ["聖誕節快樂含表情", `🎄聖誕節快樂 ${SITE_ANNOUNCEMENT} ${SAMPLE_STORY}`],
+    ["中秋節快樂", `中秋節快樂 ${SITE_ANNOUNCEMENT} ${SAMPLE_STORY}`],
+    ["祝大家新年快樂", `祝大家新年快樂 ${SITE_ANNOUNCEMENT} ${SAMPLE_STORY}`],
+    [
+      "兩句短問候",
+      `新年快樂！恭喜發財！${SITE_ANNOUNCEMENT} ${SAMPLE_STORY}`,
+    ],
+  ])("公告前短問候（%s）清完後保留故事簡介", (_label, raw) => {
+    const result = cleanEpisodeSummary(raw);
+    expect(result).toBe(SAMPLE_STORY);
+    expect(result).not.toMatch(/http/i);
+    expect(result).not.toContain("官網");
+    expect(result).not.toContain("快樂");
+  });
+
   it("沒有官網公告時，簡介自己開頭的表情符號不動", () => {
-    expect(cleanEpisodeSummary(`🚒 ${EP44_STORY}`)).toBe(`🚒 ${EP44_STORY}`);
+    expect(cleanEpisodeSummary(`🚒 ${SAMPLE_STORY}`)).toBe(`🚒 ${SAMPLE_STORY}`);
+  });
+
+  it("沒有官網公告時，故事自己開頭的節日問候不動", () => {
+    const raw =
+      "祝大家聖誕節快樂！挖土機東東、恐龍車多多和香香餐車一起佈置聖誕樹。這時，一隻冷得發抖的小麻雀飛來求助，大家會如何幫助牠呢？";
+    expect(cleanEpisodeSummary(raw)).toBe(
+      "祝大家聖誕節快樂！挖土機東東、恐龍車多多和香香餐車一起佈置聖誕樹。這時，一隻冷得發抖的小麻雀飛來求助，大家會如何幫助牠呢？",
+    );
   });
 
   it("既有尾端宣傳詞截斷行為維持不變", () => {
@@ -202,8 +265,15 @@ describe("cleanEpisodeSummary", () => {
     );
   });
 
-  it("冪等：二次 clean 與首次結果相同（ep-44 dump）", () => {
-    const once = cleanEpisodeSummary(EP44_RSS_DUMP);
+  it("冪等：二次 clean 與首次結果相同（開頭公告 dump）", () => {
+    const once = cleanEpisodeSummary(HISTORICAL_ANNOUNCEMENT_DUMP);
+    expect(once).toBeDefined();
+    const twice = cleanEpisodeSummary(once!);
+    expect(twice).toBe(once);
+  });
+
+  it("冪等：二次 clean 與首次結果相同（公告前有節日問候）", () => {
+    const once = cleanEpisodeSummary(EP45_RSS_ORIGINAL);
     expect(once).toBeDefined();
     const twice = cleanEpisodeSummary(once!);
     expect(twice).toBe(once);

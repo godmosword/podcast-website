@@ -2,6 +2,8 @@
 
 外來動畫審查 skill 在 `.claude/skills/` 與 `.cursor/skills/`（`review-animations`、`remove-animations`、`improve-animations`）。只供審查，不授權新增或改動動態。與 `docs/STYLE-BIBLE.md` 衝突時以風格聖經為準（約 5 歲受眾；減少動態時停掉位移動畫）。
 
+修改孩子看得到的畫面前，依序閱讀 `docs/STYLE-BIBLE.md`、`docs/VISUAL-ACCEPTANCE.md`，以及根目錄 `DESIGN.md` 開頭的濃縮層（YAML token 與標準章節）。三者衝突時以風格聖經與視覺驗收為準；元件細節以 `DESIGN.md` 後半原有設計系統內容為準。
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
