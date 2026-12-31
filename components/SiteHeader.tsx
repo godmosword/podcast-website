@@ -2,8 +2,27 @@ import { modernRasterPaths } from "@/lib/modern-image-src";
 import { zhI18n, type I18n } from "@/lib/i18n/i18n";
 import styles from "./SiteHeader.module.css";
 
-/** 內頁 header LCP（非首頁 segment-stories*）。這張主圖不加署名，直接用原圖。 */
-const HERO_PATHS = modernRasterPaths("/hero-home-v2.jpg");
+/**
+ * 內頁 Hero 首圖（LCP；非首頁 segment-stories*）。不加署名，直接用原圖。
+ *
+ * 紅線：換圖、裁切、加字或移位置都要先得到 Michael 同意（2026-12-31，見
+ * docs/AGENT-DOMAIN.md「紅線」）。中文版固定用「陪孩子，成長的路上」這張；
+ * 英文版沿用沒有中文字的 v2。
+ */
+const HERO = {
+  zh: {
+    paths: modernRasterPaths("/hero-home.jpg"),
+    mobileAvif: "/hero-home-mobile.avif",
+    width: 1135,
+    height: 1386,
+  },
+  en: {
+    paths: modernRasterPaths("/hero-home-v2.jpg"),
+    mobileAvif: "/hero-home-v2-mobile.avif",
+    width: 1024,
+    height: 1280,
+  },
+} as const;
 
 /** 首頁次級連結：以環境變數設定，未設定則不渲染。 */
 const ACTION_DEFS = [
@@ -45,6 +64,7 @@ type SiteHeaderProps = {
 export default function SiteHeader({ deferred = false, i18n = zhI18n }: SiteHeaderProps) {
   // 三個表單按鈕連到中文表單，英文版不放。
   const actions = i18n.locale === "zh" ? visibleActions() : [];
+  const hero = HERO[i18n.locale];
 
   return (
     <header className={styles.header}>
@@ -53,18 +73,18 @@ export default function SiteHeader({ deferred = false, i18n = zhI18n }: SiteHead
           <source
             media="(max-width: 640px)"
             type="image/avif"
-            srcSet="/hero-home-v2-mobile.avif 768w"
+            srcSet={`${hero.mobileAvif} 768w`}
           />
-          <source type="image/avif" srcSet={HERO_PATHS.avif} />
-          <source type="image/webp" srcSet={HERO_PATHS.webp} />
+          <source type="image/avif" srcSet={hero.paths.avif} />
+          <source type="image/webp" srcSet={hero.paths.webp} />
           <img
             data-protected="image"
             draggable={false}
-            src={HERO_PATHS.jpg}
+            src={hero.paths.jpg}
             alt={i18n.dict.stories.brandHeroAlt}
             className={styles.heroImage}
-            width={1024}
-            height={1280}
+            width={hero.width}
+            height={hero.height}
             {...(deferred
               ? { loading: "lazy" as const }
               : { fetchPriority: "high" as const })}

@@ -74,6 +74,7 @@ Skill／Agent 發現只掃描 repository 受版本控制的檔案；排除 `node
 | **保留 Apple 封面** | 重抽單幕時勿用 `--approve` 覆蓋 `01.jpg`；單張 `cp` 進 `public/stories/<slug>/` |
 | **禁止 `git add -A`** | 只 stage 本次相關檔（曾混入無關 WIP） |
 | **發行檢查不能繞** | 不得為了讓 `release:approve` 或發行守門測試通過，對沒做完校對流程的字幕 `--mark`，也不得手改 `data/official-release.json` 的 `qualityCheck`／`stories`；要修內容。上官網（`release:approve`）與拿下某集（`release:revoke`）都先取得負責人同意 |
+| **Hero 首圖要 Michael 同意** | 內頁最上面的主圖（`components/SiteHeader.tsx`，`/stories`、`/subscribe`、`/picture-books` 共用）固定用「陪孩子，成長的路上」`public/hero-home.jpg`；首頁第一屏大圖（`public/landing/segment-stories*`）同一條規則。換圖、重生、裁切、加字、加署名、移位置前，都要先給 Michael 看並得到同意，不能由 agent 或審查建議自行決定（使用者要求，2026-12-31） |
 | **Production URL** | 正式環境須設 `NEXT_PUBLIC_SITE_URL`（OG、RSS、絕對連結） |
 
 ---

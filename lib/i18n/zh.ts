@@ -101,7 +101,7 @@ export const zh = {
     countOne: "{n} 則故事",
     clear: "清除篩選",
     empty: "沒有符合的故事，試試其他車車或主題吧",
-    brandHeroAlt: "日間遊樂園的黏土車車：摩天輪、小紅賽車與恐龍車",
+    brandHeroAlt: "陪孩子，成長的路上：卡通車車在遊樂園裡開心玩耍的黏土風格插畫",
   },
   story: {
     coverAlt: "{title} 封面",
