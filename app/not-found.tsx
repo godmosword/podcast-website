@@ -10,7 +10,7 @@ export default function NotFound() {
       <NotFoundHero />
       <h1 className={styles.title}>這裡還沒有故事</h1>
       <p className={styles.message}>
-        可能是網址打錯了，或這集故事還在準備中。
+        找不到這一頁。按下面可以回故事屋。
       </p>
       <Link href="/" className={styles.cta}>
         <Icon name="arrow-left" size={16} className="icon-lead" />回故事屋

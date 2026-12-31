@@ -128,6 +128,22 @@ describe("StoryFilter", () => {
     expect(html).not.toMatch(/fieldLabel|>車車<|>主題</);
   });
 
+  test("篩選沒有結果時說明下一步，並留下清除篩選", () => {
+    const html = renderToStaticMarkup(
+      <StoryFilter
+        stories={stories}
+        vehicles={["警車", "賽車"]}
+        tags={["合作", "勇氣"]}
+        vehicle={null}
+        tag={null}
+        query="zzzz-no-match"
+      />,
+    );
+    expect(html).toContain("沒有符合的故事。按清除篩選看全部。");
+    expect(html).toContain("清除篩選");
+    expect(html).toContain('role="status"');
+  });
+
   test("找故事列出大圖／列表切換，卡片走 catalog", () => {
     const html = renderToStaticMarkup(
       <StoryFilter

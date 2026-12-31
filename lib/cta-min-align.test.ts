@@ -212,7 +212,7 @@ describe("CTA 三階（H1 第二刀 soft／quiet）", () => {
     );
   });
 
-  it("不碰遊戲內 Chrome／方塊次鈕、也不把 404 主鈕改 soft", () => {
+  it("不碰遊戲內 Chrome／方塊次鈕；404 主鈕改吃 solid、不改 soft", () => {
     const chrome = paintRule(
       readCss("components", "games", "GameChrome.module.css"),
       "secondaryBtn",
@@ -225,7 +225,9 @@ describe("CTA 三階（H1 第二刀 soft／quiet）", () => {
       "cta",
     );
     expect(notFoundPrimary).not.toMatch(/--cta-soft-/);
-    expect(notFoundPrimary).toMatch(/background:\s*var\(--card\)/);
+    expect(notFoundPrimary).toMatch(/background:\s*var\(--cta-solid-bg\)/);
+    expect(notFoundPrimary).toMatch(/color:\s*var\(--cta-solid-fg\)/);
+    expect(notFoundPrimary).toMatch(/min-height:\s*48px/);
   });
 });
 

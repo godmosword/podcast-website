@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Story } from "@/data/content";
+import DuduMoment from "./dudu/DuduMoment";
 import StoriesViewToggle from "./StoriesViewToggle";
 import StoryCard from "./StoryCard";
 import VehicleSelect from "./VehicleSelect";
@@ -139,12 +140,13 @@ export function StoryFilter({
         </ul>
       ) : (
         <div className={styles.empty} role="status">
+          <DuduMoment variant="badge" emotion="surprised" label={t.emptyDudu} />
           <p className={styles.emptyText}>
             {t.empty}
           </p>
           {hasFilter ? (
             <button
-              className={styles.clear}
+              className={`${styles.clear} ${styles.emptyClear}`}
               onClick={clearFilters}
               type="button"
             >
