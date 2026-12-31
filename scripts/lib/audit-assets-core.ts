@@ -52,7 +52,7 @@ const STATIC_PUBLIC_ASSETS = [
   "/hero-home-v2.jpg",
   "/hero-home-v2-mobile.avif",
   "/og-home-v2.jpg",
-  // gen_icons.py 仍用舊檔產 App 圖示；內頁 header 已改走 v2。
+  // 中文內頁 Hero 首圖，gen_icons.py 也用它產 App 圖示；v2 給英文版內頁。
   "/hero-home.jpg",
   "/hero-home-mobile.avif",
   "/feedback/hero.jpg",

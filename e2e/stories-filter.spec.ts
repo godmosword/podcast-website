@@ -206,7 +206,7 @@ test.describe("/stories 手機版面", () => {
 
   test("不捲動就看得到整張主圖；最新一集和兩個選單在同一個畫面放得下", async ({ page }) => {
     await gotoStoriesSettled(page);
-    await expect(page.getByRole("img", { name: /日間遊樂園的黏土車車/ })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("img", { name: /陪孩子，成長的路上/ })).toBeInViewport({ ratio: 1 });
     const watch = page.getByText("立即看故事");
     await watch.evaluate((el) => el.closest("a")!.scrollIntoView({ block: "start" }));
     await expect(watch).toBeInViewport({ ratio: 1 });
