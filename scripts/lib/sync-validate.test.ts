@@ -136,6 +136,29 @@ describe("validateParsedSync", () => {
     expect(report.errors.some((issue) => issue.code === "schema")).toBe(true);
   });
 
+  it("summary 含網址或沒清乾淨時判定 summary-dirty", () => {
+    const dirtySummaries = [
+      "故事簡介 https://carcarplayground.com/",
+      "㊗️大家新年快樂 我們的官網上線囉，裡面有角色圖鑑及主題故事 https://carcarplayground.com/ 🚗官網持續更新中 堆高機阿力和大吊車阿公在今年的最後一天緊急收到搭舞台的跨年任務！",
+    ];
+    for (const summary of dirtySummaries) {
+      const report = validateParsedSync({
+        synced: [{ ...synced[0], summary }],
+        state,
+        browseIndex,
+        stories: [story({ summary })],
+        coverExists: () => true,
+        blurExists: () => true,
+        coverModernExists: () => true,
+        workflowIssues: [],
+        browseIssues: [],
+      });
+      expect(report.errors.map((issue) => issue.code), summary).toContain(
+        "summary-dirty",
+      );
+    }
+  });
+
   it("警告寫進 GITHUB_STEP_SUMMARY", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "sync-validate-"));
     const summary = path.join(dir, "summary.md");
