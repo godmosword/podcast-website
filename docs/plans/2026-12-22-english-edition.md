@@ -21,6 +21,7 @@
    - 試點 5 集：`ep-4`、`6`、`8`、`27`、`42`，先在預覽環境驗證。
    - 第一批 11 集：`ep-1`、`2`、`3`、`5`、`9`、`14`、`15`、`16`、`19`、`24`、`29`。
    - 其餘 27 集與之後的新集，等 M6 達標再開始分批補。沒達標就停在 16 集。
+   - **2026-12-31 負責人改決定**：看過 5 集試點後，全部集數（到 ep-45）一次寫完，先放實驗站。正式站上線幾集，M5 前再決定；下文提到「16 集」「其餘 27 集」的地方以這條為準。
 6. **`<html lang>`**：用輕量 script 在 `/en` 切成 `en`，不搬動中文路由檔；另由伺服器輸出 `lang="en"` 容器，不靠 JS 也正確（4.3）。
 7. **`/en` 首頁**：第一段 CTA 上方加一行可見短說明。首次上線只有前兩段，第三段（繪本）先不顯示，因為英文版還沒有繪本頁。
 8. **隱私與條款**：先連到中文頁，連結標明 `(in Chinese)`，不擋上線。同時請適任人員判斷是否需要英文版；AI 不代寫法律文案，也不代判法規義務。
@@ -353,7 +354,7 @@ M3 的網址是 `noindex`，canonical 也不是正式網域，所以 SEO 只能�
 | 13 | diao-che | 吊車阿公 | 吊車阿公 | Grandpa Crane | Grandpa Crane 吊車阿公 | 稱謂類 |
 | 14 | xiao-ju-hsr | 小橘高鐵 | 小橘 | Xiao Ju the High-Speed Train | Xiao Ju 小橘 | 台灣高鐵列車；和車種篩選同一種寫法 |
 | 15 | xiao-nan | 小南 | 小南 | Xiao Nan the Metro Train | Xiao Nan 小南 | 捷運 |
-| 16 | san-lun-che | 三輪車 | 三輪車 | the Tricycle | Tricycle 三輪車 | 沒有名字，用車種稱呼 |
+| 16 | san-lun-che | 三輪車小捷 | 三輪車小捷 | Xiao Jie the Tricycle | Xiao Jie 三輪車小捷 | ep-44 起有名字；ep-6 音檔沒有念名字，內文仍寫 the Tricycle |
 | 17 | xiang-xiang | 香香餐車 | 香香 | Xiangxiang the Food Truck | Xiangxiang 香香 | |
 | 18 | watt | 沃特 | 沃特 | Watt the Little Robot | Watt 沃特 | 原本就是英文名 |
 | 19 | xiao-fei | 小飛 | 小飛 | Xiao Fei the Drone | Xiao Fei 小飛 | |
@@ -869,7 +870,7 @@ Stories in Mandarin, guides in English.
 | 13 | `diao-che` | Grandpa Crane 吊車阿公 | Crane Truck | 溫柔鼓勵、教東東一小步一小步來 | Teaches Dongdong to take one small step at a time. |
 | 14 | `xiao-ju-hsr` | Xiao Ju 小橘 | High-Speed Train | 溫柔說明狀況、把安全放在第一位 | Explains delays calmly and always puts safety first. |
 | 15 | `xiao-nan` | Xiao Nan 小南 | Metro Train | 可靠載送、溫暖陪伴轉乘 | A steady ride and good company when you change trains. |
-| 16 | `san-lun-che` | Tricycle 三輪車 | （不顯示） | 需要幫忙時會害怕，但事後會感謝大家一起合作 | Gets scared when stuck, then thanks everyone for helping. |
+| 16 | `san-lun-che` | Xiao Jie 三輪車小捷 | Tricycle | 需要幫忙時會害怕，但事後會感謝大家一起合作 | Gets scared when stuck, then thanks everyone for helping. |
 | 17 | `xiang-xiang` | Xiangxiang 香香 | Food Truck | 溫柔分享、把故事和祝福送給大家 | Shares good food, old stories, and warm wishes. |
 | 18 | `watt` | Watt 沃特 | Little Robot | 客氣有禮、車內小幫手 | Polite and helpful, looking after everyone in the car. |
 | 19 | `xiao-fei` | Xiao Fei 小飛 | Drone | 樂於助人、遵守飛行安全規則 | Loves to help, and always follows the flying safety rules. |
@@ -890,7 +891,7 @@ Stories in Mandarin, guides in English.
 | 34 | `zhi-zhi` | Zhizhi 知知 | Self-Driving Taxi | 溫柔提醒、陪大家平安到達想去的地方 | Gives gentle reminders and gets everyone there safely. |
 | 35 | `da-huang` | Dahuang 大黃 | Stake Truck | 認真送貨、學會不用一次裝完 | Takes every delivery seriously, and learns to make two trips. |
 
-三輪車與小怪獸不顯示車種欄，因為名稱已經說明，和中文版做法一致。
+小怪獸不顯示車種欄，因為名稱已經說明，和中文版做法一致。
 
 ### E2. `/en/characters` 頁面
 

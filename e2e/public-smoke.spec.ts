@@ -177,15 +177,15 @@ test.describe("英文版 /en", () => {
     );
   });
 
-  test("收藏了還沒有英文的集數，英文列表不會出現它", async ({ page }) => {
+  test("收藏了英文版沒有的集數，英文列表不會出現它", async ({ page }) => {
     await page.addInitScript(
-      ({ key }) => localStorage.setItem(key, JSON.stringify({ favorites: ["ep-7", "ep-4"] })),
+      ({ key }) => localStorage.setItem(key, JSON.stringify({ favorites: ["ep-999", "ep-4"] })),
       { key: PROGRESS_STORAGE_KEY },
     );
     await page.goto("/en/stories");
     // 收藏的 ep-4 認得出來，才代表收藏真的有讀進來。
     await expect(page.locator("main").getByRole("heading", { name: "Your favorites" })).toBeVisible();
-    await expect(page.locator('a[href*="ep-7"]')).toHaveCount(0);
+    await expect(page.locator('a[href*="ep-999"]')).toHaveCount(0);
   });
 
   for (const width of [320, 390, 480, 980]) {
