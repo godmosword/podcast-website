@@ -185,7 +185,7 @@ meta `theme-color`（夜）對齊 `--bg`：`lib/theme.ts` 的 `NIGHT_THEME_COLOR
 - 尊重 `prefers-reduced-motion`。
 
 ### 圖片署名「© 車車遊樂園」
-- **用在哪**：故事封面大圖、播放插畫、角色圖。**首頁各段主視覺與內頁主圖 `hero-home-v2` 都不加**（使用者要求，2026-12-28），只擋右鍵、長按存圖與拖曳。故事卡縮圖、著色本、遊戲、分享縮圖也不加。
+- **用在哪**：故事封面大圖、播放插畫、角色圖。**首頁各段主視覺與內頁主圖 `hero-home` 都不加**（使用者要求，2026-12-28），只擋右鍵、長按存圖與拖曳。故事卡縮圖、著色本、遊戲、分享縮圖也不加。
 - **樣式**：源泉圓體 Bold、寬為圖片的 12%、暖白 `#fff8ed` 或深咖啡 `#3a2410`（選跟背景反差大的）、不透明度 25%–35%（反差越小越深）、靜態。
 - **位置**：預設右下角、內縮 5%。右下角是角色或會被裁掉、被按鈕蓋住時才改位置，寫在 `scripts/lib/marked-images.ts`。
 - **怎麼用**：頁面用 `markedImage()` 換路徑，不要手動把署名畫進原圖。受保護的圖加 `data-protected="image"`，故事文字加 `data-protected="text"`；家長工具、分享與表單不加。連結裡的圖不吃滑鼠與觸控事件，右鍵和長按仍是連結自己的選單。
@@ -409,7 +409,7 @@ Hero 圖走 `images.edit` + `public/characters/` 定裝照參考圖，與單集�
    LatestHero 說明最多 3 行（≤480 兩行；`StoryCard` 一律 2 行）；來源摘要於 Apple／SoundOn ingest 階段即截斷至約 68 字（CJK），clamp 為保險層。
 2. **StoryFilter** 找故事（車種／主題下拉，不另放「車車」「主題」欄位副標；觸發鈕 `aria-label` 已足夠）；`filterBar` 用 `--surface-elevated` + `--hairline` + `--elev-1`。目錄每個 `li` 有 `content-visibility: auto`，會裁掉超出 `li` 的繪製，所以 `li` 用 `--space-4`／`--space-8` 內距把卡片陰影包進來、再用等量負外距抵銷（卡片位置不變）；拿掉其中一邊，陰影就會被切成直角色帶
 3. **桌機列表顯示（僅 ≥768）**：預設「大圖」——≥768 兩欄、≥1280 三欄直式卡（封面在上、標題最多 2 行、tag 靠底）。「列表」是橫式一列、封面 96px，列表 `max-width: 56rem` 置中。切換鈕文案「大圖／列表」（原本叫「縮圖／完整」，但「縮圖」的封面反而比較大，名稱和畫面相反），群組 `aria-label="故事列表顯示方式"`，`<768` `display: none`。旗標掛 `<html data-stories-view="list">`（有＝列表，沒有＝大圖）；偏好 `localStorage` key `cheche:stories-view`。卡片 markup 共用，**不**用 React `variant` 切換。1280 只決定目錄欄數，不是新的全站 viewport 層。
-4. **SiteHeader** 主圖（置中、`max-width: 420px`），在標題上面、整頁第一個
+4. **SiteHeader** 主圖（置中、`max-width: 420px`），在標題上面、整頁第一個。中文版固定用「陪孩子，成長的路上」`hero-home.jpg`（1135×1386，2026-12-31 使用者要求放回），英文版用沒有中文字的 `hero-home-v2.jpg`。**Hero 首圖要變動，必須先得到 Michael 同意**（紅線，見 `docs/AGENT-DOMAIN.md`）
 
 Landing segment hero 生圖：`npm run generate:landing-art -- --dry-run --only <id>`（橫版）；直版加 `--portrait`。核准必須帶該次印出的 `--run <run-id>` 與 `--only`，只覆蓋那一批對得上 sha256 的段落。
 

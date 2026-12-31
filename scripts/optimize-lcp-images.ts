@@ -6,7 +6,7 @@
  *   npm run optimize:lcp-images -- --verify
  */
 import { ROOT } from "./lib/transcribe-core";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import {
   listLcpJpgTargets,
   siblingNeedsRewrite,
@@ -46,8 +46,8 @@ async function main(): Promise<void> {
     const sizeOk = await verifyModernSiblings(jpg);
     if (!siblingNeedsRewrite(sizeOk, force)) continue;
     await writeModernSiblings(jpg);
-    if (jpg.endsWith("hero-home-v2.jpg")) {
-      await writeWidthLimitedAvif(jpg, join(dirname(jpg), "hero-home-v2-mobile.avif"), 768);
+    if (/hero-home(-v2)?\.jpg$/.test(jpg)) {
+      await writeWidthLimitedAvif(jpg, jpg.replace(/\.jpg$/, "-mobile.avif"), 768);
     }
   }
   await verifyAll(targets);
