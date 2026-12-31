@@ -303,7 +303,7 @@ describe("首頁與故事列表", () => {
     const cases = [
       ["tag=責任品格", "1 story"],
       ["vehicle=清潔車", "1 story"],
-      ["vehicle=清潔車&tag=成長勇氣", "No stories match. Try another vehicle or theme."],
+      ["vehicle=清潔車&tag=成長勇氣", "No stories match. Clear filters to see all stories."],
       ["q=Title", "5 stories"],
     ] as const;
     for (const [query, expected] of cases) {

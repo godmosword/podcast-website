@@ -68,7 +68,8 @@ export const en: Dict = {
     count: "{n} stories",
     countOne: "{n} story",
     clear: "Clear filters",
-    empty: "No stories match. Try another vehicle or theme.",
+    empty: "No stories match. Clear filters to see all stories.",
+    emptyDudu: "No matching stories",
     brandHeroAlt:
       "Clay cars on a sunny day at the playground: a Ferris wheel, a red race car, and a dinosaur car",
   },
