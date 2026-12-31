@@ -359,7 +359,7 @@ test("全部故事頁主圖在最上面、優先下載，而且沒有署名", as
     await page.setViewportSize(viewport);
     await page.goto("/stories");
     const main = page.locator("main");
-    const brand = main.getByRole("img", { name: /日間遊樂園的黏土車車/ });
+    const brand = main.getByRole("img", { name: /陪孩子，成長的路上/ });
     const title = main.getByRole("heading", { level: 1, name: "全部故事" });
     const watch = main.getByText("立即看故事", { exact: true });
     const filter = main.getByRole("heading", { name: "找故事" });

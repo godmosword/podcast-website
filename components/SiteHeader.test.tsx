@@ -22,11 +22,24 @@ describe("SiteHeader", () => {
     expect(html).not.toMatch(/<h1/);
   });
 
-  test("主圖用沒有署名的原圖", async () => {
+  // 紅線：這張 Hero 首圖是 Michael 指定的，要換必須先得到 Michael 同意
+  // （docs/AGENT-DOMAIN.md「紅線」）。沒有同意，不要改這條測試來配合換圖。
+  test("主圖固定用「陪孩子，成長的路上」、沒有署名的原圖", async () => {
     const { default: SiteHeader } = await import("./SiteHeader");
     const html = renderToStaticMarkup(<SiteHeader />);
-    expect(html).toContain('src="/hero-home-v2.jpg"');
+    expect(html).toContain('src="/hero-home.jpg"');
+    expect(html).toContain("/hero-home-mobile.avif 768w");
+    expect(html).toContain("陪孩子，成長的路上");
+    expect(html).not.toContain("hero-home-v2");
     expect(html).not.toContain("/marked/");
+  });
+
+  test("英文版主圖沒有中文手寫字", async () => {
+    const { default: SiteHeader } = await import("./SiteHeader");
+    const { enI18n } = await import("@/lib/i18n/en-i18n");
+    const html = renderToStaticMarkup(<SiteHeader i18n={enI18n} />);
+    expect(html).toContain('src="/hero-home-v2.jpg"');
+    expect(html).toContain("/hero-home-v2-mobile.avif 768w");
   });
 
   test("預設大圖在第一屏：優先下載、不 lazy", async () => {
