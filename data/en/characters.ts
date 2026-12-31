@@ -90,7 +90,7 @@ export const ENGLISH_CHARACTERS: Readonly<Record<string, EnglishCharacter>> = {
     personality: "A steady ride and good company when you change trains.",
   },
   "san-lun-che": {
-    name: "Tricycle",
+    name: "Xiao Jie",
     vehicle: "Tricycle",
     personality: "Gets scared when stuck, then thanks everyone for helping.",
   },
