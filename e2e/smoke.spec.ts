@@ -448,7 +448,7 @@ test("375px 單集首屏看得到播放、收藏與分享", async ({ page }) => 
   }
 });
 
-test("沒有場景字幕與角色時不渲染模板大綱", async ({ page }) => {
+test("沒有場景字幕時不渲染模板大綱", async ({ page }) => {
   // ep-32 已有場景字幕；ep-31 沒有 captions，不可出現模板「故事大綱」。
   // 有完整逐字稿時改放收合的「重點場景」，而且不寫 WebVTT。
   await page.goto("/story/ep-31");
@@ -456,7 +456,8 @@ test("沒有場景字幕與角色時不渲染模板大綱", async ({ page }) => 
   await expect(page.getByText("重點場景")).toHaveCount(1);
   await expect(page.getByText("本集主題")).toHaveCount(0);
   await expect(page.getByText("下面挑了幾個重點片段")).toHaveCount(1);
-  await expect(page.getByRole("heading", { name: "出場角色" })).toHaveCount(0);
+  // 2026-12-31 起 ep-1～45 都有列角色，已經沒有「沒有角色」的集數可測。
+  await expect(page.getByRole("heading", { name: "出場角色" })).toBeVisible();
   await expect(page.getByText(/WebVTT/)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "本集介紹" })).toBeVisible();
   await expect(page.getByRole("link", { name: "給爸媽：一起聊聊" })).toHaveCount(0);
