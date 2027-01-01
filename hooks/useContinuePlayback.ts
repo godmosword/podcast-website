@@ -16,7 +16,7 @@ type ContinuePlaybackOptions = {
  * 「接著聽」：打開時跳回上次的位置，播放中、暫停、切背景與離開時記下目前秒數。
  *
  * 只在這次真的播過之後才寫，光打開一集不會蓋掉別集的進度。
- * 必須排在「接管 Landing 音訊」的 effect 之後，`audioRef` 才會是正在播的那一個。
+ * 必須排在「接管已啟播音訊」的 effect 之後，`audioRef` 才會是正在播的那一個。
  *
  * @returns 清掉這一集的進度（聽完、按停止）；下次播放才會重新開始記。
  */
@@ -38,13 +38,15 @@ export function useContinuePlayback({
     const saved = loadContinue();
     if (saved?.slug !== slug || saved.page >= total) return;
     onRestorePage(saved.page);
-    if (audioRef.current && saved.time > 0) audioRef.current.currentTime = saved.time;
+    const el = audioRef.current;
+    // 單集頁按播放時就從上次的位置起播，接手時可能已經超過一點；不要倒回去重聽那幾個字。
+    if (el && saved.time > 0 && el.currentTime < saved.time) el.currentTime = saved.time;
   }, [audioRef, onRestorePage, slug, total]);
 
   useEffect(() => {
     const el = audioRef.current;
     if (!el) return;
-    // 首頁接手的音訊已經在播，不會再發 play。
+    // 從前一頁接手的音訊已經在播，不會再發 play。
     trackingRef.current = !el.paused;
     let savedAt = Date.now();
 

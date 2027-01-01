@@ -35,7 +35,7 @@ import {
   type PlaybackClock,
 } from "@/lib/activity-log";
 import { clockDurationSeconds } from "@/lib/clock-duration";
-import { takeLandingPlayback } from "@/lib/landing-playback";
+import { takeStartedPlayback, type PlaybackSource, type StartedPlayback } from "@/lib/started-playback";
 import {
   playbackHasFutureData,
   shouldHoldAudioBusyOnPlayRequest,
@@ -106,8 +106,8 @@ export type StoryPlayerProps = {
     child: string;
     parentFollowUp: string;
   };
-  /** Landing CTA 已在同一次 click gesture 啟播；播放器掛載後接管該音訊。 */
-  adoptLandingPlayback?: boolean;
+  /** 首頁或單集頁的播放鈕已在同一次 click gesture 啟播；播放器掛載後接管該音訊。 */
+  adoptStartedPlayback?: boolean;
   /** 資料層時長（例如 9:38）。音檔元資料還沒到時，進度條先顯示這個，避免停在 0:00／0:00。 */
   durationLabel?: string;
 };
@@ -156,7 +156,7 @@ export default function StoryPlayer({
   nextStorySlug,
   nextStoryTitle,
   reflectionPrompt,
-  adoptLandingPlayback = false,
+  adoptStartedPlayback = false,
   durationLabel,
 }: StoryPlayerProps) {
   const { locale, dict } = useI18n();
@@ -203,7 +203,7 @@ export default function StoryPlayer({
   const audioRef = useRef<HTMLAudioElement>(null);
   const wantsPlayRef = useRef(false);
   const nativeAudioRef = useRef<HTMLAudioElement | null>(null);
-  const adoptedAudioRef = useRef<HTMLAudioElement | null>(null);
+  const adoptedRef = useRef<StartedPlayback | null>(null);
   const adoptedReleaseTimerRef = useRef<number | null>(null);
   const transportRef = useRef<{
     togglePlay: () => void;
@@ -227,7 +227,7 @@ export default function StoryPlayer({
   }, [slug]);
 
   const recordPlayStart = useCallback(
-    (source: "story_page" | "landing") => {
+    (source: PlaybackSource) => {
       if (playStartRecorded.current) return;
       playStartRecorded.current = true;
       trackStoryPlayStart(slug, source);
@@ -238,44 +238,55 @@ export default function StoryPlayer({
 
   const setNativeAudioRef = useCallback((node: HTMLAudioElement | null) => {
     nativeAudioRef.current = node;
-    if (!adoptedAudioRef.current) audioRef.current = node;
+    if (!adoptedRef.current) audioRef.current = node;
   }, []);
 
-  // 最先執行的 effect：在其他播放器 effects 綁事件前接管 Landing 已啟播的音訊。
+  // 最先執行的 effect：在其他播放器 effects 綁事件前接管已啟播的音訊。
   useEffect(() => {
-    if (!adoptLandingPlayback) return;
+    if (!adoptStartedPlayback) return;
     if (adoptedReleaseTimerRef.current !== null) {
       window.clearTimeout(adoptedReleaseTimerRef.current);
       adoptedReleaseTimerRef.current = null;
     }
-    const adopted = adoptedAudioRef.current ?? takeLandingPlayback(slug);
-    if (!adopted) return;
+    const playback = adoptedRef.current ?? takeStartedPlayback(slug);
+    if (!playback) return;
+    const { audio: adopted, source, started } = playback;
 
-    adoptedAudioRef.current = adopted;
+    adoptedRef.current = playback;
     audioRef.current = adopted;
-    // 首頁那一按已經是播放：接手時直接出聲，不要再停在靜音。
+    // 前一頁那一按已經是播放：接手時直接出聲，不要再停在靜音。
     applyUserPlayAudible(adopted, isSfxEnabled(), setSfxEnabled);
     wantsPlayRef.current = true;
-    if (!adopted.paused) recordPlayStart("landing");
+    if (!adopted.paused) recordPlayStart(source);
     setIsPlaying(!adopted.paused);
     setAudioBusy(adopted.paused || adopted.readyState < HTMLMediaElement.HAVE_FUTURE_DATA);
-    setIsLoading(adopted.readyState < HTMLMediaElement.HAVE_FUTURE_DATA);
+    // 只放下、不重新蓋上載入畫面：首圖可能已經出來了，聲音還在載入由 audioBusy 顯示。
+    if (adopted.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) setIsLoading(false);
     if (Number.isFinite(adopted.duration) && adopted.duration > 0) setDuration(adopted.duration);
+    started.catch((err: unknown) => {
+      if (audioRef.current !== adopted) return;
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      setIsPlaying(false);
+      setAudioBusy(false);
+      // 音檔壞掉的 error 事件可能在接手前就發過了，這裡補上。
+      if (adopted.error) setMediaError("audio");
+      else setPlayBlocked(true);
+    });
 
     return () => {
       // React Strict Mode runs effect cleanup/setup once during development.
       // Defer disposal so that cycle can reuse the same user-gesture audio.
       adoptedReleaseTimerRef.current = window.setTimeout(() => {
-        if (adoptedAudioRef.current !== adopted) return;
+        if (adoptedRef.current !== playback) return;
         adopted.pause();
         adopted.removeAttribute("src");
         adopted.load();
-        adoptedAudioRef.current = null;
+        adoptedRef.current = null;
         audioRef.current = nativeAudioRef.current;
         adoptedReleaseTimerRef.current = null;
       }, 0);
     };
-  }, [adoptLandingPlayback, recordPlayStart, slug]);
+  }, [adoptStartedPlayback, recordPlayStart, slug]);
 
   const total = images.length;
   /**
@@ -589,7 +600,7 @@ export default function StoryPlayer({
       setAudioBusy(false);
     };
     const handlePlay = () => {
-      recordPlayStart(adoptLandingPlayback ? "landing" : "story_page");
+      recordPlayStart(adoptedRef.current?.source ?? (adoptStartedPlayback ? "landing" : "story_page"));
       setIsPlaying(true);
       setEnding(null);
       setPlayBlocked(false);
@@ -678,7 +689,7 @@ export default function StoryPlayer({
       el.removeEventListener("error", handleAudioError);
     };
   }, [
-    adoptLandingPlayback,
+    adoptStartedPlayback,
     captionTimes,
     clearStoryContinue,
     flushStoryActivity,

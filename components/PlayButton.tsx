@@ -1,10 +1,12 @@
-import Link from "next/link";
+import StoryPlayLink from "@/components/story/StoryPlayLink";
 import Icon from "@/components/ui/Icon";
 import { zhI18n, type I18n } from "@/lib/i18n/i18n";
 import styles from "./PlayButton.module.css";
 
 type PlayButtonProps = {
   href: string;
+  slug: string;
+  audioSrc: string;
   children?: React.ReactNode;
   inline?: boolean;
   className?: string;
@@ -16,6 +18,8 @@ type PlayButtonProps = {
 
 export default function PlayButton({
   href,
+  slug,
+  audioSrc,
   children,
   inline = false,
   className = "",
@@ -23,8 +27,10 @@ export default function PlayButton({
   i18n = zhI18n,
 }: PlayButtonProps) {
   return (
-    <Link
+    <StoryPlayLink
       href={href}
+      slug={slug}
+      audioSrc={audioSrc}
       aria-label={label}
       className={`${styles.button} press-squash ${inline ? styles.inline : ""} ${className}`.trim()}
     >
@@ -34,6 +40,6 @@ export default function PlayButton({
           <span>{i18n.dict.story.play}</span>
         </>
       )}
-    </Link>
+    </StoryPlayLink>
   );
 }
