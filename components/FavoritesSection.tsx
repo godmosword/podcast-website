@@ -5,6 +5,7 @@ import { getStories, getStory, type Story } from "@/data/content";
 import { getFavorites } from "@/lib/favorites";
 import { fill } from "@/lib/i18n/locale";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
+import { isReturningToStoryList } from "@/lib/story-list-return";
 import StoryCard from "./StoryCard";
 import Icon from "./ui/Icon";
 import styles from "./FavoritesSection.module.css";
@@ -28,7 +29,9 @@ export default function FavoritesSection({
 }: FavoritesSectionProps = {}) {
   const i18n = useI18n();
   const t = i18n.dict.stories;
-  const [slugs, setSlugs] = useState<string[]>([]);
+  // 按「回故事屋」回來時第一次 render 就要有收藏，目錄才不會先放好位置又被推下去。
+  // 整頁載入時沒有返回資料，和伺服器輸出一致。
+  const [slugs, setSlugs] = useState<string[]>(() => (isReturningToStoryList() ? getFavorites() : []));
 
   useEffect(() => {
     setSlugs(getFavorites());
@@ -46,7 +49,7 @@ export default function FavoritesSection({
         <h2 className={styles.heading}>
           <Icon name="heart" size={22} className={styles.headingIcon} /> {t.favorites}
         </h2>
-        <ul className={styles.list}>
+        <ul className={styles.list} data-story-list="favorites">
           {favoriteStories.map((story, i) => (
             <li key={story.slug}>
               <StoryCard story={story} index={i} sharedCoverMorph={false} hideMeta i18n={i18n} />

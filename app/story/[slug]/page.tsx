@@ -35,6 +35,7 @@ import ZoneBadge from "@/components/story/ZoneBadge";
 import CoverOnlyTag from "@/components/story/CoverOnlyTag";
 import SiteFooter from "@/components/SiteFooter";
 import StoryCoverMorph from "@/components/story/StoryCoverMorph";
+import StoryBackLink from "@/components/story/StoryBackLink";
 import StoryImage from "@/components/StoryImage";
 import StoryMeta from "@/components/StoryMeta";
 import Icon from "@/components/ui/Icon";
@@ -96,9 +97,9 @@ export default async function StoryDetailPage({
           { name: story.title, url: `/story/${story.slug}` },
         ])}
       />
-      <Link href="/stories" className={styles.back}>
+      <StoryBackLink fallbackHref="/stories" className={styles.back}>
         <Icon name="arrow-left" size={16} className="icon-lead" />回故事屋
-      </Link>
+      </StoryBackLink>
 
       <article className={styles.article}>
         <div className={styles.hero}>
