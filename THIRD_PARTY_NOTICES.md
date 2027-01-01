@@ -53,3 +53,31 @@ Apple Podcasts、Spotify、YouTube、Instagram、Threads、Facebook 的畫面上
 `react-leaflet` 的 Hippocratic License 2.1 及其他相依套件的授權相容性，仍須依實際發佈方式由適任人員進行人工法律審查；本表僅作為來源與授權識別，不代表相容性結論。
 
 建置工具（Playwright、Vitest、tsx 等）僅用於開發與 CI，不打包進靜態網站。
+
+## 設計文件參考
+
+`DESIGN.md`、`docs/VISUAL-ACCEPTANCE.md` 和 `docs/DESIGN-REVIEW.md` 的部分設計流程參考 [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill/tree/033b4aa63209158a6a8dd90c8a20bc2e782efbca)（2.6 版，commit `033b4aa`），已依本站需求重新撰寫為繁體中文。以下為原專案的授權聲明。
+
+### Taste Skill 授權原文
+
+MIT License
+
+Copyright (c) 2026 Leonxlnx
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
