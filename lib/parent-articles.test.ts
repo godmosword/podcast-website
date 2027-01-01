@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { PARENT_ARTICLE_EDITS } from "@/data/parent-article-edits";
 import { PARENT_ARTICLE_SERIES } from "@/data/parent-article-series";
 import { PARENT_ARTICLES, type ParentArticle } from "@/data/parent-articles";
 import {
@@ -98,6 +99,39 @@ describe("parent articles", () => {
     ).toBe("vision-care-3");
     expect(formatParentArticleDate("2026-09-12")).toBe("2026年9月12日");
     expect(formatParentArticleDate("2026-10-15")).toBe("2026年10月15日");
+  });
+});
+
+describe("育兒文章編輯版", () => {
+  it("只有視力保健第一篇換上編輯版，其他文章照原文", () => {
+    expect(Object.keys(PARENT_ARTICLE_EDITS)).toEqual(["vision-care-1"]);
+    for (const source of PARENT_ARTICLES) {
+      const shown = getParentArticle(source.slug);
+      const edit = PARENT_ARTICLE_EDITS[source.slug];
+      expect(shown).toEqual(edit ? { ...source, ...edit } : source);
+    }
+  });
+
+  it("編輯版保留原文的每個數字，小標題是 H2、不帶 emoji", () => {
+    const numbers = (text: string) => text.match(/\d+(?:\.\d+)?/g);
+    const textOf = (blocks: ParentArticle["blocks"]) =>
+      blocks
+        .map((block) =>
+          block.type === "paragraph" || block.type === "heading" ? block.text : "",
+        )
+        .join("\n");
+    for (const [slug, edit] of Object.entries(PARENT_ARTICLE_EDITS)) {
+      const source = PARENT_ARTICLES.find((entry) => entry.slug === slug);
+      expect(source, slug).toBeDefined();
+      if (!source) continue;
+      expect(numbers(textOf(edit.blocks))).toEqual(numbers(textOf(source.blocks)));
+      const headings = edit.blocks.filter((block) => block.type === "heading");
+      expect(headings.length).toBeGreaterThan(0);
+      for (const heading of headings) {
+        expect(heading.level).toBe(2);
+        expect(heading.text).not.toMatch(/\p{Extended_Pictographic}/u);
+      }
+    }
   });
 });
 
