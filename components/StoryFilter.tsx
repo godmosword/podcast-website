@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Story } from "@/data/content";
 import DuduMoment from "./dudu/DuduMoment";
@@ -13,6 +13,7 @@ import { fill } from "@/lib/i18n/locale";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { playSfx } from "@/lib/sfx";
 import { useCompletedStories } from "@/hooks/useCompletedStories";
+import { usePendingStoryListReturn, useStoryListReturn } from "@/hooks/useStoryListReturn";
 import {
   parseStoriesSearchParams,
   storiesFilterBase,
@@ -124,7 +125,7 @@ export function StoryFilter({
       {hasFilter ? null : beforeList}
 
       {filtered.length > 0 ? (
-        <ul className={`${styles.list} ${styles.catalog}`}>
+        <ul className={`${styles.list} ${styles.catalog}`} data-story-list="catalog">
           {filtered.map((story, i) => (
             <li key={story.slug} className={styles.listItem}>
               <StoryCard
@@ -197,9 +198,14 @@ function StoryFilterUrlSync({
  * re-render，卡片走 reconcile；沒有篩選參數時 DOM 一個節點都不動。
  */
 export function StoryFilterHost(props: StoryFilterDataProps) {
-  const [params, setParams] = useState<ParsedFilters>(EMPTY_FILTERS);
+  const listPath = storiesFilterBase(usePathname());
+  const pending = usePendingStoryListReturn(listPath);
+  const [params, setParams] = useState<ParsedFilters>(pending?.filters ?? EMPTY_FILTERS);
+  const anchor = useRef<HTMLSpanElement>(null);
+  useStoryListReturn(anchor, listPath, params, pending);
   return (
     <>
+      <span ref={anchor} hidden />
       <StoryFilter {...props} {...params} />
       <Suspense fallback={null}>
         <StoryFilterUrlSync
