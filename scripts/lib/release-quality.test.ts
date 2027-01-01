@@ -45,6 +45,7 @@ function probes(overrides: Partial<WorkflowProbes> & { noTheme?: string[] } = {}
     sceneCount: () => 0,
     hasProofreadMarker: () => true,
     hasTheme: (slug) => !noTheme.includes(slug),
+    englishStatus: () => "ok",
     ...rest,
   };
 }
@@ -67,6 +68,19 @@ describe("checkReleaseQuality", () => {
     expect(result.otherIssues).toEqual([]);
     expect(result.acceptedWarningCount).toBe(2);
     expect(releaseBlockerCount(result)).toBe(1);
+  });
+
+  it("沒有英文版或英文過期，都不能上官網", () => {
+    for (const [status, code] of [["missing", "english-missing"], ["stale", "english-stale"]] as const) {
+      const result = checkReleaseQuality({
+        catalog,
+        slugs: ["ep-9001", "ep-9002"],
+        targetSlug: "ep-9002",
+        probes: probes({ englishStatus: (item) => (item.slug === "ep-9002" ? status : "ok") }),
+      });
+      expect(result.targetIssues.map((issue) => issue.code)).toEqual([code]);
+      expect(formatApprovalBlocked(result, { slug: "ep-9002", reapproval: false })).toContain("英文版");
+    }
   });
 
   it("只有已在官網上的集有問題時也會擋，而且分在其他集那組", () => {
@@ -294,6 +308,8 @@ describe("下一步", () => {
   it("每個已知 code 都有下一步", () => {
     for (const code of [
       "theme-pending",
+      "english-missing",
+      "english-stale",
       "mvp-missing-cover",
       "mvp-missing-subtitles",
       "missing-subtitles",

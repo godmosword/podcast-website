@@ -4,8 +4,8 @@ import { englishStories, staleEnglishStories } from "./catalog";
 import { ENGLISH_STORIES } from "./stories";
 
 /**
- * 英文稿的檢查。有英文條目但不完整才失敗；整集還沒寫只列清單，
- * 不能擋中文新集同步或上架。
+ * 英文稿的檢查。有英文條目但不完整才失敗；整集還沒寫只列清單，不擋新集同步到實驗站。
+ * 上官網要中英一起：缺英文由 release:approve 與 lib/official-release.test.ts 擋。
  */
 describe("英文集數", () => {
   const catalog = new Set(getCatalogStories().map((story) => story.slug));
