@@ -15,6 +15,7 @@ export const enChrome: Pick<Dict, "nav" | "theme"> = {
     mainLinks: "Main links",
     menu: "Menu",
     siteMenu: "Site menu",
+    language: "Language",
     skipToContent: "Skip to main content",
   },
   theme: {

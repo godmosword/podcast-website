@@ -11,6 +11,7 @@ import {
   type MouseEvent,
 } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
+import LanguageSwitch from "@/components/landing/LanguageSwitch";
 import ConnectMenu from "@/components/landing/SubscribeMenu";
 import Icon from "@/components/ui/Icon";
 import type { IconName } from "@/data/icons";
@@ -193,7 +194,7 @@ function EnglishNavLinks({
       </Link>
       <a
         href={counterpartPath(pathname)}
-        className={styles.navLink}
+        className={`${styles.navLink} ${styles.languageLinkNarrow}`}
         hrefLang="zh-Hant"
         lang="zh-Hant"
         onClick={onNavigate}
@@ -201,37 +202,6 @@ function EnglishNavLinks({
         中文
       </a>
     </>
-  );
-}
-
-/**
- * 抽屜最上面的語言切換：靠右小列，離兒童的主列遠一點，避免誤點。
- * 和頂欄的「中文」一樣用一般 `<a>` 整頁載入，理由同上。
- */
-function LanguageRow({
-  pathname,
-  locale,
-  englishSlugs = [],
-  onNavigate,
-}: {
-  pathname: string;
-  locale: Locale;
-  englishSlugs?: readonly string[];
-  onNavigate: () => void;
-}) {
-  const target = locale === "en" ? "zh-Hant" : "en";
-  return (
-    <div className={styles.languageRow}>
-      <a
-        href={counterpartPath(pathname, englishSlugs)}
-        className={styles.languageLink}
-        hrefLang={target}
-        lang={target}
-        onClick={onNavigate}
-      >
-        {target === "en" ? "English" : "中文"}
-      </a>
-    </div>
   );
 }
 
@@ -287,7 +257,7 @@ function useMoreBelow(
 /**
  * 全站導覽。它在根 layout，不在 `/en` 的 layout 底下，所以自己看網址判斷語系，
  * 並替裡面的日夜切換補上語系。
- * `englishSlugs` 是有英文版的集數；英文版沒有輸出時不傳，中文抽屜就沒有 `English`。
+ * `englishSlugs` 是有英文版的集數；英文版沒有輸出時不傳，中文版就沒有語言切換。
  */
 export default function SiteNavBar({ englishSlugs }: { englishSlugs?: readonly string[] }) {
   return (
@@ -547,6 +517,17 @@ function SiteNavBarContent({ englishSlugs }: { englishSlugs?: readonly string[] 
             : null}
         </div>
 
+        {locale === "en" || englishSlugs ? (
+          <LanguageSwitch
+            place="bar"
+            label={t.language}
+            pathname={pathname}
+            locale={locale}
+            englishSlugs={englishSlugs}
+            onNavigate={closeAll}
+          />
+        ) : null}
+
         {/* 最右、不進「常用」組；可見文字已刪，可及名稱只靠 aria-label */}
         <button
           type="button"
@@ -578,7 +559,9 @@ function SiteNavBarContent({ englishSlugs }: { englishSlugs?: readonly string[] 
           {...(open ? {} : { inert: true })}
         >
           {locale === "en" || englishSlugs ? (
-            <LanguageRow
+            <LanguageSwitch
+              place="drawer"
+              label={t.language}
               pathname={pathname}
               locale={locale}
               englishSlugs={englishSlugs}

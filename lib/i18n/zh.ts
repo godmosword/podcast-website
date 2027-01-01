@@ -33,6 +33,7 @@ export const zh = {
     mainLinks: "常用",
     menu: "選單",
     siteMenu: "網站選單",
+    language: "語言",
     skipToContent: "跳到主內容",
   },
   theme: {

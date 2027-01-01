@@ -228,9 +228,9 @@ describe("導覽列", () => {
     renderEnglish(<SiteNavBar />);
     const home = screen.getByRole("link", { name: "Home" });
     expect(home.getAttribute("aria-current")).toBeNull();
-    // 頂欄一個、抽屜最上面一個，去處相同。
+    // 手機頂欄的連結、768 以上頂欄的膠囊、抽屜最上面的膠囊，去處相同（CSS 只顯示該寬度用得到的）。
     const zhLinks = screen.getAllByRole("link", { name: "中文" });
-    expect(zhLinks).toHaveLength(2);
+    expect(zhLinks).toHaveLength(3);
     for (const zhLink of zhLinks) {
       expect(zhLink.getAttribute("href")).toBe("/story/ep-4");
       expect(zhLink.getAttribute("lang")).toBe("zh-Hant");
