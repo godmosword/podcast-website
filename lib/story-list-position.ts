@@ -43,19 +43,19 @@ function findStoryLink(root: ParentNode, { href, list }: StoryLinkPlace): HTMLEl
  * 卡片比畫面高（手機橫放）就只保證它填滿畫面，看到哪一段照原本的。
  */
 function targetTop(link: HTMLElement, savedTop: number): number {
-  const underNav = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || EDGE_GAP;
+  const underNav = underNavTop();
   const aboveFold = window.innerHeight - cardBox(link).height - EDGE_GAP;
   return Math.max(Math.min(underNav, aboveFold), Math.min(savedTop, Math.max(underNav, aboveFold)));
 }
 
 const USER_INPUTS = ["pointerdown", "touchstart", "wheel", "keydown", "click"] as const;
 
-/**
- * 把原卡放回點下去時的位置，並把焦點還給它。
- *
- * 換字型、`content-visibility` 換成實際高度都會在之後改變版面，所以版面一變就再對齊一次；
- * 使用者一操作、或（例如螢幕閱讀器）捲到別處，就完全放手。回傳值是停止函式。
- */
+/** 頂欄佔掉的高度；內容要從這條線以下開始才看得到。 */
+function underNavTop(): number {
+  return Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || EDGE_GAP;
+}
+
+/** 把原卡放回點下去時的位置，並把焦點還給它。回傳值是停止函式。 */
 export function restoreStoryPlace(root: HTMLElement, place: StoryLinkPlace): () => void {
   const align = (): boolean => {
     const link = findStoryLink(root, place);
@@ -73,6 +73,43 @@ export function restoreStoryPlace(root: HTMLElement, place: StoryLinkPlace): () 
     findStoryLink(root, place)?.focus({ preventScroll: true });
   }
 
+  return keepAligned(root, align);
+}
+
+/**
+ * 剛選好主題／車車：停在「找故事」，選了什麼和第一個符合的故事都在畫面上。
+ * 矮螢幕兩個放不下時再往下一點，最多讓出「找故事」標題，選單一定看得到。
+ * 第一張卡本來就整張看得到時不動。回傳值是停止函式。
+ */
+export function showFilterResults(root: HTMLElement): () => void {
+  const finder = root.querySelector<HTMLElement>("[data-story-finder]");
+  const pickers = finder?.querySelector<HTMLElement>("[data-story-pickers]");
+  if (!finder || !pickers) return () => {};
+  const firstCard = () => {
+    const link = root.querySelector(`[${LIST_ATTRIBUTE}="catalog"] a[href]`);
+    return link ? cardBox(link) : null;
+  };
+  const card = firstCard();
+  if (card && card.top >= underNavTop() && card.top + card.height <= window.innerHeight) return () => {};
+
+  const align = () => {
+    const underNav = underNavTop();
+    const first = firstCard();
+    const toFinder = finder.getBoundingClientRect().top - underNav;
+    const toPickers = pickers.getBoundingClientRect().top - underNav;
+    const toWholeCard = first ? first.top + first.height + EDGE_GAP - window.innerHeight : toFinder;
+    const delta = Math.min(Math.max(toFinder, toWholeCard), toPickers);
+    if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: "instant" });
+  };
+  align();
+  return keepAligned(root, align);
+}
+
+/**
+ * 換字型、`content-visibility` 換成實際高度都會在之後改變版面，所以版面一變就再對齊一次；
+ * 使用者一操作、或（例如螢幕閱讀器）捲到別處，就完全放手。回傳值是停止函式。
+ */
+function keepAligned(root: HTMLElement, align: () => void): () => void {
   // Chrome 的捲動錨定也會在版面變動時改 scrollY，會被誤認成使用者在捲；對齊期間只留一個人負責。
   const pageStyle = document.documentElement.style;
   pageStyle.setProperty("overflow-anchor", "none");

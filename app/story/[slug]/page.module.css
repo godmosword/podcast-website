@@ -301,6 +301,36 @@
   }
 }
 
+/* 直放的矮手機：第一屏要看得到整顆「開始看故事」。先收緊留白；還是放不下時封面才等比縮小，
+   整張都看得到、不裁切。變數是封面以外的高度（頂欄到按鈕底，以副標最長的集數量）。
+   390×664 只差幾 px，320×568 約剩八成。高一點的手機不套用。 */
+@media (max-width: 640px) and (max-height: 780px) and (orientation: portrait) {
+  .main {
+    --story-above-fold-rest: calc(320px + var(--safe-top));
+    padding-top: calc(var(--space-2) + var(--safe-top));
+  }
+
+  .back {
+    margin-bottom: 4px;
+  }
+
+  .coverWrap {
+    max-width: min(100%, max(160px, calc(100svh - var(--story-above-fold-rest))));
+    margin-top: 4px;
+    margin-bottom: var(--space-2);
+  }
+
+  .actions {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 359px) and (max-height: 780px) and (orientation: portrait) {
+  .main {
+    --story-above-fold-rest: calc(344px + var(--safe-top));
+  }
+}
+
 .lines {
   margin: 0;
   padding-left: 1.25rem;
