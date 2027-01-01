@@ -1,4 +1,4 @@
-import type { ParentGuide } from "@/lib/geo-content-contract";
+import type { ParentGuide } from "@/lib/geo/geo-content-contract";
 import type { FamilyActivity } from "../family-activities";
 
 /**

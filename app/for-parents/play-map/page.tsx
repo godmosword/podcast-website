@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import Link from "next/link";
 import { Suspense } from "react";
-import SiteFooter from "@/components/SiteFooter";
-import JsonLd from "@/components/JsonLd";
+import SiteFooter from "@/components/site/SiteFooter";
+import JsonLd from "@/components/site/JsonLd";
 import PlayMapClient, {
   PlayMapFallback,
 } from "@/components/for-parents/PlayMapClient";
@@ -11,7 +11,7 @@ import { listPlaygrounds } from "@/data/playgrounds";
 import {
   breadcrumbListJsonLd,
   playgroundItemListJsonLd,
-} from "@/lib/json-ld";
+} from "@/lib/geo/json-ld";
 import { STATIC_PAGE_MODIFIED_DATES } from "@/lib/page-freshness";
 import Icon from "@/components/ui/Icon";
 import styles from "./page.module.css";

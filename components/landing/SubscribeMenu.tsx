@@ -9,7 +9,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import BrandMark from "@/components/BrandMark";
+import BrandMark from "@/components/site/BrandMark";
 import type { IconName } from "@/data/icons";
 import type { BrandMarkId } from "@/lib/brand-marks";
 import { trackPlatformClick } from "@/lib/analytics";

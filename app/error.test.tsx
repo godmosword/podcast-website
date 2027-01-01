@@ -7,7 +7,7 @@ vi.stubGlobal("React", React);
 
 const reportClientBoundaryError = vi.fn();
 
-vi.mock("@/lib/sentry-client", () => ({
+vi.mock("@/lib/sentry/sentry-client", () => ({
   reportClientBoundaryError,
 }));
 
@@ -15,7 +15,7 @@ vi.mock("@/components/dudu/DuduMoment", () => ({
   default: () => <div>dudu</div>,
 }));
 
-vi.mock("@/components/SiteFooter", () => ({
+vi.mock("@/components/site/SiteFooter", () => ({
   default: () => <footer>footer</footer>,
 }));
 

@@ -2,7 +2,7 @@
 import React from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { FeedbackAdminDto } from "@/lib/feedback-admin";
+import type { FeedbackAdminDto } from "@/lib/feedback/feedback-admin";
 import FeedbackModerationPanel, {
   MOD_APPROVE,
   MOD_DELETE,

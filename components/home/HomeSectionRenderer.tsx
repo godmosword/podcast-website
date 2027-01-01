@@ -3,11 +3,11 @@ import type { Story } from "@/data/content";
 import { HOME_SECTION_IDS, type HomeSectionId } from "@/data/home-sections";
 import { zhI18n, type I18n } from "@/lib/i18n/i18n";
 import { fill } from "@/lib/i18n/locale";
-import FavoritesSection from "@/components/FavoritesSection";
-import LatestHero from "@/components/LatestHero";
+import FavoritesSection from "@/components/home/FavoritesSection";
+import LatestHero from "@/components/home/LatestHero";
 import {
   StoryFilterHost,
-} from "@/components/StoryFilter";
+} from "@/components/stories/StoryFilter";
 
 export type HomeSectionProps = {
   latest: Story | undefined;

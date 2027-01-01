@@ -381,7 +381,7 @@ export function htmlToParentBlocks(html: string): ParentArticleBlock[] {
 }
 
 /**
- * 與 `lib/parent-articles.test.ts` 的摘要斷言同一條規則：
+ * 與 `lib/parents/parent-articles.test.ts` 的摘要斷言同一條規則：
  * 只取 paragraph，再用第一個 spacer 在 blocks 裡的索引切片。
  */
 export function excerptFromBlocks(blocks: readonly ParentArticleBlock[]): string {

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { requestIp } from "@/lib/request-ip";
 import { LEGAL_POLICY_VERSION } from "@/lib/legal-policy";
-import { insertZoneWish, isZoneWishDbConfigured } from "@/lib/zone-wish-db";
-import { checkZoneWishRateLimit } from "@/lib/zone-wish-rate-limit";
-import { zoneWishBodySchema } from "@/lib/zone-wish-schema";
+import { insertZoneWish, isZoneWishDbConfigured } from "@/lib/universe/zone-wish-db";
+import { checkZoneWishRateLimit } from "@/lib/universe/zone-wish-rate-limit";
+import { zoneWishBodySchema } from "@/lib/universe/zone-wish-schema";
 
 export async function GET(): Promise<NextResponse> {
   return NextResponse.json({ available: isZoneWishDbConfigured() });

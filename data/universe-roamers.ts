@@ -1,6 +1,6 @@
 import type { MapLayout, ZoneId } from "@/data/universe-zones";
 import { getCharacterName } from "@/data/characters";
-import { resolveUniverseMap } from "@/lib/universe-map";
+import { resolveUniverseMap } from "@/lib/universe/universe-map";
 
 /**
  * car-park 島內步道（tile 330×325 hero box 本地座標；weenie 放大 1.25×）。

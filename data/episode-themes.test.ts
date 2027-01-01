@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getStories } from "./content";
-import { storyDisplayTitle } from "@/lib/story-title";
+import { storyDisplayTitle } from "@/lib/story/story-title";
 import { isSubtitleProofreadMarked } from "../scripts/lib/subtitle-proofread";
 import {
   EPISODE_THEMES,

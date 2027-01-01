@@ -12,7 +12,7 @@ const ROUTE_SOURCES: Record<string, string[]> = {
     "app/about/page.module.css",
     "components/about/AboutParentFaq.tsx",
     "components/about/AboutParentFaq.module.css",
-    "lib/for-parents.ts",
+    "lib/parents/for-parents.ts",
   ],
   "/adventures": ["app/adventures/page.tsx", "app/adventures/page.module.css"],
   "/characters": [
@@ -31,8 +31,8 @@ const ROUTE_SOURCES: Record<string, string[]> = {
     "components/for-parents/PlayMapClient.tsx",
     "components/for-parents/PlayMap.module.css",
     "components/for-parents/PlayMapLeaflet.tsx",
-    "lib/playgrounds-query.ts",
-    "lib/playground-coverage.ts",
+    "lib/play-map/playgrounds-query.ts",
+    "lib/play-map/playground-coverage.ts",
     "data/playgrounds.ts",
   ],
   "/games": [
@@ -53,7 +53,7 @@ const ROUTE_SOURCES: Record<string, string[]> = {
   "/feedback": [
     "app/feedback/page.tsx",
     "app/feedback/page.module.css",
-    "lib/feedback-copy.ts",
+    "lib/feedback/feedback-copy.ts",
     "public/feedback/hero.jpg",
   ],
 };

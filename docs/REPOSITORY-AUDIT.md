@@ -7,6 +7,8 @@
 
 ## 2027-01-01 更新
 
+- `lib/` 與 `components/` 根目錄的 311 個檔案依功能分進資料夾，檔名不變；`components/` 根目錄不再放檔案，`lib/` 根目錄只留跨功能的小模組。新檔案照 [README 專案結構](../README.md#專案結構) 放。
+- 計畫集中到 `docs/plans/`、規格到 `docs/specs/`、提案到 `docs/proposals/`，`RESEARCH.md` 與 `GAME_PHYSICAL_DEVICE_QA.md` 移進 `docs/`。
 - 刪除沒有呼叫端的模組：共用觸控鍵（`TouchControls`）、`GameJuiceToast`、`useDomJuice`、`useCoarsePointer`、`runtime/juice`、`runtime/palette`、`playground-city-stats`、`story-cover-transition`、`roamer-coords`、`zone-deep-link`、`StoryDetailReflection`，以及各檔沒人用的 export 與 CSS class。
 - `npx knip` 現在應該只剩設定提示；`knip.json` 只忽略 vendor 與受保護的 `illustrate-core.ts`。有新項目就是真的沒人用。
 - 刻意保留：關閉中的 3D 開場（見 [INTRO-PORTAL.md](./INTRO-PORTAL.md)）、GameHost 的 `fixedUpdate`／canvas 擴充點（見 [GAMEKIT-ADAPTER.md](./GAMEKIT-ADAPTER.md)）。

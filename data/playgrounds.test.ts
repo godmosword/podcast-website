@@ -14,11 +14,11 @@ import { join } from "node:path";
 import {
   computePlaygroundBaseline,
   FACILITY_LIST_TAIL_PATTERN,
-} from "@/lib/playground-baseline";
+} from "@/lib/play-map/playground-baseline";
 import {
   assertWave1CoverageMet,
   assertWave2CoverageMet,
-} from "@/lib/playground-coverage";
+} from "@/lib/play-map/playground-coverage";
 
 const VALID_TYPES = new Set<PlaygroundType>([
   "公園",
@@ -204,7 +204,7 @@ describe("playgrounds sidecar", () => {
 
   /**
    * 「場內有 X、Y、Z。」型尾句——與 facilities 陣列重複的設施列舉。
-   * 卡片層的 composeParentBlurb 早就在過濾它（見 lib/playground-parent-voice.ts）。
+   * 卡片層的 composeParentBlurb 早就在過濾它（見 lib/play-map/playground-parent-voice.ts）。
    */
   const FACILITY_TAIL = FACILITY_LIST_TAIL_PATTERN;
 

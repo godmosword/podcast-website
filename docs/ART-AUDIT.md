@@ -65,9 +65,9 @@
 ### 2.2 故事頁主按鈕跟著每集色走
 
 - 嚴重：高。每一集一個主按鈕，29 集同步目錄裡 23 集同一紫、12 集各一種飽和色。
-- `app/story/[slug]/page.tsx` 115–118 把 `story.color` 傳進 `PlayButton`。`components/PlayButton.module.css` 16 用 `color-mix(… var(--play-bg) 56%, black)` 當底，白字。這顆鈕是該頁唯一主行動。
+- `app/story/[slug]/page.tsx` 115–118 把 `story.color` 傳進 `PlayButton`。`components/story/PlayButton.module.css` 16 用 `color-mix(… var(--play-bg) 56%, black)` 當底，白字。這顆鈕是該頁唯一主行動。
 - 聖經 §1：唯一主按鈕是 `#3A2410`。DESIGN「CTA 三階」寫明 `PlayButton` **不吃** `--cta-solid-*`（`DESIGN.md` 色彩一節）。兩份規範互相打架，畫面上是 PlayButton 贏。
-- `/stories` 的 LatestHero「立即看故事」已改深墨；EP chip 也已固定 `.marker-lilac`，不跟 `story.color`（`components/StoryCard.tsx` 91–93）。同一條「看故事」動線，列表主鈕和集內主鈕不是一種東西。
+- `/stories` 的 LatestHero「立即看故事」已改深墨；EP chip 也已固定 `.marker-lilac`，不跟 `story.color`（`components/story/StoryCard.tsx` 91–93）。同一條「看故事」動線，列表主鈕和集內主鈕不是一種東西。
 - `story.color` 還染縮圖墊色與箭頭圓（`StoryCard.tsx` 63、122–124）和標籤（114）。
 - 建議規則：集內「開始看故事」改綁 `--cta-solid-bg`。每集色若要留，只做 18% 以下的墊色，不拿來當白字按鈕的底。色碼改到 `--c-*` 或新的一列 token，停用飽和色與 `#7048e8` 預設。
 
@@ -167,7 +167,7 @@
 - 文字當圖示，DESIGN 已禁止，仍留在孩子看得到的地方：
   - `components/games/CandyMatchMap.tsx` 323：`★ 怎麼拿三星？`
   - 同檔 385 一帶站點蓋章用文字 `✓`（稽核掃描命中；線性 `check` 已存在）
-  - `components/StoryCuePanel.tsx` 59：`已複製 ✓`（播放器提示，家長／內部）
+  - `components/player/StoryCuePanel.tsx` 59：`已複製 ✓`（播放器提示，家長／內部）
 - 裝飾星號 `✦`／`✧`：`components/celebration/StarBurst.tsx`、`lib/celebration-dom.ts` 20、`components/universe/HotspotLayer.tsx`、`ZoneSheet.tsx`。這是慶祝粒子，不是按鈕圖示。
 - Emoji 還在資料裡，多數不再畫到畫面上：`data/games.ts` 53、79、105 的 🍭🍣🖍️ 會被塞進 `GameEndStation` 的資料物件（`components/games/GameEndStation.tsx` 115），註解寫主視覺改走 ClayIcons。故事卡不渲染 `story.emoji`。家長文章 `data/parent-articles.ts` 仍有 🔸🎉🌋🚦 等，那是文章正文。
 - `lib/gamekit/progress/garage.ts` 10–14 還有車種 emoji，沒有 tsx 在引用。
@@ -189,7 +189,7 @@
 | 消消樂棋子 | 程式 SVG 正面車臉，高飽和填色（`CandyMatchPieceArt.tsx` 1–6；例如車身 `#ff7a9c`、`#6fc3f0`、`#c9a8ff`） | 語彙叫黏土，材質是向量平塗。淡紫恐龍車不是多多正典（DESIGN 已寫） |
 | 消消樂關卡圖 | `public/games/v2/candy-match/places/*.webp` 黏土場景 | 和棋子不是同一種渲染 |
 | 景點情境 | 程式 SVG，不畫車、人不畫字 | 第三種「向量黏土」 |
-| 方塊轉轉 | CSS 圓角方塊，封面 WebP 仍在 `public/games/v2/block-drop/cover.webp` | 隱藏。路由 `lib/retired-game-redirects.ts` 11 |
+| 方塊轉轉 | CSS 圓角方塊，封面 WebP 仍在 `public/games/v2/block-drop/cover.webp` | 隱藏。路由 `lib/redirects/retired-game-redirects.ts` 11 |
 | Game Kit 像素 | `palette.ts`、程序圖表 | 未上線 |
 
 多多眉毛：貼紙與封面是暖棕粗眉；`public/characters/恐龍車多多.jpg` 是黑眉。聖經 §2.1 已拍板以暖棕為準，不要用定裝照去改貼紙。角色圖鑑仍會讓家長看到黑眉版。這是已決定的例外，不是待修 bug。小紅車身的「2」仍是圖內文字的唯一例外。

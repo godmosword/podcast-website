@@ -75,7 +75,7 @@ export function clampScale(scale: number): number {
   return Math.min(Math.max(scale, MIN_SCALE), MAX_SCALE);
 }
 
-/** landmark 模式（歷史 fallback）的構圖框，對齊 `lib/universe-map.ts` 的 tileBox。 */
+/** landmark 模式（歷史 fallback）的構圖框，對齊 `lib/universe/universe-map.ts` 的 tileBox。 */
 const LANDMARK_BOX = { w: 184, h: 150 } as const;
 
 /**

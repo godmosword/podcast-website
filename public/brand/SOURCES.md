@@ -1,6 +1,6 @@
 # 第三方品牌資產來源
 
-站內平台與社群標誌由 `components/BrandMark.tsx` 讀這裡的檔案（登記在 `lib/brand-marks.tsx`），規則見 `lib/BRAND-ASSETS-HARD-RULES.md`。檔案只可等比縮放，不可改形、改色或裁切。電子郵件圖示不在這個目錄，是本站自有信封（`lib/brand-marks.tsx`）。
+站內平台與社群標誌由 `components/site/BrandMark.tsx` 讀這裡的檔案（登記在 `lib/brand-marks.tsx`），規則見 `lib/BRAND-ASSETS-HARD-RULES.md`。檔案只可等比縮放，不可改形、改色或裁切。電子郵件圖示不在這個目錄，是本站自有信封（`lib/brand-marks.tsx`）。
 
 | 檔案 | 平台 | 怎麼用 | 來源 |
 |------|------|--------|------|

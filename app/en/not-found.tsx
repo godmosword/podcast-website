@@ -1,7 +1,7 @@
 import Link from "next/link";
-import LangText from "@/components/LangText";
+import LangText from "@/components/site/LangText";
 import NotFoundHero from "@/components/not-found/NotFoundHero";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 import Icon from "@/components/ui/Icon";
 import { EN_NOT_FOUND } from "@/data/en/site";
 import { enI18n } from "@/lib/i18n/en-i18n";

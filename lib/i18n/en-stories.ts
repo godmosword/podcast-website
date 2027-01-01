@@ -1,7 +1,7 @@
 import type { Story } from "@/data/content";
 import type { EnglishStoryEntry } from "@/data/en/types";
 import { episodeFinderTheme, episodeFinderThemes, STORY_FINDER_THEMES } from "@/data/episode-themes";
-import type { CatalogEpisodeOption } from "@/lib/character-catalog";
+import type { CatalogEpisodeOption } from "@/lib/characters/character-catalog";
 import { en } from "./en";
 import { displayLabel } from "./i18n";
 

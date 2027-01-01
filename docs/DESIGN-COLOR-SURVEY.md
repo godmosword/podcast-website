@@ -69,7 +69,7 @@
 
 | 筆數 | 檔案 |
 |---:|---|
-| 50 | `components/StoryPlayer.module.css` |
+| 50 | `components/player/StoryPlayer.module.css` |
 | 17 | `components/universe/HotspotLayer.module.css` |
 | 13 | `components/universe/ZoneIsland.module.css` |
 | 12 | `components/coloring/ColoringCanvas.module.css` |
@@ -106,99 +106,99 @@
 
 | 全域次數 | 值 | 本類筆數 | 出現檔案 |
 |--:|---|--:|---|
-| 29 | `#fff` | 29 | `components/StoryPlayer.module.css`、`components/coloring/ColoringCanvas.module.css`、`components/coloring/ColoringCover.module.css`、`components/coloring/ColoringPageShell.module.css`、`components/coloring/ColoringToolbar.module.css`、`components/for-parents/PlayMapCityWall.module.css`、`components/landing/LandingSegment.module.css` |
+| 29 | `#fff` | 29 | `components/player/StoryPlayer.module.css`、`components/coloring/ColoringCanvas.module.css`、`components/coloring/ColoringCover.module.css`、`components/coloring/ColoringPageShell.module.css`、`components/coloring/ColoringToolbar.module.css`、`components/for-parents/PlayMapCityWall.module.css`、`components/landing/LandingSegment.module.css` |
 | 4 | `#2a3a4a` | 4 | `components/coloring/ColoringPalette.module.css`、`components/coloring/ColoringToolbar.module.css` |
 | 3 | `#5d4a67` | 3 | `components/coloring/ColoringCanvas.module.css`、`components/games/CandyMatchView.module.css` |
 | 3 | `#7a5410` | 3 | `components/universe/UniverseMap.module.css`、`components/universe/ZoneIsland.module.css` |
-| 3 | `rgba(20, 20, 24, 0.92)` | 3 | `components/StoryPlayer.module.css` |
-| 3 | `rgba(255, 255, 255, 0.08)` | 3 | `components/ParentTrustStrip.module.css`、`components/StoryPlayer.module.css` |
-| 3 | `rgba(255, 255, 255, 0.24)` | 3 | `components/StoryPlayer.module.css`、`components/landing/LandingSegment.module.css` |
-| 3 | `rgba(255, 255, 255, 0.28)` | 3 | `components/StoryPlayer.module.css`、`components/landing/SegmentNav.module.css` |
+| 3 | `rgba(20, 20, 24, 0.92)` | 3 | `components/player/StoryPlayer.module.css` |
+| 3 | `rgba(255, 255, 255, 0.08)` | 3 | `components/universe/ParentTrustStrip.module.css`、`components/player/StoryPlayer.module.css` |
+| 3 | `rgba(255, 255, 255, 0.24)` | 3 | `components/player/StoryPlayer.module.css`、`components/landing/LandingSegment.module.css` |
+| 3 | `rgba(255, 255, 255, 0.28)` | 3 | `components/player/StoryPlayer.module.css`、`components/landing/SegmentNav.module.css` |
 | 3 | `rgba(255, 255, 255, 0.72)` | 3 | `components/story/FamilyActivityCard.module.css`、`components/story/ReflectionPrompt.module.css`、`components/universe/HotspotLayer.module.css` |
-| 2 | `rgba(0, 0, 0, 0.55)` | 2 | `components/StoryPlayer.module.css` |
-| 2 | `rgba(20, 20, 24, 0.88)` | 2 | `components/StoryPlayer.module.css` |
-| 2 | `rgba(255, 255, 255, 0.1)` | 2 | `components/StoryPlayer.module.css` |
-| 2 | `rgba(255, 255, 255, 0.22)` | 2 | `components/StoryPlayer.module.css` |
-| 2 | `rgba(255, 255, 255, 0.78)` | 2 | `components/ParentTrustStrip.module.css`、`components/StoryPlayer.module.css` |
-| 2 | `rgba(255, 255, 255, 0.45)` | 1 | `components/StoryPlayer.module.css` |
+| 2 | `rgba(0, 0, 0, 0.55)` | 2 | `components/player/StoryPlayer.module.css` |
+| 2 | `rgba(20, 20, 24, 0.88)` | 2 | `components/player/StoryPlayer.module.css` |
+| 2 | `rgba(255, 255, 255, 0.1)` | 2 | `components/player/StoryPlayer.module.css` |
+| 2 | `rgba(255, 255, 255, 0.22)` | 2 | `components/player/StoryPlayer.module.css` |
+| 2 | `rgba(255, 255, 255, 0.78)` | 2 | `components/universe/ParentTrustStrip.module.css`、`components/player/StoryPlayer.module.css` |
+| 2 | `rgba(255, 255, 255, 0.45)` | 1 | `components/player/StoryPlayer.module.css` |
 | 1 | `#3a2410` | 1 | `components/universe/ZoneSheet.module.css` |
 | 1 | `#7a4012` | 1 | `components/universe/ZoneSheet.module.css` |
 | 1 | `color-mix(in srgb, #2a3a4a 55%, transparent)` | 1 | `components/coloring/ColoringCover.module.css` |
 | 1 | `color-mix(in srgb, #2a3a4a 70%, transparent)` | 1 | `components/coloring/ColoringToolbar.module.css` |
 | 1 | `color-mix(in srgb, #2a3a4a 78%, transparent)` | 1 | `components/coloring/ColoringCanvas.module.css` |
-| 1 | `linear-gradient( to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0) )` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `linear-gradient(to top, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0))` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `rgba(0, 0, 0, 0.78)` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `rgba(0, 0, 0, 0.88)` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `rgba(24, 24, 28, 0.88)` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `rgba(255, 255, 255, 0.06)` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `rgba(255, 255, 255, 0.14)` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `rgba(255, 255, 255, 0.15)` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `rgba(255, 255, 255, 0.2)` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `rgba(255, 255, 255, 0.26)` | 1 | `components/ParentTrustStrip.module.css` |
-| 1 | `rgba(255, 255, 255, 0.36)` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `rgba(255, 255, 255, 0.75)` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `rgba(255, 255, 255, 0.9)` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `rgba(255, 255, 255, 0.95)` | 1 | `components/StoryPlayer.module.css` |
-| 1 | `rgba(40, 40, 44, 0.92)` | 1 | `components/StoryPlayer.module.css` |
+| 1 | `linear-gradient( to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0) )` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `linear-gradient(to top, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0))` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `rgba(0, 0, 0, 0.78)` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `rgba(0, 0, 0, 0.88)` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `rgba(24, 24, 28, 0.88)` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `rgba(255, 255, 255, 0.06)` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `rgba(255, 255, 255, 0.14)` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `rgba(255, 255, 255, 0.15)` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `rgba(255, 255, 255, 0.2)` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `rgba(255, 255, 255, 0.26)` | 1 | `components/universe/ParentTrustStrip.module.css` |
+| 1 | `rgba(255, 255, 255, 0.36)` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `rgba(255, 255, 255, 0.75)` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `rgba(255, 255, 255, 0.9)` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `rgba(255, 255, 255, 0.95)` | 1 | `components/player/StoryPlayer.module.css` |
+| 1 | `rgba(40, 40, 44, 0.92)` | 1 | `components/player/StoryPlayer.module.css` |
 
 ### 逐筆
 
 | # | 檔案 | 選擇器 | 屬性 | 值 | 全域次數 | 短註 |
 |--:|---|---|---|---|--:|---|
-| 1 | `components/ParentTrustStrip.module.css`:46 | `.dark` | `border-color` | `rgba(255, 255, 255, 0.26)` | 1 | 夜間條帶疊層 |
-| 2 | `components/ParentTrustStrip.module.css`:47 | `.dark` | `background` | `rgba(255, 255, 255, 0.08)` | 3 | ≥3 rgba 疊層 |
-| 3 | `components/ParentTrustStrip.module.css`:48 | `.dark` | `color` | `rgba(255, 255, 255, 0.78)` | 2 | 夜間條帶疊層 |
-| 4 | `components/StoryPlayer.module.css`:190 | `.endScreen` | `background` | `rgba(0, 0, 0, 0.88)` | 1 | 播放器深底 chrome |
-| 5 | `components/StoryPlayer.module.css`:211 | `.endTitle` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 6 | `components/StoryPlayer.module.css`:219 | `.endSubtitle` | `color` | `rgba(255, 255, 255, 0.75)` | 1 | 播放器深底 chrome |
-| 7 | `components/StoryPlayer.module.css`:234 | `.endBtn` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 8 | `components/StoryPlayer.module.css`:250 | `.endBtnSecondary` | `background` | `rgba(255, 255, 255, 0.15)` | 1 | 播放器深底 chrome |
-| 9 | `components/StoryPlayer.module.css`:252 | `.endBtnSecondary` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 10 | `components/StoryPlayer.module.css`:267 | `.endPromptToggle` | `background` | `rgba(255, 255, 255, 0.08)` | 3 | ≥3 rgba 疊層 |
-| 11 | `components/StoryPlayer.module.css`:268 | `.endPromptToggle` | `color` | `rgba(255, 255, 255, 0.78)` | 2 | 播放器深底 chrome |
-| 12 | `components/StoryPlayer.module.css`:293 | `.time` | `color` | `rgba(255, 255, 255, 0.9)` | 1 | 播放器深底 chrome |
-| 13 | `components/StoryPlayer.module.css`:323 | `.seekBar::-moz-range-track` | `background` | `rgba(255, 255, 255, 0.28)` | 3 | ≥3 rgba 疊層 |
-| 14 | `components/StoryPlayer.module.css`:339 | `.seekBar::-webkit-slider-thumb` | `background` | `#fff` | 29 | 既有白 token 遺漏 |
-| 15 | `components/StoryPlayer.module.css`:348 | `.seekBar::-moz-range-thumb` | `background` | `#fff` | 29 | 既有白 token 遺漏 |
-| 16 | `components/StoryPlayer.module.css`:392 | `.topBar` | `background` | `linear-gradient( to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0) )` | 1 | 播放器深底 chrome |
-| 17 | `components/StoryPlayer.module.css`:425 | `.glassPill` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 18 | `components/StoryPlayer.module.css`:436 | `.glassPill:active` | `background` | `rgba(255, 255, 255, 0.22)` | 2 | 播放器深底 chrome |
-| 19 | `components/StoryPlayer.module.css`:455 | `.topTitle` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 20 | `components/StoryPlayer.module.css`:467 | `.subtitlesBtn` | `background` | `rgba(20, 20, 24, 0.92)` | 3 | ≥3 rgba 疊層 |
-| 21 | `components/StoryPlayer.module.css`:472 | `.subtitlesBtnOn` | `background` | `rgba(20, 20, 24, 0.92)` | 3 | ≥3 rgba 疊層 |
-| 22 | `components/StoryPlayer.module.css`:473 | `.subtitlesBtnOn` | `border-color` | `rgba(255, 255, 255, 0.45)` | 2 | 播放器深底 chrome |
-| 23 | `components/StoryPlayer.module.css`:509 | `.timerBtnOn` | `background` | `rgba(255, 255, 255, 0.24)` | 3 | ≥3 rgba 疊層 |
-| 24 | `components/StoryPlayer.module.css`:522 | `.timerMenu` | `background` | `rgba(20, 20, 24, 0.88)` | 2 | 播放器深底 chrome |
-| 25 | `components/StoryPlayer.module.css`:532 | `.timerOpt` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 26 | `components/StoryPlayer.module.css`:535 | `.timerOpt` | `background` | `rgba(255, 255, 255, 0.1)` | 2 | 播放器深底 chrome |
-| 27 | `components/StoryPlayer.module.css`:540 | `.timerOptOn` | `background` | `rgba(255, 255, 255, 0.36)` | 1 | 播放器深底 chrome |
-| 28 | `components/StoryPlayer.module.css`:552 | `.nightPrompt` | `background` | `rgba(20, 20, 24, 0.92)` | 3 | ≥3 rgba 疊層 |
-| 29 | `components/StoryPlayer.module.css`:561 | `.nightPromptText` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 30 | `components/StoryPlayer.module.css`:588 | `.nightPromptNo` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 31 | `components/StoryPlayer.module.css`:589 | `.nightPromptNo` | `background` | `rgba(255, 255, 255, 0.14)` | 1 | 播放器深底 chrome |
-| 32 | `components/StoryPlayer.module.css`:628 | `.captionCurrent` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 33 | `components/StoryPlayer.module.css`:633 | `.captionCurrent` | `background` | `rgba(0, 0, 0, 0.55)` | 2 | 播放器深底 chrome |
-| 34 | `components/StoryPlayer.module.css`:659 | `.caption` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 35 | `components/StoryPlayer.module.css`:664 | `.caption` | `background` | `rgba(0, 0, 0, 0.55)` | 2 | 播放器深底 chrome |
-| 36 | `components/StoryPlayer.module.css`:686 | `.controls` | `background` | `linear-gradient(to top, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0))` | 1 | 播放器深底 chrome |
-| 37 | `components/StoryPlayer.module.css`:695 | `.controlsInner` | `background` | `rgba(255, 255, 255, 0.06)` | 1 | 播放器深底 chrome |
-| 38 | `components/StoryPlayer.module.css`:705 | `.controlsInner` | `background` | `rgba(24, 24, 28, 0.88)` | 1 | 播放器深底 chrome |
-| 39 | `components/StoryPlayer.module.css`:720 | `.glassPill, .closeBtn, .subtitlesBtn, .subtitlesBtnOn, .sfxBtn, .captionSizeBtn, .timerBtn, .timerBtnOn` | `background` | `rgba(40, 40, 44, 0.92)` | 1 | 播放器深底 chrome |
-| 40 | `components/StoryPlayer.module.css`:740 | `.ctrlBtn` | `color` | `rgba(255, 255, 255, 0.95)` | 1 | 播放器深底 chrome |
-| 41 | `components/StoryPlayer.module.css`:752 | `.ctrlBtn:hover` | `background` | `rgba(255, 255, 255, 0.22)` | 2 | 播放器深底 chrome |
-| 42 | `components/StoryPlayer.module.css`:753 | `.ctrlBtn:hover` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 43 | `components/StoryPlayer.module.css`:759 | `.ctrlBtn:active` | `background` | `rgba(255, 255, 255, 0.28)` | 3 | ≥3 rgba 疊層 |
-| 44 | `components/StoryPlayer.module.css`:772 | `.ctrlBtnOn` | `background` | `rgba(255, 255, 255, 0.2)` | 1 | 播放器深底 chrome |
-| 45 | `components/StoryPlayer.module.css`:815 | `.playBtn` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 46 | `components/StoryPlayer.module.css`:842 | `.errorBanner` | `background` | `rgba(0, 0, 0, 0.78)` | 1 | 播放器深底 chrome |
-| 47 | `components/StoryPlayer.module.css`:843 | `.errorBanner` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 48 | `components/StoryPlayer.module.css`:910 | `.cuePanel` | `background` | `rgba(20, 20, 24, 0.88)` | 2 | 播放器深底 chrome |
-| 49 | `components/StoryPlayer.module.css`:911 | `.cuePanel` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 50 | `components/StoryPlayer.module.css`:938 | `.cueMark` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
-| 51 | `components/StoryPlayer.module.css`:948 | `.cueOut` | `background` | `rgba(255, 255, 255, 0.1)` | 2 | 播放器深底 chrome |
-| 52 | `components/StoryPlayer.module.css`:966 | `.cueBtns button` | `background` | `rgba(255, 255, 255, 0.08)` | 3 | ≥3 rgba 疊層 |
-| 53 | `components/StoryPlayer.module.css`:967 | `.cueBtns button` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 1 | `components/universe/ParentTrustStrip.module.css`:46 | `.dark` | `border-color` | `rgba(255, 255, 255, 0.26)` | 1 | 夜間條帶疊層 |
+| 2 | `components/universe/ParentTrustStrip.module.css`:47 | `.dark` | `background` | `rgba(255, 255, 255, 0.08)` | 3 | ≥3 rgba 疊層 |
+| 3 | `components/universe/ParentTrustStrip.module.css`:48 | `.dark` | `color` | `rgba(255, 255, 255, 0.78)` | 2 | 夜間條帶疊層 |
+| 4 | `components/player/StoryPlayer.module.css`:190 | `.endScreen` | `background` | `rgba(0, 0, 0, 0.88)` | 1 | 播放器深底 chrome |
+| 5 | `components/player/StoryPlayer.module.css`:211 | `.endTitle` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 6 | `components/player/StoryPlayer.module.css`:219 | `.endSubtitle` | `color` | `rgba(255, 255, 255, 0.75)` | 1 | 播放器深底 chrome |
+| 7 | `components/player/StoryPlayer.module.css`:234 | `.endBtn` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 8 | `components/player/StoryPlayer.module.css`:250 | `.endBtnSecondary` | `background` | `rgba(255, 255, 255, 0.15)` | 1 | 播放器深底 chrome |
+| 9 | `components/player/StoryPlayer.module.css`:252 | `.endBtnSecondary` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 10 | `components/player/StoryPlayer.module.css`:267 | `.endPromptToggle` | `background` | `rgba(255, 255, 255, 0.08)` | 3 | ≥3 rgba 疊層 |
+| 11 | `components/player/StoryPlayer.module.css`:268 | `.endPromptToggle` | `color` | `rgba(255, 255, 255, 0.78)` | 2 | 播放器深底 chrome |
+| 12 | `components/player/StoryPlayer.module.css`:293 | `.time` | `color` | `rgba(255, 255, 255, 0.9)` | 1 | 播放器深底 chrome |
+| 13 | `components/player/StoryPlayer.module.css`:323 | `.seekBar::-moz-range-track` | `background` | `rgba(255, 255, 255, 0.28)` | 3 | ≥3 rgba 疊層 |
+| 14 | `components/player/StoryPlayer.module.css`:339 | `.seekBar::-webkit-slider-thumb` | `background` | `#fff` | 29 | 既有白 token 遺漏 |
+| 15 | `components/player/StoryPlayer.module.css`:348 | `.seekBar::-moz-range-thumb` | `background` | `#fff` | 29 | 既有白 token 遺漏 |
+| 16 | `components/player/StoryPlayer.module.css`:392 | `.topBar` | `background` | `linear-gradient( to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0) )` | 1 | 播放器深底 chrome |
+| 17 | `components/player/StoryPlayer.module.css`:425 | `.glassPill` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 18 | `components/player/StoryPlayer.module.css`:436 | `.glassPill:active` | `background` | `rgba(255, 255, 255, 0.22)` | 2 | 播放器深底 chrome |
+| 19 | `components/player/StoryPlayer.module.css`:455 | `.topTitle` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 20 | `components/player/StoryPlayer.module.css`:467 | `.subtitlesBtn` | `background` | `rgba(20, 20, 24, 0.92)` | 3 | ≥3 rgba 疊層 |
+| 21 | `components/player/StoryPlayer.module.css`:472 | `.subtitlesBtnOn` | `background` | `rgba(20, 20, 24, 0.92)` | 3 | ≥3 rgba 疊層 |
+| 22 | `components/player/StoryPlayer.module.css`:473 | `.subtitlesBtnOn` | `border-color` | `rgba(255, 255, 255, 0.45)` | 2 | 播放器深底 chrome |
+| 23 | `components/player/StoryPlayer.module.css`:509 | `.timerBtnOn` | `background` | `rgba(255, 255, 255, 0.24)` | 3 | ≥3 rgba 疊層 |
+| 24 | `components/player/StoryPlayer.module.css`:522 | `.timerMenu` | `background` | `rgba(20, 20, 24, 0.88)` | 2 | 播放器深底 chrome |
+| 25 | `components/player/StoryPlayer.module.css`:532 | `.timerOpt` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 26 | `components/player/StoryPlayer.module.css`:535 | `.timerOpt` | `background` | `rgba(255, 255, 255, 0.1)` | 2 | 播放器深底 chrome |
+| 27 | `components/player/StoryPlayer.module.css`:540 | `.timerOptOn` | `background` | `rgba(255, 255, 255, 0.36)` | 1 | 播放器深底 chrome |
+| 28 | `components/player/StoryPlayer.module.css`:552 | `.nightPrompt` | `background` | `rgba(20, 20, 24, 0.92)` | 3 | ≥3 rgba 疊層 |
+| 29 | `components/player/StoryPlayer.module.css`:561 | `.nightPromptText` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 30 | `components/player/StoryPlayer.module.css`:588 | `.nightPromptNo` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 31 | `components/player/StoryPlayer.module.css`:589 | `.nightPromptNo` | `background` | `rgba(255, 255, 255, 0.14)` | 1 | 播放器深底 chrome |
+| 32 | `components/player/StoryPlayer.module.css`:628 | `.captionCurrent` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 33 | `components/player/StoryPlayer.module.css`:633 | `.captionCurrent` | `background` | `rgba(0, 0, 0, 0.55)` | 2 | 播放器深底 chrome |
+| 34 | `components/player/StoryPlayer.module.css`:659 | `.caption` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 35 | `components/player/StoryPlayer.module.css`:664 | `.caption` | `background` | `rgba(0, 0, 0, 0.55)` | 2 | 播放器深底 chrome |
+| 36 | `components/player/StoryPlayer.module.css`:686 | `.controls` | `background` | `linear-gradient(to top, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0))` | 1 | 播放器深底 chrome |
+| 37 | `components/player/StoryPlayer.module.css`:695 | `.controlsInner` | `background` | `rgba(255, 255, 255, 0.06)` | 1 | 播放器深底 chrome |
+| 38 | `components/player/StoryPlayer.module.css`:705 | `.controlsInner` | `background` | `rgba(24, 24, 28, 0.88)` | 1 | 播放器深底 chrome |
+| 39 | `components/player/StoryPlayer.module.css`:720 | `.glassPill, .closeBtn, .subtitlesBtn, .subtitlesBtnOn, .sfxBtn, .captionSizeBtn, .timerBtn, .timerBtnOn` | `background` | `rgba(40, 40, 44, 0.92)` | 1 | 播放器深底 chrome |
+| 40 | `components/player/StoryPlayer.module.css`:740 | `.ctrlBtn` | `color` | `rgba(255, 255, 255, 0.95)` | 1 | 播放器深底 chrome |
+| 41 | `components/player/StoryPlayer.module.css`:752 | `.ctrlBtn:hover` | `background` | `rgba(255, 255, 255, 0.22)` | 2 | 播放器深底 chrome |
+| 42 | `components/player/StoryPlayer.module.css`:753 | `.ctrlBtn:hover` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 43 | `components/player/StoryPlayer.module.css`:759 | `.ctrlBtn:active` | `background` | `rgba(255, 255, 255, 0.28)` | 3 | ≥3 rgba 疊層 |
+| 44 | `components/player/StoryPlayer.module.css`:772 | `.ctrlBtnOn` | `background` | `rgba(255, 255, 255, 0.2)` | 1 | 播放器深底 chrome |
+| 45 | `components/player/StoryPlayer.module.css`:815 | `.playBtn` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 46 | `components/player/StoryPlayer.module.css`:842 | `.errorBanner` | `background` | `rgba(0, 0, 0, 0.78)` | 1 | 播放器深底 chrome |
+| 47 | `components/player/StoryPlayer.module.css`:843 | `.errorBanner` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 48 | `components/player/StoryPlayer.module.css`:910 | `.cuePanel` | `background` | `rgba(20, 20, 24, 0.88)` | 2 | 播放器深底 chrome |
+| 49 | `components/player/StoryPlayer.module.css`:911 | `.cuePanel` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 50 | `components/player/StoryPlayer.module.css`:938 | `.cueMark` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
+| 51 | `components/player/StoryPlayer.module.css`:948 | `.cueOut` | `background` | `rgba(255, 255, 255, 0.1)` | 2 | 播放器深底 chrome |
+| 52 | `components/player/StoryPlayer.module.css`:966 | `.cueBtns button` | `background` | `rgba(255, 255, 255, 0.08)` | 3 | ≥3 rgba 疊層 |
+| 53 | `components/player/StoryPlayer.module.css`:967 | `.cueBtns button` | `color` | `#fff` | 29 | 既有白 token 遺漏 |
 | 54 | `components/coloring/ColoringCanvas.module.css`:17 | `.backPage` | `background` | `#fff` | 29 | 既有白 token 遺漏 |
 | 55 | `components/coloring/ColoringCanvas.module.css`:74 | `.guide` | `color` | `color-mix(in srgb, #2a3a4a 78%, transparent)` | 1 | 既有 --coloring-ink 遺漏 |
 | 56 | `components/coloring/ColoringCanvas.module.css`:87 | `.completionHint` | `color` | `#5d4a67` | 3 | ≥3 遊戲／著色本墨色 |

@@ -8,8 +8,8 @@ import path from "node:path";
 import { z } from "zod";
 import { cleanEpisodeSummary } from "./apple-rss";
 import { getStories, type Story } from "../../data/content";
-import { storyCoverPath } from "../../lib/story-utils";
-import { getStoryBlurDataUrl } from "../../lib/story-image-blur";
+import { storyCoverPath } from "../../lib/story/story-utils";
+import { getStoryBlurDataUrl } from "../../lib/story/story-image-blur";
 import {
   verifyBrowseIndex,
   type BrowseIndexIssue,

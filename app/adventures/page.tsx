@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import { universe } from "@/data/universe";
-import { getCarParkLinks } from "@/lib/universe-map";
+import { getCarParkLinks } from "@/lib/universe/universe-map";
 import { wishMailto } from "@/lib/contact";
 import { getSiteUrl } from "@/lib/site-url";
 

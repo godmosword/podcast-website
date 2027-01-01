@@ -14,7 +14,7 @@
 
 | 位置 | 元件 |
 |------|------|
-| `components/StoryCard.tsx` | `StoryCoverMorph` 包 `StoryImage`（`sharedCoverMorph` 可關） |
+| `components/story/StoryCard.tsx` | `StoryCoverMorph` 包 `StoryImage`（`sharedCoverMorph` 可關） |
 | `app/story/[slug]/page.tsx` | 詳情 `coverWrap` 內同 slug 的 `StoryCoverMorph` |
 | `components/story/StoryCoverMorph.tsx` | 穩定 DOM 邊界與 `data-story-cover` 契約 |
 

@@ -353,7 +353,7 @@
   }
 }
 
-/* 程式換段：時長須與 lib/landing-scroll.ts 的 LEAVE/ENTER 同步。
+/* 程式換段：時長須與 lib/landing/landing-scroll.ts 的 LEAVE/ENTER 同步。
    只動 opacity／transform；圓鈕與滑鼠滾輪走這裡，手指滑仍走 snap。 */
 .panel[data-landing-phase="leave"] .visual {
   opacity: 0.32;

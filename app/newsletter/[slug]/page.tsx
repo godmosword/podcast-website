@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 import { NewsletterView } from "@/components/newsletter/NewsletterView";
-import JsonLd from "@/components/JsonLd";
-import { blogPostingJsonLd, breadcrumbListJsonLd } from "@/lib/json-ld";
+import JsonLd from "@/components/site/JsonLd";
+import { blogPostingJsonLd, breadcrumbListJsonLd } from "@/lib/geo/json-ld";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import {
   getNewsletter,
   listNewsletters,
   newsletterPath,
   newslettersIndexPath,
-} from "@/lib/newsletters";
-import { parentSection } from "@/lib/parent-sections";
+} from "@/lib/subscribe/newsletters";
+import { parentSection } from "@/lib/parents/parent-sections";
 import styles from "@/app/for-parents/articles/page.module.css";
 
 type NewsletterPageProps = {

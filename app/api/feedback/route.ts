@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { isParentGuardianConfirmed } from "@/lib/feedback-action";
-import { isFeedbackDbConfigured, type FeedbackPublicDto } from "@/lib/feedback-db";
-import { listPublishedFeedback } from "@/lib/feedback-query";
-import { persistFeedbackSubmission } from "@/lib/feedback-submit";
-import { feedbackBodySchema } from "@/lib/feedback-schema";
+import { isParentGuardianConfirmed } from "@/lib/feedback/feedback-action";
+import { isFeedbackDbConfigured, type FeedbackPublicDto } from "@/lib/feedback/feedback-db";
+import { listPublishedFeedback } from "@/lib/feedback/feedback-query";
+import { persistFeedbackSubmission } from "@/lib/feedback/feedback-submit";
+import { feedbackBodySchema } from "@/lib/feedback/feedback-schema";
 import { requestIp } from "@/lib/request-ip";
 
 // 公開牆是使用者投稿內容，且審核狀態隨時變動：一律不快取。

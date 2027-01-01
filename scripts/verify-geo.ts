@@ -11,7 +11,7 @@
  *
  *   npm run build && npm run verify:geo
  *
- * robots 結構化規則另可由 vitest（`lib/robots-policy.test.ts`）覆蓋，無需 build。
+ * robots 結構化規則另可由 vitest（`lib/geo/robots-policy.test.ts`）覆蓋，無需 build。
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -28,23 +28,23 @@ import {
 import { storyDateModified } from "../data/story-dates";
 import { episodeFaqCoverage, listEpisodeFaqSlugs } from "../data/episode-faqs";
 import { universe } from "../data/universe";
-import { podcastSeriesJsonLd } from "../lib/json-ld";
+import { podcastSeriesJsonLd } from "../lib/geo/json-ld";
 import {
   AI_RETRIEVAL_CRAWLERS,
   AI_TRAINING_CRAWLERS,
   verifyRobotsPolicy,
-} from "../lib/robots-policy";
+} from "../lib/geo/robots-policy";
 import { getSiteUrl } from "../lib/site-url";
-import { storyDefinitionSummary } from "../lib/story-geo";
-import { storiesCatalogSummary } from "../lib/stories-geo";
-import { storyAudioPath } from "../lib/story-utils";
-import { topicDefinitionSummary } from "../lib/topic-geo";
-import { topicIndexDefinitionSummary } from "../lib/topic-index-geo";
-import { vehicleDefinitionSummary } from "../lib/vehicle-geo";
+import { storyDefinitionSummary } from "../lib/geo/story-geo";
+import { storiesCatalogSummary } from "../lib/geo/stories-geo";
+import { storyAudioPath } from "../lib/story/story-utils";
+import { topicDefinitionSummary } from "../lib/geo/topic-geo";
+import { topicIndexDefinitionSummary } from "../lib/geo/topic-index-geo";
+import { vehicleDefinitionSummary } from "../lib/geo/vehicle-geo";
 import {
   hasSceneCaptions,
   validateFullTranscript,
-} from "../lib/transcript";
+} from "../lib/story/transcript";
 
 const APP_DIR = join(process.cwd(), ".next/server/app");
 

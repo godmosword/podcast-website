@@ -5,14 +5,14 @@ import {
   PLAYER_LOAD_ERROR_LABEL,
   PLAYER_LOADING_LABEL,
   PLAYER_RETRY_LABEL,
-} from "@/lib/player-audible";
+} from "@/lib/player/player-audible";
 import {
   STORIES_VIEW_GRID_LABEL,
   STORIES_VIEW_LIST_LABEL,
   STORIES_VIEW_TOGGLE_LABEL,
-} from "@/lib/stories-view";
+} from "@/lib/story/stories-view";
 import { SITE_NAME } from "@/lib/site-url";
-import { COVER_ONLY_LABEL } from "@/lib/story-format";
+import { COVER_ONLY_LABEL } from "@/lib/story/story-format";
 
 /**
  * 共用元件的中文字典。這份就是中文站畫面上的字，改這裡等於改中文站。

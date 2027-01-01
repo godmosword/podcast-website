@@ -5,7 +5,7 @@
 > 起點：`main` @ `bec252fd`。提案對應 PR #263。
 > 對象：約 3–7 歲。Kaiyi 的孩子約五歲，在旅遊時玩過一台駕駛台；這一版對準那個手感，再收成網站上點得動的玩具。
 
-方塊轉轉維持現況：路由已退役並轉回 `/games`（`lib/retired-game-redirects.ts`），程式、貼紙標籤與 `GAMEKIT_GAME_IDS` 裡的 `block-drop` 這一輪都不動。
+方塊轉轉維持現況：路由已退役並轉回 `/games`（`lib/redirects/retired-game-redirects.ts`），程式、貼紙標籤與 `GAMEKIT_GAME_IDS` 裡的 `block-drop` 這一輪都不動。
 
 ## 已拍板
 

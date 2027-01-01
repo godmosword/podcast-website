@@ -3,7 +3,7 @@ import {
   AI_RETRIEVAL_CRAWLERS,
   AI_TRAINING_CRAWLERS,
   ROBOTS_PRIVATE_PATHS,
-} from "@/lib/robots-policy";
+} from "@/lib/geo/robots-policy";
 import { getSiteUrl } from "@/lib/site-url";
 
 // 後台路徑說明見 ROBOTS_PRIVATE_PATHS。

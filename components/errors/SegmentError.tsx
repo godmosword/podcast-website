@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import DuduMoment from "@/components/dudu/DuduMoment";
-import { reportClientBoundaryError } from "@/lib/sentry-client";
+import { reportClientBoundaryError } from "@/lib/sentry/sentry-client";
 import styles from "@/app/not-found.module.css";
 
 type SegmentErrorProps = {

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LEGAL_POLICY_VERSION } from "@/lib/legal-policy";
 import { GET, POST } from "./route";
 
-vi.mock("@/lib/zone-wish-db", () => ({
+vi.mock("@/lib/universe/zone-wish-db", () => ({
   isZoneWishDbConfigured: vi.fn(),
   insertZoneWish: vi.fn(),
 }));
@@ -10,12 +10,12 @@ vi.mock("@/lib/zone-wish-db", () => ({
 describe("/api/zone-wish", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
-    const { resetZoneWishRateLimits } = await import("@/lib/zone-wish-rate-limit");
+    const { resetZoneWishRateLimits } = await import("@/lib/universe/zone-wish-rate-limit");
     resetZoneWishRateLimits();
   });
 
   it("GET 回報 DB 是否可用", async () => {
-    const { isZoneWishDbConfigured } = await import("@/lib/zone-wish-db");
+    const { isZoneWishDbConfigured } = await import("@/lib/universe/zone-wish-db");
     vi.mocked(isZoneWishDbConfigured).mockReturnValue(false);
 
     const res = await GET();
@@ -24,7 +24,7 @@ describe("/api/zone-wish", () => {
   });
 
   it("無 DATABASE_URL 時 POST 回 503", async () => {
-    const { isZoneWishDbConfigured } = await import("@/lib/zone-wish-db");
+    const { isZoneWishDbConfigured } = await import("@/lib/universe/zone-wish-db");
     vi.mocked(isZoneWishDbConfigured).mockReturnValue(false);
 
     const res = await POST(
@@ -39,7 +39,7 @@ describe("/api/zone-wish", () => {
   });
 
   it("島嶼許願（feature）有效 payload 寫入 DB 回 201", async () => {
-    const { isZoneWishDbConfigured, insertZoneWish } = await import("@/lib/zone-wish-db");
+    const { isZoneWishDbConfigured, insertZoneWish } = await import("@/lib/universe/zone-wish-db");
     vi.mocked(isZoneWishDbConfigured).mockReturnValue(true);
     vi.mocked(insertZoneWish).mockResolvedValue(undefined);
 
@@ -73,7 +73,7 @@ describe("/api/zone-wish", () => {
   });
 
   it("故事許願（story）有效 payload 寫入 DB 回 201", async () => {
-    const { isZoneWishDbConfigured, insertZoneWish } = await import("@/lib/zone-wish-db");
+    const { isZoneWishDbConfigured, insertZoneWish } = await import("@/lib/universe/zone-wish-db");
     vi.mocked(isZoneWishDbConfigured).mockReturnValue(true);
     vi.mocked(insertZoneWish).mockResolvedValue(undefined);
 
@@ -106,7 +106,7 @@ describe("/api/zone-wish", () => {
   });
 
   it("無效 payload 回 400", async () => {
-    const { isZoneWishDbConfigured } = await import("@/lib/zone-wish-db");
+    const { isZoneWishDbConfigured } = await import("@/lib/universe/zone-wish-db");
     vi.mocked(isZoneWishDbConfigured).mockReturnValue(true);
 
     const res = await POST(
@@ -121,7 +121,7 @@ describe("/api/zone-wish", () => {
   });
 
   it("未勾家長同意回 400（兒童個資保護）", async () => {
-    const { isZoneWishDbConfigured } = await import("@/lib/zone-wish-db");
+    const { isZoneWishDbConfigured } = await import("@/lib/universe/zone-wish-db");
     vi.mocked(isZoneWishDbConfigured).mockReturnValue(true);
 
     const res = await POST(
@@ -136,7 +136,7 @@ describe("/api/zone-wish", () => {
   });
 
   it("非法 category 回 400", async () => {
-    const { isZoneWishDbConfigured } = await import("@/lib/zone-wish-db");
+    const { isZoneWishDbConfigured } = await import("@/lib/universe/zone-wish-db");
     vi.mocked(isZoneWishDbConfigured).mockReturnValue(true);
 
     const res = await POST(

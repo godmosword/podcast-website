@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import UniverseMap from "@/components/universe/UniverseMap";
-import { buildZoneStoryPreviewsMap } from "@/lib/story-zone-query";
+import { buildZoneStoryPreviewsMap } from "@/lib/story/story-zone-query";
 import { seaTexturePath } from "@/lib/universe/map-art-src";
 import { pngToWebp } from "@/lib/universe/png-to-webp";
 import { getZoneArtSrcSet } from "@/lib/universe/zone-art-src";

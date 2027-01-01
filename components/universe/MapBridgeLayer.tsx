@@ -1,6 +1,6 @@
 import { MAP_STAGE, type MapStage } from "@/data/universe-zones";
-import { mapDepthZ } from "@/lib/universe-depth";
-import type { ResolvedBridge } from "@/lib/universe-map";
+import { mapDepthZ } from "@/lib/universe/universe-depth";
+import type { ResolvedBridge } from "@/lib/universe/universe-map";
 import styles from "./UniverseMap.module.css";
 
 type Props = {

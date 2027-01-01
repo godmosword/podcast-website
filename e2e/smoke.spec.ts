@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { storiesByNewest } from "../data/content";
 import { EPISODE_THEMES } from "../data/episode-themes";
-import { pictureBookStories } from "../lib/picture-books";
-import { representativeParentStories } from "../lib/for-parents";
+import { pictureBookStories } from "../lib/story/picture-books";
+import { representativeParentStories } from "../lib/parents/for-parents";
 import { PROGRESS_STORAGE_KEY } from "../lib/progress-store";
 import sharp from "sharp";
 import { skipIntroOverlay } from "./intro-gate";

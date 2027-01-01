@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import type { ZoneId } from "@/data/universe-zones";
-import type { WishCategory } from "@/lib/zone-wish-schema";
-import { parseWishContact } from "@/lib/zone-wish-schema";
+import type { WishCategory } from "@/lib/universe/zone-wish-schema";
+import { parseWishContact } from "@/lib/universe/zone-wish-schema";
 import Icon from "@/components/ui/Icon";
 import styles from "./ZoneWishForm.module.css";
 

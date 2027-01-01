@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
-import { clearContinue, loadContinue, saveContinue } from "@/lib/continue-playback";
+import { clearContinue, loadContinue, saveContinue } from "@/lib/player/continue-playback";
 
 /** 播放中多久寫一次進度。暫停、切背景與離開會立即寫，這個間隔只防當機或被系統收掉。 */
 const CONTINUE_SAVE_INTERVAL_MS = 5_000;

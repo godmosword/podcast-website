@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getStory, getNextStory, getStories } from "@/data/content";
-import { storyPlayMetadata } from "@/lib/story-metadata";
-import { storyDisplayTitle } from "@/lib/story-title";
-import { getSubtitles } from "@/lib/subtitles";
-import { storyPlayCoverPreloads, storyPlayImages } from "@/lib/story-play-image";
-import { storyAudioUrl } from "@/lib/story-utils";
-import StoryPlayer from "@/components/StoryPlayerClient";
+import { storyPlayMetadata } from "@/lib/story/story-metadata";
+import { storyDisplayTitle } from "@/lib/story/story-title";
+import { getSubtitles } from "@/lib/story/subtitles";
+import { storyPlayCoverPreloads, storyPlayImages } from "@/lib/player/story-play-image";
+import { storyAudioUrl } from "@/lib/story/story-utils";
+import StoryPlayer from "@/components/player/StoryPlayerClient";
 
 export function generateStaticParams() {
   return getStories().map((story) => ({ slug: story.slug }));

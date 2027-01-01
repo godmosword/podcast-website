@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sourceHashOf } from "../../lib/i18n/source-hash";
-import { getSubtitles } from "../../lib/subtitles";
+import { getSubtitles } from "../../lib/story/subtitles";
 
 /** missing：還沒寫英文；stale：寫過，但中文標題或字幕後來改了。 */
 export type EnglishStatus = "ok" | "missing" | "stale";

@@ -3,7 +3,7 @@ import {
   AI_RETRIEVAL_CRAWLERS,
   AI_TRAINING_CRAWLERS,
   verifyRobotsPolicy,
-} from "@/lib/robots-policy";
+} from "@/lib/geo/robots-policy";
 import robots from "./robots";
 
 describe("robots", () => {

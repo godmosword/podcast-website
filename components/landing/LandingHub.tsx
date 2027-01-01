@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import JsonLd from "@/components/JsonLd";
-import SiteFooter from "@/components/SiteFooter";
+import JsonLd from "@/components/site/JsonLd";
+import SiteFooter from "@/components/site/SiteFooter";
 import LandingScrollView from "@/components/landing/LandingScrollView";
 import LandingSegment from "@/components/landing/LandingSegment";
 import DuduCompanion from "@/components/landing/DuduCompanion";
@@ -8,9 +8,9 @@ import LandingEntryFocus from "@/components/landing/LandingEntryFocus";
 import LandingBedtimeLayer from "@/components/landing/LandingBedtimeLayer";
 import { DUDU_EMOTION_BY_SEGMENT } from "@/data/dudu-emotions";
 import { zhI18n, type I18n } from "@/lib/i18n/i18n";
-import { homeSiteIntro } from "@/lib/home-geo";
-import { resolveLandingSegments, type ResolvedLandingSegment } from "@/lib/landing-query";
-import { podcastSeriesJsonLd } from "@/lib/json-ld";
+import { homeSiteIntro } from "@/lib/geo/home-geo";
+import { resolveLandingSegments, type ResolvedLandingSegment } from "@/lib/landing/landing-query";
+import { podcastSeriesJsonLd } from "@/lib/geo/json-ld";
 import scrollStyles from "./LandingScrollView.module.css";
 
 type LandingHubProps = {

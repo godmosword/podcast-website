@@ -9,7 +9,7 @@ import {
   FEEDBACK_STARTED_AT_FIELD,
   isParentGuardianConfirmed,
   type FeedbackActionState,
-} from "@/lib/feedback-action";
+} from "@/lib/feedback/feedback-action";
 import {
   FEEDBACK_ERROR,
   FEEDBACK_PARENT_REQUIRED,
@@ -18,10 +18,10 @@ import {
   FEEDBACK_TOO_FAST,
   FEEDBACK_UNAVAILABLE,
   FEEDBACK_VALIDATION_ERROR,
-} from "@/lib/feedback-copy";
-import { isFeedbackDbConfigured } from "@/lib/feedback-db";
-import { persistFeedbackSubmission } from "@/lib/feedback-submit";
-import { feedbackBodySchema } from "@/lib/feedback-schema";
+} from "@/lib/feedback/feedback-copy";
+import { isFeedbackDbConfigured } from "@/lib/feedback/feedback-db";
+import { persistFeedbackSubmission } from "@/lib/feedback/feedback-submit";
+import { feedbackBodySchema } from "@/lib/feedback/feedback-schema";
 import { requestIpFromHeaders } from "@/lib/request-ip";
 
 export async function submitFeedback(

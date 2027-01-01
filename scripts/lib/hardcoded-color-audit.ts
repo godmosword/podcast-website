@@ -19,7 +19,7 @@ const HEX_PATTERN = /#[0-9a-fA-F]{3,8}\b/g;
  */
 const HARDCODED_COLOR_ALLOWLIST = [
   // 播放器黑底（DESIGN.md §110 明列）
-  "components/StoryPlayer.module.css",
+  "components/player/StoryPlayer.module.css",
   // 宇宙地圖場景與木牌：印刷淺色，夜間刻意不反轉（DESIGN.md §103）
   "components/universe/UniverseMap.module.css",
   "components/universe/ZoneIsland.module.css",
@@ -71,9 +71,9 @@ const HARDCODED_COLOR_ALLOWLIST = [
  */
 const HARDCODED_COLOR_SOURCE_ALLOWLIST = [
   "app/global-error.tsx",
-  "components/ShareButton.tsx",
-  "components/StoryPlayer.tsx",
-  "components/TopicIcon.tsx",
+  "components/story/ShareButton.tsx",
+  "components/player/StoryPlayer.tsx",
+  "components/stories/TopicIcon.tsx",
   "components/coloring/ColoringCanvas.tsx",
   "components/coloring/ColoringDoneSheet.tsx",
   "components/coloring/ColoringLeaveSheet.tsx",
@@ -116,7 +116,7 @@ const D3_TOKENIZED_CSS_FILES = [
   "app/stories/page.module.css",
   "app/story/[slug]/page.module.css",
   "app/games/page.module.css",
-  "components/SiteFooter.module.css",
+  "components/site/SiteFooter.module.css",
 ] as const;
 
 const SCAN_ROOTS = ["app", "components"] as const;

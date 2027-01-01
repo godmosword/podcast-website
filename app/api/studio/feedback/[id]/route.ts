@@ -5,10 +5,10 @@ import {
   parseFeedbackId,
   toAdminDto,
   updateFeedbackMessage,
-} from "@/lib/feedback-admin";
-import { isFeedbackDbConfigured } from "@/lib/feedback-db";
-import { FEEDBACK_KINDS, FEEDBACK_STATUSES } from "@/lib/feedback-schema";
-import { guardModerationRequest } from "@/lib/studio-feedback-auth";
+} from "@/lib/feedback/feedback-admin";
+import { isFeedbackDbConfigured } from "@/lib/feedback/feedback-db";
+import { FEEDBACK_KINDS, FEEDBACK_STATUSES } from "@/lib/feedback/feedback-schema";
+import { guardModerationRequest } from "@/lib/feedback/studio-feedback-auth";
 
 const NO_STORE = { "Cache-Control": "no-store" } as const;
 
