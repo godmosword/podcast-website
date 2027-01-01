@@ -231,6 +231,12 @@ export const MAP_SUMMON_BOTTOM = 12 + 56;
  */
 export const MAP_PICKER_HEIGHT = 72;
 
+/**
+ * 控制鈕下緣與島選擇列的間距（螢幕 px）。規範下限 8px，鈕有 4px 硬底邊，所以留 12。
+ * 只算進世界層的 `--map-picker-offset`；島內沒有選擇列，控制鈕位置不變。
+ */
+export const MAP_PICKER_GAP = 12;
+
 /** 手機直向寬度門檻：與 IslandPickerStrip／MapControls 手機樣式一致。 */
 export const MAP_MOBILE_MAX_WIDTH = 480;
 

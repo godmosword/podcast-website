@@ -94,7 +94,8 @@
   }
 }
 
-@media (min-width: 480px) and (max-width: 767px) {
+/* 從 481 起：剛好 480 寬時上一段還成立，這裡再把 bottom 蓋回去，鈕會落到島選擇列底下 */
+@media (min-width: 481px) and (max-width: 767px) {
   .controls {
     right: calc(14px + var(--safe-right));
     bottom: calc(14px + var(--safe-bottom));

@@ -248,6 +248,36 @@ test.describe("車車宇宙樂園地圖 UX", () => {
     await expect(strip.getByRole("button")).toHaveCount(5);
   });
 
+  for (const width of [320, 375, 390, 480]) {
+    test(`${width} 寬：控制鈕跟島選擇列至少隔 8px，也不壓到木牌`, async ({ page }) => {
+      await openMap(page, "light", width, width === 320 ? 568 : 844);
+      // 第二輪模擬有 Home 指示條的手機：兩邊都要往上讓，間距不變。
+      for (const safeBottom of [0, 34]) {
+        await page.evaluate((px) => document.documentElement.style.setProperty("--safe-bottom", `${px}px`), safeBottom);
+        const controls = (await page.getByRole("group", { name: "地圖控制" }).boundingBox())!;
+        const chips = await page
+          .getByTestId("island-picker-strip")
+          .getByRole("button")
+          .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+        expect(chips).toHaveLength(5);
+        expect(Math.min(...chips) - (controls.y + controls.height), `safe-bottom ${safeBottom}`).toBeGreaterThanOrEqual(8);
+        // 320 寬的手機（初代 SE）沒有 Home 指示條，這個組合不存在，只驗間距。
+        if (width === 320 && safeBottom > 0) continue;
+        const controlsRect = {
+          left: controls.x,
+          top: controls.y,
+          right: controls.x + controls.width,
+          bottom: controls.y + controls.height,
+        };
+        const { labels } = await labelGeometry(page);
+        expect(labels).toHaveLength(5);
+        for (const label of labels) {
+          expect(rectsOverlap(label.rect, controlsRect), `${label.name} 木牌被控制鈕壓到（safe-bottom ${safeBottom}）`).toBe(false);
+        }
+      }
+    });
+  }
+
   test("手機 fit：五座島 button 皆在首屏可視區", async ({ page }) => {
     await openMap(page, "light", 375, 812);
     // 限定地圖舞台內的島 button（排除底部 IslandPickerStrip 同名 chip）
