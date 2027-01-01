@@ -306,9 +306,10 @@ describe("SiteNavBar", () => {
     expect(firstLink?.textContent).toContain("全部故事");
   });
 
-  test("有英文版時，語言切換在抽屜最上面，指到對應的英文頁；沒有就不出現", async () => {
+  test("有英文版時，語言切換在頂欄與抽屜最上面，指到對應的英文頁；沒有就不出現", async () => {
     const view = await renderNavBar();
     expect(view.queryByText("English")).toBeNull();
+    expect(view.container.querySelector('[aria-label="語言"]')).toBeNull();
     cleanup();
 
     const withEnglish = await renderNavBar({ englishSlugs: ["ep-4"] });
@@ -318,6 +319,16 @@ describe("SiteNavBar", () => {
     expect(first.getAttribute("href")).toBe("/en");
     expect(first.getAttribute("hreflang")).toBe("en");
     expect(first.getAttribute("lang")).toBe("en");
+
+    const switches = withEnglish.container.querySelectorAll('[role="group"][aria-label="語言"]');
+    expect(switches.length).toBe(2);
+    for (const group of switches) {
+      expect(group.querySelector('[aria-current="true"]')?.textContent).toBe("中文");
+      expect(group.querySelectorAll("a").length).toBe(1);
+      expect(group.querySelector("a")?.getAttribute("href")).toBe("/en");
+    }
+    // 頂欄那顆在選單鈕左邊，不進「常用」組
+    expect(switches[0]!.nextElementSibling?.getAttribute("aria-label")).toBe("選單");
   });
 
   test("探索組最後一列為關於我們，不進給爸媽組", async () => {
