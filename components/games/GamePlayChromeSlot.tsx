@@ -28,7 +28,7 @@ const GamePlayLeaveGuardContext = createContext<LeaveGuardBox | null>(null);
 
 /**
  * 提供遊戲頁 sticky 抬頭右側的 chrome 掛載點（PLAY-IA-7）。
- * GameHost 以 createPortal 把工具列送進來；無 Provider 時 hook 回 null → Host fallback 原列。
+ * GameHost 以 createPortal 把工具列送進來；無 Provider 時 Host fallback 原列。
  */
 export function GamePlayChromeProvider({ children }: { children: ReactNode }) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -53,6 +53,11 @@ export function GamePlayChromeProvider({ children }: { children: ReactNode }) {
 /** GameHost 讀取掛載點；不在 Provider 內時為 null。 */
 export function useGamePlayChromeSlot(): HTMLElement | null {
   return useContext(GamePlayChromeSlotContext);
+}
+
+/** 外層有抬頭會提供掛載點（可能還沒掛上）。這時工具列要等它，不要先畫在遊戲區再移走。 */
+export function useExpectsGamePlayChromeSlot(): boolean {
+  return useContext(GamePlayChromeSlotRefContext) !== null;
 }
 
 /** 遊戲在離開前要攔一下時註冊；傳 null 就不攔。不在 Provider 內時不做事。 */

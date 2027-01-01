@@ -446,3 +446,66 @@ test.describe("從故事回到剛剛那一排", () => {
     });
   }
 });
+
+/** 收藏與角色圖鑑這兩條路，從頭按到尾，不預先寫好瀏覽器資料。 */
+test.describe("孩子主路徑", () => {
+  test.use({ viewport: PHONE, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+
+  test("按愛心收藏 → 故事屋看得到 → 重新打開還在 → 取消後不見", async ({ page }) => {
+    const favorite = storyLink(page, "ep-15", "favorites");
+    const heading = page.getByRole("heading", { name: "常聽的故事" });
+
+    await page.goto("/stories");
+    await expect(storyLink(page, "ep-15")).toBeAttached();
+    await expect(heading).toHaveCount(0);
+
+    await page.goto("/story/ep-15");
+    await page.getByRole("button", { name: "加入最愛" }).tap();
+    await expect(page.getByRole("button", { name: "取消收藏" })).toHaveAttribute("aria-pressed", "true");
+
+    await page.goto("/stories");
+    await expect(heading).toBeVisible();
+    await expect(favorite).toBeVisible();
+    await page.reload();
+    await expect(favorite).toBeVisible();
+
+    await favorite.tap();
+    await expect(page).toHaveURL(/\/story\/ep-15$/);
+    await page.getByRole("button", { name: "取消收藏" }).tap();
+    await expect(page.getByRole("button", { name: "加入最愛" })).toHaveAttribute("aria-pressed", "false");
+
+    await page.goto("/stories");
+    await expect(storyLink(page, "ep-15")).toBeAttached();
+    await expect(heading).toHaveCount(0);
+  });
+
+  test("角色圖鑑 → 聽那一集 → 返回，還看得到剛剛那位角色", async ({ page }) => {
+    await page.goto("/characters");
+    // 挑最後一位只出場一集的角色：在頁面下方，回來時位置跑掉才看得出來。
+    const link = page.getByRole("link", { name: /^聽 .*的出場故事/ }).last();
+    const name = (await link.getAttribute("aria-label"))!;
+    const href = (await link.getAttribute("href"))!;
+    await link.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.evaluate(() => document.fonts.ready);
+    const topOf = () => link.evaluate((el) => el.getBoundingClientRect().top);
+    await expect
+      .poll(async () => {
+        const first = await topOf();
+        await page.waitForTimeout(100);
+        return (await topOf()) - first;
+      })
+      .toBe(0);
+    const before = await topOf();
+    await link.tap();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.locator(`main a[href="${href}/play"]`).first()).toBeVisible();
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/characters$/);
+    const card = page.getByRole("link", { name, exact: true });
+    await expect(card).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(async () => Math.abs((await card.evaluate((el) => el.getBoundingClientRect().top)) - before), { message: "回到剛剛的位置" })
+      .toBeLessThanOrEqual(8);
+  });
+});
