@@ -23,6 +23,7 @@ import {
 import { isIslandPath, targetFor, targetToFlyParams } from "@/lib/camera";
 import { resolveUniverseMap } from "@/lib/universe-map";
 import {
+  MAP_PICKER_GAP,
   MAP_PICKER_HEIGHT,
   PORTRAIT_LABEL_FLIP_SCALE,
   RECENTER_IDLE_MS,
@@ -478,7 +479,7 @@ function UniverseMapContent({
       aria-label="車車宇宙樂園地圖"
       style={
         !onIsland
-          ? ({ "--map-picker-offset": `${MAP_PICKER_HEIGHT}px` } as CSSProperties)
+          ? ({ "--map-picker-offset": `${MAP_PICKER_HEIGHT + MAP_PICKER_GAP}px` } as CSSProperties)
           : undefined
       }
     >

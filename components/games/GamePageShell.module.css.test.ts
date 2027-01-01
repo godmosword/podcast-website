@@ -22,6 +22,11 @@ describe("GamePageShell.module.css 抬頭", () => {
     expect(playHeader).toMatch(/background:\s*var\(--bg\);/);
   });
 
+  // 頁面左右有留白，底色只有內容寬的話，抬頭會變成一塊浮著的色塊
+  it("抬頭底色畫到螢幕左右緣，而且不動版面", () => {
+    expect(playHeader).toMatch(/border-image:\s*conic-gradient\(var\(--bg\) 0 0\) fill 0 \/ 0 \/ 0 100vmax;/);
+  });
+
   it("抬頭往上延伸蓋住 .main 上留白，sticky 也補同樣距離（內容位置不變）", () => {
     expect(playHeader).toMatch(/top:\s*calc\(-1 \* var\(--main-pad-top\)\)/);
     expect(playHeader).toMatch(/margin-top:\s*calc\(-1 \* var\(--main-pad-top\)\)/);

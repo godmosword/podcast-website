@@ -1,0 +1,69 @@
+/* 封面盒的尺寸用各遊戲標題自己的 class。這裡只讓它按不到：孩子長按時 iOS 才不會跳出「儲存影像」。 */
+.stage.stage {
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* 大小與位置聽標題那一塊的 class；這裡是它沒說時的預設，所以用 :where 不搶優先權 */
+:where(.panel) {
+  flex: 1 1 0;
+  min-width: 0;
+  /* 跟小橘的「開始開車」同高：橫放時整組垂直置中，矮一點封面就會往下掉 */
+  min-height: 48px;
+}
+
+.panel.panel {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+
+.dots {
+  display: flex;
+  gap: 12px;
+}
+
+.dots > span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: waiting 1.05s ease-in-out infinite;
+}
+
+.dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dots > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes waiting {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots > span {
+    animation: none;
+  }
+}

@@ -19,6 +19,7 @@ import { universeSchema } from "@/data/universe.schema";
 import { bridgeEdgesFor, resolveUniverseMap } from "@/lib/universe-map";
 import {
   MAP_CONTROLS_STACK_MOBILE,
+  MAP_PICKER_GAP,
   MAP_PICKER_HEIGHT,
   MIN_SCALE,
   clampCamera,
@@ -95,13 +96,13 @@ function worldPose(w: number, h: number) {
   return clampCamera(pose, w, h, MAP_STAGE_PORTRAIT, inset);
 }
 
-/** ≤480 世界層 MapControls 矩形（螢幕 px）：右下 56 寬、三顆疊高，疊在島選擇列之上。 */
+/** ≤480 世界層 MapControls 矩形（螢幕 px）：右下 56 寬、三顆疊高，跟島選擇列隔 MAP_PICKER_GAP。 */
 function controlsRectWorld(w: number, h: number): Box {
   return {
     left: w - 10 - 56,
     right: w - 10,
-    top: h - 10 - MAP_PICKER_HEIGHT - (56 * 3 + 8 * 2),
-    bottom: h - 10 - MAP_PICKER_HEIGHT,
+    top: h - 10 - MAP_PICKER_HEIGHT - MAP_PICKER_GAP - (56 * 3 + 8 * 2),
+    bottom: h - 10 - MAP_PICKER_HEIGHT - MAP_PICKER_GAP,
   };
 }
 

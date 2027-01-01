@@ -178,6 +178,8 @@
   margin-bottom: var(--space-3);
   padding-top: calc(var(--main-pad-top) + var(--safe-top) + var(--edge-ramp));
   background: var(--bg);
+  /* 把底色往左右畫到螢幕邊。只是畫上去，不佔版面：各階段左右留白不同（12px、6px、瀏海），用負 margin 會對不齊 */
+  border-image: conic-gradient(var(--bg) 0 0) fill 0 / 0 / 0 100vmax;
 }
 
 .headerActions {
