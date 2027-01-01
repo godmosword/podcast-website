@@ -13,7 +13,7 @@ import { fill } from "@/lib/i18n/locale";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { playSfx } from "@/lib/sfx";
 import { useCompletedStories } from "@/hooks/useCompletedStories";
-import { usePendingStoryListReturn, useStoryListReturn } from "@/hooks/useStoryListReturn";
+import { usePendingStoryListReturn, useShowFilterResults, useStoryListReturn } from "@/hooks/useStoryListReturn";
 import {
   parseStoriesSearchParams,
   storiesFilterBase,
@@ -84,13 +84,13 @@ export function StoryFilter({
 
   return (
     <section className={styles.section} aria-label={t.finder}>
-      <div className={styles.filterBar}>
+      <div className={styles.filterBar} data-story-finder>
         <div className={styles.titleRow}>
           <h2 className={styles.filterTitle}>{t.finder}</h2>
           <StoriesViewToggle />
         </div>
 
-        <div className={styles.filterGrid}>
+        <div className={styles.filterGrid} data-story-pickers>
           <div className={styles.filterField}>
             <VehicleSelect
               vehicles={vehicles}
@@ -203,6 +203,7 @@ export function StoryFilterHost(props: StoryFilterDataProps) {
   const [params, setParams] = useState<ParsedFilters>(pending?.filters ?? EMPTY_FILTERS);
   const anchor = useRef<HTMLSpanElement>(null);
   useStoryListReturn(anchor, listPath, params, pending);
+  useShowFilterResults(anchor, params, pending);
   return (
     <>
       <span ref={anchor} hidden />

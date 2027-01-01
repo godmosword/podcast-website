@@ -428,10 +428,10 @@ test.describe("從故事回到剛剛那一排", () => {
         await storyLink(page, "ep-15").tap();
         await expect(page).toHaveURL(/\/story\/ep-15$/);
         await page.locator('main a[href="/story/ep-15/play"]').first().click();
-        await page.getByRole("button", { name: "播放", exact: true }).click();
-        const audio = page.locator("audio");
+        // 「開始看故事」那一按就開始播，不用再按一次。
+        await expect(page.getByRole("button", { name: "暫停", exact: true })).toBeVisible({ timeout: 15_000 });
         await expect
-          .poll(() => audio.evaluate((el) => (el as HTMLAudioElement).currentTime), { timeout: 15_000 })
+          .poll(async () => Number(await page.getByRole("slider").inputValue()), { timeout: 15_000 })
           .toBeGreaterThan(0);
         await page.getByRole("link", { name: "關閉" }).click();
         await expect(page).toHaveURL(/\/story\/ep-15$/);
