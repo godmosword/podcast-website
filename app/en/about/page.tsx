@@ -35,7 +35,8 @@ const HOSTS = [
 ] as const;
 
 export default function EnglishAboutPage() {
-  const faq = englishParentFaq();
+  const stories = englishStories();
+  const faq = englishParentFaq(stories.length);
 
   return (
     <main className={styles.main}>
@@ -80,7 +81,7 @@ export default function EnglishAboutPage() {
 
       <AboutParentFaq
         content={faq}
-        stories={representativeParentStories(englishStories())}
+        stories={representativeParentStories(stories)}
         i18n={enI18n}
       />
 

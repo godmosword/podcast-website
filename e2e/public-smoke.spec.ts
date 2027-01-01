@@ -40,6 +40,9 @@ const PUBLIC_ROUTES = [
   "/en/about",
 ] as const;
 
+/** 英文標題加副標最長的集數，用來檢查矮手機第一屏。 */
+const LONGEST_ENGLISH_HEADINGS = ["ep-12", "ep-23", "ep-27", "ep-36"] as const;
+
 function collectRuntimeFailures(page: Page): string[] {
   const failures: string[] = [];
   page.on("pageerror", (error: Error) => {
@@ -186,6 +189,41 @@ test.describe("英文版 /en", () => {
     // 收藏的 ep-4 認得出來，才代表收藏真的有讀進來。
     await expect(page.locator("main").getByRole("heading", { name: "Your favorites" })).toBeVisible();
     await expect(page.locator('a[href*="ep-999"]')).toHaveCount(0);
+  });
+
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 390, height: 664 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`首頁點 Everyday Habits，直接看到選單與第一個故事 ${viewport.width}×${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/en");
+      await page.getByRole("link", { name: "Everyday Habits" }).first().click();
+      const theme = page.getByRole("button", { name: /^Theme:/ });
+      await expect(theme).toContainText("Everyday Habits");
+      await expect(page.locator('main[data-brand-fonts="ready"]')).toHaveCount(1, { timeout: 15_000 });
+      await expect(theme).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('main [data-story-list="catalog"] > li a').first()).toBeInViewport({ ratio: 1 });
+    });
+  }
+
+  test("矮手機的單集頁，第一屏看得到整顆播放鍵", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    // 英文標題加副標最長的幾集。
+    for (const slug of LONGEST_ENGLISH_HEADINGS) {
+      await page.goto(`/en/story/${slug}`);
+      await expect(page.locator('main[data-brand-fonts="ready"]')).toHaveCount(1, { timeout: 15_000 });
+      await expect(page.locator(`main a[href="/en/story/${slug}/play"]`)).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+  test("按 Listen in Mandarin 就開始播，播放器是英文", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto("/en/story/ep-15");
+    await page.locator('main a[href="/en/story/ep-15/play"]').click();
+    await expect(page).toHaveURL(/\/en\/story\/ep-15\/play$/);
+    await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
   for (const width of [320, 390, 480, 980]) {
