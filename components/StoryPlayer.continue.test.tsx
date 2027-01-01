@@ -279,6 +279,12 @@ describe("睡前定時到點（PLAY-02）", () => {
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1, name: /晚安/ }));
   });
 
+  it("按「繼續聽」後焦點接到暫停鈕，不掉到頁面最外層", async () => {
+    await stopByTimer();
+    await press("繼續聽");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "暫停" }));
+  });
+
   it("晚安畫面上按方向鍵不會改掉續播點（多圖集）", async () => {
     const { audio } = await stopByTimer({ images: ["/a.jpg", "/b.jpg", "/c.jpg"] });
     fireEvent.keyDown(window, { key: "ArrowRight" });

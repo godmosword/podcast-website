@@ -37,7 +37,7 @@ describe("StoryEndScreen", () => {
 
     expect(html).toContain("故事聽完囉");
     expect(html).toContain("再聽一次");
-    expect(html).toContain("回故事屋");
+    expect(html).toContain("回這一集");
     expect(html).toContain("想聊一下");
     expect(html).not.toContain("一起想想看");
     expect(html).not.toContain("睡前可以讓孩子自由說一句就好。");

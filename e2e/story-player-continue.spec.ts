@@ -67,8 +67,22 @@ test("睡前定時到點：道晚安、不算聽完，按「繼續聽」從停�
   expect(saved.continue.slug).toBe(SLUG);
   expect(Math.abs(saved.continue.time - stoppedAt)).toBeLessThan(1);
 
-  await resume.click();
+  // 這顆回的是單集頁，不能跟單集頁上回列表的「回故事屋」同名。
+  const backToEpisode = page.getByRole("link", { name: "回這一集" });
+  await expect(backToEpisode).toHaveAttribute("href", `/story/${SLUG}`);
+  for (const control of [resume, backToEpisode]) {
+    expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  }
+
+  await resume.focus();
+  // 按住不放：第二次 down 是連發，落在剛接手焦點的暫停鈕上，不能又停掉。
+  await page.keyboard.down("Enter");
+  await expect(page.getByRole("button", { name: "暫停", exact: true })).toBeFocused();
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
   await expect(resume).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "暫停", exact: true })).toBeFocused();
+  expect(await page.locator("audio").evaluate((el) => (el as HTMLAudioElement).paused)).toBe(false);
   // 定時用同樣長度重開。
   await expect(page.getByRole("button", { name: "睡前定時" })).toContainText(/1[45]:\d\d/);
   await expect.poll(() => currentTime(page), { timeout: 15_000 }).toBeGreaterThan(stoppedAt);

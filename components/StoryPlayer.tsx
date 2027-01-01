@@ -212,6 +212,8 @@ export default function StoryPlayer({
   const touchStartX = useRef<number | null>(null);
   const timerWrapRef = useRef<HTMLDivElement>(null);
   const timerButtonRef = useRef<HTMLButtonElement>(null);
+  const playButtonRef = useRef<HTMLButtonElement>(null);
+  const focusPlayOnResumeRef = useRef(false);
   const nightPromptRef = useRef<HTMLDivElement>(null);
   const completionRecorded = useRef(false);
   const playStartRecorded = useRef(false);
@@ -799,6 +801,7 @@ export default function StoryPlayer({
     const el = audioRef.current;
     if (!el) return;
     bedtime.restart();
+    focusPlayOnResumeRef.current = true;
     if (mediaError === "audio" || el.error) {
       retryPlayback();
       return;
@@ -806,6 +809,13 @@ export default function StoryPlayer({
     setEnding(null);
     beginAudiblePlay(el);
   }
+
+  // 按「繼續聽」後晚安畫面整個移除，焦點會掉到 body：控制列一回來就接到播放／暫停鈕。
+  useEffect(() => {
+    if (ending !== null || !focusPlayOnResumeRef.current) return;
+    focusPlayOnResumeRef.current = false;
+    playButtonRef.current?.focus({ preventScroll: true });
+  }, [ending]);
 
   function togglePlay() {
     const el = audioRef.current;
@@ -1299,8 +1309,13 @@ export default function StoryPlayer({
                 <span className={styles.ctrlSlot} aria-hidden="true" />
               )}
               <button
+                ref={playButtonRef}
                 className={styles.playBtn}
                 onClick={togglePlay}
+                onKeyDown={(e) => {
+                  // 在「繼續聽」上按住 Enter，焦點換到這顆後連發的按鍵不能又把故事暫停。
+                  if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
+                }}
                 aria-label={isPlaying ? t.pause : t.play}
                 type="button"
               >
