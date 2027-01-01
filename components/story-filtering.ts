@@ -1,5 +1,5 @@
 import type { Story } from "@/data/content";
-import { episodeFinderTheme } from "@/data/episode-themes";
+import { episodeFinderThemes } from "@/data/episode-themes";
 import { searchStories } from "@/lib/story-query";
 
 export type StoryFilterState = {
@@ -16,7 +16,7 @@ export function filterStories(
 
   return searchedStories.filter((story) => {
     if (vehicle && story.vehicle !== vehicle) return false;
-    if (tag && episodeFinderTheme(story.slug) !== tag) return false;
+    if (tag && !episodeFinderThemes(story.slug).some((theme) => theme === tag)) return false;
     return true;
   });
 }
