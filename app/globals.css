@@ -209,6 +209,7 @@ details[open] > summary .icon-disclosure {
   --landing-cta-fg: #7a4012;
   --landing-cta-shadow: rgba(180, 110, 50, 0.32);
   --landing-nav-cta-bg: #fff8f2;
+  --landing-nav-cta-fg: #8b4510;
 
   /* 頁級暖色曲面（characters／家長頁／footer CTA 共用） */
   --page-warm-from: color-mix(in srgb, var(--c-yellow) 14%, var(--bg));

@@ -30,6 +30,7 @@
  */
 :global(html[data-theme="night"]) .bar {
   --landing-nav-cta-bg: var(--nav-panel-bg);
+  --landing-nav-cta-fg: var(--ink);
   --landing-nav-ink: var(--ink);
   --landing-nav-border: var(--hairline);
   box-shadow: none;
