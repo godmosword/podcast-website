@@ -16,16 +16,6 @@ import type { CandyMatchController } from "@/components/games/CandyMatchView";
 
 type Screen = "title" | "map" | "play";
 
-/** 局內狀態 → GameStatus 對照（Host 生命週期用）。 */
-export const CANDY_MATCH_STATUS_MAP = {
-  title: "ready",
-  map: "ready",
-  play: "playing",
-  win: "won",
-  retry: "over",
-  paused: "paused",
-} as const satisfies Record<string, GameStatus>;
-
 class CandyMatchInstance implements GameInstance {
   readonly id = "candy-match" as const;
 

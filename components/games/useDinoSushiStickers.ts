@@ -22,7 +22,7 @@ let playId = "";
 let playState: ApplyState | null = null;
 let dailyAnnounced = false;
 
-export const STICKER_SAVE_ERROR = "貼紙沒放進書裡，再試一次。";
+const STICKER_SAVE_ERROR = "貼紙沒放進書裡，再試一次。";
 
 export function beginDinoSushiStickerRound(): string {
   const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;

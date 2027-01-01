@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   applyStoriesView,
-  isStoriesView,
   readStoriesViewFromDocument,
   STORIES_CATALOG_COVER_SIZES,
   STORIES_VIEW_ATTRIBUTE,
@@ -48,13 +47,6 @@ function mockBrowser() {
 describe("stories-view", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-  });
-
-  it("只接受 grid／list", () => {
-    expect(isStoriesView("grid")).toBe(true);
-    expect(isStoriesView("list")).toBe(true);
-    expect(isStoriesView("cards")).toBe(false);
-    expect(isStoriesView(null)).toBe(false);
   });
 
   it("init script 只在 list 時寫 html 屬性，且含 storage key", () => {

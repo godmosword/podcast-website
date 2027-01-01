@@ -19,7 +19,7 @@ export function isSmoothStop(state: Pick<RunState, "course" | "brake" | "stopJer
 }
 
 /** 每一站都第一次就停在綠區。 */
-export function allGreen(state: RunState): boolean {
+function allGreen(state: RunState): boolean {
   return state.stations.every((_, index) => state.grades[index] === "green");
 }
 

@@ -8,14 +8,6 @@ import { pngToWebp } from "@/lib/universe/png-to-webp";
 
 const MAP_ART_BASE = "/adventures/map";
 
-export type MapArtSrcSet = {
-  /** PNG fallback */
-  src: string;
-  srcSet: string;
-  webpSrc: string;
-  webpSrcSet: string;
-};
-
 function mapArtPath(file: string): string {
   return `${MAP_ART_BASE}/${file}`;
 }

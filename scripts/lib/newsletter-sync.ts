@@ -9,8 +9,7 @@ import type { Newsletter } from "../../data/newsletters";
 
 export const DEFAULT_NEWSLETTER_DATABASE_ID = "7b168c70c3ba4717a7aebb3d5bb770eb";
 export const DEFAULT_STATUSES: readonly string[] = ["已審", "已發"];
-export const PLACEHOLDER_MARK = "【待補";
-export const NEWSLETTERS_FILE = "data/newsletters.ts";
+const PLACEHOLDER_MARK = "【待補";
 
 // ---------- Notion 型別（只列用到的欄位） ----------
 
@@ -50,7 +49,7 @@ function richTextOf(prop: unknown): readonly NotionRichText[] {
   return list as NotionRichText[];
 }
 
-export function plainText(items: readonly NotionRichText[]): string {
+function plainText(items: readonly NotionRichText[]): string {
   return items.map((item) => item.plain_text ?? item.text?.content ?? "").join("");
 }
 
@@ -58,7 +57,7 @@ export function readTextProperty(page: NotionPage, name: string): string {
   return plainText(richTextOf(page.properties[name])).trim();
 }
 
-export function readDateProperty(page: NotionPage, name: string): string | null {
+function readDateProperty(page: NotionPage, name: string): string | null {
   const prop = page.properties[name];
   if (!prop || typeof prop !== "object") return null;
   const start = (prop as { date?: { start?: string | null } | null }).date?.start;
@@ -73,7 +72,7 @@ export function readStatusProperty(page: NotionPage, name = "狀態"): string | 
   return p.select?.name ?? p.status?.name ?? null;
 }
 
-export function pageEmoji(page: NotionPage): string | null {
+function pageEmoji(page: NotionPage): string | null {
   return page.icon?.type === "emoji" && page.icon.emoji ? page.icon.emoji : null;
 }
 
@@ -157,7 +156,7 @@ function indent(text: string): string {
     .join("\n");
 }
 
-export class UnsupportedBlockError extends Error {}
+class UnsupportedBlockError extends Error {}
 
 function renderOne(block: NotionBlock, warnings: string[]): Rendered | null {
   const children = block.children ?? [];
@@ -205,7 +204,7 @@ function renderOne(block: NotionBlock, warnings: string[]): Rendered | null {
 }
 
 /** 區塊之間空一行；同一串清單項目之間只換一行。 */
-export function renderBlocks(blocks: readonly NotionBlock[], warnings: string[] = []): string {
+function renderBlocks(blocks: readonly NotionBlock[], warnings: string[] = []): string {
   const rendered: Rendered[] = [];
   for (const block of blocks) {
     const one = renderOne(block, warnings);

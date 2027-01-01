@@ -8,7 +8,6 @@ type Props = {
   viewBox: string;
   /** 本版面舞台尺寸（`resolveUniverseMap(layout).stage`）；預設橫式常數。 */
   stage?: MapStage;
-  paused: boolean;
 };
 
 /**
@@ -89,16 +88,13 @@ export default function MapBridgeLayer({
   bridges,
   viewBox,
   stage = MAP_STAGE,
-  paused,
 }: Props) {
   return (
     <>
       {bridges.map((bridge) => (
         <svg
           key={bridge.id}
-          className={[styles.bridgeSvg, paused ? styles.paused : ""]
-            .filter(Boolean)
-            .join(" ")}
+          className={styles.bridgeSvg}
           viewBox={viewBox}
           width={stage.width}
           height={stage.height}

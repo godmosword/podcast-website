@@ -47,8 +47,3 @@ export function taiwanMapBoundsCorners(
     [bounds.north, bounds.east],
   ];
 }
-
-/** 鏡頭西緣不得把福建內陸當主體。 */
-export function isTaiwanFocusedWest(west: number): boolean {
-  return west >= TAIWAN_MAP_BOUNDS.west - 0.15;
-}

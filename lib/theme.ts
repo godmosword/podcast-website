@@ -54,7 +54,7 @@ export function resolveThemeFromMode(
   return prefersDark || bedtime ? NIGHT_THEME : LIGHT_THEME;
 }
 
-export function applyBedtimeToDocument(active: boolean): void {
+function applyBedtimeToDocument(active: boolean): void {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   if (active) {
@@ -75,16 +75,8 @@ function isThemeMode(value: unknown): value is ThemeMode {
   return value === "light" || value === "night" || value === SYSTEM_THEME_MODE;
 }
 
-function isThemePreference(value: unknown): value is ThemePreference {
-  return value === "light" || value === "night";
-}
-
 export function normalizeThemeMode(value: unknown): ThemeMode {
   return isThemeMode(value) ? value : SYSTEM_THEME_MODE;
-}
-
-export function normalizeTheme(value: unknown): ThemePreference {
-  return isThemePreference(value) ? value : LIGHT_THEME;
 }
 
 export function cycleThemeMode(mode: ThemeMode): ThemeMode {

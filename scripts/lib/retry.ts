@@ -3,7 +3,7 @@
  * RSS、iTunes lookup、音檔／封面下載共用，避免一次網路閃斷就讓整輪 sync 失敗。
  */
 
-export type RetryInfo = {
+type RetryInfo = {
   attempt: number;
   tries: number;
   delayMs: number;

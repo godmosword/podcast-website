@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { LANDING_SEGMENT_IDS } from "./landing-segments";
-import { universe, worldToStage } from "./universe";
+import { STATUS_META, universe, worldToStage } from "./universe";
 import {
   MAP_STAGE,
   ZONE_IDS,
-  ZONE_STATUS_META,
   ZONE_TERRAIN,
   ZONES,
   type ZoneId,
@@ -69,8 +68,8 @@ describe("universe-zones", () => {
     }
   });
 
-  it("ZONE_STATUS_META 涵蓋四種狀態", () => {
-    expect(Object.keys(ZONE_STATUS_META).sort()).toEqual([
+  it("STATUS_META 涵蓋四種狀態", () => {
+    expect(Object.keys(STATUS_META).sort()).toEqual([
       "building",
       "coming",
       "open",
@@ -79,16 +78,16 @@ describe("universe-zones", () => {
   });
 
   it("每種狀態都有學齡前語意 icon（純呈現欄位）", () => {
-    for (const meta of Object.values(ZONE_STATUS_META)) {
+    for (const meta of Object.values(STATUS_META)) {
       expect(meta.icon).toBeTruthy();
     }
   });
 
   it("未開放狀態有 tapBubble 文案", () => {
-    expect(ZONE_STATUS_META.building.tapBubble).toBe("還在蓋喔！");
-    expect(ZONE_STATUS_META.coming.tapBubble).toBe("快要開幕囉！");
-    expect(ZONE_STATUS_META.planned.tapBubble).toBe("先逛逛吧！");
-    expect(ZONE_STATUS_META.open.tapBubble).toBeUndefined();
+    expect(STATUS_META.building.tapBubble).toBe("還在蓋喔！");
+    expect(STATUS_META.coming.tapBubble).toBe("快要開幕囉！");
+    expect(STATUS_META.planned.tapBubble).toBe("先逛逛吧！");
+    expect(STATUS_META.open.tapBubble).toBeUndefined();
   });
 
   it("未開放島嶼提供低壓探索文案", () => {

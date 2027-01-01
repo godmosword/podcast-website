@@ -122,15 +122,6 @@
   border: 0;
 }
 
-.title {
-  margin: 0;
-  font-size: clamp(1.35rem, 4.4vw, 2.35rem);
-  line-height: 1.2;
-  /* 標題資料可帶 \n 控制斷行；CJK 逐字斷行會拆散「遊樂園」等詞 */
-  white-space: pre-line;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.46), 0 1px 2px rgba(0, 0, 0, 0.42);
-}
-
 .subtitle {
   margin: 0;
   font-size: clamp(0.92rem, 2.6vw, 1.05rem);
@@ -458,10 +449,6 @@
     max-width: calc(100% - 72px);
   }
 
-  .title {
-    font-size: clamp(1.22rem, 4.8vw, 1.65rem);
-  }
-
   .cta {
     flex: none;
     padding: 12px 22px;
@@ -474,9 +461,6 @@
 }
 
 @media (max-width: 640px) {
-  .title {
-    font-size: clamp(1.12rem, 5.2vw, 1.45rem);
-  }
 
   .cta {
     padding: 12px 20px;

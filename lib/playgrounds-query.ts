@@ -51,11 +51,6 @@ export function isPlaygroundWithinBounds(
   return place.lng >= bounds.west || place.lng <= bounds.east;
 }
 
-export type CoverageSummary = {
-  city: string;
-  count: number;
-};
-
 export function filterPlaygrounds(filter: PlaygroundFilter = {}): Playground[] {
   const {
     city,
@@ -191,14 +186,4 @@ export function buildPlayMapQueryString(query: PlayMapQuery): string {
   if (query.highEnergyOnly) params.set("energy", "1");
   if (query.view === "map") params.set("view", "map");
   return params.toString();
-}
-
-export function listCoverageSummary(): CoverageSummary[] {
-  const counts = new Map<string, number>();
-  for (const place of listPlaygrounds()) {
-    counts.set(place.city, (counts.get(place.city) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .map(([city, count]) => ({ city, count }))
-    .sort((a, b) => a.city.localeCompare(b.city, "zh-Hant"));
 }

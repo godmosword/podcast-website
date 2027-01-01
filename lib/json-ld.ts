@@ -22,7 +22,7 @@ import { DEFAULT_OG_IMAGE, getSiteUrl } from "@/lib/site-url";
 import { storyDescription } from "@/lib/story-metadata";
 import { storyDisplayTitle } from "@/lib/story-title";
 import { storyAudioUrl, storyCoverPath } from "@/lib/story-utils";
-import { hasVtt } from "@/lib/transcript";
+import { hasTranscriptVtt } from "@/lib/transcript";
 
 const AUTHORS = ["Bonbon", "馬米"];
 const LANGUAGE = "zh-Hant";
@@ -200,7 +200,7 @@ export function podcastEpisodeJsonLd(story: Story): Record<string, unknown> {
   const coverUrl = absoluteUrl(storyCoverPath(story.slug));
   const audioUrl = absoluteUrl(storyAudioUrl(story.slug, story.audio));
   const timeRequired = story.duration ? durationToIso8601(story.duration) : null;
-  const transcriptMedia = hasVtt(story)
+  const transcriptMedia = hasTranscriptVtt(story)
     ? {
         "@type": "MediaObject",
         name: "完整逐字稿",

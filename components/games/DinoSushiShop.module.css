@@ -104,12 +104,6 @@
   left: 4%;
 }
 
-/* 第二盞只在寬舞台出現，跟第一盞成一對 */
-.lanternRight {
-  display: none;
-  left: calc(4% + clamp(26px, 9cqw, 44px) + clamp(12px, 4cqw, 24px));
-}
-
 /* 圓窗：直向舞台右側、多多與點餐泡泡之間的牆，坐在櫃台上緣。
    從櫃台往上量、大小跟舞台高度走：泡泡在上方，從上面量（舊的 top: 36%）會鑽到泡泡底下。
    寬版多多很大會擋住，收起 */
@@ -516,12 +510,6 @@
 @container duo-stage (max-width: 220px) {
   .lantern {
     display: none;
-  }
-}
-
-@container duo-stage (min-width: 380px) and (min-height: 300px) {
-  .lanternRight {
-    display: var(--lantern-display, block);
   }
 }
 

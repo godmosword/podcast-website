@@ -7,9 +7,6 @@ import {
   type SubtitleValidationOptions,
 } from "@/lib/subtitles";
 
-/** 場景字幕（翻頁摘要） vs 音檔完整逐字稿（subtitles 側車） */
-export type TranscriptKind = "scene-captions" | "full-transcript";
-
 /** 故事有翻頁場景字幕（`story.captions`，短句大綱） */
 export function hasSceneCaptions(story: Story): boolean {
   return Boolean(story.captions && story.captions.length > 0);
@@ -39,16 +36,6 @@ export function hasFullTranscript(storyOrSlug: Story | string): boolean {
 /** 可產出 `/story/<slug>/transcript.vtt`（來自 subtitles，非場景 captions） */
 export function hasTranscriptVtt(storyOrSlug: Story | string): boolean {
   return hasFullTranscript(storyOrSlug);
-}
-
-/** @deprecated 語意同 `hasFullTranscript`（完整逐字稿，非場景字幕） */
-export function hasTranscript(story: Story): boolean {
-  return hasFullTranscript(story);
-}
-
-/** @deprecated 語意同 `hasTranscriptVtt` */
-export function hasVtt(story: Story): boolean {
-  return hasTranscriptVtt(story);
 }
 
 function vttStamp(sec: number): string {
@@ -94,11 +81,6 @@ export function buildFullTranscriptVtt(storyOrSlug: Story | string): string | nu
   const subs = subtitlesForSlug(slug);
   if (!subs) return null;
   return buildVttFromSubtitles(subs);
-}
-
-/** @deprecated 語意同 `buildFullTranscriptVtt` */
-export function buildStoryVtt(story: Story): string | null {
-  return buildFullTranscriptVtt(story);
 }
 
 /** llms-full 單集區塊：依實際資料標「完整逐字稿」或「場景字幕」 */

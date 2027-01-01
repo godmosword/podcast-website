@@ -138,7 +138,7 @@ function goalObject(goal: CandyGoal): string {
 }
 
 /** 目標短名，例如「收集小紅」。 */
-export function goalTitle(goal: CandyGoal): string {
+function goalTitle(goal: CandyGoal): string {
   switch (goal.kind) {
     case "collect-any":
       return "收集任意圖案";

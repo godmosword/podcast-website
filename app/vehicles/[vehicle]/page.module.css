@@ -53,13 +53,6 @@
   font-weight: 600;
 }
 
-.lede {
-  margin: 0 0 10px;
-  font-size: var(--fs-body);
-  line-height: 1.75;
-  color: var(--ink);
-}
-
 .more {
   margin: 24px 0 0;
   text-align: center;

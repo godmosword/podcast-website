@@ -7,7 +7,6 @@ import {
   coverageStatus,
   coverageThreshold,
   coverageTierForCity,
-  DEFAULT_PLAY_MAP_CITY,
   listCityCoverage,
   normalizeCityKey,
   WAVE1_CITIES,
@@ -15,9 +14,6 @@ import {
 } from "@/lib/playground-coverage";
 
 describe("playground-coverage", () => {
-  it("DEFAULT_PLAY_MAP_CITY 為台北市", () => {
-    expect(DEFAULT_PLAY_MAP_CITY).toBe("台北市");
-  });
 
   it("coverageHeadline 只寫收錄縣市與休園筆數，不寫地點總數（結果列已有）", () => {
     const rows = listCityCoverage();

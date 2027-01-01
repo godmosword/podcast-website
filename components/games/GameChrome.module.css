@@ -94,14 +94,7 @@
   text-align: center;
 }
 
-.dialogActions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.primaryBtn,
-.secondaryBtn {
+.primaryBtn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -124,12 +117,6 @@
 .primaryBtn:active {
   transform: translateY(2px);
   box-shadow: 0 2px 0 #2a180c;
-}
-
-.secondaryBtn {
-  background: color-mix(in srgb, var(--ink) 6%, var(--card));
-  color: var(--ink);
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .settingRow {
@@ -214,13 +201,6 @@
   outline-offset: 2px;
 }
 
-.settingNote {
-  margin: 0.85rem 0 1rem;
-  font-size: var(--fs-meta);
-  line-height: 1.45;
-  color: var(--ink-soft);
-}
-
 @media (max-width: 480px) {
   .toolbar {
     gap: 6px;
@@ -248,8 +228,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .toolBtn,
-  .primaryBtn,
-  .secondaryBtn {
+  .primaryBtn {
     transition: none;
   }
 

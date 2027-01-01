@@ -5,7 +5,6 @@ import {
   TAIWAN_MAX_BOUNDS,
   TAIWAN_NATIONAL_MAX_ZOOM,
   TAIWAN_SOFT_MIN_ZOOM,
-  isTaiwanFocusedWest,
   taiwanMapBoundsCorners,
 } from "./play-map-camera";
 
@@ -15,8 +14,6 @@ describe("play-map Taiwan camera", () => {
     expect(TAIWAN_MAP_BOUNDS.east).toBeLessThan(122.2);
     expect(TAIWAN_MAP_BOUNDS.south).toBeLessThan(22.2);
     expect(TAIWAN_MAP_BOUNDS.north).toBeGreaterThan(25.2);
-    expect(isTaiwanFocusedWest(TAIWAN_MAP_BOUNDS.west)).toBe(true);
-    expect(isTaiwanFocusedWest(117.5)).toBe(false);
   });
 
   it("軟 maxBounds 比全國框寬一點，仍遠小於華東全幅", () => {

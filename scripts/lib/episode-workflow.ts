@@ -93,13 +93,13 @@ const defaultWorkflowProbes: WorkflowProbes = {
   englishStatus,
 };
 
-export type WorkflowJsonIssue = {
+type WorkflowJsonIssue = {
   code: string;
   message: string;
   details: Record<string, unknown>;
 };
 
-export type WorkflowEpisodeChecks = {
+type WorkflowEpisodeChecks = {
   subtitle_exists: boolean;
   subtitle_marked: boolean;
   scenes_exists: boolean;
@@ -120,7 +120,7 @@ export type WorkflowEpisodeChecks = {
   matches_reference_standard: boolean;
 };
 
-export type WorkflowEpisodeJsonReport = {
+type WorkflowEpisodeJsonReport = {
   slug: string;
   timestamp: string;
   passed: boolean;

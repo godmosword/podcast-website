@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { listGlyphKeys, playgroundTypeGlyphSvg } from "./playground-type-glyph";
+import { playgroundTypeGlyphSvg } from "./playground-type-glyph";
 import { PLAYGROUND_TYPE_VISUAL_KEYS } from "./playground-type-visual";
 
 describe("playgroundTypeGlyphSvg", () => {
   it("七種類型都有剪影，沒有類型漏掉", () => {
-    expect(listGlyphKeys()).toEqual(PLAYGROUND_TYPE_VISUAL_KEYS);
     for (const key of PLAYGROUND_TYPE_VISUAL_KEYS) {
       const svg = playgroundTypeGlyphSvg(key);
       expect(svg, `${key} 應產生 svg`).toMatch(/^<svg[\s>]/);

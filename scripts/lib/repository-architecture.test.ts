@@ -52,6 +52,9 @@ describe("repository architecture", () => {
       "lib/studio/metrics.ts",
       "lib/studio/types.ts",
       "lib/games/catalog.ts",
+      "lib/gamekit/react/TouchControls.tsx",
+      "lib/gamekit/runtime/juice.ts",
+      "lib/gamekit/runtime/palette.ts",
     ]) {
       expect(existsSync(join(ROOT, path)), path).toBe(false);
     }

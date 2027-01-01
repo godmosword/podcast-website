@@ -13,7 +13,7 @@ import { OFFICIAL_SITE_ORIGIN } from "./site-edition";
  * Next 把 `has.host` 的 value 當成前後錨定的正規表示式，點號要跳脫。
  */
 export const LAB_PRODUCTION_HOST = "podcast-website-mu.vercel.app";
-export const LAB_PRODUCTION_HOST_PATTERN = "podcast-website-mu\\.vercel\\.app";
+const LAB_PRODUCTION_HOST_PATTERN = "podcast-website-mu\\.vercel\\.app";
 
 /**
  * 這些路徑留在實驗站：
@@ -61,7 +61,7 @@ function escapeRegex(value: string): string {
 }
 
 /** 站內根相對路徑，不含開頭斜線。外連與空字串不算。 */
-export function siteAssetPath(url: string | undefined): string | null {
+function siteAssetPath(url: string | undefined): string | null {
   if (!url || !url.startsWith("/") || url.startsWith("//")) return null;
   const path = url.slice(1).split(/[?#]/, 1)[0];
   return path || null;
@@ -147,7 +147,7 @@ export function unreleasedLabPathPrefixes(): string[] {
   });
 }
 
-export function labProductionRedirectSource(
+function labProductionRedirectSource(
   unreleasedPrefixes: readonly string[] = unreleasedLabPathPrefixes(),
 ): string {
   const parts = [...LAB_REDIRECT_EXCLUDED_ROOTS, ...unreleasedPrefixes].map(

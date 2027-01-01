@@ -36,7 +36,7 @@ export type SyncRunReport = {
  * notify 時 HEAD 會比 report.gitHead 新一顆（或 rebase 後再多幾顆），
  * 嚴格相等會讓 push 成功卻拒絕開待生圖 Issue（ep-25／ep-26 即因此漏單）。
  */
-export const MAX_NOTIFY_GIT_HEAD_AHEAD = 20;
+const MAX_NOTIFY_GIT_HEAD_AHEAD = 20;
 
 export type ReportGitHeadCheck =
   | { ok: true }

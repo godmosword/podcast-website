@@ -5,6 +5,14 @@
 
 本報告整理目前程式庫的執行邏輯、內容自動化入口與本次 dead-code 清理證據。清理原則是只移除「沒有執行入口且沒有任何外部引用」或由 TypeScript 編譯器直接確認未使用的程式，不改變網站可見行為。
 
+## 2027-01-01 更新
+
+- 刪除沒有呼叫端的模組：共用觸控鍵（`TouchControls`）、`GameJuiceToast`、`useDomJuice`、`useCoarsePointer`、`runtime/juice`、`runtime/palette`、`playground-city-stats`、`story-cover-transition`、`roamer-coords`、`zone-deep-link`、`StoryDetailReflection`，以及各檔沒人用的 export 與 CSS class。
+- `npx knip` 現在應該只剩設定提示；`knip.json` 只忽略 vendor 與受保護的 `illustrate-core.ts`。有新項目就是真的沒人用。
+- 刻意保留：關閉中的 3D 開場（見 [INTRO-PORTAL.md](./INTRO-PORTAL.md)）、GameHost 的 `fixedUpdate`／canvas 擴充點（見 [GAMEKIT-ADAPTER.md](./GAMEKIT-ADAPTER.md)）。
+
+以下是 2026-07-05 當時的紀錄。
+
 ## Runtime architecture
 
 專案是 Next.js 16 App Router 網站，主要採靜態預渲染：

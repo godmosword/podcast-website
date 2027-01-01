@@ -1,7 +1,6 @@
 /**
  * 各集專屬 FAQ（sidecar，以 slug 為 key）。
- * 每集 1 題緊扣該集劇情／主題的問答，與 `lib/story-geo.ts` 的 3 題通用 FAQ
- * 並存：`storyFaqs()` 會把這題放在最前面，其餘 3 題通用 FAQ 維持不變。
+ * 每集 1 題緊扣該集劇情／主題的問答，只進 `llms-full`，單集頁不渲染。
  * 契約：docs/GEO-CONTENT-CONTRACT.md；不得與 familyActivity／reflectionPrompt／
  * parentGuide 文案逐字重複（見 lib/geo-content-contract.ts）。
  */

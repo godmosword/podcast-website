@@ -47,7 +47,7 @@ const BANK_SMOOTH = 0.15;
 const BOB_AMP = 2.2;
 const BOB_FREQ = 0.005;
 /** 點擊短兜風時長。 */
-export const JOYRIDE_MS = 2600;
+const JOYRIDE_MS = 2600;
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));

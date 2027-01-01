@@ -41,10 +41,6 @@ function session(): MediaSession | null {
   return navigator.mediaSession ?? null;
 }
 
-export function isMediaSessionSupported(): boolean {
-  return session() !== null;
-}
-
 export function setMediaSessionMetadata(
   input: MediaSessionMetadataInput | null,
 ): void {

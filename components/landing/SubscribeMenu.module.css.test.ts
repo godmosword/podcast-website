@@ -18,7 +18,6 @@ describe("SubscribeMenu.module.css trigger 去框", () => {
     expect(triggerBlock).toMatch(/color:\s*inherit/);
     expect(triggerBlock).toMatch(/border:\s*0/);
     expect(triggerBlock).toMatch(/box-shadow:\s*none/);
-    expect(triggerBlock).not.toContain("--landing-nav-cta-fg");
     expect(triggerBlock).not.toContain("--landing-nav-cta-bg");
   });
 

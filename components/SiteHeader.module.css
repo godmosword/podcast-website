@@ -53,10 +53,6 @@
     margin-bottom: var(--space-4);
   }
 
-  .title {
-    font-size: 1.9rem;
-  }
-
   .actions {
     margin-top: 14px;
   }
@@ -73,16 +69,6 @@
   [data-theme="night"] .scene {
     animation: none;
   }
-}
-
-.title {
-  font-family: var(--font-stack-display);
-  font-size: 2.3rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  margin: 0;
-  color: var(--ink);
-  line-height: 1.15;
 }
 
 
@@ -135,14 +121,5 @@
   .actionBtn:hover {
     transform: none;
   }
-}
-
-
-.link {
-  color: inherit;
-}
-
-.link:hover {
-  text-decoration: underline;
 }
 

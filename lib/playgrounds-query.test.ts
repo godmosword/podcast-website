@@ -13,7 +13,6 @@ import {
   countByType,
   filterPlaygrounds,
   isPlaygroundWithinBounds,
-  listCoverageSummary,
   parsePlayMapQuery,
 } from "@/lib/playgrounds-query";
 
@@ -328,15 +327,5 @@ describe("playgrounds-query", () => {
     expect(
       result.every((p) => p.city === "桃園市" && p.indoor && p.free),
     ).toBe(true);
-  });
-
-  test("listCoverageSummary 回傳各縣市筆數", () => {
-    const summary = listCoverageSummary();
-    expect(summary.length).toBeGreaterThan(0);
-    const total = summary.reduce((sum, row) => sum + row.count, 0);
-    expect(total).toBe(listPlaygrounds().length);
-    expect(summary).toEqual(
-      [...summary].sort((a, b) => a.city.localeCompare(b.city, "zh-Hant")),
-    );
   });
 });

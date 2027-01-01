@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  CANDY_MATCH_STATUS_MAP,
   CandyMatchInstance,
   candyMatchAdapter,
 } from "@/lib/gamekit/games/candy-match/adapter";
@@ -134,15 +133,6 @@ describe("candyMatchAdapter", () => {
     inst.notifyPlaying(3, 0);
     inst.restart();
     expect(startLevel).toHaveBeenCalledWith(3);
-  });
-
-  it("status 對照表涵蓋 title/map/play/win/retry/paused", () => {
-    expect(CANDY_MATCH_STATUS_MAP.title).toBe("ready");
-    expect(CANDY_MATCH_STATUS_MAP.map).toBe("ready");
-    expect(CANDY_MATCH_STATUS_MAP.play).toBe("playing");
-    expect(CANDY_MATCH_STATUS_MAP.win).toBe("won");
-    expect(CANDY_MATCH_STATUS_MAP.retry).toBe("over");
-    expect(CANDY_MATCH_STATUS_MAP.paused).toBe("paused");
   });
 
   describe("存檔寫不進去", () => {

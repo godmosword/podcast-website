@@ -11,10 +11,7 @@
  *
  * 這些字串為靜態常數、不含任何外部輸入，可安全放進 innerHTML。
  */
-import {
-  PLAYGROUND_TYPE_VISUAL_KEYS,
-  type PlaygroundTypeVisualKey,
-} from "./playground-type-visual";
+import { type PlaygroundTypeVisualKey } from "./playground-type-visual";
 
 /**
  * 24×24 檢視框；填色與描邊一律 `currentColor`，由 CSS 的
@@ -73,9 +70,4 @@ const GLYPH_BODY: Record<PlaygroundTypeVisualKey, string> = {
  */
 export function playgroundTypeGlyphSvg(key: PlaygroundTypeVisualKey): string {
   return `<svg class="playMapPinGlyphArt" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${GLYPH_BODY[key]}</svg>`;
-}
-
-/** 契約測試用：確保七個 key 都有對應母題，不會有類型悄悄少一個。 */
-export function listGlyphKeys(): readonly PlaygroundTypeVisualKey[] {
-  return PLAYGROUND_TYPE_VISUAL_KEYS;
 }

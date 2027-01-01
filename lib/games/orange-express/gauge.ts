@@ -7,7 +7,7 @@ export const GAUGE_UNIT = "km/h";
 export const GAUGE_START_DEG = -120;
 export const GAUGE_SWEEP_DEG = 240;
 /** 速度旗前面這一段是黃區。 */
-export const YELLOW_SPAN = 0.15;
+const YELLOW_SPAN = 0.15;
 /**
  * 紅帶只畫旗子後面這一小段。整段畫到底的話，進站時紅帶佔三分之二圈，整個表像在警告；
  * 指針本來就開不過旗子，再後面用淡灰的「用不到」帶。

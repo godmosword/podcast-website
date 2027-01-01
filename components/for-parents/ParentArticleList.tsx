@@ -15,7 +15,7 @@ const FEATURE_EXCERPT_LINES = 3;
 const MORE_HEADING_ID = "parent-articles-more";
 
 /** 列表卡只需要這些欄位。育兒文章多出來的 blocks 仍可傳進來。 */
-export type ArticleCard = {
+type ArticleCard = {
   readonly slug: string;
   readonly title: string;
   readonly publishedAt: string;

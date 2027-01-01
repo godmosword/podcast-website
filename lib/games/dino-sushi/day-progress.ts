@@ -4,11 +4,11 @@
  * 八天都可以玩。第 4 天的星星仍走舊獎牌。
  */
 
-export const SUSHI_DAY_COUNT = 8;
+const SUSHI_DAY_COUNT = 8;
 /** 第 1–8 天全部開放遊玩。 */
 export const SUSHI_PLAYABLE_DAY = 8;
 /** 舊檔第 4 天已通關時，第 1–5 天直接開著；第 6 天起仍要前一天通關。 */
-export const CLASSIC_UNLOCK_THROUGH = 5;
+const CLASSIC_UNLOCK_THROUGH = 5;
 
 const MEDAL_MASK = 7;
 

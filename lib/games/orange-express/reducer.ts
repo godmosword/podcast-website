@@ -41,12 +41,12 @@ export {
   POWER_ACCEL,
 } from "@/lib/games/orange-express/physics";
 
-export const DT_CAP = 0.1;
-export const BOARD_STEP = 0.4;
+const DT_CAP = 0.1;
+const BOARD_STEP = 0.4;
 /** 倒車每秒退多少進度。約兩到三秒退回窗前。 */
-export const REVERSE_RATE = 0.16;
+const REVERSE_RATE = 0.16;
 /** 倒車退到窗頭前面多少。 */
-export const REVERSE_TO = 0.08;
+const REVERSE_TO = 0.08;
 /** 對向列車從遠方出現到車尾過去的秒數。 */
 export const PASS_DURATION = 2.9;
 const GRADE_EPSILON = 1e-6;
@@ -54,7 +54,7 @@ const GRADE_EPSILON = 1e-6;
 export const EARLY_SLOW_SLACK = 1.1;
 /** 停車預測的固定步長與上限（20 秒內沒停就不畫三角）。 */
 export const PREDICT_DT = 1 / 30;
-export const PREDICT_STEPS = 600;
+const PREDICT_STEPS = 600;
 
 const POWER_ALL: readonly PowerNotch[] = [0, 1, 2, 3, 4];
 /** 慢慢看：P0–P2，小橘幫忙停，只開得到慢慢的。 */
@@ -341,7 +341,7 @@ export function predictStop(state: RunState): number | null {
 }
 
 /** 速度 0 又在窗裡，就當成已經停好。 */
-export function normalizePhase(state: RunState): RunState {
+function normalizePhase(state: RunState): RunState {
   if (state.phase === "doors-open" || state.phase === "route-done" || state.phase === "reversing") {
     return state;
   }

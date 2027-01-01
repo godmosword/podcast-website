@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearMediaSession,
-  isMediaSessionSupported,
   setMediaSessionHandlers,
   setMediaSessionMetadata,
   setMediaSessionPlaybackState,
@@ -57,17 +56,6 @@ beforeEach(() => {
 afterEach(() => {
   installSession(undefined);
   vi.unstubAllGlobals();
-});
-
-describe("isMediaSessionSupported", () => {
-  it("navigator.mediaSession 不存在時為 false", () => {
-    installSession(undefined);
-    expect(isMediaSessionSupported()).toBe(false);
-  });
-
-  it("存在時為 true", () => {
-    expect(isMediaSessionSupported()).toBe(true);
-  });
 });
 
 describe("setMediaSessionMetadata", () => {

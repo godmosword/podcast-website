@@ -119,11 +119,6 @@ export function scrollLandingToAnchor(
   return true;
 }
 
-/** 頂欄品牌／首頁：立刻回到 Landing 第一屏。不在首頁時回 false，交給 `/` 導航。 */
-export function scrollLandingToFirstSegment(): boolean {
-  return scrollLandingToAnchor(LANDING_FIRST_ANCHOR_ID, { behavior: "auto" });
-}
-
 /**
  * 圓鈕／滑鼠滾輪／頂欄回家：淡出目前段 → `auto` 對齊 → 淡入微縮放。
  * 手指滑與方向鍵仍只靠 snap，避免和 mandatory snap 打架。

@@ -4,7 +4,6 @@ import { BASES, TOPPINGS, type BaseId, type ToppingId } from "./toppings";
 import {
   bookStickers,
   isStickerBookComplete,
-  DINO_SUSHI_STICKER_TOTAL,
   DINO_SUSHI_STICKERS,
   STICKER_ROUND_PROMISE,
   RETIRED_STICKER_IDS,
@@ -44,7 +43,7 @@ function round(partial: Partial<RoundFactSource> = {}): RoundFactSource {
 
 describe("多多壽司屋貼紙目錄", () => {
   it("現役 29 張（料 13、飯 3、表情 3、驚喜 4、朋友 6）；草莓、布丁、甜甜、刷牙 4 張退役但 id 還在", () => {
-    expect(DINO_SUSHI_STICKER_TOTAL).toBe(29);
+    expect(bookStickers([])).toHaveLength(29);
     expect(DINO_SUSHI_STICKERS).toHaveLength(33);
     expect([...RETIRED_STICKER_IDS].sort()).toEqual(["mood-brush", "mood-sweet", "topping-pudding", "topping-strawberry"]);
     const active = DINO_SUSHI_STICKERS.filter((s) => !RETIRED_STICKER_IDS.has(s.id));

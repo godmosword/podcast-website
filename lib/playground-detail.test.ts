@@ -6,7 +6,6 @@ import {
   playgroundDetailPath,
   playgroundDetailTitle,
   playgroundFromRouteParam,
-  RESERVED_PLAY_MAP_SEGMENTS,
 } from "./playground-detail";
 
 describe("playground detail route helpers", () => {
@@ -31,11 +30,6 @@ describe("playground detail route helpers", () => {
     expect(playgroundDetailPath("kh-family-playground")).toBe(
       "/for-parents/play-map/kh-family-playground",
     );
-  });
-
-  it("reserves collections under /play-map", () => {
-    expect(RESERVED_PLAY_MAP_SEGMENTS.has("collections")).toBe(true);
-    expect([...RESERVED_PLAY_MAP_SEGMENTS]).toEqual(["collections"]);
   });
 
   it("uses the short city name only in the title", () => {

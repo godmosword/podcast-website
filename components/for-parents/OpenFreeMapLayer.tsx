@@ -28,14 +28,14 @@ function loadMapLibre(): Promise<void> {
 }
 
 /** OpenFreeMap 公開實例，免註冊、可商業使用。Liberty 為其文件中的街道樣式。 */
-export const OPENFREEMAP_STYLE_URL =
+const OPENFREEMAP_STYLE_URL =
   "https://tiles.openfreemap.org/styles/liberty";
 
 /**
  * 替代客戶端必須自行標註。OpenFreeMap 要求：
  * OpenFreeMap © OpenMapTiles Data from OpenStreetMap
  */
-export const OPENFREEMAP_ATTRIBUTION =
+const OPENFREEMAP_ATTRIBUTION =
   '© <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
 
 type RemovableLayer = { remove: () => void };

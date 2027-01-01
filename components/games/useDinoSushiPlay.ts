@@ -51,7 +51,7 @@ export const ORDER_TIMELINE: Timeline = { handoff: 0, ride: 120, eat: 720, chew:
 export const ORDER_TIMELINE_REDUCED: Timeline = { handoff: null, ride: null, eat: 0, chew: null, react: 300, done: 800 };
 /** 自由做：多多吃，沿用原本的節奏（滑過來 → 張嘴 → 咀嚼 → 反應後字卡留約 1 秒）。 */
 export const FREE_TIMELINE: Timeline = { handoff: null, ride: 0, eat: 450, chew: 700, react: 1150, done: 2150 };
-export const FREE_TIMELINE_REDUCED: Timeline = { handoff: null, ride: 0, eat: 0, chew: 150, react: 300, done: 1100 };
+const FREE_TIMELINE_REDUCED: Timeline = { handoff: null, ride: 0, eat: 0, chew: 150, react: 300, done: 1100 };
 const LOOK_DONE_MS = 1200;
 const LOOK_DONE_MS_REDUCED = 600;
 /** 字卡在反應結束後再留一下，孩子才看得到。 */

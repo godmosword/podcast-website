@@ -33,16 +33,16 @@ export type EventPaint = {
 };
 
 /** 小鴨過鐵軌的地方在事件點前方這麼遠：車到事件點時小鴨已經走到對面，車還在幾公尺外。 */
-export const DUCK_AHEAD = 8;
+const DUCK_AHEAD = 8;
 /** 三隻小鴨的間距（公尺）。 */
 const DUCK_GAP = 3.4;
 /** 走完時領頭的那隻在哪（公尺，往右）：最後一隻也離開我們的軌道（鋼軌在 ±0.75）。 */
 const DUCK_END = 10;
 const DUCK_START = -5;
 /** 平交道（道路中心）在事件點前方這麼遠。 */
-export const CROSSING_AHEAD = 12;
+const CROSSING_AHEAD = 12;
 /** 揮手的小朋友在事件點前方這麼遠。 */
-export const WAVE_AHEAD = 10;
+const WAVE_AHEAD = 10;
 /** 賽跑時車速剛好是追上門檻（RACE_WIN）時，小動物跑在鏡頭前這麼遠。 */
 export const RACE_AHEAD = 13;
 /** 車速比追上門檻每快（慢）1，小動物就近（遠）這麼多公尺；夾在 RACE_CHASE 裡。 */

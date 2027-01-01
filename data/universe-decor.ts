@@ -151,7 +151,7 @@ export const MAP_DECOR: DecorItem[] = [
  * 落在島間水域與邊緣，避開 tile 與六條橋。橫式那組座標若直接沿用，
  * 鳥／船會落在直式舞台外或壓在島上（工程審 (2)）。
  */
-export const MAP_DECOR_PORTRAIT: DecorItem[] = [
+const MAP_DECOR_PORTRAIT: DecorItem[] = [
   { id: "p-boat-1", kind: "sailboat", x: 100, y: 250, size: 1, motion: "bob", periodMs: 3200 },
   { id: "p-boat-2", kind: "sailboat", x: 610, y: 300, size: 0.9, motion: "bob", periodMs: 3600, delayMs: 800 },
   { id: "p-boat-3", kind: "sailboat", x: 620, y: 760, size: 0.85, motion: "bob", periodMs: 3400, delayMs: 1500 },

@@ -37,18 +37,6 @@
   line-height: 1.55;
 }
 
-/* 「敬請期待」從整行文字改成小 pill，重量讓給 hint */
-.coming {
-  margin: 0;
-  padding: 3px 12px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-  color: var(--ink-soft);
-  font-size: var(--fs-meta);
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-
 /* 唯一主行動：全站暖 CTA 語彙、圓角膠囊、56px 好按 */
 .cta {
   display: flex;

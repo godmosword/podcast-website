@@ -4,7 +4,6 @@ import {
   type ColoringPage,
   type ColoringPageKind,
 } from "@/data/coloring-pages";
-import type { ZoneId } from "@/data/universe-zones";
 
 const byId = new Map(COLORING_PAGES.map((page) => [page.id, page]));
 
@@ -15,8 +14,4 @@ export function listColoringPages(kind?: ColoringPageKind): readonly ColoringPag
 
 export function getColoringPage(id: string): ColoringPage | undefined {
   return byId.get(id);
-}
-
-export function listColoringPagesByZone(zoneId: ZoneId): readonly ColoringPage[] {
-  return COLORING_PAGES.filter((page) => page.zoneId === zoneId);
 }

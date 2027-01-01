@@ -8,7 +8,7 @@ import { CANDY_MATCH_PIECES } from "@/lib/games/candy-match/levels";
 /** 連鎖或特殊組合的稱讚，一步比一步大聲。第 4 步起停在最後一句。 */
 export const PRAISE_LINES = ["好棒", "超級棒", "太厲害了"] as const;
 
-/** 普通三連的停留，與引擎 CANDY_POP_MS 相同，不另外拖慢。 */
+/** 普通三連的停留＝消除 pop 動畫時長（ms）。 */
 export const MATCH_FX_MS = 280;
 /** 掃把：車車開過整排，比普通消除多停一點點，讓車開得完。 */
 export const LINE_FX_MS = 420;
@@ -20,7 +20,7 @@ export const COLOR_FX_MS = 480;
 export const SHAKE_MS = 180;
 export const SHAKE_PX = 3;
 /** 減少動態時，高亮停留，不位移。 */
-export const FX_STILL_MS = 160;
+const FX_STILL_MS = 160;
 
 export const PARTICLE_MS = 350;
 export const PARTICLES_PER_CELL = 4;
@@ -32,9 +32,9 @@ export const CONFETTI_MS = 1200;
 export const CONFETTI_COUNT = 12;
 
 /** 同時最多幾台車、幾顆錐、幾道彩虹，避免連鎖時 DOM 堆太多。 */
-export const MAX_LINE_FX = 4;
-export const MAX_BURST_FX = 2;
-export const MAX_COLOR_FX = 2;
+const MAX_LINE_FX = 4;
+const MAX_BURST_FX = 2;
+const MAX_COLOR_FX = 2;
 export const MAX_COLOR_BEAMS = 24;
 
 /**
@@ -48,8 +48,8 @@ export const HORN_NOTES = [
 
 const CONFETTI_COLORS = CANDY_MATCH_PIECES.map((piece) => piece.color);
 
-export type LineFx = { kind: "line"; axis: "row" | "col"; index: number; piece?: number };
-export type BurstFx = { kind: "burst"; origin: number };
+type LineFx = { kind: "line"; axis: "row" | "col"; index: number; piece?: number };
+type BurstFx = { kind: "burst"; origin: number };
 export type ColorFx = { kind: "color"; origin: number; cells: number[] };
 export type ClearFx = LineFx | BurstFx | ColorFx;
 
@@ -250,11 +250,6 @@ export function matchParticles(
     if (seeds.length * PARTICLES_PER_CELL >= PARTICLE_CAP) break;
   }
   return seeds;
-}
-
-export function particleBudget(seedCount: number): number {
-  if (seedCount <= 0) return 0;
-  return Math.min(PARTICLE_CAP, seedCount * PARTICLES_PER_CELL);
 }
 
 export type WavePresentation = {

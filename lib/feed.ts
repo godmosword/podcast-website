@@ -11,7 +11,7 @@ import { storyDescription } from "@/lib/story-metadata";
 import { frozenEpisodeGuid } from "@/lib/official-release";
 import { getSiteUrl } from "@/lib/site-url";
 import { storyAudioUrl, storyCoverPath } from "@/lib/story-utils";
-import { hasVtt } from "@/lib/transcript";
+import { hasTranscriptVtt } from "@/lib/transcript";
 
 const SITE_RSS_PATH = "/feed.xml";
 
@@ -76,7 +76,7 @@ export function buildRssFeed(
       const durationTag = story.duration
         ? `\n      <itunes:duration>${escapeXml(story.duration)}</itunes:duration>`
         : "";
-      const transcriptTag = hasVtt(story)
+      const transcriptTag = hasTranscriptVtt(story)
         ? `\n      <podcast:transcript url="${escapeXml(`${siteUrl}/story/${story.slug}/transcript.vtt`)}" type="text/vtt" language="zh-TW"/>`
         : "";
 

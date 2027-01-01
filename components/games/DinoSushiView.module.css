@@ -194,77 +194,6 @@
   text-shadow: 0 2px 0 #fff;
 }
 
-.titleStars {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin: 0;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: #fffdf8;
-  box-shadow: 0 0 0 2px #f1dfc0, 0 4px 10px rgba(120, 90, 50, 0.14);
-  color: var(--sushi-ink);
-  font-size: var(--fs-h3-compact);
-  line-height: 1;
-}
-
-.titleStars b {
-  font-weight: 900;
-}
-
-.titleStars span {
-  color: var(--sushi-ink-soft);
-  font-weight: 700;
-}
-
-/* 今天會來誰：圓頭像不是按鈕，避免誤點。主題色給家長看，孩子認臉。 */
-.today {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  margin: 0;
-}
-
-.todayTheme {
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: #fff6d2;
-  color: #5a360d;
-  font-size: var(--fs-control);
-  font-weight: 900;
-  line-height: 1.2;
-}
-
-.today[data-theme="green"] .todayTheme {
-  background: #e5f6d4;
-  color: #245c18;
-}
-
-.today[data-theme="seafood"] .todayTheme {
-  background: #d9f0f8;
-  color: #1d4e6e;
-}
-
-.todayFaces {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  max-width: 100%;
-}
-
-.todayFace {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #fffdf8;
-  box-shadow: 0 0 0 2px #f1dfc0;
-  pointer-events: none;
-}
-
 .titleStart {
   display: grid;
   justify-items: center;
@@ -711,19 +640,6 @@
   .titleStart {
     --start-size: 88px;
   }
-
-  /* 主題和頭像同一列，五顆圓頭像才不會把「自由做」和貼紙書推出 568 高的畫面。 */
-  .today {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    justify-content: center;
-    margin-bottom: 2px;
-  }
-
-  .todayFace {
-    width: 28px;
-    height: 28px;
-  }
 }
 
 @media (max-height: 520px) {
@@ -747,11 +663,6 @@
     line-height: 1.1;
   }
 
-  .titleStars {
-    padding: 2px 10px;
-    font-size: var(--fs-body);
-  }
-
   .startCaption {
     font-size: var(--fs-control);
   }
@@ -759,23 +670,6 @@
   .titleStart {
     --start-size: 88px;
     gap: 2px;
-  }
-
-  .today {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    justify-content: center;
-    margin-bottom: 4px;
-  }
-
-  .todayTheme {
-    padding: 2px 10px;
-    font-size: var(--fs-label);
-  }
-
-  .todayFace {
-    width: 32px;
-    height: 32px;
   }
 }
 
