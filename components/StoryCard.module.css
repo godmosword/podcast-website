@@ -231,11 +231,17 @@
 }
 
 /* 最窄的手機放英文：封面旁只剩約 128px，標題、標籤各多折一行，從「Everyday Habits」進來時
-   第一張卡會超出第一屏。只在這個寬度讓出 24px 給文字，中文版不變。 */
+   第一張卡會超出第一屏。封面與內距讓出空間給文字，要留餘裕：各系統的字寬差幾個 px，
+   剛好放得下的那一列換台機器就會折行。中文版不變。 */
 @media (max-width: 359px) {
-  :global([lang="en"]) .thumbWrap {
-    width: 96px;
-    height: 96px;
+  :global([lang="en"]) .card:not(.cardGrid) {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  :global([lang="en"]) .thumbWrap:not(.thumbWrapGrid) {
+    width: 84px;
+    height: 84px;
   }
 
   :global([lang="en"]) .tags > * {
