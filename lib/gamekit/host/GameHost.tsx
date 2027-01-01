@@ -11,7 +11,10 @@ import { createPortal } from "react-dom";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useGameKitSettings } from "@/hooks/useGameKitSettings";
 import GameChrome, { GameChromeToolbar } from "@/components/games/GameChrome";
-import { useGamePlayChromeSlot } from "@/components/games/GamePlayChromeSlot";
+import {
+  useExpectsGamePlayChromeSlot,
+  useGamePlayChromeSlot,
+} from "@/components/games/GamePlayChromeSlot";
 import { TutorialOverlay } from "@/lib/gamekit/react/TutorialOverlay";
 import { useBestScore } from "@/lib/gamekit/react/useBestScore";
 import { useGameAudio } from "@/lib/gamekit/react/useGameAudio";
@@ -29,8 +32,8 @@ export type GameHostProps = {
   adapter: GameAdapter;
   /** 遊戲名。頁面標題由 GamePageShell 的 h1 持有；此處僅供 TutorialOverlay 使用。 */
   title?: string;
-  /** Cover image for ready screen (passed to overlay). */
-  coverSrc?: string;
+  /** instance 建立前的畫面。伺服器 HTML 與 hydration 首次 render 都是它，要只靠 props 就畫得出來。 */
+  poster?: ReactNode;
   /** Tutorial steps from data/games. */
   tutorial?: readonly TutorialStep[];
   /** Extra class on the outer shell. */
@@ -55,6 +58,7 @@ export type GameHostProps = {
 export default function GameHost({
   adapter,
   title,
+  poster = null,
   tutorial = [],
   className,
   canvasWidth = 360,
@@ -73,7 +77,10 @@ export default function GameHost({
   const { useKeyboardInput } = useTouchControls();
   /** PLAY-IA-7：有 shell slot 就 portal；否則 fallback 畫布上方原列 */
   const chromeSlot = useGamePlayChromeSlot();
+  const expectsChromeSlot = useExpectsGamePlayChromeSlot();
 
+  /** 改 instanceRef 不會重畫；poster 換成標題要靠這個 state。 */
+  const [instanceReady, setInstanceReady] = useState(false);
   const [status, setStatus] = useState<GameStatus>("ready");
   const [score, setScore] = useState(0);
   const [showTutorial, setShowTutorial] = useState(false);
@@ -125,6 +132,7 @@ export default function GameHost({
       },
     });
     instanceRef.current = inst;
+    setInstanceReady(true);
     setStatus(inst.getStatus());
     setScore(inst.getScore());
 
@@ -133,6 +141,7 @@ export default function GameHost({
       loopRef.current = null;
       inst.dispose();
       instanceRef.current = null;
+      setInstanceReady(false);
     };
     // Only re-create when adapter identity changes; kidsMode is read at create time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -300,7 +309,8 @@ export default function GameHost({
    * 若把整列包進 `title || best != null` 之類的條件，hasScore: false 的遊戲
    * （例如主打的 candy-match，best 恆為 null）會完全失去這些控制。
    * 只有「最佳分數」可以條件顯示；遊戲名由 GamePageShell 的 h1 持有，此處不重複。
-   * PLAY-IA-7：有 chromeSlot 時 portal 進 sticky 抬頭，否則 fallback 原列。
+   * PLAY-IA-7：有 chromeSlot 時 portal 進 sticky 抬頭；沒有外框才 fallback 原列。
+   * 有外框但掛載點還沒好（伺服器 HTML、hydration 前）先不畫：先畫在遊戲區再移走，封面會往上跳。
    */
   const toolbarRow = (
     <div
@@ -338,7 +348,7 @@ export default function GameHost({
       gameId={adapter.id}
     >
       <div style={{ position: "relative", width: "100%" }}>
-        {chromeSlot ? createPortal(toolbarRow, chromeSlot) : toolbarRow}
+        {chromeSlot ? createPortal(toolbarRow, chromeSlot) : expectsChromeSlot ? null : toolbarRow}
 
         {needsCanvas && (
           <canvas
@@ -360,7 +370,7 @@ export default function GameHost({
           />
         )}
 
-        {instanceRef.current?.renderOverlay?.(overlayProps)}
+        {instanceReady ? instanceRef.current?.renderOverlay?.(overlayProps) : poster}
 
         {showTutorial && tutorial.length > 0 && (
           <TutorialOverlay

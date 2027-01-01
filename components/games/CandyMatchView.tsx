@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import Image from "next/image";
 import { CandyMatchBoard } from "@/components/games/CandyMatchBoard";
 import { CandyMatchMap, type CandyStationPreview } from "@/components/games/CandyMatchMap";
 import { CandyMatchPropBar } from "@/components/games/CandyMatchPropBar";
@@ -10,6 +9,7 @@ import { CandyMatchResult } from "@/components/games/CandyMatchResult";
 import { CandyMatchTaskBar } from "@/components/games/CandyMatchTaskBar";
 import { CandyMatchTitleSteps } from "@/components/games/CandyMatchTitleSteps";
 import { IconPlay, IconStar } from "@/components/games/ClayIcons";
+import { GameTitleCover } from "@/components/games/GameTitleCover";
 import type { GameAudioBus, OverlayProps } from "@/lib/gamekit/adapter";
 import type { CandyMatchInstance } from "@/lib/gamekit/games/candy-match/adapter";
 import {
@@ -34,7 +34,6 @@ import { isPhoneLandscape, PHONE_LANDSCAPE_QUERY } from "@/lib/phone-landscape";
 import { CANDY_MATCH_LEVELS } from "@/lib/games/candy-match/levels";
 import { buildRound, type CandyMatchRound, type CandyMode } from "@/lib/games/candy-match/stages";
 import { goalHearLine, goalsSummary, goalTheme } from "@/lib/games/candy-match/tasks";
-import { gameBySlug } from "@/data/games";
 import { useCandyMatchPlay } from "./useCandyMatchPlay";
 import { useCandyMatchSpeech } from "./useCandyMatchSpeech";
 import styles from "./CandyMatchView.module.css";
@@ -54,8 +53,6 @@ export type CandyMatchViewProps = OverlayProps & {
 };
 
 /** 無音效環境的穩定 fallback（見 CandyMatchView 內 ensureAudio／tone）。 */
-/** 標題頁封面：與遊樂園卡片同一張圖（data/games.ts 為唯一來源）。 */
-const TITLE_COVER_SRC = gameBySlug("candy-match").art.cover;
 const noopAudio: GameAudioBus["ensureAudio"] = () => {};
 const noopTone: GameAudioBus["tone"] = () => {};
 
@@ -338,14 +335,7 @@ export function CandyMatchView({
             tabIndex={-1}
             aria-hidden="true"
           >
-            <Image
-              src={TITLE_COVER_SRC}
-              alt=""
-              fill
-              priority
-              sizes="(max-width: 799px) calc(100vw - 64px), 55vw"
-              className={styles.titleArtImg}
-            />
+            <GameTitleCover gameId="candy-match" className={styles.titleArtImg} />
           </button>
           <div className={styles.titlePanel}>
             {/* 頁面唯一 h1 屬 GamePageShell；此處為關卡畫面標題，降為 h2 避免重複 h1。 */}

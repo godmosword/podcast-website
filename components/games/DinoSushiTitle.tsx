@@ -1,14 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { IconLock, IconPlay, IconStar } from "@/components/games/ClayIcons";
-import { gameBySlug } from "@/data/games";
 import { duoduoStickerSrc } from "@/lib/games/dino-sushi/duoduo-sticker";
 import { TapButton } from "./DinoSushiPiece";
+import { GameTitleCover } from "./GameTitleCover";
 import styles from "./DinoSushiView.module.css";
-
-const TITLE_COVER_SRC = gameBySlug("dino-sushi").art.cover;
 
 export type SushiDayFace = {
   day: number;
@@ -58,17 +55,7 @@ export function DinoSushiTitle({
     <div className={styles.titleScreen}>
       {/* 舞台與「開始」重複，對讀屏與鍵盤隱藏；小朋友點最大的圖也能開始 */}
       <TapButton className={styles.titleStage} onTap={onStart} tabIndex={-1} aria-hidden="true">
-        <Image
-          src={TITLE_COVER_SRC}
-          alt=""
-          fill
-          loading="eager"
-          fetchPriority="high"
-          sizes="(max-width: 799px) calc(100vw - 64px), 55vw"
-          className={styles.titleCover}
-          onLoad={onCoverLoad}
-          onError={onCoverLoad}
-        />
+        <GameTitleCover gameId="dino-sushi" className={styles.titleCover} onSettled={onCoverLoad} />
       </TapButton>
       <div className={styles.titlePanel}>
         {/* 頁面唯一 h1 屬 GamePageShell */}
