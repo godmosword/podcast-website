@@ -6,6 +6,7 @@ import {
   EPISODE_THEMES,
   STORY_FINDER_THEMES,
   episodeFinderTheme,
+  episodeFinderThemes,
   isStoryFinderTheme,
 } from "./episode-themes";
 
@@ -33,9 +34,16 @@ describe("找故事主題", () => {
       expect(row.title).toBe(story ? storyDisplayTitle(story) : "");
       expect(isStoryFinderTheme(row.theme)).toBe(true);
       expect(episodeFinderTheme(row.slug)).toBe(row.theme);
+      if (row.alsoTheme !== undefined) {
+        expect(isStoryFinderTheme(row.alsoTheme), row.slug).toBe(true);
+        expect(row.alsoTheme, row.slug).not.toBe(row.theme);
+      }
     }
     expect(isStoryFinderTheme("合作")).toBe(false);
     expect(episodeFinderTheme("missing")).toBe("");
+    expect(episodeFinderThemes("missing")).toEqual([]);
+    expect(episodeFinderThemes("ep-5")).toEqual(["成長勇氣"]);
+    expect(episodeFinderThemes("ep-6")).toEqual(["交友與合作助人", "成長勇氣"]);
   });
 
   // 同步不能寫這張手寫表、同步 PR 也不跑單元測試：剛上架、還沒校對的新集可以先沒有主題，

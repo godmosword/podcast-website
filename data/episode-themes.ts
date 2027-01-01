@@ -2,7 +2,8 @@
  * 找故事的主題對照。
  *
  * 下拉只出現 `STORY_FINDER_THEMES` 這七個，順序固定。
- * 每一集只歸一個主題，依字幕裡故事真正在教的那一件事，不依標題關鍵字硬套。
+ * 每一集歸一個主要主題，依字幕裡故事真正在教的那一件事，不依標題關鍵字硬套。
+ * 少數集數可以再加一個副主題 `alsoTheme`，選那個主題時也找得到；由 Michael 決定，不因為卡片標籤就加。
  * 空字串表示尚未指定，篩選時不會被任何主題選到。
  */
 export const STORY_FINDER_THEMES = [
@@ -24,6 +25,8 @@ export type EpisodeThemeRow = {
   readonly title: string;
   /** 七個主題之一，或空字串。 */
   readonly theme: StoryFinderTheme | "";
+  /** 副主題，不可與 `theme` 相同。多數集數沒有。 */
+  readonly alsoTheme?: StoryFinderTheme;
 };
 
 export const EPISODE_THEMES: readonly EpisodeThemeRow[] = [
@@ -32,7 +35,7 @@ export const EPISODE_THEMES: readonly EpisodeThemeRow[] = [
   { ep: 3, slug: "ep-3", title: "小紅賽車不是第一名也沒關係", theme: "情緒管理" },
   { ep: 4, slug: "ep-4", title: "守信用的鈴鈴清潔車", theme: "責任品格" },
   { ep: 5, slug: "ep-5", title: "東東挖土機的勇氣任務", theme: "成長勇氣" },
-  { ep: 6, slug: "ep-6", title: "安安救護車", theme: "交友與合作助人" },
+  { ep: 6, slug: "ep-6", title: "安安救護車", theme: "交友與合作助人", alsoTheme: "成長勇氣" },
   { ep: 7, slug: "ep-7", title: "高鐵小橘晚到了", theme: "情緒管理" },
   { ep: 8, slug: "ep-8", title: "怪獸卡車輕輕開", theme: "責任品格" },
   { ep: 9, slug: "ep-9", title: "刷牙故事", theme: "生活好習慣" },
@@ -53,7 +56,7 @@ export const EPISODE_THEMES: readonly EpisodeThemeRow[] = [
   { ep: 24, slug: "ep-24", title: "小紅賽車與爸爸的故事", theme: "成長勇氣" },
   { ep: 25, slug: "ep-25", title: "小紅賽車進雪山隧道的闖關任務", theme: "安全與自我保護" },
   { ep: 26, slug: "ep-26", title: "流浪小車車的零食派對", theme: "責任品格" },
-  { ep: 27, slug: "ep-27", title: "小紅豆汽車勇敢上學", theme: "情緒管理" },
+  { ep: 27, slug: "ep-27", title: "小紅豆汽車勇敢上學", theme: "情緒管理", alsoTheme: "成長勇氣" },
   { ep: 28, slug: "ep-28", title: "畫得很醜也沒關係", theme: "思考與創造" },
   { ep: 29, slug: "ep-29", title: "大黃卡車的運送任務", theme: "思考與創造" },
   { ep: 30, slug: "ep-30", title: "8號蒸汽火車的運送任務", theme: "責任品格" },
@@ -80,8 +83,15 @@ export function isStoryFinderTheme(value: string): value is StoryFinderTheme {
   return themeSet.has(value);
 }
 
-/** 尚未指定、或這集不在對照表裡，回空字串。 */
+/** 主要主題。尚未指定、或這集不在對照表裡，回空字串。 */
 export function episodeFinderTheme(slug: string): StoryFinderTheme | "" {
   const row = EPISODE_THEMES.find((entry) => entry.slug === slug);
   return row?.theme ?? "";
+}
+
+/** 這集在哪些主題下找得到：主要主題在前，有副主題就接在後面。篩選用這個。 */
+export function episodeFinderThemes(slug: string): StoryFinderTheme[] {
+  const row = EPISODE_THEMES.find((entry) => entry.slug === slug);
+  if (!row?.theme) return [];
+  return row.alsoTheme ? [row.theme, row.alsoTheme] : [row.theme];
 }
