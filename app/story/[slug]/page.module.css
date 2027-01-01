@@ -186,7 +186,7 @@
   font-size: var(--fs-body);
   font-weight: 600;
   line-height: 1.85;
-  color: var(--ink-soft);
+  color: var(--ink);
 }
 
 .summary {
@@ -301,7 +301,9 @@
   }
 }
 
+/* 桌機卡片內寬約 876px，連續文字一行會超過 50 字；和「給爸媽」同一個上限。 */
 .lines {
+  max-width: 680px;
   margin: 0;
   padding-left: 1.25rem;
   font-size: var(--fs-control);

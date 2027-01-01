@@ -1,5 +1,7 @@
 /* 「給爸媽：一起聊聊」展開後的內容；外框與摘要列沿用故事頁 .contentSection／.outline。 */
+/* 桌機卡片內寬約 876px，閱讀行限制在 680px；窄螢幕不受影響。 */
 .body {
+  max-width: 680px;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);

@@ -127,6 +127,22 @@ describe("國外旅遊列表", () => {
     expect(screen.getByAltText("橫式封面").getAttribute("width")).toBeNull();
   });
 
+  it("有引言的編輯版顯示引言；沒有引言的文章不變", () => {
+    const { container, rerender } = render(
+      <ParentArticleView
+        article={{ ...fixture, lede: "一句引言。" }}
+        previous={null}
+        next={null}
+      />,
+    );
+    const header = container.querySelector("header");
+    expect(header?.textContent).toBe(`${fixture.title}2026年10月29日·作者：馬米一句引言。`);
+
+    rerender(<ParentArticleView article={fixture} previous={null} next={null} />);
+    expect(screen.queryByText("一句引言。")).toBeNull();
+    expect(header?.textContent).toBe(`${fixture.title}2026年10月29日作者：馬米`);
+  });
+
   it("沒有文章時仍是整理中", () => {
     render(<ParentSectionPage title="國內旅遊" />);
     expect(screen.getByRole("heading", { name: "國內旅遊" })).toBeTruthy();

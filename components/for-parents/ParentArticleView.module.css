@@ -62,6 +62,41 @@
   text-underline-offset: 0.18em;
 }
 
+/* 編輯版（有引言）：日期與作者一行，引言用上下細線隔開，不用左緣色條。 */
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-label);
+}
+
+.byline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -10px;
+  color: var(--accent-ink);
+  font-weight: 700;
+  text-underline-offset: 0.18em;
+}
+
+.byline a:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.lede {
+  margin: var(--space-4) 0 0;
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--hairline);
+  color: var(--accent-ink);
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+
 .hero {
   position: relative;
   overflow: hidden;
@@ -125,6 +160,15 @@
 
 .body li + li {
   margin-top: 0.35em;
+}
+
+/* 編輯版沒有 spacer：段落自己留間距，小標題上方明顯大於下方。 */
+.prose p + p {
+  margin-top: 1em;
+}
+
+.prose h2 {
+  margin: 1.8em 0 0.35em;
 }
 
 .spacer {

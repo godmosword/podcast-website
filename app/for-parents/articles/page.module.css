@@ -10,9 +10,3 @@
   );
   color: var(--ink);
 }
-
-@media (max-width: 720px) {
-  .main {
-    padding-inline: calc(14px + var(--safe-left)) calc(14px + var(--safe-right));
-  }
-}

@@ -65,6 +65,17 @@ export function ParentArticleView({
   indexLabel?: string;
   hrefFor?: (slug: string) => string;
 }) {
+  const date = formatParentArticleDate(article.publishedAt);
+  const author = (
+    <a
+      href={PARENT_ARTICLE_AUTHOR.profileUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {PARENT_ARTICLE_AUTHOR.name}
+    </a>
+  );
+
   return (
     <article className={styles.article}>
       <Link className={styles.back} href={indexHref}>
@@ -72,19 +83,23 @@ export function ParentArticleView({
       </Link>
       <header className={styles.header}>
         <h1 className={styles.title}>{article.title}</h1>
-        <time className={styles.date} dateTime={article.publishedAt}>
-          {formatParentArticleDate(article.publishedAt)}
-        </time>
-        <p className={styles.author}>
-          作者：
-          <a
-            href={PARENT_ARTICLE_AUTHOR.profileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {PARENT_ARTICLE_AUTHOR.name}
-          </a>
-        </p>
+        {article.lede ? (
+          <>
+            <p className={styles.byline}>
+              <time dateTime={article.publishedAt}>{date}</time>
+              <span aria-hidden="true">·</span>
+              <span>作者：{author}</span>
+            </p>
+            <p className={styles.lede}>{article.lede}</p>
+          </>
+        ) : (
+          <>
+            <time className={styles.date} dateTime={article.publishedAt}>
+              {date}
+            </time>
+            <p className={styles.author}>作者：{author}</p>
+          </>
+        )}
       </header>
       {article.coverImage ? (
         article.coverWidth && article.coverHeight ? (
@@ -110,7 +125,7 @@ export function ParentArticleView({
           </figure>
         )
       ) : null}
-      <div className={styles.body}>
+      <div className={article.lede ? `${styles.body} ${styles.prose}` : styles.body}>
         {article.blocks.map((block, index) => (
           <ArticleBlock key={index} block={block} index={index} />
         ))}
