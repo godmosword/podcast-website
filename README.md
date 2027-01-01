@@ -125,6 +125,7 @@ npm run dev
 |------|------|--------|
 | `/agent-plan` | 依 L2/L3 風險分級規劃；必要時安排工程、設計或對抗審 → **Approved Plan**（預設不實作） | [`.cursor/commands/agent-plan.md`](./.cursor/commands/agent-plan.md) · [`.claude/commands/agent-plan.md`](./.claude/commands/agent-plan.md) |
 | `/agent-action` | 依 Plan **Task 派工** → 整合 → Verify →（可選）Ship | [`.cursor/commands/agent-action.md`](./.cursor/commands/agent-action.md) · [`.claude/commands/agent-action.md`](./.claude/commands/agent-action.md) |
+| `/carcar-review` | 唯讀審查故事返回、睡前定時或指定本機頁面，不改檔、不部署；做法見 [`docs/DESIGN-REVIEW.md`](./docs/DESIGN-REVIEW.md) | [`.claude/commands/carcar-review.md`](./.claude/commands/carcar-review.md) |
 
 **收尾依風險列出 [Agent 執行分配表](docs/AGENT-WORKFLOW.md#收尾輸出agent-執行分配表)：** L0/L1 可省略；L2/L3 列實際 agent、`model slug`、產出與狀態。
 
