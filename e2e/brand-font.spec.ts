@@ -84,7 +84,7 @@ test("看完首頁，背景抓齊常用段之後：點別頁、播放字幕都�
   expect(await page.evaluate((text) => document.fonts.check("400 1rem huninn", text), captions)).toBe(true);
 
   await page.getByRole("button", { name: /選單/ }).click();
-  await page.getByRole("link", { name: "角色圖鑑" }).click();
+  await page.getByRole("navigation", { name: "網站選單" }).getByRole("link", { name: "角色圖鑑" }).click();
   await expect(page).toHaveURL(/\/characters$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.waitForTimeout(500);

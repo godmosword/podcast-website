@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * 頂欄頻道／社群下拉的幾何契約。
+ * 頂欄「收聽」「給爸媽」下拉的幾何契約。
  *
  * `e2e/subscribe.spec.ts` 測的是 `/subscribe` **頁面表單**，與 `SiteNavBar`
  * 的連接下拉是兩個不同的東西。幾何缺陷與修法見
@@ -13,18 +13,19 @@ function navBar(page: Page) {
   return page.locator("header").first();
 }
 
-function channelsTrigger(page: Page) {
-  return navBar(page).getByRole("button", { name: "頻道" });
+function listenTrigger(page: Page) {
+  return navBar(page).getByRole("button", { name: "收聽" });
 }
 
-function socialsTrigger(page: Page) {
-  return navBar(page).getByRole("button", { name: "社群" });
+/** 只在 ≥980 出現。 */
+function parentsTrigger(page: Page) {
+  return navBar(page).getByRole("button", { name: "給爸媽" });
 }
 
-async function openChannels(page: Page, width: number, height: number) {
+async function openListen(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height });
   await page.goto("/stories");
-  const trigger = channelsTrigger(page);
+  const trigger = listenTrigger(page);
   await expect(trigger).toBeVisible();
   await trigger.click();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -71,10 +72,10 @@ const VIEWPORTS = [
   { width: 1280, height: 800 },
 ] as const;
 
-test.describe("頂欄頻道下拉：幾何", () => {
+test.describe("頂欄收聽下拉：幾何", () => {
   for (const vp of VIEWPORTS) {
     test(`${vp.width}px：下拉完整在畫面內，不溢出左右邊`, async ({ page }) => {
-      await openChannels(page, vp.width, vp.height);
+      await openListen(page, vp.width, vp.height);
       const geo = await dropdownGeometry(page);
 
       expect(geo.menu.left).toBeGreaterThanOrEqual(8);
@@ -98,14 +99,14 @@ test.describe("頂欄頻道下拉：幾何", () => {
   test("240px 極窄：仍不溢出（min-width 的 264px 轉折點以下）", async ({
     page,
   }) => {
-    await openChannels(page, 240, 600);
+    await openListen(page, 240, 600);
     const geo = await dropdownGeometry(page);
     expect(geo.menu.left).toBeGreaterThanOrEqual(0);
     expect(geo.menu.right).toBeLessThanOrEqual(geo.innerWidth);
   });
 
-  test("1280px：下拉水平跨距須包住頻道鍵（指向關係）", async ({ page }) => {
-    const trigger = await openChannels(page, 1280, 800);
+  test("1280px：下拉水平跨距須包住收聽鍵（指向關係）", async ({ page }) => {
+    const trigger = await openListen(page, 1280, 800);
     const geo = await dropdownGeometry(page);
     const box = (await trigger.boundingBox())!;
     expect(geo.menu.left).toBeLessThanOrEqual(box.x);
@@ -114,11 +115,11 @@ test.describe("頂欄頻道下拉：幾何", () => {
 
   /**
    * ≤480 的 `.wrap { position: static }` **不得**被推廣到全寬度：`.panel`
-   * 也是 `.inner` 的子節點且 ≥980 用 `right: 16px`，全域套用會讓頻道下拉與
+   * 也是 `.inner` 的子節點且 ≥980 用 `right: 16px`，全域套用會讓收聽下拉與
    * 漢堡抽屜共用右緣、開在同一個位置。沒有這條，把 media query 拿掉仍全綠。
    */
   test("1280px：下拉不得與漢堡抽屜共用右緣（≥980 紅線）", async ({ page }) => {
-    await openChannels(page, 1280, 800);
+    await openListen(page, 1280, 800);
     const menuRight = (await dropdownGeometry(page)).menu.right;
 
     await page.keyboard.press("Escape");
@@ -137,11 +138,13 @@ test.describe("頂欄連接下拉：互動契約不得回歸", () => {
     { width: 412, height: 915 },
     { width: 1440, height: 900 },
   ]) {
-    test(`${viewport.width}px：頻道與社群可以用方向鍵循環移動焦點`, async ({ page }) => {
+    test(`${viewport.width}px：頂欄下拉可以用方向鍵循環移動焦點`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.goto("/stories");
 
-      for (const trigger of [channelsTrigger(page), socialsTrigger(page)]) {
+      const triggers =
+        viewport.width >= 980 ? [parentsTrigger(page), listenTrigger(page)] : [listenTrigger(page)];
+      for (const trigger of triggers) {
         await trigger.press("Enter");
         const items = page.getByRole("menu").getByRole("menuitem");
         await expect(items.first()).toBeFocused();
@@ -161,7 +164,7 @@ test.describe("頂欄連接下拉：互動契約不得回歸", () => {
   }
 
   test("Esc 關閉並把焦點還給觸發鍵", async ({ page }) => {
-    const trigger = await openChannels(page, 360, 800);
+    const trigger = await openListen(page, 360, 800);
     await page.keyboard.press("Escape");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByRole("menu")).toHaveCount(0);
@@ -169,7 +172,7 @@ test.describe("頂欄連接下拉：互動契約不得回歸", () => {
   });
 
   test("點浮層外部關閉", async ({ page }) => {
-    const trigger = await openChannels(page, 360, 800);
+    const trigger = await openListen(page, 360, 800);
     // 刻意點頁尾空白：/stories 中段滿是故事卡，點下去會導頁，
     // 之後 trigger 在新頁面重新解析仍回報 aria-expanded=false → 假綠
     await page.locator("footer").click({ position: { x: 5, y: 5 } });
@@ -177,28 +180,32 @@ test.describe("頂欄連接下拉：互動契約不得回歸", () => {
     await expect(page.getByRole("menu")).toHaveCount(0);
   });
 
-  test("同時只開一個浮層：開頻道時漢堡抽屜必須是關的", async ({ page }) => {
-    await openChannels(page, 360, 800);
+  test("同時只開一個浮層：開收聽時漢堡抽屜必須是關的", async ({ page }) => {
+    await openListen(page, 360, 800);
     const menuBtn = navBar(page).getByRole("button", { name: /選單/ });
     await expect(menuBtn).toHaveAttribute("aria-expanded", "false");
 
     await menuBtn.click();
     await expect(menuBtn).toHaveAttribute("aria-expanded", "true");
-    await expect(channelsTrigger(page)).toHaveAttribute(
+    await expect(listenTrigger(page)).toHaveAttribute(
       "aria-expanded",
       "false",
     );
   });
 
-  test("頻道與社群互斥，同時只開一個", async ({ page }) => {
-    await openChannels(page, 390, 844);
-    await expect(socialsTrigger(page)).toHaveAttribute("aria-expanded", "false");
-    await socialsTrigger(page).click();
-    await expect(socialsTrigger(page)).toHaveAttribute("aria-expanded", "true");
-    await expect(channelsTrigger(page)).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
+  test("給爸媽與收聽互斥，同時只開一個", async ({ page }) => {
+    await openListen(page, 1280, 800);
+    await parentsTrigger(page).click();
+    await expect(parentsTrigger(page)).toHaveAttribute("aria-expanded", "true");
+    await expect(listenTrigger(page)).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByRole("menu")).toHaveCount(1);
+  });
+
+  test("橫放手機：收聽清單自己捲，最後一列到得了", async ({ page }) => {
+    await openListen(page, 844, 390);
+    expect((await dropdownGeometry(page)).menu.bottom).toBeLessThanOrEqual(390);
+    await page.keyboard.press("ArrowUp");
+    await expect(page.getByRole("menuitem").last()).toBeFocused();
+    await expect(page.getByRole("menuitem").last()).toBeInViewport();
   });
 });

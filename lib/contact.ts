@@ -17,7 +17,7 @@ export function contactHref(): string {
 }
 
 /**
- * 頂欄「留言」入口（`SiteNavBar`）。與 `contactHref()` 刻意分開：
+ * 選單底部「留言」入口（`SiteNavBar` 抽屜）。與 `contactHref()` 刻意分開：
  * 「聯絡我們」是頁尾的一般聯絡管道，「留言」是站內 `/feedback` 留言牆。
  * **恆有目的地**（頁面本身），不再被 `NEXT_PUBLIC_FEEDBACK_FORM_URL` 覆寫。
  * SiteHeader「留言給我」圓鈕仍走該 env，未設定就不渲染。

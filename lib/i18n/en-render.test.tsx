@@ -223,14 +223,18 @@ describe("導覽列", () => {
     expect(screen.getByTestId("site-nav-bar").getAttribute("lang")).toBe("en");
   });
 
-  it("Home 只在英文首頁標成目前頁面；「中文」連到對應的中文頁", () => {
+  it("頂欄是 Stories、Characters、About；「中文」連到對應的中文頁", () => {
     nav.pathname = "/en/story/ep-4";
     renderEnglish(<SiteNavBar />);
-    const home = screen.getByRole("link", { name: "Home" });
-    expect(home.getAttribute("aria-current")).toBeNull();
-    // 手機頂欄的連結、768 以上頂欄的膠囊、抽屜最上面的膠囊，去處相同（CSS 只顯示該寬度用得到的）。
+    const bar = document.querySelector('[role="group"]')!;
+    expect([...bar.querySelectorAll("a")].map((link) => link.textContent)).toEqual([
+      "Stories",
+      "Characters",
+      "About",
+    ]);
+    // 768 以上頂欄的膠囊、手機抽屜最上面的膠囊，去處相同（CSS 只顯示該寬度用得到的）。
     const zhLinks = screen.getAllByRole("link", { name: "中文" });
-    expect(zhLinks).toHaveLength(3);
+    expect(zhLinks).toHaveLength(2);
     for (const zhLink of zhLinks) {
       expect(zhLink.getAttribute("href")).toBe("/story/ep-4");
       expect(zhLink.getAttribute("lang")).toBe("zh-Hant");
@@ -240,7 +244,9 @@ describe("導覽列", () => {
     cleanup();
     nav.pathname = "/en";
     renderEnglish(<SiteNavBar />);
-    expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
+    expect(
+      screen.getByRole("link", { name: "Car Car Playground" }).getAttribute("aria-current"),
+    ).toBe("page");
   });
 
   it("抽屜只有英文版有的頁面", () => {

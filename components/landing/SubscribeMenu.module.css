@@ -73,12 +73,59 @@
   list-style: none;
   margin: 0;
   padding: 6px;
+  /* 橫放手機放不下七列：自己捲，不伸出畫面 */
+  max-height: calc(100dvh - var(--nav-h) - var(--space-4));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   min-width: min(240px, calc(100vw - 24px));
   border-radius: var(--radius-sm);
   background: var(--card);
   color: var(--ink);
   border: 1.5px solid var(--line);
   box-shadow: var(--shadow-md);
+}
+
+.group + .group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.groupLabel {
+  margin: 0;
+  padding: 6px 12px 2px;
+  color: var(--ink-soft);
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+
+.groupList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* 目前頁在「給爸媽」裡：觸發鈕和其他頂欄連結的目前頁同一種底色 */
+.trigger[aria-current="true"],
+.option[aria-current="page"],
+.option[aria-current="page"]:hover,
+.option[aria-current="page"]:focus-visible {
+  background: rgba(107, 63, 30, 0.14);
+  font-weight: 800;
+}
+
+:global(html[data-theme="night"]) .trigger[aria-current="true"],
+:global(html[data-theme="night"]) .option[aria-current="page"] {
+  background: color-mix(in srgb, var(--c-teal) 22%, transparent);
+}
+
+.optionIcon {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.option[aria-current="page"] .optionIcon {
+  color: var(--accent);
 }
 
 .option {
@@ -144,12 +191,6 @@
   .trigger:active {
     transform: none;
   }
-}
-
-/* Landing 桌面膠囊浮在深色 hero 上，日間 --focus-ring（深墨）對比不足 */
-:global(html:has([data-landing-root])) .trigger:focus-visible {
-  outline: 3px solid var(--on-dark);
-  outline-offset: 2px;
 }
 
 /**

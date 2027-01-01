@@ -241,7 +241,8 @@ test.describe("英文版 /en", () => {
             .map(({ left, right, height }) => ({ left, right, height }))
             .sort((a, b) => a.left - b.left),
         );
-      expect(items.length).toBeGreaterThanOrEqual(5);
+      // 手機：品牌、Stories、Characters、選單；768 起多 About 與中英切換。
+      expect(items.length).toBe(width >= 768 ? 6 : 4);
       items.forEach((item, index) => {
         expect(item.height).toBeGreaterThanOrEqual(44);
         expect(item.right).toBeLessThanOrEqual(width);

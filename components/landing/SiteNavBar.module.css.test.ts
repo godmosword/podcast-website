@@ -95,30 +95,14 @@ describe("SiteNavBar.module.css 漢堡與抽屜", () => {
     );
   });
 
-  it(".navLink 目前頁底色仍在，.homeAction 目前頁底色透明", () => {
+  it(".navLink 目前頁有底色", () => {
     expect(css).toMatch(
       /\.navLink\[aria-current="page"\]\s*\{[\s\S]*?background:\s*rgba\(107,\s*63,\s*30,\s*0\.14\)/,
-    );
-    expect(css).toMatch(
-      /\.actions \.homeAction\[aria-current="page"\]\s*\{[\s\S]*?background:\s*transparent/,
-    );
-    expect(css).toMatch(
-      /html\[data-theme="night"\]\) \.actions \.homeAction\[aria-current="page"\]\s*\{[\s\S]*?background:\s*transparent/,
     );
   });
 
   it("頂欄 .navLink 目前頁必須顯式 box-shadow: none（留言站內化後會觸發）", () => {
     const start = css.indexOf('.actions .navLink[aria-current="page"] {');
-    expect(start).toBeGreaterThan(-1);
-    const block = css.slice(start, css.indexOf("}", start));
-    expect(block).toMatch(/box-shadow:\s*none/);
-  });
-
-  it("homeAction 目前頁必須顯式 box-shadow: none（不可只刪該行）", () => {
-    // `.navLink[aria-current="page"]`(0,2,1) 自己帶 inset 底線；若 homeAction 這條
-    // 只是「沒寫 box-shadow」，低權重規則會接手，弧形假邊框原封不動留著。
-    // 必須切出區塊比對：`[\s\S]*?` 會跨越 `}`，命中檔案後段 `.bar` 的 box-shadow: none
-    const start = css.indexOf('.actions .homeAction[aria-current="page"] {');
     expect(start).toBeGreaterThan(-1);
     const block = css.slice(start, css.indexOf("}", start));
     expect(block).toMatch(/box-shadow:\s*none/);
@@ -256,15 +240,12 @@ describe("SiteNavBar.module.css 漢堡與抽屜", () => {
     expect(css).not.toContain(".navLinkActive");
   });
 
-  it("≥980 時桌面仍顯示 .homeAction（兩斷點同構）", () => {
-    expect(css).toMatch(/\.homeAction\s*\{/);
-    const desktopBlock = css.slice(css.indexOf("@media (min-width: 980px)"));
-    expect(desktopBlock).not.toMatch(
-      /\.actions\s+\.homeAction\s*\{[\s\S]*?display:\s*none/,
-    );
+  it("收起頂欄項目的規則帶 .actions，權重高過 .navLink 的 display", () => {
+    expect(css).toMatch(/@media \(max-width: 767px\)\s*\{\s*\.actions \.wideOnly\s*\{\s*display:\s*none/);
+    expect(css).toMatch(/@media \(max-width: 979px\)\s*\{\s*\.actions \.desktopOnly\s*\{\s*display:\s*none/);
   });
 
-  it("已移除 .desktopNav（兒童三入口改抽屜）", () => {
+  it("已移除 .desktopNav（入口都在 .actions）", () => {
     expect(css).not.toContain(".desktopNav");
   });
 
@@ -308,24 +289,17 @@ describe("SiteNavBar.tsx 結構契約", () => {
     expect(tsx).not.toContain("desktopNav");
   });
 
-  it("品牌與首頁點擊回 Landing 第一屏；留言關抽屜", () => {
+  it("品牌點擊回 Landing 第一屏；頂欄下拉是給爸媽與收聽", () => {
     const brand = tsx.slice(tsx.indexOf("className={styles.brand}"));
     expect(brand.slice(0, 200)).toContain("onClick={goLandingHome}");
-
-    const homeAction = tsx.slice(tsx.indexOf("styles.homeAction"));
-    expect(homeAction.slice(0, 300)).toContain("onClick={goLandingHome}");
 
     const actions = tsx.slice(
       tsx.indexOf("className={styles.actions}"),
       tsx.indexOf("className={styles.panel}"),
     );
-    expect(actions).toContain("renderFeedbackLink");
-    expect(actions).toContain("feedbackItem");
-    expect(actions).toContain("feedbackItem.label");
-    expect(actions).toContain("ConnectMenu");
-    expect(actions).toContain('kind="channels"');
-    expect(actions).toContain('kind="socials"');
-    expect(actions).not.toContain("SubscribeMenu");
+    expect(actions).toContain('kind="parents"');
+    expect(actions).toContain('kind="listen"');
+    expect(actions).not.toContain("feedbackItem");
   });
 
 });
@@ -337,11 +311,11 @@ describe("SiteNavBar.module.css 版面審查第三批", () => {
     expect(css).not.toMatch(/(^|\n)\s*\.bar\[data-nav-solid="true"\] \.inner\s*\{/);
   });
 
-  it("≥980 清單還能往下捲時：日夜切換上方淡出＋向下箭頭；夜間軌道底色不套到箭頭", () => {
+  it("≥980 清單還能往下捲時：日夜切換上方淡出＋向下箭頭；夜間軌道底色不套到箭頭與留言", () => {
     const desktop = css.slice(css.indexOf("@media (min-width: 980px)"));
     expect(desktop).toMatch(/\.panel\[data-more-below="true"\] \.themeSlot::before\s*\{[^}]*opacity:\s*1/);
     expect(desktop).toMatch(/\.panel\[data-more-below="true"\] \.moreHint\s*\{[^}]*opacity:\s*1/);
-    expect(css).toMatch(/html\[data-theme="night"\]\) \.themeSlot > :not\(\.moreHint\)/);
+    expect(css).toMatch(/html\[data-theme="night"\]\) \.themeSlot > :not\(\.moreHint, \.feedbackLink\)/);
     // 淡出層不能蓋掉日夜切換上緣的分隔線
     expect(desktop).toMatch(/\.themeSlot::before\s*\{[^}]*bottom:\s*calc\(100% \+ 1px\)/);
   });

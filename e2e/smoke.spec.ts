@@ -38,36 +38,30 @@ test("Landing Hub 全螢幕分段與導覽", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: "車車遊樂園", exact: true }),
   ).toBeVisible();
-  // 1280 標題列無「主要分區」；header 直接列不含兒童三入口（抽屜內仍有）
+  // 頂欄常駐列：品牌＋內容入口＋給爸媽／收聽＋最右漢堡
   await expect(page.getByRole("navigation", { name: "主要分區" })).toHaveCount(0);
-  const headerTopRow = page.locator("header > div").first();
-  for (const href of ["/stories", "/games", "/adventures"] as const) {
-    const directCount = await headerTopRow.locator(`a[href="${href}"]`).evaluateAll(
-      (anchors) => {
-        const panel = document.querySelector('header nav[aria-label="網站選單"]');
-        return anchors.filter((a) => !panel?.contains(a)).length;
-      },
-    );
-    expect(directCount).toBe(0);
+  const bar = page.getByRole("group", { name: "常用" });
+  for (const [name, href] of [
+    ["全部故事", "/stories"],
+    ["角色圖鑑", "/characters"],
+    ["遊樂園", "/games"],
+    ["宇宙地圖", "/adventures"],
+  ] as const) {
+    const link = bar.getByRole("link", { name, exact: true });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", href);
   }
-
-  // 頂欄常駐列：品牌＋常用組（首頁／頻道／社群／留言）＋最右漢堡
-  await expect(page.getByRole("button", { name: "頻道" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "社群" })).toBeVisible();
+  await expect(bar.getByRole("button", { name: "給爸媽" })).toBeVisible();
+  const listen = bar.getByRole("button", { name: "收聽" });
+  await expect(listen).toBeVisible();
   await expect(page.getByRole("button", { name: "訂閱" })).toHaveCount(0);
-  const homeAction = page.getByRole("group", { name: "常用" }).locator('a[href="/"]');
-  await expect(homeAction).toHaveCount(1);
-  await expect(homeAction).toBeVisible();
-  const topFeedback = page.getByRole("link", { name: "留言" });
-  await expect(topFeedback).toBeVisible();
-  await expect(topFeedback).toHaveAttribute("href", "/feedback");
 
   const menuBtn = page.getByRole("button", { name: "選單", exact: true });
   await expect(menuBtn).toBeVisible();
   await expect(menuBtn).not.toContainText("選單");
-  const feedbackBox = await topFeedback.boundingBox();
+  const listenBox = await listen.boundingBox();
   const menuBox = await menuBtn.boundingBox();
-  expect(menuBox!.x).toBeGreaterThan(feedbackBox!.x);
+  expect(menuBox!.x).toBeGreaterThan(listenBox!.x);
 
   await menuBtn.click();
   const desktopDrawer = page.getByRole("navigation", { name: "網站選單" });
@@ -76,7 +70,7 @@ test("Landing Hub 全螢幕分段與導覽", async ({ page }) => {
   await expect(desktopDrawer.getByRole("link", { name: "親子景點" })).toBeVisible();
   await expect(desktopDrawer.getByRole("link", { name: "首頁" })).toHaveCount(0);
   await expect(desktopDrawer.getByText("給爸媽")).toBeVisible();
-  await expect(desktopDrawer.getByRole("link", { name: "留言" })).toHaveCount(0);
+  await expect(desktopDrawer.getByRole("link", { name: "留言" })).toBeVisible();
   const capsuleBox = await page.locator("header > div").first().boundingBox();
   const panelBox = await desktopDrawer.boundingBox();
   expect(panelBox!.x).toBeGreaterThan(capsuleBox!.x);
@@ -196,17 +190,17 @@ test("Landing Hub 在手機尺寸維持四段可見", async ({ page }) => {
   await page.goto("/");
   // 行動版漢堡選單；主題分類與桌面一致不進導覽（頁面仍可直達 /topic）
   await expect(page.getByRole("button", { name: "選單", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "首頁" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "頻道" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "社群" })).toBeVisible();
+  const mobileBar = page.getByRole("group", { name: "常用" });
+  await expect(mobileBar.getByRole("link", { name: "全部故事" })).toBeVisible();
+  await expect(mobileBar.getByRole("link", { name: "遊樂園" })).toBeVisible();
+  await expect(mobileBar.getByRole("button", { name: "收聽" })).toBeVisible();
+  await expect(mobileBar.getByRole("link", { name: "角色圖鑑" })).toBeHidden();
+  await expect(mobileBar.getByRole("button", { name: "給爸媽" })).toBeHidden();
   await expect(page.getByRole("button", { name: "訂閱" })).toHaveCount(0);
-  const mobileFeedback = page.getByRole("link", { name: "留言" });
-  await expect(mobileFeedback).toBeVisible();
-  await expect(mobileFeedback).toHaveAttribute("href", "/feedback");
   // 行動版無「主要分區」膠囊；全部分區都走抽屜
   await expect(page.getByRole("navigation", { name: "主要分區" })).toHaveCount(0);
-  // 頂欄不得橫向溢出（允許 1px 捲動誤差）；980／1024 同契約
-  for (const width of [390, 980, 1024] as const) {
+  // 頂欄不得橫向溢出（允許 1px 捲動誤差）；320–1024 同契約
+  for (const width of [320, 360, 390, 768, 980, 1024] as const) {
     await page.setViewportSize({ width, height: 844 });
     const headerOverflow = await page.locator("header > div").first().evaluate((el) => ({
       scrollWidth: el.scrollWidth,
@@ -216,6 +210,20 @@ test("Landing Hub 在手機尺寸維持四段可見", async ({ page }) => {
       headerOverflow.scrollWidth,
       `${width}px 頂欄不得橫向溢出`,
     ).toBeLessThanOrEqual(headerOverflow.clientWidth + 1);
+    // scrollWidth 看不出項目互疊，另外比左右緣
+    const spans = await page
+      .locator("header a:visible, header button:visible")
+      .evaluateAll((els) =>
+        els
+          .map((el) => el.getBoundingClientRect())
+          .map(({ left, right }) => ({ left, right }))
+          .sort((a, b) => a.left - b.left),
+      );
+    for (let i = 1; i < spans.length; i++) {
+      expect(spans[i]!.left, `${width}px 第 ${i + 1} 個入口不重疊`).toBeGreaterThanOrEqual(
+        spans[i - 1]!.right - 0.5,
+      );
+    }
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "選單", exact: true }).click();
@@ -240,7 +248,7 @@ test("Landing Hub 在手機尺寸維持四段可見", async ({ page }) => {
   await expect(drawerAbout).toHaveAttribute("href", "/about");
   await expect(drawerNav.getByRole("link", { name: "聯絡我們" })).toHaveCount(0);
   await expect(drawerNav.getByRole("link", { name: "首頁" })).toHaveCount(0);
-  await expect(drawerNav.getByRole("link", { name: "留言" })).toHaveCount(0);
+  await expect(drawerNav.getByRole("link", { name: "留言" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /車車與\s?遊樂園的故事/ })).toBeAttached();
   await expect(page.getByRole("heading", { name: /陪孩子建立好習慣/ })).toBeAttached();
   await expect(page.getByRole("heading", { name: "聽聽看繪本" })).toBeAttached();
@@ -669,30 +677,6 @@ test.describe("內頁不掛 KidsPlayDock", () => {
 });
 
 test.describe("頂欄回到 Landing 第一屏", () => {
-  test("已在後面幾段時，點首頁捲回第一段", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
-    await page
-      .locator("#segment-stories")
-      .getByRole("link", { name: "捲動到下一個專區" })
-      .click();
-    await expect
-      .poll(
-        async () =>
-          (await page.locator("#segment-health").boundingBox())?.y ?? Infinity,
-        { timeout: 5_000 },
-      )
-      .toBeLessThan(200);
-    await page.getByRole("group", { name: "常用" }).getByRole("link", { name: "首頁" }).click();
-    await expect
-      .poll(
-        async () =>
-          (await page.locator("#segment-stories").boundingBox())?.y ?? Infinity,
-        { timeout: 5_000 },
-      )
-      .toBeLessThan(120);
-  });
-
   test("已在後面幾段時，點品牌捲回第一段", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
@@ -881,9 +865,10 @@ test.describe("日間漢堡抽屜選中底", () => {
       await page.evaluate(() => window.scrollTo(0, 420));
     }
     await page.getByRole("button", { name: "選單", exact: true }).click();
-    const current = page.getByRole("link", { name: "角色圖鑑" });
+    const drawer = page.getByRole("navigation", { name: "網站選單" });
+    const current = drawer.getByRole("link", { name: "角色圖鑑" });
     await expect(current).toHaveAttribute("aria-current", "page");
-    const other = page.getByRole("link", { name: "全部故事" });
+    const other = drawer.getByRole("link", { name: "全部故事" });
     await expect(other).toBeVisible();
     await page.waitForTimeout(200);
 

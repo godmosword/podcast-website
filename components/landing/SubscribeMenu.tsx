@@ -10,6 +10,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import BrandMark from "@/components/BrandMark";
+import type { IconName } from "@/data/icons";
 import type { BrandMarkId } from "@/lib/brand-marks";
 import { trackPlatformClick } from "@/lib/analytics";
 import { appendPlatformUtm } from "@/lib/platform-utm";
@@ -19,14 +20,17 @@ import { visibleNavSocials } from "@/lib/social";
 import Icon from "@/components/ui/Icon";
 import styles from "./SubscribeMenu.module.css";
 
+type ParentLink = { id: string; label: string; href: string; icon: IconName; current: boolean };
+
 /** 受控開闔：由 `SiteNavBar` 統一管理，確保同時只有一個浮層開著
  * （兩個 focus trap 同時 active 會互搶 Tab）。
  *
  * `open` 與 `onOpenChange` **必須成對**——只傳 `open` 會讓觸發器呼叫 setter
  * 卻永遠改不動受控值（半受控陷阱）；型別層直接禁止該組合。 */
-type ConnectMenuProps = {
-  kind: "channels" | "socials";
-} & (
+type ConnectMenuProps = (
+  | { kind: "listen"; links?: undefined }
+  | { kind: "parents"; links: readonly ParentLink[] }
+) & (
   | { open: boolean; onOpenChange: (open: boolean) => void }
   | { open?: undefined; onOpenChange?: undefined }
 );
@@ -40,29 +44,41 @@ type ConnectItem = {
   onSelect?: () => void;
 };
 
-function connectItemsFor(kind: "channels" | "socials"): ConnectItem[] {
-  if (kind === "channels") {
-    return visiblePlatforms().map((platform) => ({
-      key: platform.label,
-      label: platform.label,
-      href: appendPlatformUtm(platform.url, { source: "nav-dropdown" }),
-      ariaLabel: `在 ${platform.label} 收聽`,
-      mark: platform.icon,
-      onSelect: () => trackPlatformClick(platform.label, "nav-dropdown"),
-    }));
-  }
-  return visibleNavSocials().map((social) => ({
-    key: social.label,
-    label: social.label,
-    href: social.url,
-    ariaLabel: `前往 ${social.label}`,
-    mark: social.icon,
-  }));
+type ConnectGroup = { id: string; label: string; items: ConnectItem[] };
+
+/** 「收聽」分兩組：收聽平台在前，社群追蹤在後；空的那組不顯示。 */
+function listenGroups(): ConnectGroup[] {
+  return [
+    {
+      id: "platforms",
+      label: "在這裡收聽",
+      items: visiblePlatforms().map((platform) => ({
+        key: platform.label,
+        label: platform.label,
+        href: appendPlatformUtm(platform.url, { source: "nav-dropdown" }),
+        ariaLabel: `在 ${platform.label} 收聽`,
+        mark: platform.icon,
+        onSelect: () => trackPlatformClick(platform.label, "nav-dropdown"),
+      })),
+    },
+    {
+      id: "socials",
+      label: "追蹤我們",
+      items: visibleNavSocials().map((social) => ({
+        key: social.label,
+        label: social.label,
+        href: social.url,
+        ariaLabel: `前往 ${social.label}`,
+        mark: social.icon,
+      })),
+    },
+  ].filter((group) => group.items.length > 0);
 }
 
-/** 頂欄頻道／社群下拉。檔名沿用 SubscribeMenu：樣式契約與 ≤480 錨點測仍綁這份 CSS。 */
+/** 頂欄「收聽」「給爸媽」下拉。檔名沿用 SubscribeMenu：樣式契約與 ≤480 錨點測仍綁這份 CSS。 */
 export default function ConnectMenu({
   kind,
+  links,
   open: controlledOpen,
   onOpenChange,
 }: ConnectMenuProps) {
@@ -79,8 +95,8 @@ export default function ConnectMenu({
     },
     [isControlled, onOpenChange],
   );
-  const items = connectItemsFor(kind);
-  const label = kind === "channels" ? "頻道" : "社群";
+  const groups = kind === "listen" ? listenGroups() : [];
+  const label = kind === "listen" ? "收聽" : "給爸媽";
 
   useFocusTrap(open, dropdownRef);
 
@@ -115,10 +131,8 @@ export default function ConnectMenu({
     menuItems[nextIndex].focus();
   }
 
-  if (items.length === 0) {
-    // 頻道是版面契約，清單空時不得整顆消失，退為站內 /subscribe。
-    // 社群沒有對等的站內頁，空清單就不渲染。
-    if (kind === "socials") return null;
+  if (kind === "listen" && !groups.some((group) => group.id === "platforms")) {
+    // 收聽是版面契約，平台清單空時不得整顆消失，退為站內 /subscribe。
     return (
       <Link href="/subscribe" className={styles.trigger}>
         {label}
@@ -134,6 +148,8 @@ export default function ConnectMenu({
         aria-expanded={open}
         aria-controls={menuId}
         aria-haspopup="menu"
+        // 不寫 "page"：目前頁是下拉裡的那一列，這裡只表示「在這一組」
+        aria-current={links?.some((link) => link.current) ? "true" : undefined}
         onClick={() => setOpen(!open)}
       >
         {label}
@@ -147,32 +163,50 @@ export default function ConnectMenu({
           role="menu"
           onKeyDown={handleMenuKeyDown}
         >
-          {items.map((item) => {
-            const opensNewTab =
-              item.href.startsWith("http://") || item.href.startsWith("https://");
-            return (
-              <li key={item.key} role="none">
-                <a
-                  href={item.href}
-                  className={styles.option}
-                  role="menuitem"
-                  aria-label={item.ariaLabel}
-                  {...(opensNewTab
-                    ? { target: "_blank", rel: "noopener noreferrer" }
-                    : {})}
-                  onClick={() => {
-                    item.onSelect?.();
-                    setOpen(false);
-                  }}
-                >
-                  <span className={styles.badge}>
-                    <BrandMark id={item.mark} surface="row" />
-                  </span>
-                  <span className={styles.label}>{item.label}</span>
-                </a>
-              </li>
-            );
-          })}
+          {links?.map((link) => (
+            <li key={link.id} role="none">
+              <Link
+                href={link.href}
+                className={styles.option}
+                role="menuitem"
+                aria-current={link.current ? "page" : undefined}
+                onClick={() => setOpen(false)}
+              >
+                <Icon name={link.icon} size={22} className={styles.optionIcon} />
+                <span className={styles.label}>{link.label}</span>
+              </Link>
+            </li>
+          ))}
+          {groups.map((group) => (
+            <li key={group.id} role="none" className={styles.group}>
+              <p id={`${menuId}-${group.id}`} className={styles.groupLabel}>
+                {group.label}
+              </p>
+              <ul role="group" aria-labelledby={`${menuId}-${group.id}`} className={styles.groupList}>
+                {group.items.map((item) => (
+                  <li key={item.key} role="none">
+                    <a
+                      href={item.href}
+                      className={styles.option}
+                      role="menuitem"
+                      aria-label={item.ariaLabel}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        item.onSelect?.();
+                        setOpen(false);
+                      }}
+                    >
+                      <span className={styles.badge}>
+                        <BrandMark id={item.mark} surface="row" />
+                      </span>
+                      <span className={styles.label}>{item.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
         </ul>
       ) : null}
     </div>
