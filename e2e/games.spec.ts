@@ -1283,3 +1283,39 @@ test.describe("遊戲設定對話框", () => {
     }
   }
 });
+
+/**
+ * JS 跑完前（慢速連線約 3–4 秒）孩子看到的是伺服器 HTML 裡的封面，之後換成標題。
+ * 兩張封面要在同一個位置、同一個大小，不然畫面會跳一下。
+ */
+test.describe("遊戲準備中的封面", () => {
+  const cover = '#game-play [data-screen="title"] img';
+  test.use({ serviceWorkers: "block" });
+  const boxOf = (el: Element) => {
+    const { left, top, width, height } = el.parentElement!.getBoundingClientRect();
+    return [left, top, width, height].map(Math.round);
+  };
+  for (const viewport of [PHONE, { width: 320, height: 568 }, PHONE_LANDSCAPE, { width: 1280, height: 800 }]) {
+    test(`${viewport.width}×${viewport.height}：換成標題時封面不動`, async ({ browser, baseURL }) => {
+      for (const slug of ["candy-match", "dino-sushi", "orange-express"]) {
+        const boxes: number[][] = [];
+        for (const javaScriptEnabled of [false, true]) {
+          const context = await browser.newContext({ baseURL, viewport, javaScriptEnabled });
+          const page = await context.newPage();
+          const requested: string[] = [];
+          page.on("request", (request) => {
+            if (decodeURIComponent(request.url()).includes(`${slug}/cover.`)) requested.push(request.url());
+          });
+          await page.goto(`/games/${slug}`);
+          const poster = page.getByTestId("game-title-poster");
+          await expect(poster).toHaveCount(javaScriptEnabled ? 0 : 1);
+          await expect(page.locator(cover).first()).toBeVisible();
+          boxes.push(await page.locator(cover).first().evaluate(boxOf));
+          expect(requested, `${slug} 的封面只下載一次`).toHaveLength(1);
+          await context.close();
+        }
+        expect(boxes[0], slug).toEqual(boxes[1]);
+      }
+    });
+  }
+});

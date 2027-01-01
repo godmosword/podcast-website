@@ -17,7 +17,7 @@ import {
 } from "@/lib/gamekit/progress/orange-express-prefs";
 import { OrangeExpressJournalRow } from "@/components/games/OrangeExpressJournalRow";
 import { OrangeExpressCab } from "@/components/games/OrangeExpressCab";
-import Image from "next/image";
+import { GameTitleCover } from "@/components/games/GameTitleCover";
 import { LevelGlyph, XiaojuFace } from "@/components/games/OrangeExpressGlyphs";
 import { OrangeExpressResult } from "@/components/games/OrangeExpressResult";
 import { useOrangeExpressDisplay } from "@/components/games/OrangeExpressSettings";
@@ -116,15 +116,7 @@ function TitleHero({ onStart }: { onStart: () => void }) {
           <XiaojuFace className={styles.titleHeroFace} />
         </span>
       ) : (
-        <Image
-          src={TITLE_COVER_SRC}
-          alt=""
-          fill
-          loading="eager"
-          fetchPriority="high"
-          sizes="(min-width: 720px) 420px, calc(100vw - 32px)"
-          className={styles.titleHeroImage}
-        />
+        <GameTitleCover gameId="orange-express" className={styles.titleHeroImage} />
       )}
     </button>
   );
