@@ -71,7 +71,7 @@
 
 - **多頁插圖：** 暫停維持。EP28 場景留在 `docs/illustration-paused/`。阿禾（ep-37）沒有核准定裝照就不進 `data/characters.json`。
 - **關於我們：** 等 Kaiyi 決定方向（品牌計畫 E01 同一件事）。不要同時改寫標語。
-- **從通知信審核留言（#472，2026-12-29 先關閉）：** 程式已寫完，檢查也過了，分支 `feat/feedback-email-moderation`（`b82299ee`）保留，不要刪。重開時：① 確認官網 Vercel 專案的 Production 有 `DATABASE_URL` 與 `FEEDBACK_MODERATION_SECRET`，已經有就不要重設；② 併入最新 `main`、檢查全過後合併，再推 `release`；③ 在官網送一則測試留言，用 iPhone 從 Gmail 點連結試核准與隱藏；④ 最後才把寄信排程改成帶按鈕的信。在那之前，留言照舊用 `/studio/feedback` 審核。`eng · S · 等負責人決定重開`
+- **【丟棄·2027-01-01】從通知信審核留言（#472）：** 負責人決定放棄，不再重開。留言照舊用 `/studio/feedback` 審核。分支 `feat/feedback-email-moderation` 還在，要不要刪另外決定。
 - **開放 Email 登記前要先做：** 隱私頁承諾沒完成信箱確認的、退訂的都在 30 天內刪除，目前沒有自動刪除程式。先補上再開放 `/subscribe` 或電子報訂閱。`eng · S`
 - **STEM-P4：** 家長帳號、entitlement、付款、價格方案。維持延後。
 - **LINE 官方帳號：** 沒有 `NEXT_PUBLIC_LINE_OA_URL` 就不做按鈕。
