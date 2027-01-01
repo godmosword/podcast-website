@@ -224,4 +224,12 @@ describe("LandingSegment.module.css touch targets", () => {
     expect(css).not.toMatch(/:global\(#segment-stories\)\s+\.titleHidden/);
     expect(css).not.toMatch(/:global\(#segment-stories\)\s+:global\(\.sr-only\)/);
   });
+
+  it("大圖下緣不鋪壓暗漸層，CTA 靠自己的不透明底保對比", () => {
+    expect(extractBlocks(".scrim")).toHaveLength(0);
+    expect(css).not.toMatch(/linear-gradient\(\s*to top/);
+    expect(extractBlocks(".cta").join("")).toMatch(
+      /background:\s*var\(--landing-brand-ink\)/,
+    );
+  });
 });
