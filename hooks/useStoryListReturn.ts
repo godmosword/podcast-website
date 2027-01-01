@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { storiesSearchQuery, type StoriesSearchState } from "@/lib/stories-search";
-import { clickedStoryPlace, restoreStoryPlace } from "@/lib/story-list-position";
+import { clickedStoryPlace, restoreStoryPlace, showFilterResults } from "@/lib/story-list-position";
 import {
   clearStoryListReturn,
   pendingStoryListReturn,
@@ -52,4 +52,30 @@ export function useStoryListReturn(
     root.addEventListener("click", remember, true);
     return () => root.removeEventListener("click", remember, true);
   }, [anchor]);
+}
+
+const SHOWN_KEY = "storyFilterShown";
+
+/**
+ * 從「好習慣故事」這類連結進來，或在頁面上選了主題／車車：直接看到符合的故事。
+ *
+ * 看過的篩選記在這一筆瀏覽紀錄（history.state）：按上一頁、下一頁或重新整理時，
+ * 位置交給瀏覽器還原，不再拉回「找故事」。「回故事屋」由 useStoryListReturn 還原，這裡只做記號。
+ */
+export function useShowFilterResults(
+  anchor: RefObject<HTMLElement | null>,
+  filters: StoriesSearchState,
+  pending: StoryListReturn | null,
+): void {
+  const returning = useRef(pending !== null);
+  const search = storiesSearchQuery(filters.vehicle, filters.tag, filters.query);
+
+  useLayoutEffect(() => {
+    const isReturn = returning.current;
+    returning.current = false;
+    if (!search || window.history.state?.[SHOWN_KEY] === search) return;
+    window.history.replaceState({ ...window.history.state, [SHOWN_KEY]: search }, "");
+    const root = anchor.current?.closest("main");
+    return root && !isReturn ? showFilterResults(root) : undefined;
+  }, [anchor, search]);
 }

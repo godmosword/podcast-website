@@ -32,7 +32,7 @@ import { fill } from "@/lib/i18n/locale";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import { lineShareUrl, storyLineShareText, storyShareUrl } from "@/lib/share-story";
 import { isCoverOnlyStory } from "@/lib/story-format";
-import { storyCoverPath } from "@/lib/story-utils";
+import { storyAudioUrl, storyCoverPath } from "@/lib/story-utils";
 import { hasFullTranscript } from "@/lib/transcript";
 import styles from "../../../story/[slug]/page.module.css";
 
@@ -126,6 +126,8 @@ export default async function EnglishStoryPage({ params }: StoryPageProps) {
         <div className={styles.actions}>
           <PlayButton
             href={`/en/story/${slug}/play`}
+            slug={slug}
+            audioSrc={storyAudioUrl(slug, story.audio)}
             className={styles.playMain}
             label={fill(EN_STORY.playLabel, { title: story.title })}
             i18n={enI18n}

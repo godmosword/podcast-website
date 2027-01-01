@@ -153,7 +153,7 @@ for (const viewport of VIEWPORTS) {
       for (const item of [
         page.getByText("故事聽完囉"),
         page.getByRole("button", { name: "再聽一次" }),
-        page.getByRole("link", { name: "回故事屋" }),
+        page.getByRole("link", { name: "回這一集" }),
         page.getByText(/^接著聽：/),
         page.getByRole("button", { name: "想聊一下" }),
       ]) {

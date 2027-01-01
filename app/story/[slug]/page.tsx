@@ -19,7 +19,7 @@ import { getSubtitles } from "@/lib/subtitles";
 import { hasFullTranscript } from "@/lib/transcript";
 import { storyDisplayTitle, storySubtitle } from "@/lib/story-title";
 import { StoryTitleText } from "@/components/story/StoryTitleText";
-import { storyCoverPath } from "@/lib/story-utils";
+import { storyAudioUrl, storyCoverPath } from "@/lib/story-utils";
 import FavoriteButton from "@/components/FavoriteButton";
 import JsonLd from "@/components/JsonLd";
 import PlayButton from "@/components/PlayButton";
@@ -127,6 +127,8 @@ export default async function StoryDetailPage({
         <div className={styles.actions}>
           <PlayButton
             href={`/story/${story.slug}/play`}
+            slug={story.slug}
+            audioSrc={storyAudioUrl(story.slug, story.audio)}
             className={styles.playMain}
             label={`開始看故事：${storyDisplayTitle(story)}`}
           />

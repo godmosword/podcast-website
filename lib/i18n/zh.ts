@@ -178,7 +178,7 @@ export const zh = {
     bedtimeEndedLabel: "睡前定時到了",
     bedtimeEnded: "晚安，下次再接著聽",
     resume: "繼續聽",
-    backToStory: "回故事屋",
+    backToStory: "回這一集",
     nextStory: "接著聽：{title}",
     talk: "想聊一下",
   },

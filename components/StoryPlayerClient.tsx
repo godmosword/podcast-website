@@ -1,11 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { StoryPlayerProps } from "./StoryPlayer";
 import StoryPlayerSkeleton from "./StoryPlayerSkeleton";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
+import { cancelStartedPlayback, hasStartedPlayback } from "@/lib/started-playback";
 import { initialCaptionBand } from "@/lib/story-caption-band";
 
 type SkeletonProps = { image?: string; color?: string; captionBand?: "md" | "off" };
@@ -29,25 +30,38 @@ const StoryPlayer = dynamic(() => import("./StoryPlayer"), {
 export default function StoryPlayerClient(props: StoryPlayerProps) {
   const i18n = useI18n();
   const pathname = usePathname();
-  const [adoptLandingPlayback, setAdoptLandingPlayback] = useState<
+  const [adoptStartedPlayback, setAdoptStartedPlayback] = useState<
     boolean | null
-  >(props.adoptLandingPlayback ?? null);
+  >(props.adoptStartedPlayback ?? null);
 
   // Next can prefetch this client component while the browser is still on the
   // landing page. Resolve the query after navigation, and rerun when the
   // pathname changes, so the prefetch does not cache a false autoplay flag.
   useEffect(() => {
-    if (props.adoptLandingPlayback !== undefined) {
-      setAdoptLandingPlayback(props.adoptLandingPlayback);
+    if (props.adoptStartedPlayback !== undefined) {
+      setAdoptStartedPlayback(props.adoptStartedPlayback);
       return;
     }
     const params = new URLSearchParams(window.location.search);
-    setAdoptLandingPlayback(
+    setAdoptStartedPlayback(
       pathname?.endsWith("/play") === true &&
-        params.get("autoplay") === "1" &&
-        params.get("from") === "landing",
+        (hasStartedPlayback(props.slug) ||
+          (params.get("autoplay") === "1" && params.get("from") === "landing")),
     );
-  }, [pathname, props.adoptLandingPlayback]);
+  }, [pathname, props.adoptStartedPlayback, props.slug]);
+
+  // 播放器的程式還沒載完就離開，或根本載不下來：沒有人接手的聲音要停掉。
+  // 晚一拍才停，React Strict Mode 在開發時重跑 effect 不會誤停。
+  const releaseTimer = useRef<number | null>(null);
+  useEffect(() => {
+    if (releaseTimer.current !== null) window.clearTimeout(releaseTimer.current);
+    releaseTimer.current = null;
+    return () => {
+      releaseTimer.current = window.setTimeout(() => {
+        if (hasStartedPlayback(props.slug)) cancelStartedPlayback();
+      }, 0);
+    };
+  }, [props.slug]);
 
   const skeleton: SkeletonProps = {
     image: props.images[0],
@@ -55,13 +69,13 @@ export default function StoryPlayerClient(props: StoryPlayerProps) {
     captionBand: initialCaptionBand(props.subtitles, props.captions),
   };
 
-  if (adoptLandingPlayback === null) {
+  if (adoptStartedPlayback === null) {
     return <StoryPlayerSkeleton {...skeleton} i18n={i18n} />;
   }
 
   return (
     <SkeletonContext.Provider value={skeleton}>
-      <StoryPlayer {...props} adoptLandingPlayback={adoptLandingPlayback} />
+      <StoryPlayer {...props} adoptStartedPlayback={adoptStartedPlayback} />
     </SkeletonContext.Provider>
   );
 }

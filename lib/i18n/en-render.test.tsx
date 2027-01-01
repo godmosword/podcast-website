@@ -325,7 +325,7 @@ describe("單集頁", () => {
           <StoryTitleText text={story.title} />
         </h1>
         <StoryMeta story={story} i18n={enI18n} />
-        <PlayButton href="/en/story/ep-4/play" i18n={enI18n} />
+        <PlayButton href="/en/story/ep-4/play" slug="ep-4" audioSrc="/stories/ep-4/audio.mp3" i18n={enI18n} />
         <CoverOnlyTag i18n={enI18n} />
         <ShareButton
           storySlug={story.slug}

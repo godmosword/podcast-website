@@ -3,9 +3,9 @@
 import { useRef, type MouseEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
-  beginLandingPlayback,
-  cancelLandingPlayback,
-} from "@/lib/landing-playback";
+  cancelStartedPlayback,
+  startPlayback,
+} from "@/lib/started-playback";
 
 type LandingPlayLinkProps = {
   href: string;
@@ -37,9 +37,9 @@ export default function LandingPlayLink({
     navigating.current = true;
 
     const navigate = () => router.push(href);
-    void beginLandingPlayback(slug, audioSrc).then(navigate, () => {
+    void startPlayback({ slug, src: audioSrc, source: "landing" }).then(navigate, () => {
       // 若裝置拒播仍進播放器，讓既有 playBlocked／播放鈕提供明確復原路徑。
-      cancelLandingPlayback();
+      cancelStartedPlayback();
       navigate();
     });
   }
