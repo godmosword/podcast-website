@@ -133,7 +133,8 @@ test("看相關故事再返回：仍回到原本那一排", async ({ page }) => 
 
 test("英文列表：返回時留在英文列表", async ({ page }) => {
   await page.goto("/en/stories");
-  const href = (await catalog(page).nth(8).locator("a").getAttribute("href"))!;
+  // 官網分支的英文集數比 main 少，點最後一張，不寫死第幾張。
+  const href = (await catalog(page).last().locator("a").getAttribute("href"))!;
   const slug = href.split("/").pop()!;
   await bringCardIntoView(page, slug, "catalog", "/en");
   await storyLink(page, slug, "catalog", "/en").click();
