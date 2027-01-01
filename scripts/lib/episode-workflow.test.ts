@@ -24,6 +24,7 @@ function mockProbes(overrides: Partial<WorkflowProbes>): WorkflowProbes {
     sceneCount: () => 0,
     hasProofreadMarker: () => true,
     hasTheme: () => true,
+    englishStatus: () => "ok",
     ...overrides,
   };
 }
@@ -35,6 +36,19 @@ describe("主題（找故事篩選）", () => {
     expect(pending.find((issue) => issue.code === "theme-pending")?.level).toBe("warn");
     const done = verifyStoryWorkflow(story, mockProbes({ hasTheme: () => true }));
     expect(done.some((issue) => issue.code === "theme-pending")).toBe(false);
+  });
+});
+
+describe("英文版", () => {
+  it("缺英文或英文過期只列 warn，不擋同步；跟上就不列", () => {
+    const story = mockStory({ slug: "ep-99", pageCount: 1 });
+    const english = (status: "ok" | "missing" | "stale") =>
+      verifyStoryWorkflow(story, mockProbes({ englishStatus: () => status }))
+        .filter((issue) => issue.code.startsWith("english-"))
+        .map((issue) => [issue.code, issue.level]);
+    expect(english("missing")).toEqual([["english-missing", "warn"]]);
+    expect(english("stale")).toEqual([["english-stale", "warn"]]);
+    expect(english("ok")).toEqual([]);
   });
 });
 

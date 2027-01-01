@@ -1,11 +1,12 @@
 /**
- * 內容待辦彙整提醒：新集上架滿 7 天還沒校對或沒歸主題，全站維持一張 Issue。
+ * 內容待辦彙整提醒：新集上架滿 7 天還沒校對、沒歸主題或沒有英文版，全站維持一張 Issue。
  * 每集的待生圖 Issue 關掉就不會再提醒，沒歸主題的集數又一直篩不到，所以由看門狗每輪對帳。
  * 合進 main 後自動更新、全部做完自動關；手動關掉等於延後 7 天，自動關掉不算。
  */
 import { getStories } from "../../data/content";
 import { episodeFinderTheme } from "../../data/episode-themes";
 import { assigneeArgs, callGh, ensureLabel, mentionPreamble, type SyncAlertDeps } from "../sync-alert";
+import { englishStatus } from "./english-content";
 import { isSubtitleProofreadMarked } from "./subtitle-proofread";
 
 const DAY_MS = 86_400_000;
@@ -18,8 +19,8 @@ export const AUTO_CLOSED_MARK = `<!-- ${LABEL}:auto-closed -->`;
 /** 關過的單不多；抓多一點才找得到最後關掉的那張（gh 預設依建立時間排）。 */
 const ISSUE_LIST_LIMIT = "20";
 
-type Missing = "theme" | "proofread";
-const MISSING_LABEL: Record<Missing, string> = { theme: "歸主題", proofread: "字幕校對" };
+type Missing = "theme" | "proofread" | "english";
+const MISSING_LABEL: Record<Missing, string> = { theme: "歸主題", proofread: "字幕校對", english: "英文版" };
 
 type ReminderStory = { slug: string; ep: number; title: string; date: string };
 export type PendingEpisode = ReminderStory & { missing: readonly Missing[] };
@@ -33,7 +34,12 @@ export type ReminderAction =
 
 export function pendingEpisodes(
   stories: readonly ReminderStory[],
-  opts: { isMarked: (slug: string) => boolean; hasTheme: (slug: string) => boolean; now: number },
+  opts: {
+    isMarked: (slug: string) => boolean;
+    hasTheme: (slug: string) => boolean;
+    hasEnglish: (story: ReminderStory) => boolean;
+    now: number;
+  },
 ): PendingEpisode[] {
   return stories
     .filter((story) => opts.now - Date.parse(story.date) >= PENDING_AFTER_MS)
@@ -41,6 +47,7 @@ export function pendingEpisodes(
       const missing: Missing[] = [
         ...(opts.hasTheme(story.slug) ? [] : (["theme"] as const)),
         ...(opts.isMarked(story.slug) ? [] : (["proofread"] as const)),
+        ...(opts.hasEnglish(story) ? [] : (["english"] as const)),
       ];
       return { ...story, missing };
     })
@@ -62,6 +69,7 @@ function docLink(repo: string | undefined): string {
 export function buildReminderBody(pending: readonly PendingEpisode[], repo?: string): string {
   const firstMissing = (kind: Missing) => pending.find((e) => e.missing.includes(kind));
   const proofread = firstMissing("proofread");
+  const english = firstMissing("english");
   return [
     reminderSignature(pending),
     "這幾集上架滿 7 天，還有事沒做完：",
@@ -77,6 +85,9 @@ export function buildReminderBody(pending: readonly PendingEpisode[], repo?: str
       : []),
     ...(proofread
       ? [`- 字幕校對：站上字幕還是草稿，校完跑 \`npm run proofread:subtitles -- ${proofread.slug} --mark\`。`]
+      : []),
+    ...(english
+      ? [`- 英文版（校對後做）：在 \`data/en/stories.ts\` 補上或重看，指紋用 \`npm run en:source-hash -- ${english.slug}\`。沒有英文版不能上官網。`]
       : []),
     "",
     `細節見 ${docLink(repo)}。`,
@@ -122,18 +133,18 @@ function applyReminder(
   deps: SyncAlertDeps,
 ): void {
   const env = deps.env ?? process.env;
-  const title = `[內容] 還有 ${pending.length} 集沒歸主題或沒校對`;
+  const title = `[內容] 還有 ${pending.length} 集沒歸主題、沒校對或沒有英文版`;
   const body = buildReminderBody(pending, env.GITHUB_REPOSITORY?.trim());
   if (action.type === "close") {
     for (const issue of action.issues) {
       callGh(["issue", "edit", String(issue.number), "--body", `${issue.body}\n${AUTO_CLOSED_MARK}`], deps);
-      callGh(["issue", "close", String(issue.number), "--comment", "✅ 滿 7 天的集數都歸主題、校對了，自動關閉。"], deps);
+      callGh(["issue", "close", String(issue.number), "--comment", "✅ 滿 7 天的集數都歸主題、校對、有英文版了，自動關閉。"], deps);
     }
   } else if (action.type === "edit") {
     callGh(["issue", "edit", String(action.number), "--title", title, "--body", body], deps);
   } else if (action.type === "create") {
     ensureLabel(BASE_LABEL, "5319e7", "同步告警", deps);
-    ensureLabel(LABEL, "0e8a16", "新集沒歸主題或沒校對", deps);
+    ensureLabel(LABEL, "0e8a16", "新集沒歸主題、沒校對或沒有英文版", deps);
     callGh(
       [
         "issue",
@@ -158,6 +169,7 @@ export type ContentReminderDeps = SyncAlertDeps & {
   stories?: readonly ReminderStory[];
   isMarked?: (slug: string) => boolean;
   hasTheme?: (slug: string) => boolean;
+  hasEnglish?: (story: ReminderStory) => boolean;
 };
 
 /** 任何失敗都只記 warning：提醒壞了不能連累看門狗本身。 */
@@ -168,6 +180,7 @@ export function runContentReminder(deps: ContentReminderDeps = {}): void {
     const pending = pendingEpisodes(deps.stories ?? getStories(), {
       isMarked: deps.isMarked ?? isSubtitleProofreadMarked,
       hasTheme: deps.hasTheme ?? ((slug) => episodeFinderTheme(slug) !== ""),
+      hasEnglish: deps.hasEnglish ?? ((story) => englishStatus(story) === "ok"),
       now,
     });
     const opens = listReminderIssues<OpenIssue>("open", "number,body", deps);

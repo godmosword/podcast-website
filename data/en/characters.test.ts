@@ -3,7 +3,7 @@ import { getCharacters } from "@/data/characters";
 import { ENGLISH_CHARACTERS, englishCharacters, englishCharactersForStory } from "./characters";
 import { ENGLISH_STORIES } from "./stories";
 
-/** 有寫英文的角色要完整；中文新角色還沒寫英文時只列出，不擋中文上架。 */
+/** 角色是人寫的，不是同步進來的：中文新增角色時，英文要在同一個 PR 補。 */
 describe("英文角色", () => {
   const catalog = new Map(getCharacters().map((character) => [character.id, character]));
 
@@ -17,7 +17,7 @@ describe("英文角色", () => {
       }
     }
     const missing = [...catalog.keys()].filter((id) => !(id in ENGLISH_CHARACTERS));
-    if (missing.length > 0) console.info(`還沒有英文介紹的角色：${missing.join("、")}`);
+    expect(missing, "在 data/en/characters.ts 補英文介紹").toEqual([]);
   });
 
   it("中文名跟著中文圖鑑走，圖鑑順序也相同", () => {
