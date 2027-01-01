@@ -3,10 +3,10 @@ import type { Story } from "@/data/content";
 import { filterStories } from "./story-filtering";
 
 vi.mock("@/data/episode-themes", () => ({
-  episodeFinderTheme: (slug: string) => {
-    if (slug === "ep-11") return "成長勇氣";
-    if (slug === "ep-12") return "交友與合作助人";
-    return "";
+  episodeFinderThemes: (slug: string) => {
+    if (slug === "ep-11") return ["成長勇氣"];
+    if (slug === "ep-12") return ["交友與合作助人", "情緒管理"];
+    return [];
   },
 }));
 
@@ -54,6 +54,12 @@ describe("filterStories", () => {
       filterStories(stories, { vehicle: null, tag: "成長勇氣" }).map((s) => s.slug),
     ).toEqual(["ep-11"]);
     expect(filterStories(stories, { vehicle: null, tag: "勇氣" })).toEqual([]);
+  });
+
+  it("副主題也找得到同一集", () => {
+    for (const tag of ["交友與合作助人", "情緒管理"]) {
+      expect(filterStories(stories, { vehicle: null, tag }).map((s) => s.slug), tag).toEqual(["ep-12"]);
+    }
   });
 
   it("filters by free-text query", () => {

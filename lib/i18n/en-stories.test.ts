@@ -65,7 +65,7 @@ describe("下一集、相關故事、篩選與角色集數都只有英文版的�
   });
 
   it("主題與車種只列有故事的", () => {
-    expect(englishThemes(stories)).toEqual(["責任品格", "生活好習慣", "交友與合作助人"]);
+    expect(englishThemes(stories)).toEqual(["成長勇氣", "責任品格", "生活好習慣", "交友與合作助人"]);
     expect(englishVehicles(stories).sort()).toEqual(
       ["ep-4", "ep-6", "ep-42"].map((slug) => getStory(slug)!.vehicle).sort(),
     );

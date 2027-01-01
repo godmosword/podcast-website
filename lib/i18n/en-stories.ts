@@ -1,6 +1,6 @@
 import type { Story } from "@/data/content";
 import type { EnglishStoryEntry } from "@/data/en/types";
-import { episodeFinderTheme, STORY_FINDER_THEMES } from "@/data/episode-themes";
+import { episodeFinderTheme, episodeFinderThemes, STORY_FINDER_THEMES } from "@/data/episode-themes";
 import type { CatalogEpisodeOption } from "@/lib/character-catalog";
 import { en } from "./en";
 import { displayLabel } from "./i18n";
@@ -76,7 +76,7 @@ export function relatedEnglishStories(
 
 /** 篩選器只列目前有故事的主題，順序同中文版。值仍是中文 key，網址參數可以共用。 */
 export function englishThemes(stories: readonly Story[]): string[] {
-  const present = new Set(stories.map((story) => episodeFinderTheme(story.slug)));
+  const present = new Set(stories.flatMap((story) => episodeFinderThemes(story.slug)));
   return STORY_FINDER_THEMES.filter((theme) => present.has(theme));
 }
 

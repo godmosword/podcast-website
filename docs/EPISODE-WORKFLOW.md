@@ -47,8 +47,9 @@ gh pr view sync/apple --json state,mergeable   # 第 1、3 步：OPEN 又 CONFLI
 `data/episode-themes.ts` 是手寫檔，同步不能寫（同步 PR 不跑單元測試，見 `scripts/ci/sync-output-paths.txt`）。字幕還沒 `--mark` 的新集可以先不在表裡；`--mark` 後就一定要有，否則 `data/episode-themes.test.ts` 紅。
 
 - **判斷依據**：字幕裡故事真正在教的那一件事，不依標題關鍵字硬套。字幕是草稿也可以判斷，不必等 `--mark`。
-- **只能選一個**，而且只能是 `STORY_FINDER_THEMES` 這七個：成長勇氣、責任品格、生活好習慣、情緒管理、交友與合作助人、安全與自我保護、思考與創造。
+- **主要主題只選一個**，而且只能是 `STORY_FINDER_THEMES` 這七個：成長勇氣、責任品格、生活好習慣、情緒管理、交友與合作助人、安全與自我保護、思考與創造。
 - **`title` 要跟 `storyDisplayTitle(story)` 一字不差**，也就是完整標題「｜」前的主標；測試會比對。
+- **副主題 `alsoTheme` 可不填**：最多一個，選那個主題時也會列出這集。要 Michael 同意才加，不因為卡片標籤有「勇氣」就加（目前只有 ep-6、ep-27，都加「成長勇氣」）。
 - 依 `ep` 順序加在表尾：
 
 ```ts
