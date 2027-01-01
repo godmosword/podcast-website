@@ -104,7 +104,6 @@ export default function LandingSegment({
         ) : (
           <div className={styles.bgFallback} />
         )}
-        <div className={styles.scrim} />
       </div>
 
       <div className={styles.content}>

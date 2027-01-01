@@ -52,37 +52,13 @@
   background: linear-gradient(160deg, var(--sky-2), var(--c-lilac));
 }
 
-.scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  /* 文字區保底對比：左下 radial 重點保護（標題/CTA 所在），
-     疊底部線性淡出；右側與上方維持透明讓美術呼吸。
-     淺色 hero（捏黏土/好習慣）也須達 WCAG 大字 3:1。 */
-  background:
-    radial-gradient(
-      120% 90% at 14% 100%,
-      rgba(38, 20, 8, 0.52) 0%,
-      rgba(38, 20, 8, 0.28) 42%,
-      rgba(38, 20, 8, 0) 70%
-    ),
-    linear-gradient(
-      to top,
-      rgba(38, 20, 8, 0.48) 0%,
-      rgba(38, 20, 8, 0.3) 28%,
-      rgba(38, 20, 8, 0.12) 52%,
-      rgba(38, 20, 8, 0) 78%
-    );
-}
-
 /* 桌面滿版 hero：頂部極淡漸層，讓懸浮膠囊在淺色美術上仍有邊界感（≥980 與導覽對齊） */
 @media (min-width: 980px) {
   .visual::after {
     content: "";
     position: absolute;
     inset: 0 0 auto 0;
-    z-index: 0; /* 在 img 之上、.scrim（z-index 1）之下 */
+    z-index: 0; /* 疊在 img 之上 */
     height: calc(var(--nav-h) + 48px);
     background: linear-gradient(
       to bottom,
