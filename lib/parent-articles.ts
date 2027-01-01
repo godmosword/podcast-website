@@ -2,6 +2,7 @@ import {
   PARENT_ARTICLE_SERIES,
   type ParentArticleSeries,
 } from "@/data/parent-article-series";
+import { PARENT_ARTICLE_EDITS } from "@/data/parent-article-edits";
 import {
   PARENT_ARTICLES,
   type ParentArticle,
@@ -10,8 +11,14 @@ import { filterReleased } from "@/lib/official-release";
 
 const ARTICLES_HREF = "/for-parents/articles";
 
+/** 有編輯版的文章換上引言與段落；標題、日期、摘要與原文連結不變。 */
+const DISPLAY_ARTICLES: readonly ParentArticle[] = PARENT_ARTICLES.map((article) => {
+  const edit = PARENT_ARTICLE_EDITS[article.slug];
+  return edit ? { ...article, ...edit } : article;
+});
+
 function releasedParentArticles(): readonly ParentArticle[] {
-  return filterReleased(PARENT_ARTICLES, "parentArticles");
+  return filterReleased(DISPLAY_ARTICLES, "parentArticles");
 }
 
 /** 閱讀順序與 `PARENT_ARTICLES` 陣列相同。官網再依發行清單篩。 */

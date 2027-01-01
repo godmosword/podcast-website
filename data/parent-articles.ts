@@ -43,6 +43,8 @@ export type ParentArticle = {
   readonly sourceUrl: string;
   /** 列表摘要：原文開頭，不改寫。 */
   readonly excerpt: string;
+  /** 標題下的引言。只有 `data/parent-article-edits.ts` 有編輯版的文章才有，同步不寫這欄。 */
+  readonly lede?: string;
   readonly coverImage?: string;
   readonly coverAlt?: string;
   /**

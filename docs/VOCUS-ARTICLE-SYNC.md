@@ -36,6 +36,10 @@ Lexical HTML 轉成 `ParentArticleBlock[]`，不改寫文字。
 - 發布日用 `publishAt` 轉台北日曆日。`slug` 為 `vocus-<contentId>`，用 `sourceUrl` 去重。搬走時 slug 不變。
 - 摘要沿用 `lib/parent-articles.test.ts`：第一個 spacer 之前的 paragraph，以換行接起。`scripts/lib/vocus-article-excerpts.ts` 有指定時，改用指定的列表摘要，正文不變。
 
+## 網站編輯版
+
+要把一句一行的原文整理成段落時，不要改 `data/parent-articles.ts` 的 `blocks`（測試會拿它和方格子原文對照），改寫放在 `data/parent-article-edits.ts`，用 slug 對應。有編輯版的文章，單篇頁顯示引言與整理過的段落；列表摘要與 meta description 仍是原文。同步不讀也不寫這個檔，所以不會蓋掉；方格子原文若後來改了，編輯版要自己跟著改。改寫文字先請作者看過才上官網。
+
 ## 列表頁怎麼排
 
 `/for-parents/articles` 由 `parentArticlesLayout()` 分三區：發布日最新的一篇當封面故事；`data/parent-article-series.ts` 裡的系列照 `slugs` 順序整組列出；其餘文章依月份新到舊放在「更多文章」。同步進來的新文不用手動處理，會自動成為最新一篇。要把幾篇編成系列時，只改系列檔，不要在 `data/parent-articles.ts` 的 `PARENT_ARTICLES` 之後加陣列：`appendParentArticleSource` 用該檔最後一個 `];` 當插入點（`lib/parent-articles.test.ts` 有守衛）。
