@@ -30,7 +30,7 @@ describe("英文版的對外輸出", () => {
     expect(en.canonical).toBe("/en/story/ep-4");
     expect(en.languages).toEqual(zh.languages);
     expect(en.languages).toMatchObject({ en: "/en/story/ep-4", "zh-Hant": "/story/ep-4" });
-    expect(pairedAlternates("/story/ep-7", "/story/ep-7")).toEqual({ canonical: "/story/ep-7" });
+    expect(pairedAlternates("/story/ep-999", "/story/ep-999")).toEqual({ canonical: "/story/ep-999" });
 
     const entries = englishUrls();
     expect(entries).toHaveLength(4 + ENGLISH_STORIES.length);
