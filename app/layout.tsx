@@ -15,6 +15,7 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import ReturnVisitPing from "@/components/ReturnVisitPing";
 import SiteNavBar from "@/components/landing/SiteNavBar";
 import SkipLink from "@/components/SkipLink";
+import StoryListReturnGuard from "@/components/StoryListReturnGuard";
 import { visibleEnglishSlugs } from "@/data/en/output";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { BRAND_FONTS_INIT_SCRIPT } from "@/lib/deferred-brand-font";
@@ -132,6 +133,7 @@ export default function RootLayout({
             {children}
           </div>
           <HtmlLangSync />
+          <StoryListReturnGuard />
           <ServiceWorkerRegister />
           <ReturnVisitPing />
           <Analytics />
