@@ -287,7 +287,7 @@ test.describe("單圖集不翻頁", () => {
   });
 });
 
-/** 320px（iPhone SE 一代級）：控制列五顆鈕不出畫面、頂欄六個入口不重疊，點中心就點到自己。 */
+/** 320px（iPhone SE 一代級）：控制列五顆鈕不出畫面、頂欄五個入口不重疊，點中心就點到自己。 */
 test.describe("320px 窄螢幕", () => {
   test.use({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
 
@@ -333,7 +333,7 @@ test.describe("320px 窄螢幕", () => {
     expect(playBox.x - (repeatBox.x + repeatBox.width), "重複播放和播放之間留一格").toBeGreaterThanOrEqual(44);
   });
 
-  test("頂欄六個入口不重疊、都在畫面內", async ({ page }) => {
+  test("頂欄五個入口不重疊、都在畫面內", async ({ page }) => {
     await page.goto("/stories");
     const items = page.locator("header").first().locator("a, button");
     const boxes = (
@@ -347,7 +347,7 @@ test.describe("320px 窄螢幕", () => {
           .filter((b) => b.w > 0 && b.h > 0 && b.y < 100),
       )
     );
-    expect(boxes.length, "頂欄入口數").toBe(6);
+    expect(boxes.length, "頂欄入口數").toBe(5);
     for (const b of boxes) {
       expect(b.x, `${b.name} 左緣`).toBeGreaterThanOrEqual(0);
       expect(b.x + b.w, `${b.name} 右緣`).toBeLessThanOrEqual(320);

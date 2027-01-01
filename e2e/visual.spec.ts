@@ -1306,15 +1306,12 @@ for (const viewport of NAV_BREAKPOINT_VIEWPORTS) {
 }
 
 /** 2026-09-05 產品覆寫：內頁左下 KidsPlayDock 已刪，clip baseline 一併移除。 */
-test("visual：留言頁頂欄 active 1280 light", async ({ page }) => {
+test("visual：全部故事頂欄 active 1280 light", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto("/feedback");
+  await page.goto("/stories");
   await stabilizeVisualPage(page, { theme: "light" });
-  await expect(
-    page.getByRole("link", { name: "留言", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
   const header = page.locator("header").first();
-  await expect(header).toHaveScreenshot("site-nav-feedback-1280-light.png", {
+  await expect(header).toHaveScreenshot("site-nav-stories-1280-light.png", {
     animations: "disabled",
     maxDiffPixelRatio: 0.02,
   });

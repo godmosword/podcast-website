@@ -4,7 +4,7 @@ import type { CatalogCharacter } from "@/components/characters/CharacterCard";
 
 /**
  * 角色的英文名、車種與個性，依計畫附錄 A3、E1（2026-12-22 已審）。
- * 角色不標性別，不寫 he／she。中文新增的角色還沒寫英文時，英文圖鑑先略過，不擋中文上架。
+ * 角色不標性別，不寫 he／she。中文新增角色時，同一個 PR 要補英文（characters.test.ts 會擋）。
  */
 type EnglishCharacter = {
   name: string;

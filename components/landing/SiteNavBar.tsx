@@ -11,6 +11,7 @@ import {
   type MouseEvent,
 } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
+import LanguageSwitch from "@/components/landing/LanguageSwitch";
 import ConnectMenu from "@/components/landing/SubscribeMenu";
 import Icon from "@/components/ui/Icon";
 import type { IconName } from "@/data/icons";
@@ -20,7 +21,7 @@ import { useLandingFooterNavSolid } from "@/hooks/useLandingFooterNavSolid";
 import { feedbackHref, isContactExternal } from "@/lib/contact";
 import { chromeI18n } from "@/lib/i18n/chrome";
 import { LocaleProvider, useI18n } from "@/lib/i18n/LocaleProvider";
-import { counterpartPath, localeFromPath, localePath, type Locale } from "@/lib/i18n/locale";
+import { localeFromPath, localePath, type Locale } from "@/lib/i18n/locale";
 import type { Dict } from "@/lib/i18n/zh";
 import { isGameAreaRoute, isImmersiveRoute } from "@/lib/is-story-play-route";
 import { dismissIntroGate, isIntroGateOpen } from "@/lib/intro-gate";
@@ -79,6 +80,19 @@ const EN_MENU_ROWS = MENU_ROWS.filter((row) =>
   (["stories", "characters", "about"] as NavItemId[]).includes(row.id),
 );
 
+/** 頂欄常駐的內容入口。`wide` 只在 ≥768 顯示，手機由抽屜承接。 */
+const BAR_LINKS: readonly { id: NavItemId; wide?: boolean }[] = [
+  { id: "stories" },
+  { id: "characters", wide: true },
+  { id: "games" },
+  { id: "adventures", wide: true },
+];
+const EN_BAR_LINKS: readonly { id: NavItemId; wide?: boolean }[] = [
+  { id: "stories" },
+  { id: "characters" },
+  { id: "about", wide: true },
+];
+
 /** 桌面常駐主列的斷點，與 CSS `@media (min-width: 980px)` 必須一致。 */
 const DESKTOP_QUERY = "(min-width: 980px)";
 
@@ -133,110 +147,8 @@ export function isInternalPathActive(
   );
 }
 
-/** 頂欄「留言」：站內 `/feedback` 走 next/link＋aria-current。 */
-function renderFeedbackLink(
-  href: string,
-  label: string,
-  className: string,
-  onClose: () => void,
-  current: boolean,
-) {
-  if (href.startsWith("/")) {
-    return (
-      <Link
-        href={href}
-        className={className}
-        aria-current={current ? "page" : undefined}
-        onClick={onClose}
-      >
-        {label}
-      </Link>
-    );
-  }
-  const external = isContactExternal(href);
-  return (
-    <a
-      href={href}
-      className={className}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      onClick={onClose}
-    >
-      {label}
-    </a>
-  );
-}
-
-/**
- * 英文頂欄在 `Home` 之後的兩個連結。頻道、社群與留言不放頂欄，收聽平台與社群在頁尾。
- * 「中文」用一般 `<a>` 整頁載入：站內換頁會讓導覽列換語系重繪，被點的連結隨之消失，焦點會遺失。
- */
-function EnglishNavLinks({
-  pathname,
-  label,
-  current,
-  onNavigate,
-}: {
-  pathname: string;
-  label: string;
-  current: boolean;
-  onNavigate: () => void;
-}) {
-  return (
-    <>
-      <Link
-        href={localePath("en", "/stories")}
-        className={styles.navLink}
-        aria-current={current ? "page" : undefined}
-        onClick={onNavigate}
-      >
-        {label}
-      </Link>
-      <a
-        href={counterpartPath(pathname)}
-        className={styles.navLink}
-        hrefLang="zh-Hant"
-        lang="zh-Hant"
-        onClick={onNavigate}
-      >
-        中文
-      </a>
-    </>
-  );
-}
-
-/**
- * 抽屜最上面的語言切換：靠右小列，離兒童的主列遠一點，避免誤點。
- * 和頂欄的「中文」一樣用一般 `<a>` 整頁載入，理由同上。
- */
-function LanguageRow({
-  pathname,
-  locale,
-  englishSlugs = [],
-  onNavigate,
-}: {
-  pathname: string;
-  locale: Locale;
-  englishSlugs?: readonly string[];
-  onNavigate: () => void;
-}) {
-  const target = locale === "en" ? "zh-Hant" : "en";
-  return (
-    <div className={styles.languageRow}>
-      <a
-        href={counterpartPath(pathname, englishSlugs)}
-        className={styles.languageLink}
-        hrefLang={target}
-        lang={target}
-        onClick={onNavigate}
-      >
-        {target === "en" ? "English" : "中文"}
-      </a>
-    </div>
-  );
-}
-
 /** 同時只允許一個浮層開著——兩個 focus trap 同時 active 會互搶 Tab。 */
-type OpenMenu = "none" | "channels" | "socials" | "nav";
+type OpenMenu = "none" | "listen" | "parents" | "nav";
 
 
 /**
@@ -287,7 +199,7 @@ function useMoreBelow(
 /**
  * 全站導覽。它在根 layout，不在 `/en` 的 layout 底下，所以自己看網址判斷語系，
  * 並替裡面的日夜切換補上語系。
- * `englishSlugs` 是有英文版的集數；英文版沒有輸出時不傳，中文抽屜就沒有 `English`。
+ * `englishSlugs` 是有英文版的集數；英文版沒有輸出時不傳，中文版就沒有語言切換。
  */
 export default function SiteNavBar({ englishSlugs }: { englishSlugs?: readonly string[] }) {
   return (
@@ -303,8 +215,8 @@ function SiteNavBarContent({ englishSlugs }: { englishSlugs?: readonly string[] 
   const pathname = usePathname();
   const homeHref = localePath(locale, "/");
   const playMode = isImmersiveRoute(pathname);
-  /** 遊戲區不放「頻道」：那一列連到 YouTube 等站外，孩子從遊樂園不該走出去。 */
-  const hideChannels = isGameAreaRoute(pathname);
+  /** 遊戲區不放「收聽」：裡面全是站外連結，孩子從遊樂園不該走出去。 */
+  const hideListen = isGameAreaRoute(pathname);
   const menuId = useId();
   const parentLabelId = useId();
   const [openMenu, setOpenMenu] = useState<OpenMenu>("none");
@@ -417,6 +329,15 @@ function SiteNavBarContent({ englishSlugs }: { englishSlugs?: readonly string[] 
     locale === "en" ? EN_MENU_ROWS : MENU_ROWS.filter((r) => !MOBILE_PARENT_GROUP_IDS.has(r.id));
   const parentRows = MENU_ROWS.filter((r) => MOBILE_PARENT_GROUP_IDS.has(r.id));
 
+  const barLinks = locale === "en" ? EN_BAR_LINKS : BAR_LINKS;
+  /** 頂欄「給爸媽」下拉：和抽屜家長組同一份清單、同一個順序。 */
+  const parentLinks = [...PARENT_SECTION_ITEMS, ...parentRows].flatMap(({ id, icon }) => {
+    const item = byId.get(id);
+    if (!item) return [];
+    const current = isInternalPathActive(pathname, item.href, internalHrefs);
+    return [{ id, icon, label: item.label, href: item.href, current }];
+  });
+
   const renderRow = (row: (typeof MENU_ROWS)[number]) => {
     const item = byId.get(row.id);
     if (!item) return null;
@@ -493,59 +414,62 @@ function SiteNavBarContent({ englishSlugs }: { englishSlugs?: readonly string[] 
     >
       <div className={styles.inner}>
         {/* 不加 aria-label：可見字標即可及名稱，加了會覆寫並破壞既有 e2e 契約 */}
-        <Link href={homeHref} className={styles.brand} onClick={goLandingHome}>
+        <Link href={homeHref} className={styles.brand} aria-current={onLandingHome ? "page" : undefined} onClick={goLandingHome}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mascot.png" alt="" width={36} height={28} aria-hidden />
           <span className={styles.brandText}>{t.brand}</span>
         </Link>
 
         <div className={styles.actions} role="group" aria-label={t.mainLinks}>
-          {/* 兩斷點同構：首頁文字入口（窄屏品牌字 sr-only 後仍有一個可見「回家」詞） */}
-          <Link
-            href={homeHref}
-            className={`${styles.navLink} ${styles.homeAction}`}
-            aria-current={
-              isInternalPathActive(pathname, homeHref, internalHrefs)
-                ? "page"
-                : undefined
-            }
-            onClick={goLandingHome}
-          >
-            {t.home}
-          </Link>
-          {locale === "en" ? (
-            <EnglishNavLinks
-              pathname={pathname}
-              label={t.stories}
-              current={isInternalPathActive(pathname, localePath("en", "/stories"), internalHrefs)}
-              onNavigate={closeAll}
-            />
-          ) : (
+          {barLinks.map(({ id, wide }) => {
+            const item = byId.get(id);
+            if (!item) return null;
+            return (
+              <Link
+                key={id}
+                href={item.href}
+                className={wide ? `${styles.navLink} ${styles.wideOnly}` : styles.navLink}
+                aria-current={
+                  isInternalPathActive(pathname, item.href, internalHrefs) ? "page" : undefined
+                }
+                onClick={closeAll}
+              >
+                {/* 英文的 All Stories 在窄手機放不下，頂欄用短的 */}
+                {locale === "en" && id === "stories" ? t.stories : item.label}
+              </Link>
+            );
+          })}
+          {locale === "en" ? null : (
             <>
-              {hideChannels ? null : (
+              <div className={styles.desktopOnly}>
                 <ConnectMenu
-                  kind="channels"
-                  open={openMenu === "channels"}
-                  onOpenChange={(next) => setOpenMenu(next ? "channels" : "none")}
+                  kind="parents"
+                  links={parentLinks}
+                  open={openMenu === "parents"}
+                  onOpenChange={(next) => setOpenMenu(next ? "parents" : "none")}
+                />
+              </div>
+              {hideListen ? null : (
+                <ConnectMenu
+                  kind="listen"
+                  open={openMenu === "listen"}
+                  onOpenChange={(next) => setOpenMenu(next ? "listen" : "none")}
                 />
               )}
-              <ConnectMenu
-                kind="socials"
-                open={openMenu === "socials"}
-                onOpenChange={(next) => setOpenMenu(next ? "socials" : "none")}
-              />
             </>
           )}
-          {feedbackItem
-            ? renderFeedbackLink(
-                feedbackItem.href,
-                feedbackItem.label,
-                styles.navLink,
-                closeAll,
-                isInternalPathActive(pathname, feedbackItem.href, internalHrefs),
-              )
-            : null}
         </div>
+
+        {locale === "en" || englishSlugs ? (
+          <LanguageSwitch
+            place="bar"
+            label={t.language}
+            pathname={pathname}
+            locale={locale}
+            englishSlugs={englishSlugs}
+            onNavigate={closeAll}
+          />
+        ) : null}
 
         {/* 最右、不進「常用」組；可見文字已刪，可及名稱只靠 aria-label */}
         <button
@@ -578,7 +502,9 @@ function SiteNavBarContent({ englishSlugs }: { englishSlugs?: readonly string[] 
           {...(open ? {} : { inert: true })}
         >
           {locale === "en" || englishSlugs ? (
-            <LanguageRow
+            <LanguageSwitch
+              place="drawer"
+              label={t.language}
               pathname={pathname}
               locale={locale}
               englishSlugs={englishSlugs}
@@ -614,6 +540,20 @@ function SiteNavBarContent({ englishSlugs }: { englishSlugs?: readonly string[] 
         <div ref={themeSlotRef} className={styles.themeSlot}>
             {/* 還能往下捲時才顯示（CSS 依 data-more-below 切換）；切口落在兩列之間時淡出看不出來，靠這個箭頭 */}
             <Icon name="chevron-down" size={18} className={styles.moreHint} />
+            {/* 留言和日夜切換同一列：不多佔一列，手機抽屜下方才留得出可點的遮罩 */}
+            {feedbackItem ? (
+              <Link
+                href={feedbackItem.href}
+                className={styles.feedbackLink}
+                aria-current={
+                  isInternalPathActive(pathname, feedbackItem.href, internalHrefs) ? "page" : undefined
+                }
+                onClick={closeAll}
+              >
+                <Icon name="chat" size={20} />
+                <span>{feedbackItem.label}</span>
+              </Link>
+            ) : null}
             <ThemeToggle compact />
           </div>
         </nav>

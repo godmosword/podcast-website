@@ -40,6 +40,9 @@ const PUBLIC_ROUTES = [
   "/en/about",
 ] as const;
 
+/** 英文標題加副標最長的集數，用來檢查矮手機第一屏。 */
+const LONGEST_ENGLISH_HEADINGS = ["ep-12", "ep-23", "ep-27", "ep-36"] as const;
+
 function collectRuntimeFailures(page: Page): string[] {
   const failures: string[] = [];
   page.on("pageerror", (error: Error) => {
@@ -188,6 +191,41 @@ test.describe("英文版 /en", () => {
     await expect(page.locator('a[href*="ep-999"]')).toHaveCount(0);
   });
 
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 390, height: 664 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`首頁點 Everyday Habits，直接看到選單與第一個故事 ${viewport.width}×${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/en");
+      await page.getByRole("link", { name: "Everyday Habits" }).first().click();
+      const theme = page.getByRole("button", { name: /^Theme:/ });
+      await expect(theme).toContainText("Everyday Habits");
+      await expect(page.locator('main[data-brand-fonts="ready"]')).toHaveCount(1, { timeout: 15_000 });
+      await expect(theme).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('main [data-story-list="catalog"] > li a').first()).toBeInViewport({ ratio: 1 });
+    });
+  }
+
+  test("矮手機的單集頁，第一屏看得到整顆播放鍵", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    // 英文標題加副標最長的幾集。
+    for (const slug of LONGEST_ENGLISH_HEADINGS) {
+      await page.goto(`/en/story/${slug}`);
+      await expect(page.locator('main[data-brand-fonts="ready"]')).toHaveCount(1, { timeout: 15_000 });
+      await expect(page.locator(`main a[href="/en/story/${slug}/play"]`)).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+  test("按 Listen in Mandarin 就開始播，播放器是英文", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto("/en/story/ep-15");
+    await page.locator('main a[href="/en/story/ep-15/play"]').click();
+    await expect(page).toHaveURL(/\/en\/story\/ep-15\/play$/);
+    await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible({ timeout: 15_000 });
+  });
+
   for (const width of [320, 390, 480, 980]) {
     test(`${width} 寬：頂欄不重疊、觸控至少 44px、不橫向捲動、首頁說明最多兩行`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
@@ -203,7 +241,8 @@ test.describe("英文版 /en", () => {
             .map(({ left, right, height }) => ({ left, right, height }))
             .sort((a, b) => a.left - b.left),
         );
-      expect(items.length).toBeGreaterThanOrEqual(5);
+      // 手機：品牌、Stories、Characters、選單；768 起多 About 與中英切換。
+      expect(items.length).toBe(width >= 768 ? 6 : 4);
       items.forEach((item, index) => {
         expect(item.height).toBeGreaterThanOrEqual(44);
         expect(item.right).toBeLessThanOrEqual(width);

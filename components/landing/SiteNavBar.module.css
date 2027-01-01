@@ -176,6 +176,7 @@
 
 /* 抽屜開著時頂欄其他項目是 inert（點下去等於點遮罩、關抽屜），淡下來，看起來就不像能點 */
 .bar[data-menu-open="true"] .brand,
+.bar[data-menu-open="true"] [data-language-switch="bar"],
 .bar[data-menu-open="true"] .actions {
   opacity: 0.45;
   transition: opacity var(--motion-press);
@@ -220,34 +221,6 @@
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-/* 語言切換：靠右小字，不和主列搶；整列高 44px，只有字的範圍點得到。 */
-.languageRow {
-  display: flex;
-  justify-content: flex-end;
-  /* 吃掉一部分面板上緣留白：抽屜在 844 高的手機上仍留得出下方遮罩可點。 */
-  margin-top: -12px;
-}
-
-.languageLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
-  color: var(--ink-soft);
-  font-size: var(--fs-label);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.languageLink:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: -3px;
 }
 
 /* 換組（探索 → 家長）：內縮短分隔線＋間距。
@@ -356,8 +329,43 @@
 
 .themeSlot {
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: var(--space-4);
   margin-top: var(--space-6);
+}
+
+.feedbackLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: inherit;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .feedbackLink:hover {
+    background: rgba(107, 63, 30, 0.09);
+  }
+}
+
+/* 放在 hover 後面：滑到目前頁時底色不變淡 */
+.feedbackLink[aria-current="page"] {
+  background: rgba(107, 63, 30, 0.14);
+}
+
+.feedbackLink[aria-current="page"] svg {
+  color: var(--accent);
+}
+
+.feedbackLink:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
 }
 
 /* ---- 夜間：行動漢堡面板質感（頂欄預設不反轉；開啟選單時微暗銜接） ---- */
@@ -430,9 +438,18 @@
  * 那既過寬（面板內任何日後含該字串的元件都會被改底），又脆——ThemeToggle 的
  * icon-only 變體用 `.toggle`、compact 變體用 `.group .compact`，猜哪個會中是碰運氣。
  * `.themeSlot` 是本檔自有的 class，直接子元素就是 ThemeToggle 的根節點
- * （另一個子元素是「還能往下捲」箭頭 `.moreHint`，要排除，否則箭頭後面多一塊底）。 */
-:global(html[data-theme="night"]) .themeSlot > :not(.moreHint) {
+ * （另外兩個子元素 `.moreHint` 箭頭與 `.feedbackLink` 留言要排除，否則後面多一塊底）。 */
+:global(html[data-theme="night"]) .themeSlot > :not(.moreHint, .feedbackLink) {
   background: color-mix(in srgb, #ffffff 8%, var(--nav-panel-bg));
+}
+
+/* 褐色底在深色面板上看不見 */
+:global(html[data-theme="night"]) .feedbackLink:hover {
+  background: color-mix(in srgb, var(--on-dark) 6%, transparent);
+}
+
+:global(html[data-theme="night"]) .feedbackLink[aria-current="page"] {
+  background: color-mix(in srgb, var(--on-dark) 12%, transparent);
 }
 
 :global(html[data-theme="night"]) .menuLink:hover {
@@ -454,9 +471,18 @@
   border-top-color: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
-/* 契約錨點：兩斷點皆顯示「首頁」。禁止再 display:none（否則 CSS module 會是 undefined）。 */
-.homeAction {
-  display: inline-flex;
+/* 頂欄放不下時先收起的項目，抽屜裡都有：角色圖鑑、宇宙地圖 768 起顯示，給爸媽 980 起顯示。
+ * 前面要帶 .actions，權重才高過後面的 .navLink。 */
+@media (max-width: 767px) {
+  .actions .wideOnly {
+    display: none;
+  }
+}
+
+@media (max-width: 979px) {
+  .actions .desktopOnly {
+    display: none;
+  }
 }
 
 .navLink {
@@ -507,35 +533,10 @@
   background: color-mix(in srgb, var(--c-teal) 22%, transparent);
 }
 
-/* 首頁去框：權重須高於 .navLink[aria-current]，不改後者本體（抽屜列仍用）。
- *
- * `box-shadow` **必須顯式 `none`**，不可只刪這行——`.navLink[aria-current="page"]`
- * (0,2,1) 自己就帶同一條 inset，刪掉後低權重規則會接手、弧線原封不動留著。
- *
- * 為什麼不畫底線：inset 底線會被 `--radius-pill`(999px) 裁切，沿 22px 圓角往兩側
- * 爬升成碗狀假邊框（使用者回報的「首頁的邊框」）。產品決定改為**不畫任何線**，
- * active 只以字重 800 編碼。a11y 仍成立——DESIGN 禁的是「色彩為唯一編碼」，字重非色彩。 */
-/* 頂欄站內「留言」active：用底色塊，禁止 inset 底線沿 pill 爬成碗狀假邊框。
+/* 頂欄目前頁只用底色塊：inset 底線會被 `--radius-pill` 裁切，沿圓角爬成碗狀假邊框。
  * 中文不得只靠 font-weight（huninn 單字重＋font-synthesis-weight: none）。 */
 .actions .navLink[aria-current="page"] {
   box-shadow: none;
-}
-
-.actions .homeAction[aria-current="page"] {
-  background: transparent;
-  font-weight: 800;
-  box-shadow: none;
-}
-
-:global(html[data-theme="night"]) .actions .homeAction[aria-current="page"] {
-  background: transparent;
-}
-
-/* Landing 桌面膠囊浮在深色 hero 上，日間 --focus-ring（深墨）對比不足 */
-:global(html:has([data-landing-root])) .menuBtn:focus-visible,
-:global(html:has([data-landing-root])) .brand:focus-visible,
-:global(html:has([data-landing-root])) .navLink:focus-visible {
-  outline-color: var(--on-dark);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -554,8 +555,7 @@
 }
 
 /*
- * 桌面膠囊斷點：兩斷點同構（品牌＋首頁／頻道／社群／留言＋最右漢堡），
- * 980 起改懸浮膠囊；兒童三入口改抽屜＋內頁 dock，不縮觸控區。
+ * 桌面膠囊斷點：980 起改懸浮膠囊，並露出「給爸媽」下拉（.desktopOnly）。
  */
 @media (min-width: 980px) {
   /* 1c 懸浮膠囊：外層透明，膠囊本體浮在內容上 */
@@ -681,7 +681,7 @@
   }
 }
 
-/* <360px（320 級手機）：六個入口原寬加總比頂欄寬，「留言」會和「選單」疊 16px。
+/* <360px（320 級手機）：入口的原內距加總會貼到選單鈕。
    只收內距與間距，不藏入口、不改順序；連結與選單鈕仍 ≥44×44。 */
 @media (max-width: 359px) {
   .inner {

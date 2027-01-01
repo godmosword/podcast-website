@@ -217,7 +217,7 @@ export default function LegalPage() {
           <h2 className={styles.heading}>公開留言牆</h2>
           <ul className={styles.list}>
             <li>
-              頂欄「留言」連到站內留言牆。送出前須由家長或監護人勾選確認代為填寫。審核通過後，<strong>暱稱與正文可能公開</strong>；信箱不會公開。
+              選單底部的「留言」連到站內留言牆。送出前須由家長或監護人勾選確認代為填寫。審核通過後，<strong>暱稱與正文可能公開</strong>；信箱不會公開。
             </li>
             <li>
               請勿在暱稱或正文留下孩子的真名、學校、班級、電話、地址或其他可識別資料。我們可能拒絕、隱藏或刪除含有疑似個資或不適宜內容的留言。

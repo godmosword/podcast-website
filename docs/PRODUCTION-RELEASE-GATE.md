@@ -182,6 +182,7 @@ SITE_EDITION=official NEXT_PUBLIC_SITE_URL=https://carcarplayground.com \
 
 `npm run release:approve -- <slug>` 寫清單前，會對「加進這集後的官網集數」跑 `verify:release-content` 同一套檢查（`scripts/lib/release-quality.ts`）。上官網由負責人決定；agent 經同意後才代跑。
 
+- 中英一起上：這集沒有英文版（`english-missing`），或中文改過、英文還沒重看（`english-stale`），都算 blocker。做法見 [EPISODE-WORKFLOW.md](./EPISODE-WORKFLOW.md#英文版)。
 - 有 blocker：分成「這次要核准的集」和「已在官網上的集」兩組列出，每條附下一步，結束碼 2；清單、素材表、`sw.js` 都不寫。
 - 檢查本身出錯（讀檔權限、壞掉的 JSON）：結束碼 1，也不寫檔。
 - approve 沒過不會改任何檔；過了就直接寫進清單，等於核准。還沒決定上官網的集，不要拿 approve 來試。
@@ -227,7 +228,7 @@ SITE_EDITION=official NEXT_PUBLIC_SITE_URL=https://carcarplayground.com \
 
 **每週（跟著新集）**
 
-- sync 後 7 天內：歸主題、字幕校對與 `--mark`，`npm run release:approve -- <slug>`，合併後推 `release`。`content-pending` Issue 會提醒。
+- sync 後 7 天內：歸主題、字幕校對與 `--mark`、寫英文版，`npm run release:approve -- <slug>`，合併後推 `release`。`content-pending` Issue 會提醒。
 - Search Console 對新集網址「要求建立索引」（負責人手動）。
 
 **每月第一週**

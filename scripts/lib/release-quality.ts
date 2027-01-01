@@ -129,6 +129,8 @@ export function releaseBlockerSlugs(result: ReleaseQualityResult): string[] {
 const PROBLEM_LABELS: Readonly<Record<string, string>> = {
   "subtitle-unproofread": "字幕還沒校對",
   "theme-pending": "還沒歸主題",
+  "english-missing": "還沒有英文版",
+  "english-stale": "中文改過，英文版還沒重看",
   "illustrate-incomplete": "插圖做到一半：場景切好了，插圖還沒 --approve",
   "not-in-catalog": "清單裡有這集，但故事目錄找不到",
 };
@@ -151,6 +153,16 @@ export function releaseNextStep(code: string, slug: string): string {
       );
     case "theme-pending":
       return "讀字幕，在 data/episode-themes.ts 加一列";
+    case "english-missing":
+      return (
+        `讀完整份校對過的字幕，在 data/en/stories.ts 加 ${slug}；新角色也要補 data/en/characters.ts。` +
+        `指紋用 npm run en:source-hash -- ${slug} 產生，最後跑 npm run verify:en`
+      );
+    case "english-stale":
+      return (
+        `對照改過的中文，重看 data/en/stories.ts 的 ${slug}，再用 npm run en:source-hash -- ${slug} 更新 sourceHash；` +
+        "沒重看不能只換指紋"
+      );
     case "illustrate-incomplete":
       return (
         "做完還是暫停，先問負責人。做完：生圖付費，經同意後照 docs/EPISODE-WORKFLOW.md 生圖、審圖、" +

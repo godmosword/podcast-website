@@ -14,7 +14,7 @@ const DAY = 86_400_000;
 const story = (ep: number, date: string) => ({ slug: `ep-${ep}`, ep, title: `第 ${ep} 集`, date });
 
 function pending(stories = [story(1, "2026-11-01")], opts: Partial<Parameters<typeof pendingEpisodes>[1]> = {}) {
-  return pendingEpisodes(stories, { isMarked: () => false, hasTheme: () => true, now: NOW, ...opts });
+  return pendingEpisodes(stories, { isMarked: () => false, hasTheme: () => true, hasEnglish: () => true, now: NOW, ...opts });
 }
 
 describe("pendingEpisodes", () => {
@@ -29,6 +29,7 @@ describe("pendingEpisodes", () => {
     expect(pending(undefined, { isMarked: () => true, hasTheme: () => false })[0]!.missing).toEqual(["theme"]);
     expect(pending(undefined, { hasTheme: () => false })[0]!.missing).toEqual(["theme", "proofread"]);
     expect(pending(undefined, { isMarked: () => true })).toEqual([]);
+    expect(pending(undefined, { isMarked: () => true, hasEnglish: () => false })[0]!.missing).toEqual(["english"]);
   });
 
   it("依集數排序；日期壞掉不列，也不丟錯", () => {
@@ -78,6 +79,12 @@ describe("buildReminderBody", () => {
     expect(body).toContain("EPISODE-WORKFLOW");
   });
 
+  it("缺英文版時給照抄的指令，也說明不能上官網", () => {
+    const body = buildReminderBody([{ ...story(46, "2026-11-01"), missing: ["english"] }]);
+    expect(body).toContain("npm run en:source-hash -- ep-46");
+    expect(body).toContain("沒有英文版不能上官網");
+  });
+
   it("都已歸主題時不提找故事", () => {
     expect(buildReminderBody(ONE)).not.toContain("找故事");
   });
@@ -115,6 +122,7 @@ describe("runContentReminder", () => {
       stories: [story(1, "2026-11-01")],
       isMarked: () => false,
       hasTheme: () => true,
+      hasEnglish: () => true,
     });
 
   it("自動關掉不算延後：下一集滿 7 天就開新單", () => {

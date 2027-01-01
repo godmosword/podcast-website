@@ -69,17 +69,16 @@ test.describe("遊戲頁：兒童主路徑優先", () => {
 });
 
 test.describe("遊樂園 hub", () => {
-  test("遊戲區不提供頻道外連，故事頁仍有", async ({ page }) => {
+  test("遊戲區不提供收聽外連，故事頁仍有", async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto("/games");
-    await expect(page.getByRole("button", { name: "頻道" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "社群" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "收聽" })).toHaveCount(0);
 
     await page.goto("/games/candy-match");
-    await expect(page.getByRole("button", { name: "頻道" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "收聽" })).toHaveCount(0);
 
     await page.goto("/stories");
-    await expect(page.getByRole("button", { name: "頻道" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "收聽" })).toBeVisible();
   });
 
   test("海報四塊招牌可聚焦，並連到對應遊戲", async ({ page }) => {
@@ -193,9 +192,6 @@ test.describe("遊樂園 hub", () => {
       header.getByRole("link", { name: "車車遊樂園", exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("navigation", { name: "去玩" })).toHaveCount(0);
-    const hubFeedback = page.getByRole("link", { name: "留言" });
-    await expect(hubFeedback).toBeVisible();
-    await expect(hubFeedback).toHaveAttribute("href", "/feedback");
     // 漢堡是家長項的唯一入口，必須可開
     const menuBtn = page.getByRole("button", { name: "選單", exact: true });
     await expect(menuBtn).toBeVisible();

@@ -13,10 +13,11 @@ SoundOn 上架後，新集會自己出現在站上，字幕、封面格式也會
 | 3 | 自動：`Transcribe backfill`（每小時，一輪一集） | Whisper 草稿字幕＋自動 `--fix`，同一路徑開 PR 自動合併。字幕沒蓋滿整集會自己重試；還是不夠就算失敗，同一集失敗 3 次開 Issue | `data/subtitles/<slug>.json` | 字幕進 main 前 `verify:geo` 紅（缺完整逐字稿），屬預期 |
 | 4 | 人／agent，字幕進來後 | 讀字幕，歸一個主題（見下方「歸主題」） | `data/episode-themes.ts` 多一列 | 找故事的主題篩選找不到這集；`verify:episodes` 列 `theme-pending`；`--strict`、字幕 `--mark` 後的測試會擋 |
 | 5 | 人／agent | 字幕校對到 `--mark`（[SUBTITLE-PROOFREAD.md](./SUBTITLE-PROOFREAD.md)） | `data/subtitles/_proofread/<slug>.json` | 不能生圖；站上一直是草稿字幕 |
+| 5b | 人／agent，字幕 `--mark` 後 | 寫英文版（見下方「英文版」） | `data/en/stories.ts` 多一集；新角色補 `data/en/characters.ts` | 實驗站 `/en` 看不到這集；`verify:episodes` 列 `english-missing`；**不能上官網**，`release:approve` 會擋 |
 | 6 | 人／agent | 改寫 stub：反思提問、FAQ，確認 zone | `data/reflection-prompts.ts`、`data/episode-faqs.ts`、`data/story-zones.ts` | 站上是模板句 |
 | 7 | 人（生圖付費，先取得同意） | 切場景 → 一輪生圖 → 審圖 → `--approve`（見下方「標準步驟」）。已上官網的集：場景檔和插圖要同一個 commit，只提交場景檔會讓 `npm test` 紅、`release:approve` 被擋 | 全幕插圖、`captions`、`captionTimes` | 維持單張封面的 MVP；`verify:episodes` 每次列 warn |
 | 8 | 人／agent | 驗證、commit、push、`npm run sync:notify` | — | 「待生圖」Issue 不會更新 |
-| 9 | 負責人決定上官網；agent 經同意後代跑（第 4、5 步做完後） | 上官網：`npm run release:approve -- <slug>`，和改動一起 commit，合併後由負責人推 `release`（[PRODUCTION-RELEASE-GATE.md](./PRODUCTION-RELEASE-GATE.md#發行清單的內容檢查)）。核准前會檢查官網上的全部集數，沒過不改任何檔，照訊息修好再跑 | `data/official-release.json` 多一集，`qualityCheck` 記檢查結果 | 官網看不到這集（實驗站照常有） |
+| 9 | 負責人決定上官網；agent 經同意後代跑（第 4、5、5b 步做完後） | 上官網：`npm run release:approve -- <slug>`，和改動一起 commit，合併後由負責人推 `release`（[PRODUCTION-RELEASE-GATE.md](./PRODUCTION-RELEASE-GATE.md#發行清單的內容檢查)）。核准前會檢查官網上的全部集數，沒過不改任何檔，照訊息修好再跑 | `data/official-release.json` 多一集，`qualityCheck` 記檢查結果 | 官網看不到這集（實驗站照常有） |
 | 10 | 營運（選用） | YouTube 影片、SoundOn show notes 回鏈 | — | — |
 
 第 1～3 步的 PR 只跑 `sync-validate`、不等 CI，全站單元測試要到下一個人 push 才會跑。
@@ -26,7 +27,7 @@ SoundOn 上架後，新集會自己出現在站上，字幕、封面格式也會
 ```bash
 npm run optimize:lcp-images -- --verify   # 第 2 步：WebP／AVIF／手機版封面齊備
 npm run verify:geo                        # 第 3 步：完整逐字稿（要先 build）
-npm run verify:episodes                   # 第 4–7 步：error 擋、warn 列待辦（theme-pending、subtitle-unproofread…）
+npm run verify:episodes                   # 第 4–7 步：error 擋、warn 列待辦（theme-pending、subtitle-unproofread、english-missing…）
 gh pr view sync/apple --json state,mergeable   # 第 1、3 步：OPEN 又 CONFLICTING 就是卡住了
 ```
 
@@ -34,7 +35,7 @@ gh pr view sync/apple --json state,mergeable   # 第 1、3 步：OPEN 又 CONFLI
 
 ### 彙整提醒
 
-看門狗每小時對帳一次：上架滿 7 天、字幕沒 `--mark` 或沒歸主題的集數，全站維持一張「[內容] 還有 N 集沒歸主題或沒校對」Issue（label `content-pending`）。合進 main 後一小時內內文會自動更新；新滿 7 天的集數直接加進這張單，不另外通知。全部做完自動關閉。還有待處理時手動關掉，等於延後 7 天，之後會再開；自動關閉不算延後。沒歸主題的集數在找故事選主題時不會出現，要靠這張單補上。
+看門狗每小時對帳一次：上架滿 7 天、字幕沒 `--mark`、沒歸主題或沒有英文版的集數，全站維持一張「[內容] 還有 N 集沒歸主題、沒校對或沒有英文版」Issue（label `content-pending`）。合進 main 後一小時內內文會自動更新；新滿 7 天的集數直接加進這張單，不另外通知。全部做完自動關閉。還有待處理時手動關掉，等於延後 7 天，之後會再開；自動關閉不算延後。沒歸主題的集數在找故事選主題時不會出現，要靠這張單補上。
 
 ### 字幕轉錄失敗
 
@@ -57,6 +58,19 @@ gh pr view sync/apple --json state,mergeable   # 第 1、3 步：OPEN 又 CONFLI
 ```
 
 （上面只示範格式；`theme` 要讀過字幕才定。）
+
+### 英文版
+
+主站的新內容要中英一起上線（負責人 2027-01-01 決定）。新集同步到實驗站時還沒有校對過的字幕，所以缺英文只列 warn；**上官網那一關才擋**。
+
+1. 讀完整份校對過的字幕，在 `data/en/stories.ts` 依集數順序加一集（欄位說明在 `data/en/types.ts`）。不是逐字翻譯，`about` 不透露結局，角色不寫 he／she。中文有親子小活動或家長指引的集數，英文也要寫。
+2. 有新角色時，同一個 PR 補 `data/en/characters.ts`，不然 `npm test` 會紅。
+3. `npm run en:source-hash -- <slug>` 產生指紋，貼進 `sourceHash`；`reviewedOn` 填當天日期。
+4. `npm run verify:en`，再跑 `npm run verify:episodes`，這集沒有 `english-missing`、`english-stale` 才算完成。
+
+之後改到中文標題或字幕文字，會列 `english-stale`：重看英文再更新指紋，同一個 PR 一起改。已上官網的集不更新，`npm test` 會紅。只調字幕時間不算。插圖 `--approve` 後，英文的 `scenes` 也要從 `keyScenes` 改成每一幕的 `outline`。
+
+`EN_OFFICIAL_ENABLED` 還沒打開時規則一樣：英文要備齊，但官網看不到，開關由負責人決定。
 
 ### 下一集上架時順便確認
 
@@ -121,6 +135,10 @@ npm run proofread:subtitles -- <slug>          # lint
 npm run proofread:subtitles -- <slug> --fix    # 自動修正品牌名
 #    人工編輯 data/subtitles/<slug>.json
 npm run proofread:subtitles -- <slug> --mark   # 通過後標記（illustrate 閘門）
+
+# 1b. 英文版（總覽第 5b 步，見「英文版」）：編輯 data/en/stories.ts
+npm run en:source-hash -- <slug>
+npm run verify:en
 
 # 2. 切場景（可先審、不生圖）
 npm run illustrate -- <slug> --segment-only
@@ -197,7 +215,7 @@ npm run check                        # test + verify + build，與 CI 同一套
 - **Legacy**（ep-2–6 allowlist，6 頁 placeholder、無 scenes）：列 **warn**（`legacy-placeholder`），需依本 workflow 重做。allowlist 以外的多頁集缺 scenes 一律 **error**。
 
 `verify:release-content` 不改變 Apple sync 的 warning 語意：`pageCount = 1` 且只有
-`illustrate-pending` 會列為 accepted MVP warning；未校對字幕、缺資產、未完成場景與
+`illustrate-pending` 會列為 accepted MVP warning；未校對字幕、缺英文版、缺資產、未完成場景與
 其他 warning 會列為 release blocker。Apple sync 的工程 CI 不跑它；`release:approve`
 核准前會對核准後的官網集數跑同一套，有 blocker 就不寫清單。`npm test` 另有守門測試：
 官網清單裡的集一有 blocker 就紅（見 [PRODUCTION-RELEASE-GATE.md](./PRODUCTION-RELEASE-GATE.md#發行清單的內容檢查)）。

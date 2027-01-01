@@ -89,9 +89,14 @@ export const EN_ABOUT = {
   tagline: ["Little cars, big adventures.", "Come ride along to Car Car Playground!"],
 } as const;
 
-/** 集數與角色數是全站的數字（含還沒有英文導讀的），由資料帶入，不寫死。 */
-export function englishParentFaq(): ParentFaqContent {
+/**
+ * 集數與角色數是全站的數字（含還沒有英文導讀的），由資料帶入，不寫死。
+ * `guides` 是有英文導讀的集數：全部都有時才說 every one。
+ */
+export function englishParentFaq(guides: number): ParentFaqContent {
   const episodes = getStories().length;
+  const coverage =
+    guides >= episodes ? "Every episode has an English guide." : `${guides} of them have English guides.`;
   return {
     heading: "Questions parents ask",
     facts: [
@@ -122,12 +127,12 @@ export function englishParentFaq(): ParentFaqContent {
       },
       {
         question: "What is Car Car Playground?",
-        answer: `Car Car Playground is a Mandarin children's podcast and story website from Taiwan, made by Bonbon and Mami. Original car characters help kids explore feelings, safety, courage, and everyday habits. The site has ${episodes} episodes and ${getCharacters().length} characters so far, and we're adding English guides a few at a time.`,
+        answer: `Car Car Playground is a Mandarin children's podcast and story website from Taiwan, made by Bonbon and Mami. Original car characters help kids explore feelings, safety, courage, and everyday habits. The site has ${episodes} episodes and ${getCharacters().length} characters so far. ${coverage}`,
       },
       {
         question: "How often are new stories added?",
         answer:
-          "New episodes come out on the podcast first. English guides are added a few at a time, so the newest stories may not be here yet.",
+          "New episodes come out on the podcast first. The English guide follows a little later, so the newest story may not be here yet.",
       },
     ],
     start: {

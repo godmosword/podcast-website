@@ -18,7 +18,7 @@ export function isGamePlayRoute(pathname: string | null): boolean {
 
 /**
  * 遊樂園區塊：目錄 `/games` 與各遊戲頁。
- * 兒童不該從這裡打開「頻道」連到 YouTube 等站外。各遊戲頁的全站導覽本來就不渲染。
+ * 兒童不該從這裡打開「收聽」連到 YouTube 等站外。各遊戲頁的全站導覽本來就不渲染。
  */
 export function isGameAreaRoute(pathname: string | null): boolean {
   if (pathname == null) return false;
