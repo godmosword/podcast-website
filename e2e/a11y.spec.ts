@@ -302,6 +302,22 @@ test("a11y：桌面抽屜展開態（含家長項）無 critical/serious 違規"
   ).toEqual([]);
 });
 
+for (const name of ["收聽", "給爸媽"] as const) {
+  test(`a11y：頂欄「${name}」下拉展開時無 critical/serious 違規`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/newsletter");
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    const results = await new AxeBuilder({ page })
+      .include("header")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      results.violations.filter((v) => v.impact != null && BLOCKING_IMPACTS.has(v.impact)),
+    ).toEqual([]);
+  });
+}
+
 test("a11y：/stories 不掛去玩 landmark", async ({ page }) => {
   await page.goto("/stories");
   await expect(page.getByRole("navigation", { name: "去玩" })).toHaveCount(0);

@@ -40,44 +40,56 @@ async function renderNavBar(props: { englishSlugs?: readonly string[] } = {}) {
 }
 
 describe("SiteNavBar", () => {
-  test("頂欄常駐列：品牌＋選單觸發器＋常用組（首頁／頻道／社群／留言）", async () => {
-    const html = await renderNavBarHtml();
-    expect(html).toContain("車車遊樂園");
-    expect(html).toContain("頻道");
-    expect(html).toContain("社群");
-    expect(html).not.toContain(">訂閱<");
-    expect(html).toContain('aria-label="選單"');
-    expect(html).toContain("首頁");
-    expect(html).toContain("留言");
-
+  test("頂欄常駐列：品牌＋內容入口＋給爸媽／收聽＋最右選單鈕；沒有首頁、頻道、社群、留言", async () => {
     const view = await renderNavBar();
     const brand = view.container.querySelector('header > div > a[href="/"]');
     expect(brand?.textContent).toContain("車車遊樂園");
 
+    const actions = view.getByRole("group", { name: "常用" });
+    const entries = Array.from(
+      actions.querySelectorAll<HTMLElement>(":scope > a, :scope button"),
+    ).map((el) => el.textContent);
+    expect(entries).toEqual(["全部故事", "角色圖鑑", "遊樂園", "宇宙地圖", "給爸媽", "收聽"]);
+
     const menuBtn = view.getByRole("button", { name: "選單" });
     expect(menuBtn.textContent).not.toContain("選單");
-
-    const actions = view.getByRole("group", { name: "常用" });
     expect(actions.contains(menuBtn)).toBe(false);
     expect(actions.nextElementSibling).toBe(menuBtn);
-
-    const homeAction = actions.querySelector("a.homeAction, a[class*='homeAction']");
-    expect(homeAction?.textContent).toContain("首頁");
-    expect(homeAction?.getAttribute("href")).toBe("/");
   });
 
-  test("遊樂園目錄不渲染頻道，故事頁仍有", async () => {
+  test("手機只留全部故事、遊樂園、收聽；其餘標成較寬才顯示", async () => {
+    const view = await renderNavBar();
+    const actions = view.getByRole("group", { name: "常用" });
+    const hiddenOnPhone = Array.from(
+      actions.querySelectorAll("[class*='wideOnly'], [class*='desktopOnly']"),
+    ).map((el) => el.textContent);
+    expect(hiddenOnPhone).toEqual(["角色圖鑑", "宇宙地圖", "給爸媽"]);
+  });
+
+  test("「給爸媽」下拉和抽屜家長組是同一份清單", async () => {
+    const view = await renderNavBar();
+    fireEvent.click(view.getByRole("button", { name: "給爸媽" }));
+    const inMenu = view.getAllByRole("menuitem").map((el) => el.getAttribute("href"));
+    const panel = view.container.querySelector('nav[aria-label="網站選單"]')!;
+    const inDrawer = Array.from(
+      panel.querySelectorAll('ul[role="list"]')[1]!.querySelectorAll("a"),
+    ).map((el) => el.getAttribute("href"));
+    expect(inMenu).toEqual(inDrawer);
+  });
+
+  test("遊樂園不渲染「收聽」（全是站外連結），故事頁仍有", async () => {
     nav.pathname = "/games";
-    const games = await renderNavBarHtml();
-    expect(games).not.toContain("頻道");
-    expect(games).toContain("社群");
+    const games = await renderNavBar();
+    expect(games.queryByRole("button", { name: "收聽" })).toBeNull();
+    expect(games.getByRole("button", { name: "給爸媽" })).toBeTruthy();
+    cleanup();
 
     nav.pathname = "/stories";
-    const stories = await renderNavBarHtml();
-    expect(stories).toContain("頻道");
+    const stories = await renderNavBar();
+    expect(stories.getByRole("button", { name: "收聽" })).toBeTruthy();
   });
 
-  test("點品牌或首頁會把 Landing 內部容器捲回第一屏", async () => {
+  test("點品牌會把 Landing 內部容器捲回第一屏", async () => {
     const root = document.createElement("div");
     root.setAttribute("data-landing-scroll", "");
     const first = document.createElement("section");
@@ -95,13 +107,6 @@ describe("SiteNavBar", () => {
     root.scrollTo = scrollTo;
 
     const view = await renderNavBar();
-    fireEvent.click(view.getByRole("link", { name: "首頁" }));
-    expect(scrollTo).toHaveBeenCalledWith({
-      top: 0,
-      behavior: "auto",
-    });
-
-    scrollTo.mockClear();
     fireEvent.click(view.getByRole("link", { name: "車車遊樂園" }));
     expect(scrollTo).toHaveBeenCalledWith({
       top: 0,
@@ -121,19 +126,18 @@ describe("SiteNavBar", () => {
     main.remove();
   });
 
-  test("「留言」在頂欄常用組，不在抽屜", async () => {
+  test("「留言」在抽屜底部、日夜切換旁邊，不在頂欄也不在清單裡", async () => {
     const view = await renderNavBar();
-
     const actions = view.getByRole("group", { name: "常用" });
-    const feedback = actions.querySelector('a[href="/feedback"]');
-    expect(feedback).toBeTruthy();
-    expect(feedback?.textContent).toContain("留言");
-    expect(feedback?.getAttribute("target")).toBeNull();
-    expect(feedback?.getAttribute("rel")).toBeNull();
+    expect(actions.querySelector('a[href="/feedback"]')).toBeNull();
 
     const panel = view.container.querySelector('nav[aria-label="網站選單"]')!;
-    expect(panel.querySelector('a[href="/feedback"]')).toBeNull();
-    expect(panel.textContent).not.toContain("留言");
+    const feedback = panel.querySelector('a[href="/feedback"]');
+    expect(feedback?.textContent).toBe("留言");
+    expect(feedback?.closest("ul")).toBeNull();
+    expect(
+      feedback?.parentElement?.contains(view.getByRole("group", { name: "主題模式" })),
+    ).toBe(true);
   });
 
   test("抽屜關閉時連結仍在 DOM（爬蟲讀得到），且標記 inert", async () => {
@@ -172,7 +176,7 @@ describe("SiteNavBar", () => {
     expect(view.queryByRole("button", { name: /更多/ })).toBeNull();
   });
 
-  test("兩斷點標題列同構：品牌＋選單＋常用組；站內入口只在抽屜", async () => {
+  test("抽屜有完整站內入口，沒有已退役的項目", async () => {
     const html = await renderNavBarHtml();
     for (const label of [
       "全部故事",
@@ -195,18 +199,7 @@ describe("SiteNavBar", () => {
     expect(view.queryByRole("navigation", { name: "主要分區" })).toBeNull();
     expect(view.queryByRole("menu")).toBeNull();
 
-    const topRow = view.container.querySelector("header > div")!;
     const panel = view.container.querySelector('nav[aria-label="網站選單"]')!;
-
-    // 標題列（抽屜外）不含兒童三入口直接連結
-    const topRowOutsidePanel = Array.from(topRow.querySelectorAll("a")).filter(
-      (a) => !panel.contains(a),
-    );
-    for (const href of ["/stories", "/games", "/adventures"]) {
-      expect(
-        topRowOutsidePanel.some((a) => a.getAttribute("href") === href),
-      ).toBe(false);
-    }
 
     // 抽屜內仍有完整站內入口
     for (const href of [
@@ -220,20 +213,6 @@ describe("SiteNavBar", () => {
       expect(panel.querySelector(`a[href="${href}"]`)).toBeTruthy();
     }
     expect(panel.querySelector('a[href="/games/coloring-book"]')).toBeNull();
-
-    // 兩斷點同構：品牌＋常用組＋最右漢堡（含可見首頁 homeAction）
-    const brand = topRow.querySelector('a[href="/"]');
-    expect(brand?.textContent).toContain("車車遊樂園");
-    expect(view.getByRole("button", { name: "選單" })).toBeTruthy();
-    expect(view.getByRole("button", { name: "選單" }).textContent).not.toContain(
-      "選單",
-    );
-
-    const actions = view.getByRole("group", { name: "常用" });
-    expect(topRow.contains(actions)).toBe(true);
-    const homeAction = actions.querySelector("a[class*='homeAction']");
-    expect(homeAction?.textContent).toContain("首頁");
-    expect(homeAction?.getAttribute("href")).toBe("/");
   });
 
   test("主題切換移出頂欄，只在抽屜底部", async () => {
@@ -283,7 +262,7 @@ describe("SiteNavBar", () => {
     expect(panelHrefs).not.toContain("/games/coloring-book");
     expect(panelHrefs.some((h) => h?.startsWith("mailto:"))).toBe(false);
     expect(panelHrefs).not.toContain("/for-parents");
-    expect(panelHrefs.length).toBe(11);
+    expect(panelHrefs.length).toBe(12);
   });
 
   test("抽屜兩組各為 role=list，家長組以 aria-labelledby 綁小標", async () => {
@@ -507,8 +486,7 @@ describe("SiteNavBar", () => {
     expect(html).not.toContain("育兒專欄");
     expect(html).toContain("宇宙地圖");
     expect(html).toContain("親子景點");
-    expect(html).toContain("頻道");
-    expect(html).not.toContain("社群");
+    expect(html).toContain("收聽");
   });
 });
 
@@ -681,15 +659,25 @@ describe("SiteNavBar active 狀態", () => {
     expect(mobileNav.querySelector('a[href="/for-parents/dashboard"]')).toBeNull();
   });
 
-  test("/feedback 僅頂欄留言 active，抽屜無留言列", async () => {
+  test("/feedback 只有抽屜的留言 active", async () => {
     const view = await renderNavBarAt("/feedback");
-    const actions = view.getByRole("group", { name: "常用" });
-    expect(
-      actions.querySelector('a[href="/feedback"]')?.getAttribute("aria-current"),
-    ).toBe("page");
-    const panel = view.container.querySelector('nav[aria-label="網站選單"]')!;
-    expect(panel.querySelector('a[href="/feedback"]')).toBeNull();
-    expect(panel.textContent).not.toContain("留言");
+    const current = view.container.querySelectorAll('[aria-current="page"]');
+    expect(Array.from(current).map((el) => el.getAttribute("href"))).toEqual(["/feedback"]);
+  });
+
+  test("家長頁：頂欄「給爸媽」標目前位置，下拉裡標目前頁", async () => {
+    const view = await renderNavBarAt("/newsletter");
+    const trigger = view.getByRole("button", { name: "給爸媽" });
+    expect(trigger.getAttribute("aria-current")).toBe("true");
+    fireEvent.click(trigger);
+    const current = view
+      .getAllByRole("menuitem")
+      .filter((el) => el.getAttribute("aria-current") === "page");
+    expect(current.map((el) => el.getAttribute("href"))).toEqual(["/newsletter"]);
+    cleanup();
+
+    const stories = await renderNavBarAt("/stories");
+    expect(stories.getByRole("button", { name: "給爸媽" }).hasAttribute("aria-current")).toBe(false);
   });
 
   test("/about 僅抽屜關於我們 active", async () => {
@@ -721,26 +709,17 @@ describe("SiteNavBar active 狀態", () => {
     expect(view.container.querySelector('nav[aria-label="網站選單"]')).toBeNull();
   });
 
-  test("首頁 aria-current 在常用組 .homeAction，抽屜無首頁列", async () => {
+  test("首頁由品牌標 aria-current；其他頁頂欄與抽屜各標一次", async () => {
     const home = await renderNavBarAt("/");
-    const actions = home.getByRole("group", { name: "常用" });
-    const homeAction = actions.querySelector("a[class*='homeAction']");
-    expect(homeAction?.getAttribute("aria-current")).toBe("page");
-
-    const homePanel = home.container.querySelector('nav[aria-label="網站選單"]')!;
-    expect(homePanel.querySelector('a[href="/"]')).toBeNull();
+    const current = home.container.querySelectorAll('[aria-current="page"]');
+    expect(current).toHaveLength(1);
+    expect(current[0]!.textContent).toBe("車車遊樂園");
     cleanup();
 
-    for (const pathname of ["/stories", "/about", "/for-parents/play-map"]) {
+    for (const pathname of ["/stories", "/characters", "/games", "/adventures"]) {
       const view = await renderNavBarAt(pathname);
-      const actionsGroup = view.getByRole("group", { name: "常用" });
-      const link = actionsGroup.querySelector("a[class*='homeAction']");
-      expect(link?.hasAttribute("aria-current")).toBe(false);
-
-      const panel = view.container.querySelector('nav[aria-label="網站選單"]')!;
-      expect(panel.querySelector('a[href="/"]')).toBeNull();
-      expect(view.container.querySelectorAll('[aria-current="page"]').length)
-        .toBeLessThanOrEqual(2);
+      const links = view.container.querySelectorAll('[aria-current="page"]');
+      expect(Array.from(links).map((el) => el.getAttribute("href"))).toEqual([pathname, pathname]);
       cleanup();
     }
   });
