@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import CharacterCastBar from "@/components/characters/CharacterCastBar";
 import FavoriteButton from "@/components/FavoriteButton";
@@ -12,6 +11,7 @@ import CoverOnlyTag from "@/components/story/CoverOnlyTag";
 import OpenDetailsOnHash from "@/components/story/OpenDetailsOnHash";
 import StoryCoListen, { STORY_CO_LISTEN_ID } from "@/components/story/StoryCoListen";
 import StoryCoverMorph from "@/components/story/StoryCoverMorph";
+import StoryBackLink from "@/components/story/StoryBackLink";
 import StoryImage from "@/components/StoryImage";
 import StoryMeta from "@/components/StoryMeta";
 import Icon from "@/components/ui/Icon";
@@ -93,10 +93,10 @@ export default async function EnglishStoryPage({ params }: StoryPageProps) {
           { name: entry.title, path: `/en/story/${slug}` },
         ])}
       />
-      <Link href="/en/stories" className={styles.back}>
+      <StoryBackLink fallbackHref="/en/stories" className={styles.back}>
         <Icon name="arrow-left" size={16} className="icon-lead" />
         {EN_STORY.back}
-      </Link>
+      </StoryBackLink>
 
       <article className={styles.article}>
         <div className={styles.hero}>

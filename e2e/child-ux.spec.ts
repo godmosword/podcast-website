@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { getStories } from "../data/content";
+import { bringCardIntoView, expectBackAtCard, storyLink } from "./story-return";
 import { expectTouchTarget } from "./touch-target";
 
 /**
@@ -400,4 +401,48 @@ test.describe("播放完成頁想聊一下", () => {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { name: "一起想想看" })).toBeFocused();
   });
+});
+
+/** 孩子想再挑一個好習慣故事：聽完一段、關掉播放器、按「回故事屋」，要回到剛剛那一排。 */
+test.describe("從故事回到剛剛那一排", () => {
+  for (const { name, height, theme } of [
+    { name: "日間 390×664", height: 664, theme: "light" },
+    { name: "夜間 390×844", height: 844, theme: "night" },
+  ]) {
+    test.describe(name, () => {
+      test.use({ viewport: { width: 390, height }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+
+      test("首頁好習慣故事 → 單集 → 播放 → 關閉 → 回故事屋", async ({ page }) => {
+        await page.addInitScript((value) => {
+          if (localStorage.getItem("cheche:progress")) return;
+          localStorage.setItem("cheche:progress", JSON.stringify({ preferences: { theme: value } }));
+        }, theme);
+        await page.goto("/");
+        await page.getByRole("link", { name: "好習慣故事" }).first().click();
+        const topic = page.getByRole("button", { name: "選擇主題" });
+        await expect(topic).toContainText("生活好習慣");
+        const cards = page.locator('main [data-story-list="catalog"] > li');
+        const count = await cards.count();
+
+        await bringCardIntoView(page, "ep-15");
+        await storyLink(page, "ep-15").tap();
+        await expect(page).toHaveURL(/\/story\/ep-15$/);
+        await page.locator('main a[href="/story/ep-15/play"]').first().click();
+        await page.getByRole("button", { name: "播放", exact: true }).click();
+        const audio = page.locator("audio");
+        await expect
+          .poll(() => audio.evaluate((el) => (el as HTMLAudioElement).currentTime), { timeout: 15_000 })
+          .toBeGreaterThan(0);
+        await page.getByRole("link", { name: "關閉" }).click();
+        await expect(page).toHaveURL(/\/story\/ep-15$/);
+        await page.getByRole("link", { name: "回故事屋" }).click();
+
+        await expect(page).toHaveURL(/\/stories\?tag=/);
+        await expect(topic).toContainText("生活好習慣");
+        await expect(cards).toHaveCount(count);
+        await expectBackAtCard(page, "ep-15");
+        await expect(page.locator("audio")).toHaveCount(0);
+      });
+    });
+  }
 });
