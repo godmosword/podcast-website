@@ -230,6 +230,19 @@
   }
 }
 
+/* 最窄的手機放英文：封面旁只剩約 128px，標題、標籤各多折一行，從「Everyday Habits」進來時
+   第一張卡會超出第一屏。只在這個寬度讓出 24px 給文字，中文版不變。 */
+@media (max-width: 359px) {
+  :global([lang="en"]) .thumbWrap {
+    width: 96px;
+    height: 96px;
+  }
+
+  :global([lang="en"]) .tags > * {
+    padding-inline: 8px;
+  }
+}
+
 /* DESIGN.md：prefers-reduced-motion 一律關閉非必要位移。
    除 :hover 外，:active 的 scale(0.98) 與 transition 也須收斂。 */
 @media (prefers-reduced-motion: reduce) {
