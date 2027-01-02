@@ -1,14 +1,14 @@
 import type { NextConfig } from "next";
-import { adventuresZoneQueryRedirects } from "./lib/adventures-redirects";
-import { englishClosedRedirects } from "./lib/en-release-redirects";
-import { labProductionRedirects } from "./lib/lab-production-redirects";
-import { officialAliasRedirects } from "./lib/official-alias-redirects";
+import { adventuresZoneQueryRedirects } from "./lib/redirects/adventures-redirects";
+import { englishClosedRedirects } from "./lib/redirects/en-release-redirects";
+import { labProductionRedirects } from "./lib/redirects/lab-production-redirects";
+import { officialAliasRedirects } from "./lib/redirects/official-alias-redirects";
 import { assertOfficialReleaseReady } from "./lib/official-release";
 import { assertSiteEditionConfigured } from "./lib/site-edition";
-import { retiredGameRedirects } from "./lib/retired-game-redirects";
-import { retiredPageRedirects } from "./lib/retired-page-redirects";
-import { legacyStoryRedirects } from "./lib/story-slug-aliases";
-import { travelAbroadLocationRedirects } from "./lib/parent-travel-abroad";
+import { retiredGameRedirects } from "./lib/redirects/retired-game-redirects";
+import { retiredPageRedirects } from "./lib/redirects/retired-page-redirects";
+import { legacyStoryRedirects } from "./lib/story/story-slug-aliases";
+import { travelAbroadLocationRedirects } from "./lib/parents/parent-travel-abroad";
 import { contentSecurityPolicyReportOnly } from "./lib/content-security-policy";
 import {
   PUBLIC_AUDIO_CACHE_CONTROL,
@@ -48,7 +48,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     resolveAlias: {
       // 官方套件含動態 worker URL，Turbopack 無法打包。執行期改載 public/vendor。
-      "maplibre-gl": "./lib/maplibre-gl-shim.ts",
+      "maplibre-gl": "./lib/play-map/maplibre-gl-shim.ts",
     },
   },
   poweredByHeader: false,

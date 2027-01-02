@@ -8,7 +8,7 @@ import {
   SUBSCRIBE_PRIVACY_NOTE,
   SUBSCRIBE_SUBMIT_LABEL,
   SUBSCRIBE_SUCCESS,
-} from "../lib/subscribe-copy";
+} from "../lib/subscribe/subscribe-copy";
 
 async function mockSubscribeAvailable(
   page: import("@playwright/test").Page,

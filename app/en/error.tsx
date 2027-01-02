@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import DuduMoment from "@/components/dudu/DuduMoment";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
-import { reportClientBoundaryError } from "@/lib/sentry-client";
+import { reportClientBoundaryError } from "@/lib/sentry/sentry-client";
 import styles from "../not-found.module.css";
 
 /** 英文頁的 500 fallback。字寫在這裡：`data/en/site.ts` 是 server-only，這支是 Client 元件。 */

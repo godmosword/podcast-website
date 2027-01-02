@@ -2,7 +2,7 @@
 import React, { StrictMode } from "react";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import { ThemeProvider } from "@/components/site/ThemeProvider";
 import { TAP_HINT_KEY } from "./UniverseMap";
 
 // M1：深連結改為 /adventures/[zone]；MapStage 跟 pathname 飛鏡頭，overlay 由子路由渲染。

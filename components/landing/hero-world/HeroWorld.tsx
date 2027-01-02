@@ -7,7 +7,7 @@ import HeroParallax from "../hero-parallax/HeroParallax";
 import Icon from "@/components/ui/Icon";
 import styles from "./HeroWorld.module.css";
 import { EXIT_TRANSITION_MS, TRANSITION_RESET_MS, markEnterIntent, resolveEnterAction } from "./enter-transition";
-import { dismissIntroGate } from "@/lib/intro-gate";
+import { dismissIntroGate } from "@/lib/landing/intro-gate";
 
 export type HeroWorldMode = "page" | "overlay";
 

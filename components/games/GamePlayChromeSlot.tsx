@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import ThemeToggle from "@/components/ThemeToggle";
+import ThemeToggle from "@/components/site/ThemeToggle";
 import Icon from "@/components/ui/Icon";
 import styles from "./GamePageShell.module.css";
 

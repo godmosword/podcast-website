@@ -4,7 +4,7 @@ import Link from "next/link";
 import FeedbackForm from "@/components/feedback/FeedbackForm";
 import FeedbackWall from "@/components/feedback/FeedbackWall";
 import FeedbackWallSkeleton from "@/components/feedback/FeedbackWallSkeleton";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 import {
   FEEDBACK_HERO_ALT,
   FEEDBACK_HERO_SIZE,
@@ -13,8 +13,8 @@ import {
   FEEDBACK_PAGE_DESCRIPTION,
   FEEDBACK_PAGE_TITLE,
   FEEDBACK_PAGE_TITLE_ID,
-} from "@/lib/feedback-copy";
-import { isFeedbackDbConfigured } from "@/lib/feedback-db";
+} from "@/lib/feedback/feedback-copy";
+import { isFeedbackDbConfigured } from "@/lib/feedback/feedback-db";
 import { modernRasterPaths } from "@/lib/modern-image-src";
 import Icon from "@/components/ui/Icon";
 import styles from "./page.module.css";

@@ -13,7 +13,7 @@ import {
 import { normalizeOrangeExpressDriver, normalizeOrangeExpressLevel } from "@/lib/games/orange-express/level";
 import type { DriverId, LevelId } from "@/lib/games/orange-express/types";
 import { isDinoSushiStickerId } from "@/lib/games/dino-sushi/stickers";
-import { canonicalStorySlug } from "@/lib/story-slug-aliases";
+import { canonicalStorySlug } from "@/lib/story/story-slug-aliases";
 import { normalizeThemeMode, type ThemeMode } from "@/lib/theme";
 
 import {

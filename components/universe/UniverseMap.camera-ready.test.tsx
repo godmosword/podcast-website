@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import { ThemeProvider } from "@/components/site/ThemeProvider";
 import type { MapCamera } from "./useMapCamera";
 
 const flyToMock = vi.fn();

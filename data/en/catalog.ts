@@ -1,6 +1,6 @@
 import "server-only";
 import { getRelated, getStories, getStory, type Story } from "@/data/content";
-import type { CatalogEpisodeOption } from "@/lib/character-catalog";
+import type { CatalogEpisodeOption } from "@/lib/characters/character-catalog";
 import {
   buildEnglishStories,
   englishEpisodesFor as episodesFor,

@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import type {
   PlaygroundBounds,
-} from "@/lib/playgrounds-query";
+} from "@/lib/play-map/playgrounds-query";
 
 export type PlayMapViewportSnapshot = {
   bounds: PlaygroundBounds;

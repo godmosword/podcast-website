@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { Hotspot } from "@/data/universe";
 import type { ZoneDef } from "@/data/universe-zones";
-import type { ZoneStoriesBundle } from "@/lib/story-zone-query";
+import type { ZoneStoriesBundle } from "@/lib/story/story-zone-query";
 import { useCompletedSlugs } from "@/hooks/useZoneProgress";
 import ZoneSheet from "./ZoneSheet";
 

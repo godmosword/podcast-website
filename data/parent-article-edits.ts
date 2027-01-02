@@ -4,7 +4,7 @@ import type { ParentArticleBlock } from "./parent-articles";
  * 育兒文章的網站編輯版：把一句一行的原文整理成段落、小標題與引言。
  *
  * `data/parent-articles.ts` 的 `blocks` 一律保留方格子原文（同步與測試靠它對照），
- * 改寫只寫在這裡，`lib/parent-articles.ts` 顯示時才換上，所以同步不會蓋掉。
+ * 改寫只寫在這裡，`lib/parents/parent-articles.ts` 顯示時才換上，所以同步不會蓋掉。
  * 沒有列在這裡的文章照原文顯示。改寫文字要先請作者看過才上官網。
  * 方格子原文日後若有修改，這裡不會自動跟著改。
  */

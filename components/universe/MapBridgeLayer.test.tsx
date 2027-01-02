@@ -1,8 +1,8 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { mapDepthZ } from "@/lib/universe-depth";
-import { resolveUniverseMap } from "@/lib/universe-map";
+import { mapDepthZ } from "@/lib/universe/universe-depth";
+import { resolveUniverseMap } from "@/lib/universe/universe-map";
 import MapBridgeLayer from "./MapBridgeLayer";
 
 vi.stubGlobal("React", React);

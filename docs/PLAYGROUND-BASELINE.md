@@ -1,8 +1,8 @@
 # Playground／合輯 Baseline（A0）
 
-> **單一真相：** 現算 `lib/playground-baseline.ts` 的 `computePlaygroundBaseline()`。  
-> **鎖定：** `lib/playground-baseline.test.ts`。數字變了就改測試，不要抄 CHANGELOG、舊 Wave 備註或聊天紀錄。  
-> Production 合輯 registry 是 `lib/playground-collections.ts` 的 `COLLECTION_DEFINITIONS`，**沒有** `data/play-map.ts` / `PLAY_MAP_COLLECTIONS`。
+> **單一真相：** 現算 `lib/play-map/playground-baseline.ts` 的 `computePlaygroundBaseline()`。  
+> **鎖定：** `lib/play-map/playground-baseline.test.ts`。數字變了就改測試，不要抄 CHANGELOG、舊 Wave 備註或聊天紀錄。  
+> Production 合輯 registry 是 `lib/play-map/playground-collections.ts` 的 `COLLECTION_DEFINITIONS`，**沒有** `data/play-map.ts` / `PLAY_MAP_COLLECTIONS`。
 
 本檔只做對帳。**不要**改 `data/playgrounds.ts`、不要增刪合輯、不要改門檻。
 

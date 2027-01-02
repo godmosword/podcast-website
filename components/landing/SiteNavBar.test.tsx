@@ -21,7 +21,7 @@ afterEach(() => {
 
 async function renderNavBarHtml() {
   const { default: SiteNavBar } = await import("./SiteNavBar");
-  const { ThemeProvider } = await import("@/components/ThemeProvider");
+  const { ThemeProvider } = await import("@/components/site/ThemeProvider");
   return renderToStaticMarkup(
     <ThemeProvider>
       <SiteNavBar />
@@ -31,7 +31,7 @@ async function renderNavBarHtml() {
 
 async function renderNavBar(props: { englishSlugs?: readonly string[] } = {}) {
   const { default: SiteNavBar } = await import("./SiteNavBar");
-  const { ThemeProvider } = await import("@/components/ThemeProvider");
+  const { ThemeProvider } = await import("@/components/site/ThemeProvider");
   return render(
     <ThemeProvider>
       <SiteNavBar {...props} />
@@ -477,7 +477,7 @@ describe("SiteNavBar", () => {
       visibleNavSocials: () => [],
     }));
     const { default: SiteNavBar } = await import("./SiteNavBar");
-    const { ThemeProvider } = await import("@/components/ThemeProvider");
+    const { ThemeProvider } = await import("@/components/site/ThemeProvider");
     const html = renderToStaticMarkup(
       <ThemeProvider>
         <SiteNavBar />
@@ -609,7 +609,7 @@ describe("SiteNavBar active 狀態", () => {
       usePathname: () => pathname,
     }));
     const { default: SiteNavBar } = await import("./SiteNavBar");
-    const { ThemeProvider } = await import("@/components/ThemeProvider");
+    const { ThemeProvider } = await import("@/components/site/ThemeProvider");
     return render(
       <ThemeProvider>
         <SiteNavBar />
@@ -745,7 +745,7 @@ describe("SiteNavBar：選單是完整模態抽屜", () => {
 
   async function renderPage() {
     const { default: SiteNavBar } = await import("./SiteNavBar");
-    const { ThemeProvider } = await import("@/components/ThemeProvider");
+    const { ThemeProvider } = await import("@/components/site/ThemeProvider");
     const view = render(
       <ThemeProvider>
         <SiteNavBar />
@@ -806,7 +806,7 @@ describe("SiteNavBar：選單是完整模態抽屜", () => {
     fireEvent.click(trigger);
     nav.pathname = "/stories";
     const { default: SiteNavBar } = await import("./SiteNavBar");
-    const { ThemeProvider } = await import("@/components/ThemeProvider");
+    const { ThemeProvider } = await import("@/components/site/ThemeProvider");
     view.rerender(
       <ThemeProvider>
         <SiteNavBar />

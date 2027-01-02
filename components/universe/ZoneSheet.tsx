@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Hotspot } from "@/data/universe";
 import type { ZoneDef } from "@/data/universe-zones";
 import type { LandingSegmentId } from "@/data/landing-segments";
-import { getCarParkLinks } from "@/lib/universe-map";
+import { getCarParkLinks } from "@/lib/universe/universe-map";
 import { wishMailto } from "@/lib/contact";
 import {
   trackUniverseSheetLink,
@@ -17,16 +17,16 @@ import {
   hotspotDetailHref,
   sortHotspotsForDisplay,
 } from "@/lib/universe/hotspot";
-import type { ZoneStoriesBundle } from "@/lib/story-zone-query";
-import ParentTrustStrip from "@/components/ParentTrustStrip";
+import type { ZoneStoriesBundle } from "@/lib/story/story-zone-query";
+import ParentTrustStrip from "@/components/universe/ParentTrustStrip";
 import Icon from "@/components/ui/Icon";
 import IconButton from "@/components/ui/IconButton";
 import type { IconName } from "@/data/icons";
-import { storyCoverPath } from "@/lib/story-utils";
+import { storyCoverPath } from "@/lib/story/story-utils";
 import HotspotIcon from "./HotspotIcon";
 import ZoneWishForm from "./ZoneWishForm";
 import { useUniverseCameraGate } from "./UniverseCameraGateContext";
-import { storyDisplayTitle } from "@/lib/story-title";
+import { storyDisplayTitle } from "@/lib/story/story-title";
 import styles from "./ZoneSheet.module.css";
 
 type ZoneSheetProps = {

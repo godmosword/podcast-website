@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { storiesSearchQuery, type StoriesSearchState } from "@/lib/stories-search";
-import { clickedStoryPlace, restoreStoryPlace, showFilterResults } from "@/lib/story-list-position";
+import { storiesSearchQuery, type StoriesSearchState } from "@/lib/story/stories-search";
+import { clickedStoryPlace, restoreStoryPlace, showFilterResults } from "@/lib/story/story-list-position";
 import {
   clearStoryListReturn,
   pendingStoryListReturn,
   saveStoryListReturn,
   type StoryListReturn,
-} from "@/lib/story-list-return";
+} from "@/lib/story/story-list-return";
 
 /**
  * 正要返回這一頁時，第一次 render 就拿得到先前的狀態，清單不會先閃一次未篩選的樣子。

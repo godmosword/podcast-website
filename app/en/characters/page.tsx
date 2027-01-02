@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import CharacterCatalogGrid from "@/components/characters/CharacterCatalogGrid";
 import CharacterCatalogMeta from "@/components/characters/CharacterCatalogMeta";
-import JsonLd from "@/components/JsonLd";
-import SiteFooter from "@/components/SiteFooter";
+import JsonLd from "@/components/site/JsonLd";
+import SiteFooter from "@/components/site/SiteFooter";
 import { englishEpisodesFor } from "@/data/en/catalog";
 import { englishCharacters } from "@/data/en/characters";
 import {
@@ -12,9 +12,9 @@ import {
 } from "@/data/en/json-ld";
 import { pairedAlternates } from "@/data/en/output";
 import { EN_CHARACTERS, EN_SITE_NAME } from "@/data/en/site";
-import { sortCatalogCharacters } from "@/lib/character-catalog";
+import { sortCatalogCharacters } from "@/lib/characters/character-catalog";
 import { enI18n } from "@/lib/i18n/en-i18n";
-import { faqPageJsonLd } from "@/lib/json-ld";
+import { faqPageJsonLd } from "@/lib/geo/json-ld";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import styles from "../../characters/page.module.css";
 

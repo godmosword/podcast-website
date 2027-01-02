@@ -106,7 +106,7 @@
 
 - `scripts/lib/coloring-ai-prompts.ts`（線稿模板）
 - `scripts/lib/illustrate-core.ts` 的 `CLAY_NEGATIVE`／`CLAY_NEGATIVE_SCENE`（場景另允許隧道公里牌整數，這是既有規則）
-- `plans/2026-10-05-coloring-lineart-prompts.md`
+- `docs/plans/2026-10-05-coloring-lineart-prompts.md`
 - `docs/art-prompts/games-hub-hero-desktop.txt` 與 `games-hub-hero-mobile.txt`（原本就有這句例外）
 
 ## 5. 按鈕陰影【已拍板，2026-10-22】

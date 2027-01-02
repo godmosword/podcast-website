@@ -25,7 +25,7 @@ describe("og-font", () => {
   });
 
   it("OG 模組不得再 fetch fonts.gstatic.com", () => {
-    const storyOg = readFileSync(join(process.cwd(), "lib/story-og.tsx"), "utf8");
+    const storyOg = readFileSync(join(process.cwd(), "lib/story/story-og.tsx"), "utf8");
     const ogFont = readFileSync(join(process.cwd(), "lib/og-font.ts"), "utf8");
     expect(storyOg).not.toContain("fonts.gstatic.com");
     expect(ogFont).not.toContain("fonts.gstatic.com");

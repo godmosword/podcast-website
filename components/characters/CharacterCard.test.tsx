@@ -7,7 +7,7 @@ import {
   CATALOG_EPISODE_TITLE_MAX,
   catalogEpisodeLabel,
   catalogEpisodesFor,
-} from "@/lib/character-catalog";
+} from "@/lib/characters/character-catalog";
 import CharacterCard from "./CharacterCard";
 
 vi.stubGlobal("React", React);

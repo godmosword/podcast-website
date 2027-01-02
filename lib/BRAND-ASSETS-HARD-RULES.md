@@ -1,8 +1,8 @@
 # 平台／社群品牌標誌 — HARD RULES
 
 > **查證日：2026-10-12；YouTube 2026-11-28 重查**（每次更換官方檔或重查規範時更新）
-> **效力：** `public/brand/` 的官方檔、`lib/brand-marks.tsx` 的登記與 `components/BrandMark.tsx` 是站內平台與社群標誌唯一的來源。PR 若違反下列任一條，視為合規缺陷，必須還原。
-> **守門：** `lib/brand-assets.test.ts`、`lib/brand-marks.test.ts`、`components/BrandMark.test.tsx`。
+> **效力：** `public/brand/` 的官方檔、`lib/brand-marks.tsx` 的登記與 `components/site/BrandMark.tsx` 是站內平台與社群標誌唯一的來源。PR 若違反下列任一條，視為合規缺陷，必須還原。
+> **守門：** `lib/brand-assets.test.ts`、`lib/brand-marks.test.ts`、`components/site/BrandMark.test.tsx`。
 
 ## 1. 一致化只能動三件事
 

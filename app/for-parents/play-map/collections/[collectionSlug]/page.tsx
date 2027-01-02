@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import SiteFooter from "@/components/SiteFooter";
-import JsonLd from "@/components/JsonLd";
+import SiteFooter from "@/components/site/SiteFooter";
+import JsonLd from "@/components/site/JsonLd";
 import {
   PLAY_MAP_EDITORIAL_PICKS,
   type PlayMapEditorialIntent,
 } from "@/data/play-map-editorial-picks";
-import { resolvePlayMapEditorialPick } from "@/lib/play-map-editorial";
+import { resolvePlayMapEditorialPick } from "@/lib/play-map/play-map-editorial";
 import {
   assertCollectionDefinitions,
   collectionDescription,
@@ -20,10 +20,10 @@ import {
   listCollectionDefinitions,
   relatedCollections,
   resolveCollectionBySlug,
-} from "@/lib/playground-collections";
-import { breadcrumbListJsonLd, playgroundCollectionJsonLd } from "@/lib/json-ld";
+} from "@/lib/play-map/playground-collections";
+import { breadcrumbListJsonLd, playgroundCollectionJsonLd } from "@/lib/geo/json-ld";
 import { PlayMapCollectionCard } from "@/components/for-parents/PlayMapCollectionCard";
-import { clipParentVoice } from "@/lib/playground-parent-voice";
+import { clipParentVoice } from "@/lib/play-map/playground-parent-voice";
 import Icon from "@/components/ui/Icon";
 import styles from "./page.module.css";
 

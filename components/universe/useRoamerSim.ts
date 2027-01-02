@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import type { Roamer, RoamerDir, RoamerRoute } from "@/data/universe-roamers";
 import { getRoutePathD, roamerUsesIdleSpot } from "@/data/universe-roamers";
-import { mapDepthZ } from "@/lib/universe-depth";
+import { mapDepthZ } from "@/lib/universe/universe-depth";
 
 export type RouteMeta = {
   el: SVGPathElement;

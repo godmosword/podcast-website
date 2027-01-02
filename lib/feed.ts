@@ -6,12 +6,12 @@ import {
   CHANNEL_PODCAST_GUID,
   CHANNEL_TITLE,
 } from "@/lib/feed-constants";
-import { familyActivityShowNote, storyZoneMapShowNote } from "@/lib/story-geo";
-import { storyDescription } from "@/lib/story-metadata";
+import { familyActivityShowNote, storyZoneMapShowNote } from "@/lib/geo/story-geo";
+import { storyDescription } from "@/lib/story/story-metadata";
 import { frozenEpisodeGuid } from "@/lib/official-release";
 import { getSiteUrl } from "@/lib/site-url";
-import { storyAudioUrl, storyCoverPath } from "@/lib/story-utils";
-import { hasTranscriptVtt } from "@/lib/transcript";
+import { storyAudioUrl, storyCoverPath } from "@/lib/story/story-utils";
+import { hasTranscriptVtt } from "@/lib/story/transcript";
 
 const SITE_RSS_PATH = "/feed.xml";
 

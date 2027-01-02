@@ -15,7 +15,7 @@ const PUBLIC_LIMIT_MB = 20;
 /** feed.xml 曾兩次踩雷，單獨再卡一層（正常應遠低於此）。 */
 const FEED_LIMIT_MB = 10;
 /**
- * 單集分享圖逐集讀封面（lib/story-og.tsx），trace 只准帶各集的
+ * 單集分享圖逐集讀封面（lib/story/story-og.tsx），trace 只准帶各集的
  * `public/stories/ep-N/01.jpg`；多出別的 public 檔代表讀檔路徑又被 NFT
  * 當成動態目錄，即使總量還沒超標也要擋下。
  */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getStories } from "@/data/content";
 import { getParentGuide, listParentGuideSlugs } from "./parent-guides";
-import { assertParentGuideDistinctFromFamilyActivity } from "@/lib/geo-content-contract";
+import { assertParentGuideDistinctFromFamilyActivity } from "@/lib/geo/geo-content-contract";
 
 describe("parent-guides sidecar", () => {
   it("已定義的 guide 符合契約欄位", () => {

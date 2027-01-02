@@ -5,7 +5,7 @@ import { pairedAlternates } from "@/data/en/output";
 import { EN_HOME, EN_HOME_SEGMENTS } from "@/data/en/site";
 import { enI18n } from "@/lib/i18n/en-i18n";
 import { localePath } from "@/lib/i18n/locale";
-import { resolveLandingSegments, type ResolvedLandingSegment } from "@/lib/landing-query";
+import { resolveLandingSegments, type ResolvedLandingSegment } from "@/lib/landing/landing-query";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import styles from "../page.module.css";
 

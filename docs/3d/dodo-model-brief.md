@@ -57,7 +57,7 @@ Kaiyi 於 2026-10-31 決定。這些項目取代下文原先的「不確定」�
 
 > 愛吃糖的恐龍車多多總是不刷牙，牙齒變得黃黃黏黏、嘴巴臭臭的。
 
-他是一輛小綠恐龍車，不是人，也不是坐在車裡的恐龍。車種頁的說法是「恐龍加車車的想像組合」（`lib/vehicle-geo.ts`）。別名：多多、恐龍車、恐龍多多、恐龍車多多。
+他是一輛小綠恐龍車，不是人，也不是坐在車裡的恐龍。車種頁的說法是「恐龍加車車的想像組合」（`lib/geo/vehicle-geo.ts`）。別名：多多、恐龍車、恐龍多多、恐龍車多多。
 
 故事裡還寫過這些，都是情節，不是身體零件：
 
@@ -209,7 +209,7 @@ ep-17 有他出場，那集介紹的主軸是噗噗豬害怕。ep-31 字幕有�
 
 甜（`sweet`）、噴火（`fire`）、刷牙（`toothbrush`）的臉不用做進角色。火焰、愛心、星星、牙刷是另外的道具 `.glb`。
 
-著色線稿提示寫過牙齒上下各最多 6 顆（`plans/2026-10-05-coloring-lineart-prompts.md`）。封面提示詞寫 4 到 6 顆。定裝照的牙更多。2026-10-31 已決定：看得到牙的時候，**上排 6 顆、下排 6 顆**。牙齦粉紅色，沒有另給 hex。
+著色線稿提示寫過牙齒上下各最多 6 顆（`docs/plans/2026-10-05-coloring-lineart-prompts.md`）。封面提示詞寫 4 到 6 顆。定裝照的牙更多。2026-10-31 已決定：看得到牙的時候，**上排 6 顆、下排 6 顆**。牙齦粉紅色，沒有另給 hex。
 
 ## 6. 四個角度
 
@@ -416,7 +416,7 @@ ep-17 有他出場，那集介紹的主軸是噗噗豬害怕。ep-31 字幕有�
 - `docs/legal/IP-NOTES.md`（對外名稱，不是造型）
 - `public/games/v2/dino-sushi/SOURCES.md`
 - `lib/games/dino-sushi/duoduo-sticker.tsx`
-- `lib/vehicle-geo.ts`（車種「恐龍車」一句話）
+- `lib/geo/vehicle-geo.ts`（車種「恐龍車」一句話）
 - `data/coloring-pages.ts`（`char-恐龍車多多`、`scene-ep-9-05`）
 - `data/apple-synced.json`（ep-9、ep-15、ep-19、ep-32、ep-35 的介紹）
 - `components/games/CandyMatchPieceArt.tsx`（`PieceDuoDuo`，不是正典）
@@ -425,7 +425,7 @@ ep-17 有他出場，那集介紹的主軸是噗噗豬害怕。ep-31 字幕有�
 - `scripts/generate-roamer-assets.ts`（`id: "duo-duo"` 的生圖提示，含 short tail；成品不在 `public/adventures/roamers/`）
 - `scripts/generate-landing-art.ts`（`segment-clay`、`segment-stories` 的選角）
 - `scripts/lib/coloring-reference-overrides.ts`（著色底色 pink）
-- `plans/2026-10-05-coloring-lineart-prompts.md`（牙齒上下各 ≤6）
+- `docs/plans/2026-10-05-coloring-lineart-prompts.md`（牙齒上下各 ≤6）
 
 分鏡與字幕（造型提示在 scenes，對白在 subtitles）：
 

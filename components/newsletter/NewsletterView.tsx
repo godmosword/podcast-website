@@ -5,12 +5,12 @@ import Icon from "@/components/ui/Icon";
 import {
   formatParentArticleDate,
   PARENT_ARTICLE_AUTHOR,
-} from "@/lib/parent-articles";
+} from "@/lib/parents/parent-articles";
 import {
   newsletterNeighbors,
   newsletterPath,
   newslettersIndexPath,
-} from "@/lib/newsletters";
+} from "@/lib/subscribe/newsletters";
 import articleStyles from "@/components/for-parents/ParentArticleView.module.css";
 
 export function NewsletterView({ issue }: { issue: Newsletter }) {

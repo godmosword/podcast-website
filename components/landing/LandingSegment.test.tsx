@@ -1,7 +1,7 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
-import { resolveLandingSegments } from "@/lib/landing-query";
+import { resolveLandingSegments } from "@/lib/landing/landing-query";
 
 vi.stubGlobal("React", React);
 
@@ -50,7 +50,7 @@ describe("LandingSegment", () => {
 
   test("首段 GEO 導言留在 sr-only，不顯示播放直達鈕", async () => {
     const { default: LandingSegment } = await import("./LandingSegment");
-    const { homeSiteIntro } = await import("@/lib/home-geo");
+    const { homeSiteIntro } = await import("@/lib/geo/home-geo");
     const segment = resolveLandingSegments()[0]!;
     const intro = homeSiteIntro();
     const html = renderToStaticMarkup(

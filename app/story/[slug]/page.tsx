@@ -4,27 +4,27 @@ import { notFound } from "next/navigation";
 import { getCharactersForStory } from "@/data/characters";
 import { getStory, getRelated, getNextStory, getStories } from "@/data/content";
 import { pairedAlternates } from "@/data/en/output";
-import { breadcrumbListJsonLd, podcastEpisodeJsonLd } from "@/lib/json-ld";
-import { lineShareUrl, storyLineShareText, storyShareUrl } from "@/lib/share-story";
-import { storyDefinitionSummary } from "@/lib/story-geo";
-import { isCoverOnlyStory } from "@/lib/story-format";
-import { storyDetailMetadata } from "@/lib/story-metadata";
+import { breadcrumbListJsonLd, podcastEpisodeJsonLd } from "@/lib/geo/json-ld";
+import { lineShareUrl, storyLineShareText, storyShareUrl } from "@/lib/story/share-story";
+import { storyDefinitionSummary } from "@/lib/geo/story-geo";
+import { isCoverOnlyStory } from "@/lib/story/story-format";
+import { storyDetailMetadata } from "@/lib/story/story-metadata";
 import {
   HIGHLIGHT_SCENE_LABEL,
   HIGHLIGHT_SCENE_NOTE,
   SCENE_OUTLINE_LABEL,
   storyDetailOutline,
-} from "@/lib/story-key-scenes";
-import { getSubtitles } from "@/lib/subtitles";
-import { hasFullTranscript } from "@/lib/transcript";
-import { storyDisplayTitle, storySubtitle } from "@/lib/story-title";
+} from "@/lib/story/story-key-scenes";
+import { getSubtitles } from "@/lib/story/subtitles";
+import { hasFullTranscript } from "@/lib/story/transcript";
+import { storyDisplayTitle, storySubtitle } from "@/lib/story/story-title";
 import { StoryTitleText } from "@/components/story/StoryTitleText";
-import { storyAudioUrl, storyCoverPath } from "@/lib/story-utils";
-import FavoriteButton from "@/components/FavoriteButton";
-import JsonLd from "@/components/JsonLd";
-import PlayButton from "@/components/PlayButton";
-import ShareButton from "@/components/ShareButton";
-import RelatedStories from "@/components/RelatedStories";
+import { storyAudioUrl, storyCoverPath } from "@/lib/story/story-utils";
+import FavoriteButton from "@/components/story/FavoriteButton";
+import JsonLd from "@/components/site/JsonLd";
+import PlayButton from "@/components/story/PlayButton";
+import ShareButton from "@/components/story/ShareButton";
+import RelatedStories from "@/components/story/RelatedStories";
 import OpenDetailsOnHash from "@/components/story/OpenDetailsOnHash";
 import StoryCoListen, {
   hasStoryCoListen,
@@ -33,11 +33,11 @@ import StoryCoListen, {
 import CharacterCastBar from "@/components/characters/CharacterCastBar";
 import ZoneBadge from "@/components/story/ZoneBadge";
 import CoverOnlyTag from "@/components/story/CoverOnlyTag";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 import StoryCoverMorph from "@/components/story/StoryCoverMorph";
 import StoryBackLink from "@/components/story/StoryBackLink";
-import StoryImage from "@/components/StoryImage";
-import StoryMeta from "@/components/StoryMeta";
+import StoryImage from "@/components/story/StoryImage";
+import StoryMeta from "@/components/story/StoryMeta";
 import Icon from "@/components/ui/Icon";
 import styles from "./page.module.css";
 

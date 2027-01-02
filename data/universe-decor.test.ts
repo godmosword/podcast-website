@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveUniverseMap } from "@/lib/universe-map";
+import { resolveUniverseMap } from "@/lib/universe/universe-map";
 import {
   MAP_DECOR,
   MAP_DECOR_BOUNDS,

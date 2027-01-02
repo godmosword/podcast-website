@@ -193,7 +193,7 @@ test.describe("車車宇宙樂園地圖 UX", () => {
        *
        * 改測真正的不變式：木牌都在視窗內、彼此不重疊、且畫在所有島身之上
        * （原本要防的「木牌被前方島埋掉」由層深保證；band 順序另有單元測試
-       * `lib/universe-depth.test.ts`）。
+       * `lib/universe/universe-depth.test.ts`）。
        */
       test(`fit 構圖與島名木牌可讀：${theme} ${viewport.width}px`, async ({ page }) => {
         await openMap(page, theme, viewport.width, viewport.height);

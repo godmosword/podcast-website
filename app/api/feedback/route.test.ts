@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { FeedbackPublicDto } from "@/lib/feedback-db";
+import type { FeedbackPublicDto } from "@/lib/feedback/feedback-db";
 import { LEGAL_POLICY_VERSION } from "@/lib/legal-policy";
 import { GET, POST } from "./route";
 
-vi.mock("@/lib/feedback-db", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/feedback-db")>();
+vi.mock("@/lib/feedback/feedback-db", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/feedback/feedback-db")>();
   return { ...actual, isFeedbackDbConfigured: vi.fn() };
 });
 
-vi.mock("@/lib/feedback-query", () => ({
+vi.mock("@/lib/feedback/feedback-query", () => ({
   listPublishedFeedback: vi.fn(),
   createFeedbackMessage: vi.fn(),
 }));
@@ -34,19 +34,19 @@ function postRequest(body: unknown, ip = "203.0.113.20", raw?: string): Request 
 }
 
 async function mockDbAvailable(available: boolean): Promise<void> {
-  const { isFeedbackDbConfigured } = await import("@/lib/feedback-db");
+  const { isFeedbackDbConfigured } = await import("@/lib/feedback/feedback-db");
   vi.mocked(isFeedbackDbConfigured).mockReturnValue(available);
 }
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  const { resetFeedbackRateLimits } = await import("@/lib/feedback-rate-limit");
+  const { resetFeedbackRateLimits } = await import("@/lib/feedback/feedback-rate-limit");
   resetFeedbackRateLimits();
 });
 
 afterEach(async () => {
   vi.unstubAllEnvs();
-  const { resetFeedbackRateLimits } = await import("@/lib/feedback-rate-limit");
+  const { resetFeedbackRateLimits } = await import("@/lib/feedback/feedback-rate-limit");
   resetFeedbackRateLimits();
 });
 
@@ -63,7 +63,7 @@ describe("GET /api/feedback", () => {
 
   it("回傳已核准留言的公開 DTO", async () => {
     await mockDbAvailable(true);
-    const { listPublishedFeedback } = await import("@/lib/feedback-query");
+    const { listPublishedFeedback } = await import("@/lib/feedback/feedback-query");
     vi.mocked(listPublishedFeedback).mockResolvedValue([
       {
         id: 3,
@@ -92,7 +92,7 @@ describe("GET /api/feedback", () => {
 
   it("公開 JSON 不得含 email／status／kind（即使上游夾帶）", async () => {
     await mockDbAvailable(true);
-    const { listPublishedFeedback } = await import("@/lib/feedback-query");
+    const { listPublishedFeedback } = await import("@/lib/feedback/feedback-query");
     vi.mocked(listPublishedFeedback).mockResolvedValue([
       {
         id: 4,
@@ -117,7 +117,7 @@ describe("GET /api/feedback", () => {
 
   it("DB 查詢失敗時降級成空牆而非 500", async () => {
     await mockDbAvailable(true);
-    const { listPublishedFeedback } = await import("@/lib/feedback-query");
+    const { listPublishedFeedback } = await import("@/lib/feedback/feedback-query");
     vi.mocked(listPublishedFeedback).mockRejectedValue(new Error("db down"));
 
     const res = await GET();
@@ -148,7 +148,7 @@ describe("POST /api/feedback", () => {
 
   it("沒有家長確認回 400，不寫庫", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
     const withoutParent = {
       nickname: validBody.nickname,
       email: validBody.email,
@@ -173,7 +173,7 @@ describe("POST /api/feedback", () => {
 
   it("有效 payload 回 201，consent 由 server 寫入", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
     vi.mocked(createFeedbackMessage).mockResolvedValue({ needsReview: false, reasons: [] });
 
     const res = await POST(
@@ -193,7 +193,7 @@ describe("POST /api/feedback", () => {
 
   it("未填信箱仍回 201", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
     vi.mocked(createFeedbackMessage).mockResolvedValue({ needsReview: false, reasons: [] });
 
     const res = await POST(postRequest({ ...validBody, email: "" }));
@@ -210,7 +210,7 @@ describe("POST /api/feedback", () => {
 
   it("201 回應不回吐 email 或狀態", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
     vi.mocked(createFeedbackMessage).mockResolvedValue({ needsReview: true, reasons: ["phone"] });
 
     const res = await POST(postRequest(validBody));
@@ -223,7 +223,7 @@ describe("POST /api/feedback", () => {
 
   it("同 IP 超過 10 則回 429＋Retry-After", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
     vi.mocked(createFeedbackMessage).mockResolvedValue({ needsReview: false, reasons: [] });
 
     // 每次換 email 以避開 email 窗口，單獨驗證 IP 窗口。
@@ -246,7 +246,7 @@ describe("POST /api/feedback", () => {
 
   it("同 email 超過 3 則即使換 IP 也回 429", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
     vi.mocked(createFeedbackMessage).mockResolvedValue({ needsReview: false, reasons: [] });
 
     for (let i = 0; i < 3; i += 1) {
@@ -266,7 +266,7 @@ describe("POST /api/feedback", () => {
     vi.stubEnv("VERCEL_ENV", "production");
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
 
     const res = await POST(postRequest(validBody));
 
@@ -277,7 +277,7 @@ describe("POST /api/feedback", () => {
 
   it("DB 寫入失敗回 500 db_error", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
     vi.mocked(createFeedbackMessage).mockRejectedValue(new Error("db down"));
 
     const res = await POST(postRequest(validBody, "203.0.113.50"));

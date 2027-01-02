@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import SiteFooter from "@/components/SiteFooter";
-import JsonLd from "@/components/JsonLd";
+import SiteFooter from "@/components/site/SiteFooter";
+import JsonLd from "@/components/site/JsonLd";
 import AboutParentFaq from "@/components/about/AboutParentFaq";
-import { parentLandingFaqs } from "@/lib/for-parents";
-import { breadcrumbListJsonLd, faqPageJsonLd } from "@/lib/json-ld";
+import { parentLandingFaqs } from "@/lib/parents/for-parents";
+import { breadcrumbListJsonLd, faqPageJsonLd } from "@/lib/geo/json-ld";
 import { STATIC_PAGE_MODIFIED_DATES } from "@/lib/page-freshness";
 import { pairedAlternates } from "@/data/en/output";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";

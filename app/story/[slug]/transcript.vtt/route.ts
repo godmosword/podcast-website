@@ -1,5 +1,5 @@
 import { getStories, getStory } from "@/data/content";
-import { buildFullTranscriptVtt } from "@/lib/transcript";
+import { buildFullTranscriptVtt } from "@/lib/story/transcript";
 
 export function generateStaticParams() {
   return getStories().map((story) => ({ slug: story.slug }));

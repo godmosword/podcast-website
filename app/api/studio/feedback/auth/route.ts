@@ -7,7 +7,7 @@ import {
   isFeedbackModerationConfigured,
   isSameOriginRequest,
   verifyModerationSecret,
-} from "@/lib/studio-feedback-auth";
+} from "@/lib/feedback/studio-feedback-auth";
 
 // 後台登入回應一律不快取，也不得被中介層留存。
 const NO_STORE = { "Cache-Control": "no-store" } as const;

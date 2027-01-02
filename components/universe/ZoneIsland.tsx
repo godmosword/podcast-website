@@ -2,9 +2,9 @@
 
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import { MAP_STAGE, type ZoneDef, type ZoneStatus } from "@/data/universe-zones";
-import { islandHaze, mapDepthZ } from "@/lib/universe-depth";
+import { islandHaze, mapDepthZ } from "@/lib/universe/universe-depth";
 import { LABEL_FLIP_NUDGE_X } from "@/lib/universe/map-camera-visual";
-import type { ResolvedZone } from "@/lib/universe-map";
+import type { ResolvedZone } from "@/lib/universe/universe-map";
 import { getZoneArtTile, getZoneArtSrcSet } from "@/lib/universe/zone-art-tile";
 import { getZoneNightArtSrcSet } from "@/lib/universe/zone-art-src";
 import { playSfx } from "@/lib/sfx";
