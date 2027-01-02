@@ -166,6 +166,22 @@ SITE_EDITION=official NEXT_PUBLIC_SITE_URL=https://carcarplayground.com \
 
 發行時只把 `release` 快轉到 `main` 上已經驗過的 commit。推 `release` 之後，`live-domain` 會等網域換上該次 commit，再跑 `verify:geo-live --production` 與 IndexNow；25 分鐘內沒換上就失敗。
 
+### 官網鏡像
+
+Vercel Hobby 整個 team 每 24 小時最多 100 次部署，「Canceled by Ignored Build Step」也算一次。官網專案連本 repo 時，推任何分支都會多一次被略過的部署；2027-01-02 發行 #539 就因此被擋下。
+
+`.github/workflows/mirror-official.yml` 在推 `release` 後，把同一個 commit 同步到公開 repo `godmosword/podcast-website-release`。那邊只有 `release` 一個分支，Actions 是關的，不要在那裡改東西。推送用的金鑰放在 environment `official-mirror`，只有 `release` 分支讀得到。
+
+官網專案目前還連本 repo。改連鏡像由負責人在 Vercel 做：
+
+1. 先確認鏡像的 `release` 和本 repo 是同一個 commit，並記下 Ignored Build Step 的規則與環境變數名稱。
+2. Settings → Git 改連 `podcast-website-release`；Settings → Environments → Production → Branch Tracking 確認是 `release`。
+3. 在 `podcast-website-official` 按 Create Deployment，選 `release`；看 `/build-info.json` 換成新部署，再手動跑一次 `live-domain`。
+
+- 同步失敗：官網停在舊版，`live-domain` 會逾時。重跑 `mirror-official`。
+- 部署被額度擋下（`Deployment rate limited`）：不會自動補。額度恢復後，在官網專案按 Create Deployment 選 `release`。
+- 退回原本的做法：在 Vercel 改連回本 repo，確認 Production Branch 是 `release`。
+
 切站時遇過的狀況：
 
 - Instant Rollback 之後，Vercel 不會把新部署自動指到網域，要 Undo Rollback 或手動 Promote。`live-domain` 逾時，先查這個。

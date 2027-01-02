@@ -1,0 +1,48 @@
+# 把 release 原封不動同步到官網專用的鏡像 repo（godmosword/podcast-website-release）。
+#
+# 官網 Vercel 專案連本 repo 時，推任何分支都會多一次「被略過」的部署，而且照樣算進
+# Hobby 每天 100 次的額度；2027-01-02 發行 #539 就因此被擋下。鏡像只有 release，官網專案
+# 改連那邊就只在發行時部署。commit 編號不變，live-domain 照常比對。
+# 切換步驟、失敗時怎麼辦：docs/PRODUCTION-RELEASE-GATE.md「官網鏡像」。
+name: mirror-official
+
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-official
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    # 手動執行時預設會選 main，擋掉才不會把還沒發行的內容推上官網。
+    if: github.ref == 'refs/heads/release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # 金鑰放在這個 environment，只有 release 分支讀得到。
+    environment: official-mirror
+    env:
+      MIRROR: git@github.com:godmosword/podcast-website-release.git
+      DEPLOY_KEY: ${{ secrets.OFFICIAL_MIRROR_DEPLOY_KEY }}
+    steps:
+      - name: Push release to mirror
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/mirror_key"
+          hosts="$RUNNER_TEMP/known_hosts"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          # GitHub 公布的主機金鑰（https://api.github.com/meta），寫死才不會連到假的主機。
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$hosts"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$hosts"
+          # 只抓 commit 與目錄，推送時才下載這次新增的檔案；整份歷史約 1.8 GB。
+          git clone --quiet --bare --filter=blob:none --single-branch --branch release \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/src"
+          # 一般推送：舊版蓋不過新版。
+          git -C "$RUNNER_TEMP/src" push "$MIRROR" "$GITHUB_SHA:refs/heads/release"
