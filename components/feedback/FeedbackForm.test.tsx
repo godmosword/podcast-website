@@ -6,7 +6,7 @@ import FeedbackForm from "./FeedbackForm";
 import {
   FEEDBACK_HONEYPOT_FIELD,
   type FeedbackActionState,
-} from "@/lib/feedback-action";
+} from "@/lib/feedback/feedback-action";
 import {
   FEEDBACK_EMAIL_LABEL,
   FEEDBACK_LOADING_LABEL,
@@ -20,8 +20,8 @@ import {
   FEEDBACK_SUBMIT_LABEL,
   FEEDBACK_SUCCESS,
   FEEDBACK_UNAVAILABLE,
-} from "@/lib/feedback-copy";
-import { FEEDBACK_PARENT_FIELD } from "@/lib/feedback-action";
+} from "@/lib/feedback/feedback-copy";
+import { FEEDBACK_PARENT_FIELD } from "@/lib/feedback/feedback-action";
 import { feedbackMailtoHref } from "@/lib/contact";
 
 vi.stubGlobal("React", React);

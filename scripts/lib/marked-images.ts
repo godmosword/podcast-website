@@ -21,7 +21,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { markedImage } from "../../lib/marked-image";
-import { STORY_COVER_MOBILE_WIDTH } from "../../lib/story-play-image";
+import { STORY_COVER_MOBILE_WIDTH } from "../../lib/player/story-play-image";
 import { LCP_AVIF_QUALITY, qualityFor } from "./lcp-image-optimize";
 import { drawWatermark, encode, type Inset, type Output, type Placement } from "./marked-image-render";
 

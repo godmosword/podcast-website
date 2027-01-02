@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { listFeedbackForModeration } from "@/lib/feedback-admin";
-import { isFeedbackDbConfigured } from "@/lib/feedback-db";
-import { guardModerationRequest } from "@/lib/studio-feedback-auth";
+import { listFeedbackForModeration } from "@/lib/feedback/feedback-admin";
+import { isFeedbackDbConfigured } from "@/lib/feedback/feedback-db";
+import { guardModerationRequest } from "@/lib/feedback/studio-feedback-auth";
 
 const NO_STORE = { "Cache-Control": "no-store" } as const;
 

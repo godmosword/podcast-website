@@ -8,8 +8,7 @@ import {
   listEpisodeFaqSlugs,
 } from "./episode-faqs";
 import { getStories, getStory } from "./content";
-import { hasDuplicateGuideText } from "@/lib/geo-content-contract";
-import { storyFaqs } from "@/lib/story-geo";
+import { hasDuplicateGuideText } from "@/lib/geo/geo-content-contract";
 
 function chars(text: string): number {
   return Array.from(text).length;
@@ -75,15 +74,6 @@ describe("episode-faqs sidecar", () => {
         expect(hasDuplicateGuideText(faq.question, other), slug).toBe(false);
         expect(hasDuplicateGuideText(faq.answer, other), slug).toBe(false);
       }
-    }
-  });
-
-  it("storyFaqs() 併入 episodeFaq 後，單集內題目不重複", () => {
-    for (const story of getStories()) {
-      if (!story.episodeFaq) continue;
-      const faqs = storyFaqs(story);
-      const questions = faqs.map((faq) => faq.question);
-      expect(new Set(questions).size, story.slug).toBe(questions.length);
     }
   });
 

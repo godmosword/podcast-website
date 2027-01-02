@@ -3,7 +3,7 @@ import {
   createStoryOgImage,
   storyOgContentType,
   storyOgImageSize,
-} from "@/lib/story-og";
+} from "@/lib/story/story-og";
 
 export const alt = "車車遊樂園故事分享卡";
 export const size = storyOgImageSize;

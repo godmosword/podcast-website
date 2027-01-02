@@ -1,6 +1,6 @@
 import type { MapLayout, ZoneId } from "@/data/universe-zones";
 import { getCharacterName } from "@/data/characters";
-import { resolveUniverseMap } from "@/lib/universe-map";
+import { resolveUniverseMap } from "@/lib/universe/universe-map";
 
 /**
  * car-park 島內步道（tile 330×325 hero box 本地座標；weenie 放大 1.25×）。
@@ -52,7 +52,7 @@ export type RoamerSprites = {
 };
 
 /** 定點展示座標（island＝tile 本地 px；map＝stage px）。 */
-export type RoamerIdleSpot = {
+type RoamerIdleSpot = {
   x: number;
   y: number;
   facing?: RoamerDir;
@@ -61,7 +61,7 @@ export type RoamerIdleSpot = {
 };
 
 /** 主島招牌位：摩天輪前方草地（y > baselineY 168）。 */
-export const CAR_PARK_SIGNBOARD_SPOT: RoamerIdleSpot = {
+const CAR_PARK_SIGNBOARD_SPOT: RoamerIdleSpot = {
   x: 168,
   y: 230,
   facing: "front",
@@ -69,7 +69,7 @@ export const CAR_PARK_SIGNBOARD_SPOT: RoamerIdleSpot = {
 };
 
 /** 恐龍島招牌位：火山前方（y > baselineY 128）。 */
-export const DINO_SIGNBOARD_SPOT: RoamerIdleSpot = {
+const DINO_SIGNBOARD_SPOT: RoamerIdleSpot = {
   x: 132,
   y: 185,
   facing: "front",

@@ -276,7 +276,7 @@ type MotionPart = {
 
 ### 12.8 漫遊小車＝2.5D unit（R-anim 3 新增）
 
-島上漫遊小車不是貼紙，是**2.5D unit**：預設定點 idle，**移動時**（tapJoyride／rareCrossing）才依行進方向面向。資料層 `data/universe-roamers.ts`、LOD `lib/universe/roamer-presentation.ts`、引擎 `components/universe/useRoamerSim.ts`。呈現定版見 `docs/superpowers/specs/2026-07-28-universe-roamer-presentation-design.md`。
+島上漫遊小車不是貼紙，是**2.5D unit**：預設定點 idle，**移動時**（tapJoyride／rareCrossing）才依行進方向面向。資料層 `data/universe-roamers.ts`、LOD `lib/universe/roamer-presentation.ts`、引擎 `components/universe/useRoamerSim.ts`。呈現定版見 `docs/specs/2026-07-28-universe-roamer-presentation-design.md`。
 
 - **4 向 sprite：** 每角色生 **2 張面朝畫面左**的視圖 → `{id}.png`（¾ 前視、車頭朝觀者）、`{id}.rear.png`（¾ 後視、車尾朝觀者）。左右向由前端 `scaleX(-1)` 鏡像，共 4 朝向。`RoamerSprites` 契約；rear 未到位時回退 front（不渲染破圖）。
 - **生圖管線：** `npm run generate:roamer-assets`（front + rear 兩視圖）。模型回傳近白底而非約定 magenta 時，postProcess 以**邊界 flood 去背保險絲**（`scripts/lib/roamer-alpha.ts`）救回；既有資產用 `npm run fix:roamer-alpha` 就地修補（保留牙齒／眼白等內部白）。

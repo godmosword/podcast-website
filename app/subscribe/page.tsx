@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import SubscribeForm from "@/components/SubscribeForm";
-import SubscribePageIntro from "@/components/SubscribePageIntro";
-import SiteFooter from "@/components/SiteFooter";
-import SiteHeader from "@/components/SiteHeader";
+import SubscribeForm from "@/components/subscribe/SubscribeForm";
+import SubscribePageIntro from "@/components/subscribe/SubscribePageIntro";
+import SiteFooter from "@/components/site/SiteFooter";
+import SiteHeader from "@/components/site/SiteHeader";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import { SITE_NAME } from "@/lib/site-url";
-import { isSubscribeDbConfigured } from "@/lib/subscribe-db";
-import { isSubscribeEmailConfigured } from "@/lib/subscribe-email";
-import { SUBSCRIBE_CLOSED_PAGE_TITLE, SUBSCRIBE_PAGE_DESCRIPTION } from "@/lib/subscribe-copy";
+import { isSubscribeDbConfigured } from "@/lib/subscribe/subscribe-db";
+import { isSubscribeEmailConfigured } from "@/lib/subscribe/subscribe-email";
+import { SUBSCRIBE_CLOSED_PAGE_TITLE, SUBSCRIBE_PAGE_DESCRIPTION } from "@/lib/subscribe/subscribe-copy";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {

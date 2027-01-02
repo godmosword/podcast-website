@@ -10,7 +10,6 @@ import {
 import {
   MAP_STAGE,
   MAP_STAGE_PORTRAIT,
-  STATUS_META,
   ZONE_IDS,
   getMapStage,
   universe,
@@ -25,9 +24,6 @@ import {
 
 export { MAP_STAGE, MAP_STAGE_PORTRAIT, ZONE_IDS, getMapStage };
 export type { MapLayout, MapStage, ZoneId, ZoneStatus };
-
-/** @deprecated 請改用 STATUS_META */
-export const ZONE_STATUS_META = STATUS_META;
 
 export type ZoneCoord = { x: number; y: number }; // 0..MAP_STAGE.width / height
 

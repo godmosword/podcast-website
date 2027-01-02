@@ -10,14 +10,13 @@ import type { CourseId, LandmarkId, RunState, ScenicEventKind } from "@/lib/game
 export {
   EMPTY_JOURNAL,
   normalizeOrangeExpressJournal,
-  type CourseJournal,
   type OrangeExpressJournal,
   type RunGoal,
 } from "@/lib/games/orange-express/journal-record";
 
 /** 進步紀錄的算法（PR-I3）：跟上一趟比、下趟小目標、記一趟。形狀與正規化在 journal-record.ts。 */
 /** 進步那句與小目標只給大司機、小站長；低齡結算不提技巧（只說「你把朋友載到了」）。 */
-export function journalCourse(course: CourseId): boolean {
+function journalCourse(course: CourseId): boolean {
   return course === "big" || course === "captain";
 }
 
@@ -28,7 +27,7 @@ export function greensOf(run: Pick<RunState, "grades">): number {
 }
 
 /** 這一趟做到的事件種類（照 EVENT_KINDS 順序）。 */
-export function doneKinds(run: Pick<RunState, "stations" | "events">): ScenicEventKind[] {
+function doneKinds(run: Pick<RunState, "stations" | "events">): ScenicEventKind[] {
   const done = new Set(
     routeEvents(run.stations)
       .filter((event) => run.events[event.key] === "done")
@@ -45,7 +44,7 @@ export type RunProgress =
   | { kind: "first-event"; event: ScenicEventKind };
 
 /** 上一趟說好的小目標，這一趟做到了沒（提早按門要另外給次數，reducer 不記）。 */
-export function goalDone(goal: RunGoal, run: RunSummary & Pick<RunState, "misses">, earlyDoorTaps: number): boolean {
+function goalDone(goal: RunGoal, run: RunSummary & Pick<RunState, "misses">, earlyDoorTaps: number): boolean {
   if (goal === "green") return greensOf(run) === run.stations.length;
   if (goal === "overrun") return run.misses === 0;
   if (goal === "early-door") return earlyDoorTaps === 0;

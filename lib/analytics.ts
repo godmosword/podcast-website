@@ -1,6 +1,6 @@
 import { track } from "@vercel/analytics";
 import type { ZoneId, ZoneStatus } from "@/data/universe-zones";
-import type { WishCategory } from "@/lib/zone-wish-schema";
+import type { WishCategory } from "@/lib/universe/zone-wish-schema";
 import type { ThemePreference } from "@/lib/theme";
 import { recordPlatformClick, recordStoryCompleted } from "@/lib/engagement";
 import type { ReturnVisitBucket } from "@/lib/return-visit";

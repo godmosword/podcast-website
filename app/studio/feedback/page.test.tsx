@@ -16,7 +16,7 @@ vi.mock("next/link", () => ({
     <a href={href}>{children}</a>
   ),
 }));
-vi.mock("@/lib/studio-feedback-auth", () => ({
+vi.mock("@/lib/feedback/studio-feedback-auth", () => ({
   isFeedbackModerationConfigured: () => state.configured,
 }));
 vi.mock("@/lib/site-edition", () => ({

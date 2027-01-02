@@ -12,7 +12,7 @@ export const EPISODE_TINTS = [
   "#c5b3e6",
 ] as const;
 
-export function episodeTintIndex(slug: string): number {
+function episodeTintIndex(slug: string): number {
   const match = /^ep-(\d+)$/.exec(slug);
   const n = match ? Number(match[1]) : 1;
   if (!Number.isFinite(n) || n < 1) return 0;

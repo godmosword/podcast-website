@@ -6,7 +6,7 @@ import {
   filterPlaygrounds,
   type PlayMapQuery,
   type PlaygroundBounds,
-} from "@/lib/playgrounds-query";
+} from "@/lib/play-map/playgrounds-query";
 import {
   PLAY_MAP_SCENARIOS,
   activeScenarioFlags,
@@ -16,7 +16,7 @@ import {
   scenarioCountState,
   type PlayMapScenarioId,
   type ScenarioFields,
-} from "@/lib/play-map-scenarios";
+} from "@/lib/play-map/play-map-scenarios";
 
 export type UsePlayMapScenariosArgs = {
   city: string | null;

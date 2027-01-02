@@ -48,7 +48,7 @@ spacing：225 token / 763 裸值 → 23%
 
 | 檔案 | font-size | radius | color | spacing | 裸值合計 |
 |---|---:|---:|---:|---:|---:|
-| `components/StoryPlayer.module.css` | 19% (4/21) | 33% (8/24) | 17% (10/60) | 13% (6/45) | 122 |
+| `components/player/StoryPlayer.module.css` | 19% (4/21) | 33% (8/24) | 17% (10/60) | 13% (6/45) | 122 |
 | `components/for-parents/PlayMap.module.css` | 31% (15/48) | 47% (16/34) | 100% (111/111) | 40% (44/109) | 116 |
 | `components/universe/ZoneSheet.module.css` | 0% (0/30) | 32% (6/19) | 81% (48/59) | 4% (2/50) | 102 |
 | `app/for-parents/play-map/collections/[collectionSlug]/page.module.css` | 0% (0/14) | 33% (2/6) | 100% (19/19) | 5% (2/39) | 55 |
@@ -57,7 +57,7 @@ spacing：225 token / 763 裸值 → 23%
 | `components/for-parents/parent-dashboard.module.css` | 0% (0/11) | 57% (4/7) | 100% (21/21) | 0% (0/23) | 37 |
 | `components/landing/LandingSegment.module.css` | 0% (0/11) | 0% (0/4) | 53% (8/15) | 17% (3/18) | 37 |
 | `components/universe/ZoneIsland.module.css` | 0% (0/7) | 0% (0/8) | 13% (2/15) | 0% (0/8) | 36 |
-| `components/SiteFooter.module.css` | 0% (0/12) | 25% (1/4) | 100% (14/14) | 20% (5/25) | 35 |
+| `components/site/SiteFooter.module.css` | 0% (0/12) | 25% (1/4) | 100% (14/14) | 20% (5/25) | 35 |
 | `components/coloring/ColoringCanvas.module.css` | 0% (0/5) | 0% (0/7) | 14% (2/14) | 0% (0/8) | 32 |
 | `components/coloring/ColoringPagePicker.module.css` | 0% (0/5) | 0% (0/6) | 29% (2/7) | 0% (0/16) | 32 |
 | `components/games/GameChrome.module.css` | 0% (0/9) | 20% (1/5) | 94% (16/17) | 0% (0/18) | 32 |
@@ -71,16 +71,16 @@ spacing：225 token / 763 裸值 → 23%
 | `components/games/CandyMatchView.module.css` | 0% (0/5) | 0% (0/3) | 69% (11/16) | 0% (0/8) | 21 |
 | `components/universe/ZoneWishForm.module.css` | 0% (0/10) | 100% (6/6) | 100% (22/22) | 0% (0/11) | 21 |
 | `components/coloring/ColoringToolbar.module.css` | 0% (0/2) | 0% (0/1) | 0% (0/9) | 0% (0/7) | 19 |
-| `components/ThemeToggle.module.css` | 0% (0/5) | 0% (0/3) | 100% (17/17) | 0% (0/11) | 19 |
+| `components/site/ThemeToggle.module.css` | 0% (0/5) | 0% (0/3) | 100% (17/17) | 0% (0/11) | 19 |
 | `components/characters/CharacterCard.module.css` | 0% (0/7) | 75% (3/4) | 100% (16/16) | 0% (0/10) | 18 |
 | `components/games/GameEndStation.module.css` | 0% (0/8) | 0% (0/1) | 100% (11/11) | 0% (0/9) | 18 |
 | `components/studio/EngagementMetricsPanel.module.css` | 0% (0/6) | 0% (0/1) | 75% (3/4) | 0% (0/10) | 18 |
 | `components/landing/SegmentNav.module.css` | 0% (0/1) | 0% (0/4) | 36% (4/11) | 17% (1/6) | 17 |
 | `app/legal/page.module.css` | 0% (0/6) | 33% (1/3) | 100% (11/11) | 43% (6/14) | 16 |
-| `components/ConnectHub.module.css` | 50% (2/4) | 33% (1/3) | 100% (8/8) | 0% (0/12) | 16 |
-| `components/StoryCard.module.css` | 57% (4/7) | 50% (2/4) | 100% (4/4) | 21% (3/14) | 16 |
+| `components/site/ConnectHub.module.css` | 50% (2/4) | 33% (1/3) | 100% (8/8) | 0% (0/12) | 16 |
+| `components/story/StoryCard.module.css` | 57% (4/7) | 50% (2/4) | 100% (4/4) | 21% (3/14) | 16 |
 | `components/studio/PlatformStudioCard.module.css` | 0% (0/6) | 50% (2/4) | 100% (9/9) | 0% (0/8) | 16 |
-| `components/FilterSelect.module.css` | 0% (0/5) | 0% (0/4) | 100% (11/11) | 0% (0/6) | 15 |
+| `components/stories/FilterSelect.module.css` | 0% (0/5) | 0% (0/4) | 100% (11/11) | 0% (0/6) | 15 |
 | `components/games/GameLoadOverlay.module.css` | 0% (0/4) | 33% (2/6) | 90% (9/10) | 0% (0/6) | 15 |
 | `components/studio/IllustrationQueuePanel.module.css` | 0% (0/6) | 0% (0/1) | 80% (4/5) | 0% (0/7) | 15 |
 | `components/universe/HotspotDetail.module.css` | 0% (0/6) | 0% (0/3) | 100% (6/6) | 0% (0/6) | 15 |
@@ -90,50 +90,50 @@ spacing：225 token / 763 裸值 → 23%
 | `components/for-parents/ParentGate.module.css` | 0% (0/6) | 75% (3/4) | 100% (10/10) | 0% (0/6) | 13 |
 | `components/for-parents/PlayMapCollectionCard.module.css` | 0% (0/5) | 50% (1/2) | 100% (9/9) | 0% (0/7) | 13 |
 | `components/landing/SubscribeMenu.module.css` | 0% (0/4) | 25% (1/4) | 100% (7/7) | 0% (0/6) | 13 |
-| `components/SiteHeader.module.css` | 0% (0/4) | 50% (1/2) | 100% (5/5) | 0% (0/8) | 13 |
+| `components/site/SiteHeader.module.css` | 0% (0/4) | 50% (1/2) | 100% (5/5) | 0% (0/8) | 13 |
 | `components/coloring/ColoringCover.module.css` | 0% (0/4) | 0% (0/1) | 71% (5/7) | 0% (0/5) | 12 |
 | `components/games/GamePageShell.module.css` | 0% (0/4) | 50% (2/4) | 100% (10/10) | 67% (12/18) | 12 |
 | `components/story/ShowNotes.module.css` | 0% (0/4) | 0% (0/1) | 100% (5/5) | 0% (0/7) | 12 |
-| `components/SubscribeForm.module.css` | 0% (0/6) | 100% (3/3) | 100% (14/14) | 0% (0/6) | 12 |
+| `components/subscribe/SubscribeForm.module.css` | 0% (0/6) | 100% (3/3) | 100% (14/14) | 0% (0/6) | 12 |
 | `components/universe/MapControls.module.css` | 0% (0/4) | 0% (0/3) | 100% (2/2) | 0% (0/5) | 12 |
 | `app/characters/page.module.css` | 14% (1/7) | 100% (1/1) | 100% (10/10) | 50% (5/10) | 11 |
-| `components/ParentTrustStrip.module.css` | 0% (0/2) | 0% (0/1) | 67% (6/9) | 0% (0/5) | 11 |
+| `components/universe/ParentTrustStrip.module.css` | 0% (0/2) | 0% (0/1) | 67% (6/9) | 0% (0/5) | 11 |
 | `components/story/ReflectionPrompt.module.css` | 0% (0/4) | 0% (0/1) | 50% (1/2) | 0% (0/5) | 11 |
 | `components/games/GamesHubProgress.module.css` | 0% (0/3) | 0% (0/2) | 100% (4/4) | 0% (0/5) | 10 |
 | `components/PlatformLinks.module.css` | 0% (0/2) | 33% (1/3) | 100% (5/5) | 0% (0/6) | 10 |
 | `app/topic/page.module.css` | 0% (0/5) | 50% (1/2) | 100% (11/11) | 67% (6/9) | 9 |
-| `components/Chip.module.css` | 0% (0/3) | 0% (0/3) | 100% (9/9) | 0% (0/3) | 9 |
+| `components/story/Chip.module.css` | 0% (0/3) | 0% (0/3) | 100% (9/9) | 0% (0/3) | 9 |
 | `components/story/FamilyActivityCard.module.css` | 0% (0/3) | 0% (0/1) | 50% (1/2) | 0% (0/4) | 9 |
 | `components/universe/IslandPickerStrip.module.css` | 0% (0/1) | 0% (0/2) | 60% (3/5) | 20% (1/5) | 9 |
 | `app/topic/[tag]/page.module.css` | 0% (0/3) | 0% (0/1) | 100% (8/8) | 50% (4/8) | 8 |
 | `app/vehicles/[vehicle]/page.module.css` | 0% (0/3) | 0% (0/1) | 100% (7/7) | 50% (4/8) | 8 |
 | `components/coloring/ColoringPageShell.module.css` | 0% (0/2) | 0% (0/1) | 83% (5/6) | 0% (0/4) | 8 |
-| `components/RelatedStories.module.css` | 0% (0/2) | 50% (1/2) | 100% (5/5) | 17% (1/6) | 8 |
-| `components/StoryFilter.module.css` | 80% (4/5) | 67% (2/3) | 100% (9/9) | 57% (8/14) | 8 |
+| `components/story/RelatedStories.module.css` | 0% (0/2) | 50% (1/2) | 100% (5/5) | 17% (1/6) | 8 |
+| `components/stories/StoryFilter.module.css` | 80% (4/5) | 67% (2/3) | 100% (9/9) | 57% (8/14) | 8 |
 | `app/for-parents/dashboard/page.module.css` | 0% (0/3) | — | 100% (6/6) | 20% (1/5) | 7 |
 | `app/not-found.module.css` | 0% (0/3) | 100% (1/1) | 100% (4/4) | 33% (2/6) | 7 |
 | `components/for-parents/PlayMapCityWall.module.css` | 60% (3/5) | 50% (1/2) | 95% (18/19) | 63% (5/8) | 7 |
 | `components/characters/CharacterCastBar.module.css` | 0% (0/1) | 0% (0/2) | 100% (4/4) | 0% (0/3) | 6 |
-| `components/ShareButton.module.css` | 0% (0/1) | 0% (0/1) | 100% (6/6) | 0% (0/4) | 6 |
+| `components/story/ShareButton.module.css` | 0% (0/1) | 0% (0/1) | 100% (6/6) | 0% (0/4) | 6 |
 | `components/universe/HotspotModal.module.css` | 0% (0/1) | 100% (2/2) | 75% (3/4) | 20% (1/5) | 6 |
 | `components/for-parents/PlayMapResults.module.css` | 33% (2/6) | 100% (1/1) | 100% (9/9) | 88% (7/8) | 5 |
 | `components/games/GameJuiceToast.module.css` | 0% (0/2) | 0% (0/1) | 67% (2/3) | 0% (0/1) | 5 |
 | `components/games/GameLoadingGate.module.css` | 0% (0/2) | 0% (0/1) | 100% (2/2) | 0% (0/2) | 5 |
-| `components/PlayButton.module.css` | 0% (0/2) | 100% (2/2) | 100% (2/2) | 0% (0/3) | 5 |
-| `components/StoryMeta.module.css` | 0% (0/1) | 0% (0/1) | 100% (4/4) | 0% (0/3) | 5 |
+| `components/story/PlayButton.module.css` | 0% (0/2) | 100% (2/2) | 100% (2/2) | 0% (0/3) | 5 |
+| `components/story/StoryMeta.module.css` | 0% (0/1) | 0% (0/1) | 100% (4/4) | 0% (0/3) | 5 |
 | `app/for-parents/play-map/page.module.css` | — | 0% (0/1) | 100% (4/4) | 40% (2/5) | 4 |
 | `components/coloring/ColoringPalette.module.css` | — | 0% (0/1) | 0% (0/1) | 0% (0/2) | 4 |
 | `components/decor/decor.module.css` | 0% (0/1) | 0% (0/1) | 100% (2/2) | 0% (0/2) | 4 |
 | `components/dudu/DuduMoment.module.css` | 0% (0/1) | 0% (0/1) | 100% (1/1) | 0% (0/2) | 4 |
-| `components/FavoritesSection.module.css` | 0% (0/2) | — | 100% (2/2) | 60% (3/5) | 4 |
+| `components/home/FavoritesSection.module.css` | 0% (0/2) | — | 100% (2/2) | 60% (3/5) | 4 |
 | `components/games/GamePlayedMark.module.css` | 0% (0/1) | 0% (0/1) | 100% (2/2) | 0% (0/2) | 4 |
-| `components/LatestHero.module.css` | 25% (1/4) | 67% (2/3) | 100% (3/3) | 100% (9/9) | 4 |
+| `components/home/LatestHero.module.css` | 25% (1/4) | 67% (2/3) | 100% (3/3) | 100% (9/9) | 4 |
 | `components/story/ZoneBadge.module.css` | 0% (0/1) | 0% (0/1) | 100% (7/7) | 0% (0/2) | 4 |
 | `components/universe/IslandRoamerLayer.module.css` | — | 0% (0/2) | 33% (1/3) | — | 4 |
 | `components/universe/RoamerGreeting.module.css` | 0% (0/1) | 0% (0/1) | 50% (1/2) | 0% (0/1) | 4 |
 | `components/universe/RoamerVehicle.module.css` | — | 0% (0/2) | 0% (0/2) | — | 4 |
 | `app/subscribe/page.module.css` | 33% (1/3) | 100% (1/1) | 100% (5/5) | 80% (4/5) | 3 |
-| `components/StoryAge.module.css` | 0% (0/1) | 0% (0/1) | 100% (2/2) | 0% (0/1) | 3 |
+| `components/story/StoryAge.module.css` | 0% (0/1) | 0% (0/1) | 100% (2/2) | 0% (0/1) | 3 |
 | `components/SubscriptionCTA.module.css` | 0% (0/1) | 100% (1/1) | 100% (2/2) | 0% (0/2) | 3 |
 | `components/universe/ZoneMotionPart.module.css` | — | 0% (0/3) | 100% (3/3) | — | 3 |
 | `app/games/block-drop/page.module.css` | 0% (0/1) | — | 100% (1/1) | 50% (1/2) | 2 |
@@ -141,16 +141,16 @@ spacing：225 token / 763 裸值 → 23%
 | `components/universe/NightFireworks.module.css` | — | 0% (0/1) | 100% (1/1) | 0% (0/1) | 2 |
 | `app/stories/page.module.css` | 50% (1/2) | — | 100% (4/4) | 100% (5/5) | 1 |
 | `components/characters/CharacterCatalogGrid.module.css` | — | — | — | 50% (1/2) | 1 |
-| `components/FavoriteButton.module.css` | — | 0% (0/1) | 100% (5/5) | — | 1 |
+| `components/story/FavoriteButton.module.css` | — | 0% (0/1) | 100% (5/5) | — | 1 |
 | `components/games/CandyMatchBoard.module.css` | 0% (0/1) | — | — | — | 1 |
 | `components/landing/LandingBedtimeLayer.module.css` | — | — | 50% (1/2) | — | 1 |
 | `components/not-found/NotFoundHero.module.css` | — | — | — | 0% (0/1) | 1 |
 | `components/story/StoryProgressBadge.module.css` | 0% (0/1) | — | — | — | 1 |
-| `components/TopicIcon.module.css` | — | 0% (0/1) | — | — | 1 |
+| `components/stories/TopicIcon.module.css` | — | 0% (0/1) | — | — | 1 |
 | `components/universe/MapRoamerLayer.module.css` | — | — | 0% (0/1) | — | 1 |
 | `components/universe/StatusOverlay.module.css` | — | — | 0% (0/1) | — | 1 |
 | `components/universe/ZoneNightLights.module.css` | — | 0% (0/1) | 100% (1/1) | — | 1 |
-| `components/VehicleClayIcon.module.css` | — | 0% (0/1) | — | — | 1 |
+| `components/stories/VehicleClayIcon.module.css` | — | 0% (0/1) | — | — | 1 |
 | `app/page.module.css` | — | — | — | 100% (1/1) | 0 |
 | `components/dudu/DuduSprite.module.css` | — | — | — | — | 0 |
 | `components/landing/DuduCompanion.module.css` | — | — | — | — | 0 |

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { NEWSLETTERS } from "../../data/newsletters";
-import { parseNewsletterMarkdown } from "../../lib/newsletter-markdown";
+import { parseNewsletterMarkdown } from "../../lib/subscribe/newsletter-markdown";
 import {
   blocksToNewsletterBody,
   candidateFromPage,

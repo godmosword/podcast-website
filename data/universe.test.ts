@@ -8,7 +8,6 @@ import {
   MAP_STAGE,
   STATUS_META,
   ZONE_IDS,
-  statusCounts,
   universe,
   worldToStage,
   zoneById,
@@ -79,21 +78,6 @@ describe("data/universe（M0 單一資料來源）", () => {
       expect(zone.world.y).toBeGreaterThanOrEqual(0);
       expect(zone.world.y).toBeLessThanOrEqual(1);
     }
-  });
-
-  it("statusCounts 反映現況（1 open / 2 building / 1 coming / 1 planned）", () => {
-    expect(statusCounts()).toEqual({
-      open: 1,
-      building: 2,
-      coming: 1,
-      planned: 1,
-    });
-  });
-
-  it("statusCounts 可接受子集（供 HUD 測試過濾）", () => {
-    const subset = universe.zones.filter((z) => z.status !== "planned");
-    expect(statusCounts(subset).planned).toBe(0);
-    expect(statusCounts(subset).open).toBe(1);
   });
 
   it("zoneById 查得到／查不到", () => {

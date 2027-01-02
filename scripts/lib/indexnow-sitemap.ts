@@ -7,7 +7,7 @@ export type SitemapEntry = {
   readonly loc: string;
   readonly lastmod: string | null;
 };
-export type SubmitMode = "auto" | "urls" | "since" | "all";
+type SubmitMode = "auto" | "urls" | "since" | "all";
 export type CliOptions = {
   readonly dryRun: boolean;
   readonly mode: SubmitMode;
@@ -111,7 +111,7 @@ export function diffSitemaps(
   return changed;
 }
 /** lastmod 可能是完整時間或只有日期；只有日期時視為台北時間當天 00:00。解析失敗回 null。 */
-export function parseLastmod(value: string | null): number | null {
+function parseLastmod(value: string | null): number | null {
   if (!value) return null;
   const t = Date.parse(value.length === 10 ? value + "T00:00:00+08:00" : value);
   return Number.isNaN(t) ? null : t;

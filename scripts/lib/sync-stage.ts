@@ -5,7 +5,7 @@
 
 export const SUBTITLE_ATTEMPT_LIMIT = 3;
 
-export type StageStatus = "ok" | "pending" | "failed";
+type StageStatus = "ok" | "pending" | "failed";
 
 export type EpisodeStage = {
   slug: string;
@@ -25,7 +25,7 @@ export type EpisodeStageInput = {
   subtitles: boolean;
 };
 
-export function emptyEpisodeStage(slug: string): EpisodeStage {
+function emptyEpisodeStage(slug: string): EpisodeStage {
   return {
     slug,
     metadata: "pending",

@@ -1,9 +1,9 @@
 /** 前窗隨速度輕晃。只產生 transform 用的數字，最大幾個像素。 */
 
 export const SWAY_MAX_PX = 3;
-export const BUMP_PX = 1.6;
+const BUMP_PX = 1.6;
 /** 每秒衰減的比例：接縫那一下大約 0.2 秒就收掉。 */
-export const BUMP_DECAY = 12;
+const BUMP_DECAY = 12;
 
 export type Sway = { x: number; y: number; rot: number };
 

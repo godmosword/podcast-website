@@ -42,52 +42,6 @@ const stroke = (color: string) => ({
   strokeLinejoin: "round" as const,
 });
 
-/** 暫存箱（HOLD） */
-export function IconBox({ size, color = "currentColor", style }: IconProps) {
-  return (
-    <Svg size={size} style={style}>
-      <rect x="4" y="8" width="16" height="12" rx="3" {...stroke(color)} />
-      <path d="M4 12.5h16" {...stroke(color)} />
-      <path d="M9.5 8V6.5a2.5 2.5 0 0 1 5 0V8" {...stroke(color)} />
-    </Svg>
-  );
-}
-
-/** 下一個（雙箭頭向下） */
-export function IconNext({ size, color = "currentColor", style }: IconProps) {
-  return (
-    <Svg size={size} style={style}>
-      <path d="M7 5.5l5 5 5-5" {...stroke(color)} />
-      <path d="M7 13l5 5 5-5" {...stroke(color)} />
-    </Svg>
-  );
-}
-
-/** 火焰（連擊／挑戰難度） */
-export function IconFlame({ size, color = "#ff8a5c", style }: IconProps) {
-  return (
-    <Svg size={size} style={style}>
-      <path
-        d="M12 3c1.2 3.2 5 4.8 5 9a5 5 0 0 1-10 0c0-2 .9-3.5 2-4.6.1 1.4.7 2.3 1.6 2.8C10.2 7.8 10.9 5.1 12 3Z"
-        fill={color}
-        {...stroke(color)}
-      />
-      <path d="M12 18.5a2.4 2.4 0 0 1-2.4-2.4c0-1.4 1.3-2.1 2.4-3.6 1.1 1.5 2.4 2.2 2.4 3.6A2.4 2.4 0 0 1 12 18.5Z" fill="#ffe9b8" />
-    </Svg>
-  );
-}
-
-/** 新芽（輕鬆難度） */
-export function IconSprout({ size, color = "#5fbf85", style }: IconProps) {
-  return (
-    <Svg size={size} style={style}>
-      <path d="M12 21v-7.5" {...stroke(color)} />
-      <path d="M12 13.5C12 9.5 9 7.5 5 7.5c0 4 3 6 7 6Z" fill="#a6e7c0" {...stroke(color)} />
-      <path d="M12 11.5c0-3.5 2.6-5.5 6.2-5.5 0 3.5-2.6 5.5-6.2 5.5Z" fill="#cdf3dd" {...stroke(color)} />
-    </Svg>
-  );
-}
-
 /** 星星（標準難度／分數／升級） */
 export function IconStar({ size, color = "#ffd34d", style }: IconProps) {
   return (
@@ -199,16 +153,6 @@ export function IconPlay({ size, color = "currentColor", style }: IconProps) {
   );
 }
 
-/** 暫停 */
-export function IconPauseGlyph({ size, color = "currentColor", style }: IconProps) {
-  return (
-    <Svg size={size} style={style}>
-      <rect x="6.5" y="5" width="3.6" height="14" rx="1.8" fill={color} />
-      <rect x="13.9" y="5" width="3.6" height="14" rx="1.8" fill={color} />
-    </Svg>
-  );
-}
-
 /** 亮晶晶（結束畫面主視覺） */
 export function IconSparkle({ size, color = "#ffd34d", style }: IconProps) {
   return (
@@ -216,19 +160,6 @@ export function IconSparkle({ size, color = "#ffd34d", style }: IconProps) {
       <path d="M12 3l1.9 6.1L20 11l-6.1 1.9L12 19l-1.9-6.1L4 11l6.1-1.9L12 3Z" fill={color} {...stroke("#f0b429")} strokeWidth={1.6} />
       <circle cx="19" cy="5" r="1.6" fill="#bde7ff" />
       <circle cx="5" cy="18.5" r="1.3" fill="#ffb4cf" />
-    </Svg>
-  );
-}
-
-/** 小朋友（兒童模式） */
-export function IconKid({ size, color = "#5d4a67", style }: IconProps) {
-  return (
-    <Svg size={size} style={style}>
-      <circle cx="12" cy="13" r="7.5" fill="#ffe3d0" {...stroke(color)} strokeWidth={1.8} />
-      <circle cx="9.4" cy="12.4" r="1" fill={color} />
-      <circle cx="14.6" cy="12.4" r="1" fill={color} />
-      <path d="M9.6 15.6c1.5 1.2 3.3 1.2 4.8 0" {...stroke(color)} strokeWidth={1.8} />
-      <path d="M12 5.5c-.4-1.6.8-2.6 2-2.4" {...stroke(color)} strokeWidth={1.8} />
     </Svg>
   );
 }

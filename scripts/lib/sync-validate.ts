@@ -8,8 +8,8 @@ import path from "node:path";
 import { z } from "zod";
 import { cleanEpisodeSummary } from "./apple-rss";
 import { getStories, type Story } from "../../data/content";
-import { storyCoverPath } from "../../lib/story-utils";
-import { getStoryBlurDataUrl } from "../../lib/story-image-blur";
+import { storyCoverPath } from "../../lib/story/story-utils";
+import { getStoryBlurDataUrl } from "../../lib/story/story-image-blur";
 import {
   verifyBrowseIndex,
   type BrowseIndexIssue,
@@ -20,7 +20,7 @@ import {
   type WorkflowIssue,
 } from "./episode-workflow";
 
-export type SyncValidateIssue = {
+type SyncValidateIssue = {
   level: "error" | "warn";
   code: string;
   message: string;
@@ -46,7 +46,7 @@ const storyJsonSchema = z
   })
   .passthrough();
 
-export const appleSyncedSchema = z.array(storyJsonSchema);
+const appleSyncedSchema = z.array(storyJsonSchema);
 
 const stageStatusSchema = z.enum(["ok", "pending", "failed"]);
 
@@ -61,7 +61,7 @@ const episodeStageSchema = z
   })
   .passthrough();
 
-export const appleSyncStateSchema = z
+const appleSyncStateSchema = z
   .object({
     seenGuids: z.array(z.string().min(1)),
     lastRun: z.string().nullable(),
@@ -85,7 +85,7 @@ const browseTopicSchema = z
   })
   .passthrough();
 
-export const browseIndexSchema = z
+const browseIndexSchema = z
   .object({
     vehicles: z.record(z.string(), browseVehicleSchema),
     topics: z.record(z.string(), browseTopicSchema),

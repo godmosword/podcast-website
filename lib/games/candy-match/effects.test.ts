@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CANDY_POP_MS, emptySpecials, type CandySpecial } from "./engine";
+import { emptySpecials, type CandySpecial } from "./engine";
 import {
   BURST_FX_MS,
   COLOR_FX_MS,
@@ -15,7 +15,6 @@ import {
   confettiPieces,
   fxHoldMs,
   matchParticles,
-  particleBudget,
   planClearFx,
   praiseLine,
   presentWave,
@@ -246,7 +245,7 @@ describe("消除特效種類", () => {
   });
 
   it("停留只在特殊招式上多一點，普通消除維持原本 pop 時間", () => {
-    expect(MATCH_FX_MS).toBe(CANDY_POP_MS);
+    expect(MATCH_FX_MS).toBe(280);
     expect(fxHoldMs([])).toBe(MATCH_FX_MS);
     expect(fxHoldMs([{ kind: "line", axis: "row", index: 0 }])).toBe(LINE_FX_MS);
     expect(fxHoldMs([{ kind: "burst", origin: 1 }])).toBe(BURST_FX_MS);
@@ -262,7 +261,6 @@ describe("粒子、彩紙與喇叭", () => {
     const pieces = Array.from({ length: 20 }, () => 0);
     const cleared = pieces.map((_, i) => i);
     const seeds = matchParticles(pieces, cleared, true);
-    expect(particleBudget(seeds.length)).toBe(PARTICLE_CAP);
     expect(seeds.length * PARTICLES_PER_CELL).toBeGreaterThanOrEqual(PARTICLE_CAP);
     expect(matchParticles(pieces, cleared, false)).toEqual([]);
     expect(matchParticles([0, 0, 0], [0, 1, 2], true)).toHaveLength(3);

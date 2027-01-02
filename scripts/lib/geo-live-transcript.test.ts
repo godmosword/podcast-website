@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasFullTranscript } from "@/lib/transcript";
+import { hasFullTranscript } from "@/lib/story/transcript";
 import { storiesByNewest } from "@/data/content";
 import {
   associatedMediaHasVtt,

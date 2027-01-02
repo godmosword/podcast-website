@@ -58,7 +58,7 @@ describe("globals.css --edge-ramp", () => {
   it("頂欄、遊戲抬頭、故事播放器頂排都用 --edge-ramp", () => {
     expect(read("components/landing/SiteNavBar.module.css")).toContain("var(--edge-ramp)");
     expect(read("components/games/GamePageShell.module.css")).toContain("var(--edge-ramp)");
-    expect(read("components/StoryPlayer.module.css")).toMatch(
+    expect(read("components/player/StoryPlayer.module.css")).toMatch(
       /\.topBar\s*\{[^}]*padding:\s*calc\(10px \+ var\(--safe-top\) \+ var\(--edge-ramp\)\)/,
     );
   });

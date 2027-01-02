@@ -1,6 +1,6 @@
 import { MAP_STAGE, type MapStage } from "@/data/universe-zones";
-import { mapDepthZ } from "@/lib/universe-depth";
-import type { ResolvedBridge } from "@/lib/universe-map";
+import { mapDepthZ } from "@/lib/universe/universe-depth";
+import type { ResolvedBridge } from "@/lib/universe/universe-map";
 import styles from "./UniverseMap.module.css";
 
 type Props = {
@@ -8,7 +8,6 @@ type Props = {
   viewBox: string;
   /** 本版面舞台尺寸（`resolveUniverseMap(layout).stage`）；預設橫式常數。 */
   stage?: MapStage;
-  paused: boolean;
 };
 
 /**
@@ -89,16 +88,13 @@ export default function MapBridgeLayer({
   bridges,
   viewBox,
   stage = MAP_STAGE,
-  paused,
 }: Props) {
   return (
     <>
       {bridges.map((bridge) => (
         <svg
           key={bridge.id}
-          className={[styles.bridgeSvg, paused ? styles.paused : ""]
-            .filter(Boolean)
-            .join(" ")}
+          className={styles.bridgeSvg}
           viewBox={viewBox}
           width={stage.width}
           height={stage.height}

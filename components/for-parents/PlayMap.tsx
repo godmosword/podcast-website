@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PlaygroundType } from "@/data/playgrounds";
-import { PLAY_MAP_SCENARIOS, scenarioDef } from "@/lib/play-map-scenarios";
+import { PLAY_MAP_SCENARIOS, scenarioDef } from "@/lib/play-map/play-map-scenarios";
 import {
   CARDS_PANEL_ID,
   MAP_PANEL_ID,

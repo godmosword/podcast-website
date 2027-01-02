@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export type MissionState = "shown" | "leaving" | null;
 
 /** 縮進路線條的動畫長度（CSS 同一個數）。 */
-export const MISSION_LEAVE_MS = 600;
+const MISSION_LEAVE_MS = 600;
 /** 音效關著時任務卡留這麼久（還沒碰桿子的話）。 */
 export const MISSION_SILENT_MS = 4500;
 

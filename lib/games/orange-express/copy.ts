@@ -165,12 +165,12 @@ export function landmarkResultText(count: number): string {
 }
 
 /** 過鐵軌的小動物：海邊是螃蟹，其他是小鴨。 */
-export function crossingCritter(scene: SceneId): string {
+function crossingCritter(scene: SceneId): string {
   return scene === "sea" ? "螃蟹" : "小鴨";
 }
 
 /** 賽跑的小動物：海邊是海鷗，其他是小狗（前窗畫布與圖示同一隻）。 */
-export function racer(scene: SceneId): string {
+function racer(scene: SceneId): string {
   return scene === "sea" ? "海鷗" : "小狗";
 }
 
@@ -206,7 +206,7 @@ export const EVENT_NAME: Record<ScenicEventKind, string> = {
 };
 
 /** 結算說事件的那一句：這一種事件每次都做到才說。 */
-export function eventResultLine(kind: ScenicEventKind, scenes: readonly SceneId[]): string {
+function eventResultLine(kind: ScenicEventKind, scenes: readonly SceneId[]): string {
   if (kind === "ducks") {
     const critters = new Set(scenes.map(crossingCritter));
     return `${critters.size === 1 ? [...critters][0] : "小動物"}都平安過鐵軌了`;
@@ -311,7 +311,7 @@ export function brakeValueText(notch: BrakeNotch, simple = false): string {
 }
 
 /** 跟上一趟比進步了：結算那句換成這句（PR-I3）。第一次做到的事件照場景換動物。 */
-export function progressText(progress: RunProgress, scene: SceneId): string {
+function progressText(progress: RunProgress, scene: SceneId): string {
   if (progress.kind === "goal-done") return `說好的${GOAL_TEXT[progress.goal]}，做到了！`;
   if (progress.kind === "all-green") return "第一次每站都停在綠色區！";
   if (progress.kind === "more-green") return "停在綠色區的站比上次多了！";

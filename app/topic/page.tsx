@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicTopicTags, getStoriesByTag } from "@/data/content";
-import { storyCoverPath } from "@/lib/story-utils";
+import { storyCoverPath } from "@/lib/story/story-utils";
 import { topicVisualFor } from "@/lib/topic-visuals";
-import { GeoSrOnlyLede } from "@/lib/geo-sr-only-lede";
-import { topicIndexDefinitionSummary } from "@/lib/topic-index-geo";
+import { GeoSrOnlyLede } from "@/lib/geo/geo-sr-only-lede";
+import { topicIndexDefinitionSummary } from "@/lib/geo/topic-index-geo";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
-import StoryImage from "@/components/StoryImage";
-import TopicIcon from "@/components/TopicIcon";
-import SiteFooter from "@/components/SiteFooter";
+import StoryImage from "@/components/story/StoryImage";
+import TopicIcon from "@/components/stories/TopicIcon";
+import SiteFooter from "@/components/site/SiteFooter";
 import Icon from "@/components/ui/Icon";
 import styles from "./page.module.css";
 

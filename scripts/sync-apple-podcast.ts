@@ -41,7 +41,7 @@ import {
   titleStem,
 } from "./lib/episode-match";
 import { downloadAndSaveCover } from "./lib/cover-image";
-import { storyCoverPath } from "../lib/story-utils";
+import { storyCoverPath } from "../lib/story/story-utils";
 import {
   reconcileEpisodeStages,
   type EpisodeStage,

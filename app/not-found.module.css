@@ -6,14 +6,6 @@
   text-align: center;
 }
 
-.mascot {
-  width: 160px;
-  max-width: 50%;
-  height: auto;
-  display: block;
-  margin: 0 auto 16px;
-}
-
 .title {
   font-family: var(--font-stack-display);
   font-size: var(--fs-h1);

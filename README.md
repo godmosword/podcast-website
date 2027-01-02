@@ -10,7 +10,7 @@ Bonbon & 馬米親子 Podcast《車車遊樂園》的官方 **看圖聽故事** 
 | **實驗站** | Vercel 專案 `podcast-website` 的該次部署獨立網址（固定網址 [podcast-website-mu.vercel.app](https://podcast-website-mu.vercel.app) 會 308 到正式站） |
 | **版本** | [1.3.0](./CHANGELOG.md) |
 | **待辦** | [TODOS.md](./TODOS.md) |
-| **設計** | [DESIGN.md](./DESIGN.md) · [RESEARCH.md](./RESEARCH.md) |
+| **設計** | [DESIGN.md](./DESIGN.md) · [docs/RESEARCH.md](./docs/RESEARCH.md) |
 | **儲存庫** | [GitHub](https://github.com/godmosword/podcast-website)（程式碼 MIT） |
 | **授權** | [MIT](./LICENSE) · [/legal](./app/legal/page.tsx) · [DISCLAIMER.md](./DISCLAIMER.md) |
 
@@ -152,7 +152,7 @@ npm run dev
 
 實驗站一定要明確設定 `NEXT_PUBLIC_SITE_URL`。Production 沒設時預設是正式網域，實驗站的 canonical 和 RSS 會指到官網，還沒核准的集數就會變成 404。本機與 CI 不設 `SITE_EDITION`，就是全功能、可索引的 `current`。
 
-固定網址 `podcast-website-mu.vercel.app` 的公開頁面會 308 到正式站同一路徑與查詢字串（`lib/lab-production-redirects.ts`）。`/studio`、`/api`、`/sw.js`，以及還沒寫進發行清單的集數、文章、電子報與出國文，留在實驗站。看實驗站或跑 `verify:geo-live`，請用 Vercel 該次部署的獨立網址，或非 production 分支的預覽網址。預覽網址、正式網域、www、本機與 CI 不會被這條規則轉走。
+固定網址 `podcast-website-mu.vercel.app` 的公開頁面會 308 到正式站同一路徑與查詢字串（`lib/redirects/lab-production-redirects.ts`）。`/studio`、`/api`、`/sw.js`，以及還沒寫進發行清單的集數、文章、電子報與出國文，留在實驗站。看實驗站或跑 `verify:geo-live`，請用 Vercel 該次部署的獨立網址，或非 production 分支的預覽網址。預覽網址、正式網域、www、本機與 CI 不會被這條規則轉走。
 
 `SITE_EDITION=official` 卻沒有 `NEXT_PUBLIC_SITE_URL` 時，build 會失敗。官網 build 會依 [data/official-release.json](./data/official-release.json) 刪掉節目數據頁和未核准的故事素材；留言審核頁留著。實驗站的 `npm run build` 不刪檔。
 
@@ -187,7 +187,7 @@ NEXT_PUBLIC_SITE_URL=https://你的網域
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | 公開表單與審核登入的分散式節流；production 未設時 POST／登入 fail-closed 503，GET 牆仍可空狀態 |
 | `RESEND_API_KEY` / `SUBSCRIBE_FROM_EMAIL` | 名單確認信（只用來驗證信箱；目前不寄新集上線信）；任一未設時訂閱 API 安全降級為不可用 |
 | `OPENAI_API_KEY` | 僅本機 `illustrate`／地圖資產生成；**CI 不放** |
-| `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` | 可選錯誤上報。不收使用者資料（`SENTRY_DATA_COLLECTION`）；送出前再清錯誤訊息、tags、contexts、breadcrumbs 裡的網址參數與 Email，console 不送（`lib/sentry-redact.ts`）；對外請求不帶 `sentry-trace`；瀏覽器走 `@sentry/browser`（無 BrowserTracing、無 session）；伺服器拿掉 `ProcessSession`；未設則不上報 |
+| `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` | 可選錯誤上報。不收使用者資料（`SENTRY_DATA_COLLECTION`）；送出前再清錯誤訊息、tags、contexts、breadcrumbs 裡的網址參數與 Email，console 不送（`lib/sentry/sentry-redact.ts`）；對外請求不帶 `sentry-trace`；瀏覽器走 `@sentry/browser`（無 BrowserTracing、無 session）；伺服器拿掉 `ProcessSession`；未設則不上報 |
 | `SYNC_ISSUE_*` | GHA 同步後 GitHub Issue 通知（見 `.env.example`） |
 | `NOTION_TOKEN` / `NOTION_NEWSLETTER_DB_ID` | 電子報頁的訂閱表單寫入 Notion。**不要設進 Vercel production。** 未設時表單仍在，送出後顯示「暫時沒有開放」。資料庫欄位：`Email`（email）、`訂閱時間`（date）、`來源`（rich text） |
 
@@ -317,13 +317,17 @@ app/
   api/zone-wish/              許願 API（可選 Neon）
   api/subscribe/              email 訂閱 API（可選 Neon）
   feed.xml/、robots.ts、sitemap.ts
-components/
+components/                   根目錄不放檔案，一律進功能資料夾
+  site/                       全站外殼：頁首、頁尾、主題、GA、Service Worker、JSON-LD
   landing/                    Landing Hub、頂欄、嘟嘟吉祥物
+  player/                     StoryPlayer 播放器與它的畫面
+  story/                      單集頁零件：故事卡、封面、收藏、分享、ShowNotes、反思提問
+  stories/                    找故事：篩選、主題／車種選單、版面切換
+  home/                       /stories 區塊渲染、最新一集、收藏區
   universe/                   地圖、島嶼、ZoneSheet、漫遊者
   games/                      遊戲 shell、canvas 與共用 GameKit 元件
-  story/                      ShowNotes、反思提問、親子延伸、島徽章
-  home/                       /stories 區塊渲染
-  studio/、for-parents/、decor/
+  subscribe/、newsletter/      訂閱表單、電子報
+  studio/、for-parents/、feedback/、ui/、decor/ 等
 data/
   content.ts                  Story 查詢 API（合併手動 + Apple + sidecar）
   stories.ts                  手動維護集（完整繪本）
@@ -333,24 +337,27 @@ data/
   universe.ts、universe-zones.ts  地圖五島（Zod 契約在 universe.schema.ts，僅測試／CI）
   reflection-prompts.ts、family-activities.ts、parent-guides.ts
 hooks/                        遊戲、地圖、無障礙、家長儀表板 hooks
-lib/
-  gamekit/                    遊戲 runtime、進度、React hooks
-  universe/                   地圖美術、deep link、OG
-  story-geo.ts、for-parents.ts  GEO／家長端 resolver
-  story-play-image.ts         播放頁插圖 AVIF／WebP 路徑與 CACHE_STORY idle 清單
-  sentry-client.ts            瀏覽器 Sentry 輕量 init
-  sentry-redact.ts            Sentry 送出前清網址參數、Email、console
+lib/                          功能相關的進資料夾；根目錄只留跨功能的小模組
+  story/                      故事查詢、標題、封面、字幕、逐字稿、分享圖
+  player/                     續播、緩衝、跳轉、媒體控制、播放頁插圖路徑
+  geo/                        JSON-LD、robots、GEO 文案與契約
+  play-map/                   親子遊樂地圖：景點查詢、縣市、情境、鏡頭
+  universe/                   宇宙地圖美術、鏡頭、OG、許願
+  parents/                    育兒文章、出國文、家長端 resolver
+  games/、gamekit/             各款遊戲邏輯；共用 runtime、進度、React hooks
+  feedback/、subscribe/        留言、訂閱與電子報（schema／DB／rate limit）
+  redirects/                  next.config.ts 用的轉址表
+  sentry/                     Sentry 設定與送出前清除個資
+  landing/、characters/、coloring/、i18n/、studio/
   progress-store.ts           localStorage 收藏、繼續收聽、遊戲進度
   platform-utm.ts             收聽平台外連 UTM 歸因
-  zone-wish-*.ts              許願 schema／DB／rate limit
-  subscribe-*.ts              訂閱 schema／DB／rate limit
 scripts/
   sync-apple-podcast.ts       Apple RSS 同步
   transcribe.ts、illustrate.ts
   generate-llms-full.ts       GEO llms-full 生成
   verify-*.ts                 集數／索引／地圖資產驗證
   lib/                        apple-rss、illustrate-core、subtitle-proofread 等
-docs/                         見下方「文件索引」
+docs/                         見下方「文件索引」；計畫在 plans/、規格在 specs/、提案在 proposals/、舊文在 archive/
 public/
   stories/<slug>/             每集音檔與插圖
   adventures/                 地圖／島嶼／漫遊者資產
@@ -359,7 +366,7 @@ public/
 .cursor/、.claude/             Agent slash commands 與規則
 ```
 
-架構分層慣例：`data/*.ts`（型別＋常數＋`*.test.ts`）→ `lib/*-query.ts`（resolver）→ `components/<area>/` + CSS Modules。
+架構分層慣例：`data/*.ts`（型別＋常數＋`*.test.ts`）→ `lib/<area>/*-query.ts`（resolver）→ `components/<area>/` + CSS Modules。
 
 ## 自動字幕（`npm run transcribe`）
 
@@ -447,7 +454,7 @@ npm run font:subset
 | [metrics/README.md](./docs/metrics/README.md) | 成長量測週報模板與 UTM 對照 |
 | [AGENT-WORKFLOW.md](./docs/AGENT-WORKFLOW.md) | Agent 編排 Meta |
 | [AGENT-DOMAIN.md](./docs/AGENT-DOMAIN.md) | Agent Domain 紅線 |
-| [proposals/](./proposals/) | 每週設計評審週報 |
+| [proposals/](./docs/proposals/) | 每週設計評審週報 |
 
 ## 授權與免責
 

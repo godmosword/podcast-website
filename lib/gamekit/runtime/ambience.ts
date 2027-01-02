@@ -15,7 +15,7 @@ export type AmbienceBed = {
   lfo?: { rate: number; depth: number };
 };
 
-export type AmbienceEvent = {
+type AmbienceEvent = {
   /** 每次之後再隔多久（秒），在 [min, max] 之間隨機。 */
   every: readonly [min: number, max: number];
   /** 第一次出現前的延遲（秒）；省略則同 every。 */

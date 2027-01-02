@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 import { ParentArticleList } from "@/components/for-parents/ParentArticleList";
 import { ParentArticlesMasthead } from "@/components/for-parents/ParentArticlesMasthead";
-import JsonLd from "@/components/JsonLd";
-import { breadcrumbListJsonLd } from "@/lib/json-ld";
+import JsonLd from "@/components/site/JsonLd";
+import { breadcrumbListJsonLd } from "@/lib/geo/json-ld";
 import {
   listParentArticles,
   parentArticleReadingMinutes,
   parentArticlesLayout,
-} from "@/lib/parent-articles";
-import { parentSection } from "@/lib/parent-sections";
+} from "@/lib/parents/parent-articles";
+import { parentSection } from "@/lib/parents/parent-sections";
 import styles from "./page.module.css";
 
 const section = parentSection("parent-articles");

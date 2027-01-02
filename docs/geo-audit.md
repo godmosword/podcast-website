@@ -173,7 +173,7 @@
 本輪 GEO 應避免修改：
 
 - `components/universe/*`
-- `lib/universe*`
+- `lib/universe/*`
 - `data/universe-*`
 - `public/adventures/*`
 - `public/candy-kart/*`

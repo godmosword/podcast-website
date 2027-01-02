@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import {
   LEGAL_POLICY_UPDATED_AT,

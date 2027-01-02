@@ -1,4 +1,4 @@
-import { listPublishedFeedback } from "@/lib/feedback-query";
+import { listPublishedFeedback } from "@/lib/feedback/feedback-query";
 import FeedbackWallView from "./FeedbackWallView";
 
 type Props = {

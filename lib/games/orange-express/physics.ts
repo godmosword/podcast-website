@@ -17,11 +17,11 @@ export const POWER_ACCEL = [0, 0.16, 0.28, 0.4, 0.52] as const;
 /** 每秒減多少速度。最後一格是緊急。 */
 export const BRAKE_ACCEL = [0, 0.22, 0.4, 0.6, 0.8, 1.6] as const;
 /** 什麼都不推時，車自己慢慢變慢。 */
-export const COAST_DRAG = 0.03;
+const COAST_DRAG = 0.03;
 /** 沒有自動輕煞的規則組：高出速度旗的部分用這個速率收回。 */
-export const BLEED = 0.8;
+const BLEED = 0.8;
 export const CRUISE_LIMIT = 0.82;
-export const PROGRESS_RATE = 0.18;
+const PROGRESS_RATE = 0.18;
 /**
  * 慢慢看在進站後至少保持這個速度，不會停在月台前面。
  * 必須大於慢慢看的「算停住」門檻（stopEpsilon("look")），不然一拉煞車就在區間最前面（黃區）停下。
@@ -34,9 +34,9 @@ export const LOOK_CREEP = 0.1;
  */
 export const SLOW_CRUISE: Partial<Record<CourseId, number>> = { little: 0.45, big: 0.45 };
 /** 圖示桿面「慢」那格的內部值。 */
-export const SLOW_NOTCH: PowerNotch = 2;
+const SLOW_NOTCH: PowerNotch = 2;
 /** 比慢的目標快時每秒至少減這麼多：速度表看得到在掉，又比「輕」煞車柔和。 */
-export const SLOW_EASE = 0.25;
+const SLOW_EASE = 0.25;
 
 /** 這一組在這個動力格的速度上限；沒有（快、小站長、慢慢看）回傳 null。 */
 export function slowCap(course: CourseId, power: PowerNotch): number | null {
@@ -47,7 +47,7 @@ export function slowCap(course: CourseId, power: PowerNotch): number | null {
 /** 自動輕煞的減速度，約等於 B2。 */
 export const AUTO_BRAKE_DECEL = 0.4;
 /** 超過速度旗這麼多才算超速，避免在旗子上下抖。 */
-export const AUTO_BRAKE_MARGIN = 0.01;
+const AUTO_BRAKE_MARGIN = 0.01;
 
 /**
  * 桿位變了，實際作用要多久才跟上（一階延遲的時間常數，秒）。列車有重量：推了動力不會瞬間全力。
@@ -86,12 +86,12 @@ export function limitAt(station: Station, progress: number): number {
 }
 
 /** 動力的目標作用。煞車一拉或自動輕煞時動力斷開（是開關，不延遲）。 */
-export function tractiveTarget(power: PowerNotch, brake: BrakeNotch, autoBrake: boolean): number {
+function tractiveTarget(power: PowerNotch, brake: BrakeNotch, autoBrake: boolean): number {
   return brake > 0 || autoBrake ? 0 : POWER_ACCEL[power];
 }
 
 /** 煞車的目標作用。自動輕煞至少是 AUTO_BRAKE_DECEL。 */
-export function brakingTarget(brake: BrakeNotch, autoBrake: boolean): number {
+function brakingTarget(brake: BrakeNotch, autoBrake: boolean): number {
   const decel = BRAKE_ACCEL[brake];
   return autoBrake ? Math.max(AUTO_BRAKE_DECEL, decel) : decel;
 }

@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { getStories } from "../../data/content";
-import { storyCoverPath } from "../../lib/story-utils";
+import { storyCoverPath } from "../../lib/story/story-utils";
 import {
   auditAssets,
   collectDynamicReferencePaths,

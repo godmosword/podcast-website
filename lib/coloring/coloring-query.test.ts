@@ -1,0 +1,23 @@
+import { describe, expect, test } from "vitest";
+import { COLORING_PAGES } from "@/data/coloring-pages";
+import { getColoringPage, listColoringPages } from "@/lib/coloring/coloring-query";
+
+describe("coloring-query", () => {
+  test("listColoringPages 預設回全部", () => {
+    expect(listColoringPages()).toHaveLength(COLORING_PAGES.length);
+  });
+
+  test("listColoringPages 可依 kind 篩選", () => {
+    expect(listColoringPages("character")).toHaveLength(8);
+    expect(listColoringPages("scene")).toHaveLength(8);
+    expect(listColoringPages("character").every((p) => p.kind === "character")).toBe(
+      true,
+    );
+  });
+
+  test("getColoringPage 依 id 取值", () => {
+    const first = COLORING_PAGES[0];
+    expect(getColoringPage(first.id)).toEqual(first);
+    expect(getColoringPage("does-not-exist")).toBeUndefined();
+  });
+});

@@ -11,7 +11,7 @@ export const DEFAULT_OG_IMAGE = "/og-home-v2.jpg";
 export const DEFAULT_OG_IMAGE_WIDTH = 1200;
 export const DEFAULT_OG_IMAGE_HEIGHT = 630;
 export const DEFAULT_OG_IMAGE_ALT = "車車遊樂園首頁";
-export const DEFAULT_OG_IMAGE_TYPE = "image/jpeg";
+const DEFAULT_OG_IMAGE_TYPE = "image/jpeg";
 
 /** 首頁與沒有專屬分享圖的頁面共用的 og:image／twitter:image。 */
 export function defaultOgImage() {

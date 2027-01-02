@@ -14,7 +14,7 @@ vi.mock("next/link", () => ({
     <a {...props}>{children}</a>
   ),
 }));
-vi.mock("@/components/ThemeToggle", () => ({ default: () => null }));
+vi.mock("@/components/site/ThemeToggle", () => ({ default: () => null }));
 
 afterEach(cleanup);
 

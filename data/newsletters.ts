@@ -3,7 +3,7 @@
  *
  * 一期一筆，加在陣列末端（較早的在前）。列表、上一期／下一期與靜態路徑都讀這個陣列。
  * `body` 是 Notion 審定的口語原稿，不要改字。`<br />`、`<b>`、callout、來源連結由
- * `lib/newsletter-markdown.ts` 畫出來。
+ * `lib/subscribe/newsletter-markdown.ts` 畫出來。
  */
 export type Newsletter = {
   readonly slug: string;

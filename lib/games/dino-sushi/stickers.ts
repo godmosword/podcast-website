@@ -212,9 +212,6 @@ export const RETIRED_STICKER_IDS: ReadonlySet<string> = new Set([
   "mood-brush",
 ]);
 
-/** 現役貼紙數（貼紙書的分母）。 */
-export const DINO_SUSHI_STICKER_TOTAL = DINO_SUSHI_STICKERS.filter((sticker) => !RETIRED_STICKER_IDS.has(sticker.id)).length;
-
 /** 這位玩家的貼紙書：拿得到的全部，加上舊存檔已經拿到的下架貼紙（不收回），依原本的順序。 */
 export function bookStickers(owned: Iterable<string>): DinoSushiSticker[] {
   const have = new Set(owned);

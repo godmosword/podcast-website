@@ -3,7 +3,7 @@ import React from "react";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ParentArticle } from "@/data/parent-articles";
-import { parentArticlesLayout } from "@/lib/parent-articles";
+import { parentArticlesLayout } from "@/lib/parents/parent-articles";
 import { ParentArticleList } from "./ParentArticleList";
 import { ParentArticlesMasthead } from "./ParentArticlesMasthead";
 

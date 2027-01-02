@@ -1,4 +1,4 @@
-import type { ParentGuide } from "@/lib/geo-content-contract";
+import type { ParentGuide } from "@/lib/geo/geo-content-contract";
 import { zhI18n, type I18n } from "@/lib/i18n/i18n";
 import Icon from "@/components/ui/Icon";
 import styles from "./ShowNotes.module.css";

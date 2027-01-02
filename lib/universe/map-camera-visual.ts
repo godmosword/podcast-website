@@ -64,7 +64,7 @@ export type CameraVisualMeta = {
 export const LABEL_FLIP_SCALE = 0.5;
 
 /** 平常下掛（stage px）。 */
-export const LABEL_OFFSET_REST_PX = 6;
+const LABEL_OFFSET_REST_PX = 6;
 
 /**
  * 縮放低於門檻時的上移（stage px）。

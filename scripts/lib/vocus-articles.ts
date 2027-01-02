@@ -8,9 +8,9 @@ import { z } from "zod";
 import type { ParentArticle, ParentArticleBlock } from "../../data/parent-articles";
 import { excerptForVocusArticle } from "./vocus-article-excerpts";
 
-export const VOCUS_CREATOR_ID = "6aa4a7adaa92714642f625a3";
+const VOCUS_CREATOR_ID = "6aa4a7adaa92714642f625a3";
 
-export const VOCUS_CONTENTS_ENDPOINT = "https://api.vocus.cc/api/contents";
+const VOCUS_CONTENTS_ENDPOINT = "https://api.vocus.cc/api/contents";
 
 /** 與作者頁 __NEXT_DATA__ 的 SWR fallback 相同的查詢。 */
 export function vocusContentsUrl(page: number, pageSize = 10): string {
@@ -24,7 +24,7 @@ export function vocusContentsUrl(page: number, pageSize = 10): string {
   return url.toString();
 }
 
-export function vocusSourceUrl(contentId: string, type = "post"): string {
+function vocusSourceUrl(contentId: string, type = "post"): string {
   const kind = type === "article" ? "article" : "post";
   return `https://vocus.cc/${kind}/${contentId}`;
 }
@@ -353,7 +353,7 @@ function appendNode(node: NodeLike, blocks: ParentArticleBlock[]): void {
 }
 
 /** 去掉文首文末空行；中間空行保留。 */
-export function trimEdgeSpacers(
+function trimEdgeSpacers(
   blocks: readonly ParentArticleBlock[],
 ): ParentArticleBlock[] {
   let start = 0;
@@ -381,7 +381,7 @@ export function htmlToParentBlocks(html: string): ParentArticleBlock[] {
 }
 
 /**
- * 與 `lib/parent-articles.test.ts` 的摘要斷言同一條規則：
+ * 與 `lib/parents/parent-articles.test.ts` 的摘要斷言同一條規則：
  * 只取 paragraph，再用第一個 spacer 在 blocks 裡的索引切片。
  */
 export function excerptFromBlocks(blocks: readonly ParentArticleBlock[]): string {
@@ -538,7 +538,7 @@ function serializeBlock(block: ParentArticleBlock): string {
   return `      { type: "image", src: ${JSON.stringify(block.src)}, alt: ${JSON.stringify(block.alt)}, width: ${block.width}, height: ${block.height} },`;
 }
 
-export function serializeParentArticle(article: ParentArticle): string {
+function serializeParentArticle(article: ParentArticle): string {
   const lines = [
     "  {",
     `    slug: ${JSON.stringify(article.slug)},`,
@@ -609,7 +609,7 @@ const MARKER_QUOTE_OR_SPACE = new Set([
  * 作者若把標記寫成 `<同步更新至親子出國專欄>`，瀏覽器會把它當成標籤，
  * 文字就消失。先換成純文字，分類與刪除才看得到。
  */
-export function preserveTravelMarkerTags(html: string): string {
+function preserveTravelMarkerTags(html: string): string {
   const body = [...TRAVEL_ABROAD_MARKER].join("\\s*");
   return html.replace(
     new RegExp(`<\\s*(\\/?)\\s*${body}\\s*>`, "gu"),
@@ -637,7 +637,7 @@ function stripMarkerEdges(value: string): string {
 }
 
 /** 比對用：全形折成半形、去掉空白，再剝掉兩端的引號與標點。 */
-export function normalizeTravelMarkerProbe(value: string): string {
+function normalizeTravelMarkerProbe(value: string): string {
   return stripMarkerEdges(compactMarkerText(value));
 }
 

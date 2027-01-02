@@ -3,7 +3,7 @@ import {
   FEEDBACK_MOD_COOKIE,
   moderationSessionToken,
   resetModerationLoginRateLimits,
-} from "@/lib/studio-feedback-auth";
+} from "@/lib/feedback/studio-feedback-auth";
 import { DELETE, POST } from "./route";
 
 const SECRET = "super-secret-passphrase";

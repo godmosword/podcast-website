@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FeedbackModerationPanel from "@/components/studio/FeedbackModerationPanel";
-import { isFeedbackModerationConfigured } from "@/lib/studio-feedback-auth";
+import { isFeedbackModerationConfigured } from "@/lib/feedback/studio-feedback-auth";
 import { isOfficialEdition } from "@/lib/site-edition";
 import Icon from "@/components/ui/Icon";
 import styles from "./page.module.css";

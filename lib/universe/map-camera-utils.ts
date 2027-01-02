@@ -24,7 +24,7 @@ export const FIT_MARGIN = 0.96;
  * 島群 fit 外緣留白（stage px）：木牌／狀態 pill 與島 tile 外框之間的呼吸。
  * 不含 MAP_STAGE 空白海面——fit 對齊島群而非整張舞台。
  */
-export const CONTENT_FIT_PAD = 36;
+const CONTENT_FIT_PAD = 36;
 
 export type IslandContentBounds = {
   minX: number;
@@ -75,7 +75,7 @@ export function clampScale(scale: number): number {
   return Math.min(Math.max(scale, MIN_SCALE), MAX_SCALE);
 }
 
-/** landmark 模式（歷史 fallback）的構圖框，對齊 `lib/universe-map.ts` 的 tileBox。 */
+/** landmark 模式（歷史 fallback）的構圖框，對齊 `lib/universe/universe-map.ts` 的 tileBox。 */
 const LANDMARK_BOX = { w: 184, h: 150 } as const;
 
 /**
@@ -120,7 +120,7 @@ export function islandFocus(
 }
 
 /** 島構圖框外緣留白（stage px）：島與視窗邊之間的呼吸，供 fitBox 上限使用。 */
-export const ISLAND_FIT_PAD = 16;
+const ISLAND_FIT_PAD = 16;
 
 /**
  * 「島放得進畫面」的縮放上限：島比視窗還寬（手機直向）時，
@@ -155,7 +155,7 @@ export function fitScaleForBox(
  * srcset `sizes`／島 props 用的縮放級距（0.25 一階）。
  * 連續 pinch zoom 時若每 tick 傳真實 scale，會打穿 memo；量化後同桶內不重渲染。
  */
-export const MAP_SCALE_BUCKET = 0.25;
+const MAP_SCALE_BUCKET = 0.25;
 
 export function bucketMapScale(scale: number): number {
   const bucketed =
@@ -238,7 +238,7 @@ export const MAP_PICKER_HEIGHT = 72;
 export const MAP_PICKER_GAP = 12;
 
 /** 手機直向寬度門檻：與 IslandPickerStrip／MapControls 手機樣式一致。 */
-export const MAP_MOBILE_MAX_WIDTH = 480;
+const MAP_MOBILE_MAX_WIDTH = 480;
 
 /**
  * 「手機直向」單一判準：≤480 且高大於寬。`fitAvailableViewport` 的 chrome 預留、
@@ -515,7 +515,7 @@ export const INERTIA_STOP_SPEED = 0.008;
 export const INERTIA_DECAY_TAU = 325;
 
 /** 速度取樣的指數平滑係數（0–1，越大越偏向最新的瞬時速度）。 */
-export const VELOCITY_BLEND_ALPHA = 0.4;
+const VELOCITY_BLEND_ALPHA = 0.4;
 
 /** 放手前的靜止判定（ms）：距最後一次移動超過此時間視為停住，不甩動。 */
 export const VELOCITY_IDLE_RESET_MS = 80;
@@ -572,14 +572,14 @@ export function cameraCenter(
  * van Wijk & Nuij 曲率參數（INFOVIS '03「Smooth and efficient zooming and panning」）。
  * 1.414 為論文與 Mapbox flyTo 的預設值。
  */
-export const FLY_RHO = 1.414;
+const FLY_RHO = 1.414;
 
 /**
  * 飛行「感知速度」（van Wijk 世界單位／秒）：時長 = 感知路徑長 S ÷ 此速度。
  * 校準基準為手機直向（390×740，主要使用情境）：進島車車樂園約 390ms、
  * 雙擊放大約 245ms——刻意對齊改動前手調的 450／250 手感。調小＝整體變慢。
  */
-export const FLY_VELOCITY = 2.5;
+const FLY_VELOCITY = 2.5;
 
 /** 飛行時長下限（ms）：極短位移也別瞬移，孩子需要看得到鏡頭在動。 */
 export const MIN_FLY_MS = 180;

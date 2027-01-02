@@ -13,7 +13,7 @@ import {
 import { normalizeOrangeExpressDriver, normalizeOrangeExpressLevel } from "@/lib/games/orange-express/level";
 import type { DriverId, LevelId } from "@/lib/games/orange-express/types";
 import { isDinoSushiStickerId } from "@/lib/games/dino-sushi/stickers";
-import { canonicalStorySlug } from "@/lib/story-slug-aliases";
+import { canonicalStorySlug } from "@/lib/story/story-slug-aliases";
 import { normalizeThemeMode, type ThemeMode } from "@/lib/theme";
 
 import {
@@ -31,15 +31,15 @@ export type BlockDropDifficultyPreference = "relaxed" | "standard" | "challenge"
 export type BlockDropSpecialModePreference = "classic" | "rainbow";
 export type MotionPreference = "system" | "on" | "off";
 /** 消消樂玩法；null＝尚未選過。家長沒打開挑戰時，實際遊玩仍是輕鬆，這裡的選擇先留著。 */
-export type CandyMatchModePreference = "easy" | "challenge" | null;
+type CandyMatchModePreference = "easy" | "challenge" | null;
 /** 消消樂首次引導 id（交換、四連、五連、L/T、厚污漬）。道具的說明列本身就是引導，不另記。 */
-export const CANDY_MATCH_TIP_IDS = ["swap", "row", "color", "burst", "thick"] as const;
+const CANDY_MATCH_TIP_IDS = ["swap", "row", "color", "burst", "thick"] as const;
 export type CandyMatchTipId = (typeof CANDY_MATCH_TIP_IDS)[number];
 /** 繽紛樂園玩法；null＝尚未選過，由 kidsMode 決定（兒童模式＝輕鬆冒險）。 */
-export type BlockDropModePreference = "easy" | "challenge" | "free" | null;
+type BlockDropModePreference = "easy" | "challenge" | "free" | null;
 /** 繽紛樂園自由堆疊三步教學（移動、旋轉、消排）。 */
-export const BLOCK_DROP_TIP_IDS = ["move", "rotate", "line"] as const;
-export type BlockDropTipId = (typeof BLOCK_DROP_TIP_IDS)[number];
+const BLOCK_DROP_TIP_IDS = ["move", "rotate", "line"] as const;
+type BlockDropTipId = (typeof BLOCK_DROP_TIP_IDS)[number];
 
 export type GameKitPreferenceStore = {
   kidsMode: boolean;
@@ -514,10 +514,6 @@ function writeProgress(next: ProgressStore): ProgressStore {
   localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(normalized));
   emitChange();
   return normalized;
-}
-
-export async function getProgress(): Promise<ProgressStore> {
-  return readProgress();
 }
 
 export function getProgressSync(): ProgressStore {

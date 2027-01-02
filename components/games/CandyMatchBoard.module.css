@@ -63,7 +63,6 @@
   animation: candyMatchFall var(--fall-ms, 220ms) ease-out both;
 }
 
-.pieceSweep,
 .sweepRow,
 .sweepColor,
 .sweepBurst,
@@ -200,7 +199,6 @@
 
   .pieceSwap,
   .pieceFall,
-  .pieceSweep,
   .sweepRow,
   .sweepColor,
   .sweepBurst,

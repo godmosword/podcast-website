@@ -4,14 +4,14 @@ import { episodeColorForSlug } from "./episode-colors";
 import { getCharactersForStory } from "./characters";
 import { getEpisodeFaq, type EpisodeFaq } from "./episode-faqs";
 import { getFamilyActivity, type FamilyActivity } from "./family-activities";
-import type { ParentGuide } from "@/lib/geo-content-contract";
+import type { ParentGuide } from "@/lib/geo/geo-content-contract";
 import { getParentGuide } from "./parent-guides";
 import { getReflectionPrompt } from "./reflection-prompts";
 import { getStoryZoneId } from "./story-zones";
 import { manualStories, type ManualStory } from "./stories";
 import { filterReleased } from "@/lib/official-release";
-import { canonicalStorySlug } from "@/lib/story-slug-aliases";
-import { storyCoverPath } from "@/lib/story-utils";
+import { canonicalStorySlug } from "@/lib/story/story-slug-aliases";
+import { storyCoverPath } from "@/lib/story/story-utils";
 import { isVisualFixtureBuild, pickVisualFixture, VISUAL_FIXTURE_STORY_SLUGS } from "@/lib/visual-fixture";
 import type { ZoneId } from "./universe-zones";
 
@@ -20,7 +20,7 @@ const DEFAULT_STORY_AGE_RANGE = "約 3–7 歲";
 type StoryBase = {
   slug: string;
   title: string;
-  /** 可見主標覆寫；解析邏輯見 lib/story-title.ts。 */
+  /** 可見主標覆寫；解析邏輯見 lib/story/story-title.ts。 */
   displayTitle?: string;
   date: string;
   tags?: string[];
@@ -51,7 +51,7 @@ export type Story = StoryBase & {
   familyActivity?: FamilyActivity;
   /** 家長共讀指引（sidecar，見 data/parent-guides.ts；呈現於各集故事頁 #co-listen） */
   parentGuide?: ParentGuide;
-  /** 本集專屬 FAQ（sidecar，見 data/episode-faqs.ts；併入 storyFaqs() 第一題） */
+  /** 本集專屬 FAQ（sidecar，見 data/episode-faqs.ts；供 llms-full 使用） */
   episodeFaq?: EpisodeFaq;
   /** 故事發生的樂園地圖 zone（sidecar，見 data/story-zones.ts） */
   zoneId?: ZoneId;

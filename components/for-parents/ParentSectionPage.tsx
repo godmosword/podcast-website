@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 import Icon from "@/components/ui/Icon";
 import styles from "./ParentSectionPage.module.css";
 

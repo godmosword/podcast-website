@@ -1,4 +1,4 @@
-import { FEEDBACK_LOADING_LABEL, FEEDBACK_WALL_HEADING } from "@/lib/feedback-copy";
+import { FEEDBACK_LOADING_LABEL, FEEDBACK_WALL_HEADING } from "@/lib/feedback/feedback-copy";
 import styles from "./FeedbackWall.module.css";
 
 export default function FeedbackWallSkeleton() {

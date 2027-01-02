@@ -15,12 +15,12 @@
  */
 import type { ReactNode, RefObject } from "react";
 import type { Playground, PlaygroundType } from "@/data/playgrounds";
-import type { LatLng } from "@/lib/playground-distance";
-import type { PlayMapResultSentenceView } from "@/lib/play-map-copy";
-import type { PlayMapResultGroup } from "@/lib/play-map-groups";
-import type { PlayMapRegion } from "@/lib/play-map-regions";
-import type { PlayMapScenarioId } from "@/lib/play-map-scenarios";
-import type { PlayMapView } from "@/lib/playgrounds-query";
+import type { LatLng } from "@/lib/play-map/playground-distance";
+import type { PlayMapResultSentenceView } from "@/lib/play-map/play-map-copy";
+import type { PlayMapResultGroup } from "@/lib/play-map/play-map-groups";
+import type { PlayMapRegion } from "@/lib/play-map/play-map-regions";
+import type { PlayMapScenarioId } from "@/lib/play-map/play-map-scenarios";
+import type { PlayMapView } from "@/lib/play-map/playgrounds-query";
 
 export type BrowseView = PlayMapView;
 export type SheetVariant = "compact" | "full";

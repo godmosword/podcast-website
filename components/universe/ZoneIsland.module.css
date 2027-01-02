@@ -449,16 +449,6 @@
   box-shadow: 0 2px 4px rgba(60, 40, 20, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
-/* 狀態 pill：僅裝飾（島 button 已含同義 aria-label），降低視覺重量讓島名／看看圖示當主角 */
-.pill {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  line-height: 1.4;
-  opacity: 0.85;
-}
-
 /* ── 點島慶祝：squash & stretch 彈跳 + 星星迸發 ─────────────
    選擇器帶 [data-status] 湊足與待機浮動（islandFloat）相同 specificity，
    後宣告者勝，慶祝期間暫時蓋過浮動。原點在沙岸錨點，島「坐著」彈。 */
@@ -581,10 +571,6 @@
   /* island tile 木牌：縮小鏡頭時反縮放仍可能偏小，略放大字級（守 label 淨空 ≥16px） */
   .tileLabel .name {
     font-size: 15px;
-  }
-
-  .tileLabel .pill {
-    font-size: 9px;
   }
 
 }

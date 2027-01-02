@@ -1,7 +1,7 @@
 "use client";
 
 import { buildGoogleMapsNavUrl, type Playground } from "@/data/playgrounds";
-import { composeParentBlurb } from "@/lib/playground-parent-voice";
+import { composeParentBlurb } from "@/lib/play-map/playground-parent-voice";
 import Icon from "@/components/ui/Icon";
 import type { PlayMapCardProps } from "./PlayMapContract";
 import { PlaygroundTypeBadge } from "./PlaygroundTypeBadge";

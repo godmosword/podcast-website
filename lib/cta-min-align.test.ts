@@ -60,7 +60,7 @@ const PRIMARY = [
   },
   // H1 收尾（2026-09-16）：/stories 唯一主行動，原本是 story.color 22% 淡紫 pill
   {
-    file: "components/LatestHero.module.css",
+    file: "components/home/LatestHero.module.css",
     className: "cta",
   },
 ] as const;
@@ -212,13 +212,10 @@ describe("CTA 三階（H1 第二刀 soft／quiet）", () => {
     );
   });
 
-  it("不碰遊戲內 Chrome／方塊次鈕；404 主鈕改吃 solid、不改 soft", () => {
-    const chrome = paintRule(
-      readCss("components", "games", "GameChrome.module.css"),
-      "secondaryBtn",
+  it("不碰遊戲內 Chrome；404 主鈕改吃 solid、不改 soft", () => {
+    expect(readCss("components", "games", "GameChrome.module.css")).not.toMatch(
+      /--cta-soft-/,
     );
-    expect(chrome).toMatch(/background:\s*color-mix/);
-    expect(chrome).not.toMatch(/--cta-soft-/);
 
     const notFoundPrimary = paintRule(
       readCss("app", "not-found.module.css"),

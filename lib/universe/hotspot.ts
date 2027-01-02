@@ -9,7 +9,7 @@ import {
   type ZoneId,
 } from "@/data/universe";
 import type { MapLayout } from "@/data/universe-zones";
-import { resolveUniverseMap, type ResolvedZone } from "@/lib/universe-map";
+import { resolveUniverseMap, type ResolvedZone } from "@/lib/universe/universe-map";
 
 export type HotspotStagePoint = { x: number; y: number };
 

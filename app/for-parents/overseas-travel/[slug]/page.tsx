@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 import { ParentArticleView } from "@/components/for-parents/ParentArticleView";
 import styles from "@/components/for-parents/ParentSectionPage.module.css";
-import JsonLd from "@/components/JsonLd";
-import { blogPostingJsonLd, breadcrumbListJsonLd } from "@/lib/json-ld";
+import JsonLd from "@/components/site/JsonLd";
+import { blogPostingJsonLd, breadcrumbListJsonLd } from "@/lib/geo/json-ld";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
-import { parentSection } from "@/lib/parent-sections";
+import { parentSection } from "@/lib/parents/parent-sections";
 import {
   getTravelAbroadArticle,
   listTravelAbroadArticles,
   travelAbroadArticlePath,
   travelAbroadIndexPath,
   travelAbroadNeighbors,
-} from "@/lib/parent-travel-abroad";
+} from "@/lib/parents/parent-travel-abroad";
 
 type ArticlePageProps = {
   params: Promise<{ slug: string }>;

@@ -1,7 +1,7 @@
 # 繽紛消消樂：三消設計精髓
 
 日期：2026-10-05。狀態：遊戲區設計源。L/T 爆炸糖與特殊糖組合已接上引擎和畫面；關卡目標與步數沒有改。
-對齊程式：`lib/games/candy-match/`、`components/games/CandyMatch*`、`plans/2026-10-04-candy-match-gameplay-update.md`。
+對齊程式：`lib/games/candy-match/`、`components/games/CandyMatch*`、`docs/plans/2026-10-04-candy-match-gameplay-update.md`。
 
 這份文件是遊樂園「繽紛消消樂」的設計精髓，不是泛用三消教科書。以後改關卡、道具、提示或動畫，先對這裡，再對 2026-10-04 的玩法計劃。
 
@@ -98,7 +98,7 @@
 | 無開局三連、有合法步、保底盤 | `board-gen.ts` |
 | 10 關鉤子與兩種玩法 | `levels.ts`、`stages.ts` |
 | 任務句、道具預覽、禮物出口 | `CandyMatchTaskBar.tsx`、`CandyMatchPropBar.tsx`、`CandyMatchView.tsx` |
-| 數值來自模擬，不是拍頭 | `plans/2026-10-04-candy-match-gameplay-update.md` 實作紀錄；`scripts/candy-match-sim.ts` |
+| 數值來自模擬，不是拍頭 | `docs/plans/2026-10-04-candy-match-gameplay-update.md` 實作紀錄；`scripts/candy-match-sim.ts` |
 
 仍待人工試玩的不是這份文件，是 2026-10-04 計劃的驗收第 4 項：第 1、4、5、8、10 關要確認四連教學、打掃區域、禮物路線、複合任務讀得懂。模擬不等於孩子玩得下去。
 

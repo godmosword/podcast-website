@@ -54,7 +54,7 @@ export const RACE_WIN = 0.65;
 export const WAVE_AFTER = 0.08;
 
 /** 事件點過後，前窗的回應（小鴨拍翅、朋友跳一下、小動物揮手）再留這麼遠。 */
-export const EVENT_SHOW_AFTER = 0.12;
+const EVENT_SHOW_AFTER = 0.12;
 
 /**
  * 風景段的順序：〔遊樂園前一段、橘子坡前兩段、回家前兩段〕攤平成五格。
@@ -182,7 +182,7 @@ type HoldState = Pick<RunState, "stations" | "stationIndex" | "progress"> &
  * 賽跑提示在出站那一刻；紅燈時推到快車也不走，號誌題時一次只做一件事，都等它們過了才出提示。
  * 車停著等的時候 progress 不動，轉綠、按完（或題目過了）提示就接著出。
  */
-export function raceHeld(state: HoldState): boolean {
+function raceHeld(state: HoldState): boolean {
   if (state.signal === "red") return true;
   const station = state.stations[state.stationIndex];
   if (!station) return false;

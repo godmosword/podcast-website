@@ -1,7 +1,7 @@
 /**
  * GameKit Adapter contract
  *
- * All four playground games (and future AI-generated ones) implement this
+ * The shipped playground games (and future AI-generated ones) implement this
  * interface so a single GameHost can drive lifecycle, input, progress and UI.
  *
  * Design goals:

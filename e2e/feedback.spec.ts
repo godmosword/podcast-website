@@ -13,7 +13,7 @@ import {
   FEEDBACK_SUBMIT_LABEL,
   FEEDBACK_UNAVAILABLE,
   FEEDBACK_WALL_HEADING,
-} from "../lib/feedback-copy";
+} from "../lib/feedback/feedback-copy";
 
 const FIXTURE_EMAIL = "secret-parent@example.com";
 

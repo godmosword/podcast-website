@@ -3,8 +3,8 @@
 import DuduSprite from "@/components/dudu/DuduSprite";
 import Icon from "@/components/ui/Icon";
 import type { Playground } from "@/data/playgrounds";
-import { scenarioReason } from "@/lib/play-map-scenario-reason";
-import { formatPlaceDistanceLabel, type LatLng } from "@/lib/playground-distance";
+import { scenarioReason } from "@/lib/play-map/play-map-scenario-reason";
+import { formatPlaceDistanceLabel, type LatLng } from "@/lib/play-map/playground-distance";
 import { PlayMapCard } from "./PlayMapCard";
 import { PlayMapEditorialPick } from "./PlayMapEditorialPick";
 import { OPEN_MAP_BUTTON_ID, type PlayMapCardListProps } from "./PlayMapContract";

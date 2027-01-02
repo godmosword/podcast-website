@@ -16,7 +16,7 @@ import { classifyReleaseIssues } from "./release-content";
 /** 和清單紀錄對得起來的重跑命令：只看官網清單裡的集。 */
 export const RELEASE_QUALITY_COMMAND = "SITE_EDITION=official npm run verify:release-content";
 
-export type ReleaseProblem = { slug: string; code: string; message: string };
+type ReleaseProblem = { slug: string; code: string; message: string };
 
 export type ReleaseQualityResult = {
   /** 清單裡的集數（含目錄找不到的）。 */
@@ -85,7 +85,7 @@ export function checkReleaseQuality(input: ReleaseQualityInput): ReleaseQualityR
  * 錯誤的兩種說法。終端機那行：第一行訊息，repo 路徑換成相對路徑、家目錄換成 ~。
  * 會提交的清單只寫種類（錯誤碼或錯誤名稱）：錯誤原文可能夾著檔案內容或本機路徑。
  */
-export function describeCheckError(error: unknown, root: string): { reason: string; kind: string } {
+function describeCheckError(error: unknown, root: string): { reason: string; kind: string } {
   const raw = error instanceof Error ? error.message : String(error);
   const firstLine = raw.split("\n")[0]?.trim() ?? "";
   const reason = firstLine

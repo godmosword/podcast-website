@@ -18,7 +18,7 @@ import { signBars } from "@/lib/games/orange-express/windshield";
 import type { RunState, SceneId, ScenicEventKind } from "@/lib/games/orange-express/types";
 
 /** door：門還沒亮就按了，只在按下後短暫出現，不念進 speechCandidates（畫面另外排）。 */
-export type NoticeKind = "red" | "event" | "bridge" | "greeted" | "sign" | "passing" | "tunnel" | "door";
+type NoticeKind = "red" | "event" | "bridge" | "greeted" | "sign" | "passing" | "tunnel" | "door";
 
 export type WindowNotice = {
   kind: NoticeKind;

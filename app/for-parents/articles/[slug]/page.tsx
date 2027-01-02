@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 import { ParentArticleView } from "@/components/for-parents/ParentArticleView";
-import JsonLd from "@/components/JsonLd";
-import { blogPostingJsonLd, breadcrumbListJsonLd } from "@/lib/json-ld";
+import JsonLd from "@/components/site/JsonLd";
+import { blogPostingJsonLd, breadcrumbListJsonLd } from "@/lib/geo/json-ld";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import {
   getParentArticle,
@@ -11,8 +11,8 @@ import {
   parentArticleNeighbors,
   parentArticlePath,
   parentArticlesIndexPath,
-} from "@/lib/parent-articles";
-import { parentSection } from "@/lib/parent-sections";
+} from "@/lib/parents/parent-articles";
+import { parentSection } from "@/lib/parents/parent-sections";
 import styles from "../page.module.css";
 
 type ArticlePageProps = {

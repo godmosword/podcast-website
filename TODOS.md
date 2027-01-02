@@ -32,7 +32,7 @@
 - ✅ **ep-42 上官網：** f552daaf（#403）歸「生活好習慣」、字幕校對 `--mark`、`release:approve` 寫入 `qualityCheck` passed；release 102d9622（#406）上官網，不確定的 6 句負責人已聽過。原條目：《恐龍車多多不想睡覺》（2026-12-09 同步）。歸主題、校對、`npm run release:approve -- ep-42`。ep-40、ep-41 已在官網清單，且有 `data/subtitles/_proofread/ep-40.json`、`ep-41.json`（2026-12-13 核對），R1 收掉。清單 `qualityCheck` 仍是 `not-run`，用這一次核准寫進去。`content · S`
 - **ep-43 上官網：** 《聖誕樹上的小秘密》（2026-12-17 同步）。已歸「交友與合作助人」、字幕校對 `--mark`、改寫反思與 FAQ，並 `release:approve` 寫進清單。合併進 `main` 後還要推 `release` 才上官網。插圖暫停，維持單張封面。`content · S`
 - **共讀指南先補五集：** `data/parent-guides.ts` 與 `data/family-activities.ts` 目前只有 ep-1、ep-5（2026-12-13 核對）。先補五集旗艦，由創作者確認劇情與用語。一次寫完全集、每週三集，都丟棄。對應品牌計畫 E03。`content · M`
-- ✅ **車種顯示「其他」時隱藏 chip：** `StoryMeta` 遇到 `isFallbackVehicle`（`lib/story-vehicle.ts`）不畫車種 chip，沒有主題 tag 時整列不留空殼（ep-37、ep-38）；見本 commit。原條目：單集頁不要把資料 fallback「其他」畫出來。ep-41 的車種就是這個值。`content · S`
+- ✅ **車種顯示「其他」時隱藏 chip：** `StoryMeta` 遇到 `isFallbackVehicle`（`lib/story/story-vehicle.ts`）不畫車種 chip，沒有主題 tag 時整列不留空殼（ep-37、ep-38）；見本 commit。原條目：單集頁不要把資料 fallback「其他」畫出來。ep-41 的車種就是這個值。`content · S`
 - **一集社群腳本：** 挑一集寫一頁 SOP（預告、上線貼含官網單集網址、平台訂閱提醒、短內容再導回）。不寫程式、不生圖、不對外發布。對應品牌計畫 F03，取代舊的「每集上線社群貼文腳本」長條。`growth · S · 不寫程式`
 
 ### 英文版 `/en`
@@ -58,7 +58,7 @@
 
 ### 真機一次，然後停
 
-- **四款短時試玩：** 消消樂、壽司屋、著色本、小橘各一輪短的。壽司屋領獎流程與矮手機舞台併進這一次（工程已完成，見 `GAME_PHYSICAL_DEVICE_QA.md`）。試玩紀錄沒有點名的項目不要開：壽司屋後期玩法、客人喜好、主題創作、設計審 SHOULD（咬兩口、謝謝停 1.2 秒等）、小橘新路線、消消樂第一關重做、城市窗景、付費美術統一。`game · 需試玩`
+- **四款短時試玩：** 消消樂、壽司屋、著色本、小橘各一輪短的。壽司屋領獎流程與矮手機舞台併進這一次（工程已完成，見 `docs/GAME_PHYSICAL_DEVICE_QA.md`）。試玩紀錄沒有點名的項目不要開：壽司屋後期玩法、客人喜好、主題創作、設計審 SHOULD（咬兩口、謝謝停 1.2 秒等）、小橘新路線、消消樂第一關重做、城市窗景、付費美術統一。`game · 需試玩`
 
 ### 先收尾，不再加碼
 
@@ -101,17 +101,17 @@
 
 > **2026-12-13：** 本節未打 ✅ 的條目已標狀態。【現役】只到檔首去做。
 
-- **【擱置·2026-12-13·併入現役試玩】多多壽司屋領獎與進展：工程完成，真機與兒童體驗待驗**（2026-11-06；計畫 `docs/plans/2026-11-06-dino-sushi-progress.md`；試玩項目見 `GAME_PHYSICAL_DEVICE_QA.md`）：自由做送過一盤才能結束，保底不送成就貼紙；通關後主鈕前進下一天；標題只顯示可玩的 4 天；感謝泡泡與貼紙書改用去背貼紙，頭像放大，上一位的謝謝下一單出來 0.6 秒就收。
+- **【擱置·2026-12-13·併入現役試玩】多多壽司屋領獎與進展：工程完成，真機與兒童體驗待驗**（2026-11-06；計畫 `docs/plans/2026-11-06-dino-sushi-progress.md`；試玩項目見 `docs/GAME_PHYSICAL_DEVICE_QA.md`）：自由做送過一盤才能結束，保底不送成就貼紙；通關後主鈕前進下一天；標題只顯示可玩的 4 天；感謝泡泡與貼紙書改用去背貼紙，頭像放大，上一位的謝謝下一單出來 0.6 秒就收。
 - ✅ **多多壽司屋存檔失敗與最愛**（2026-11-07 外部審閱）：localStorage 滿了（`QuotaExceededError`）時，第 1–3 天的星星留在記憶體、回報排隊，結算照常、下一天照開，「再存一次」或下一輪存得進去時一起補；提示放進結算對話框，焦點留在主鈕。自由做的最愛改從當輪托盤的家常料挑，種子 1–1000 全部做得出來。`e2e/dino-sushi-save-failure.spec.ts`、`adapter.retry.test.ts`（第 N 次寫入失敗，星星與活動紀錄不重複）守。關掉分頁就沒了，這是記憶體暫存的上限。見本 commit。
 - ✅ **其他遊戲存檔滿了也可能跳錯誤頁**（2026-11-07）：三款共用 `SessionOutbox`（`lib/gamekit/progress/session-outbox.ts`），寫不進去就排著、不丟例外；消消樂、小橘結算出「再存一次」（`SaveRetryNotice`），存得進去時補同一筆、不重複發獎。`e2e/game-save-failure.spec.ts` 守。
 - ✅ **結算焦點落在「+N」**（2026-11-07）：`GameEndStation` 開啟時明確聚焦主鈕，不再交給 `useFocusTrap` 的「第一顆」。
-- ✅ **齒輪操作一致、著色完成面減法、小橘卡片示範**（2026-11-07 外部評估）：家長工具齒輪抽成 `AdultHoldGate`，短按顯示「大人請按住」、右下加小鎖；著色完成面把存圖／分享／列印／開新稿／看故事收進「給大人」；小橘卡片補「滑進停車條、停在綠區」示範。真機與試玩項目見 `GAME_PHYSICAL_DEVICE_QA.md`（同時拿掉已下架的 Block Drop、補小橘專項與四款短時試玩）。
+- ✅ **齒輪操作一致、著色完成面減法、小橘卡片示範**（2026-11-07 外部評估）：家長工具齒輪抽成 `AdultHoldGate`，短按顯示「大人請按住」、右下加小鎖；著色完成面把存圖／分享／列印／開新稿／看故事收進「給大人」；小橘卡片補「滑進停車條、停在綠區」示範。真機與試玩項目見 `docs/GAME_PHYSICAL_DEVICE_QA.md`（同時拿掉已下架的 Block Drop、補小橘專項與四款短時試玩）。
 - ✅ **遊樂園大海報仍畫著堆方塊**（2026-11-07 → 11-13）：桌機、手機各生 1 張（`scripts/generate-games-hub-hero.ts`，images.edit＋定裝照參考，使用者在審圖台核可），招牌換成著色本、消消樂、壽司屋、小橘四塊，堆方塊拿掉。桌機版第 3、4 塊招牌擋住拱門中央與星星，使用者看過照收。手機只露出中段，星星與兩台車照舊在畫面外。提示詞紀錄在 `docs/art-prompts/games-hub-hero-*.txt`。設計審（Opus）Approve。【丟棄剩餘·2026-12-13】手機露底與膠囊圖示不開。原先記下的是：手機露出那條底部還有一小截多多（`object-position` 從 42% 調到 36–38% 可清掉，招牌仍完整）；小橘卡片的小圖示像膠囊，之後可換成車頭臉。`art · S`
 - ✅ **遊戲頁夜間 token 沒跟著鎖奶油**（2026-11-08）：`GamePageShell` 夜間區塊照 `:root` 的式子重宣告衍生 token（`--surface-elevated`、`--hairline`／`--line`、`--accent-ink`→`--cta-quiet-fg`、`--cta-soft-*`、`--focus-ring`），結算「回遊樂園」連結與按鈕邊線晚上看得清楚；粉彩、陰影也指回日間，同一組 token 套到 body（portal 的家長工具面板夜間深底深字一併修好），夜間灰紫外框不套在這四款；`GamePageShell.module.css.test.ts` 守。著色完成面遮罩提到 94%。
-- **【丟棄·2026-12-13】後期玩法不開；試玩見檔首。四款短時試玩後再決定**：壽司屋後期玩法（客人喜好、多種可接受配方、主題創作）、小橘新路線／目的地、消消樂第一關長度與任務辨識、小橘城市窗景美術（景深、材質、地標），都等 `GAME_PHYSICAL_DEVICE_QA.md`「四款短時試玩」的記錄。`game · L · 需試玩`
-- **【擱置·2026-12-13·併入現役試玩】多多壽司屋短螢幕舞台：工程完成，真機與兒童體驗待驗**（2026-11-07；計畫 `docs/plans/2026-11-07-dino-sushi-stage-focus.md`）：舞台 ≤240px 多多放大到 100–116px、排隊站到右邊，吃的時候字卡改短句、捲回多多的臉，短手機抬頭單列，結算主鈕帶著下一位朋友、一屏放得下。試玩項目見 `GAME_PHYSICAL_DEVICE_QA.md`。
+- **【丟棄·2026-12-13】後期玩法不開；試玩見檔首。四款短時試玩後再決定**：壽司屋後期玩法（客人喜好、多種可接受配方、主題創作）、小橘新路線／目的地、消消樂第一關長度與任務辨識、小橘城市窗景美術（景深、材質、地標），都等 `docs/GAME_PHYSICAL_DEVICE_QA.md`「四款短時試玩」的記錄。`game · L · 需試玩`
+- **【擱置·2026-12-13·併入現役試玩】多多壽司屋短螢幕舞台：工程完成，真機與兒童體驗待驗**（2026-11-07；計畫 `docs/plans/2026-11-07-dino-sushi-stage-focus.md`）：舞台 ≤240px 多多放大到 100–116px、排隊站到右邊，吃的時候字卡改短句、捲回多多的臉，短手機抬頭單列，結算主鈕帶著下一位朋友、一屏放得下。試玩項目見 `docs/GAME_PHYSICAL_DEVICE_QA.md`。
 - **【收斂·2026-12-13】SHOULD 與留待試玩已丟棄。多多壽司屋像一家真的壽司店**（2026-11-08 實玩回饋 7 點；計畫 `docs/plans/2026-11-08-dino-sushi-real-shop.md`）：`game · L`
-  - ✅ PR-A 客人吃、輸送帶送餐、朋友坐櫃台同比例、舞台放大、拿掉草莓與布丁（已收集的貼紙保留、不再送）。真機項目見 `GAME_PHYSICAL_DEVICE_QA.md`「櫃台送餐」。
+  - ✅ PR-A 客人吃、輸送帶送餐、朋友坐櫃台同比例、舞台放大、拿掉草莓與布丁（已收集的貼紙保留、不再送）。真機項目見 `docs/GAME_PHYSICAL_DEVICE_QA.md`「櫃台送餐」。
   - 【丟棄·2026-12-13】SHOULD 不做。PR-A 設計審（Opus，11-09）兩個 MUST 已修（點餐時多多不用愛心眼、愛心改到客人身上；桌機泡泡與謝謝改到客人正上方）。SHOULD 留待下一輪（可併 PR-B 的「好吃」表情一起做）：咬一口改兩口、中間沒有空拍；謝謝至少停 1.2 秒（送餐鎖定拉到約 2.4 秒、點畫面可跳過）；矮舞台謝謝只剩頭像且漂到最右邊；送餐起點在多多嘴前、落點擋住客人的臉；直向排隊第一位比坐著的客人還像主角（橘木台）；同一天排隊有重複的朋友；桌機排隊木台壓在迴轉帶上；裝飾盤從坐著的客人底下經過；320 寬泡泡蓋住客人、客人只有多多的六成；送出鈕上的頭像 34px 太小；舊客人沒有離座就消失。`game · M`
   - PR-B 付費生圖（兩輪、每輪先列清單等確認）：
     - ✅ 第一輪（11-09）：軍艦、手捲、鮪魚沙拉重畫上線（`scripts/generate-dino-sushi-food.ts`，3 次呼叫、使用者核可三張）。手捲前片從新圖切 37%；軍艦飯面跟海苔邊一樣高，不需要前片。鮪魚沙拉偏橘粉，跟鮭魚的區分等試玩再看。【丟棄·2026-12-13】不為這個重畫。
@@ -207,9 +207,9 @@
 
 - ✅ **Sentry 升 11：** 升到 11.14.0（11.17.0 才發布一天，中間沒有安全修正），`npm audit` 0 項。11 拿掉 `sendDefaultPii`，不設就預設全收，新增 `SENTRY_DATA_COLLECTION` 全部關掉；效能 span 另過 `sanitizeSentrySpan` 拿掉網址參數。用本機假收件端比對正式 build：v10 會把 query、cookie、標頭、UA、Authorization 放進效能資料送出，v11 這版都沒有，前後端錯誤照樣收得到。`a4e1956f`
 - ✅ **`vitest.config.ts` 改成 `.mts`：** `__dirname` 換成 `import.meta.dirname`，`tsconfig.json` 補 `**/*.mts`，Vite 的 native loader 警告消失。`42ccc916`
-- ✅ **`podcast-website-official.vercel.app` 可被收錄：** Vercel 文件沒寫網域設定能轉 vercel.app，改在 `next.config.ts` 用完整 host 比對整站 308 轉到正式網域（`lib/official-alias-redirects.ts`）。單次部署、分支網址、實驗站都不轉。快轉 `release` 後用 `curl -I https://podcast-website-official.vercel.app/` 確認回 308。`413c0c94`
+- ✅ **`podcast-website-official.vercel.app` 可被收錄：** Vercel 文件沒寫網域設定能轉 vercel.app，改在 `next.config.ts` 用完整 host 比對整站 308 轉到正式網域（`lib/redirects/official-alias-redirects.ts`）。單次部署、分支網址、實驗站都不轉。快轉 `release` 後用 `curl -I https://podcast-website-official.vercel.app/` 確認回 308。`413c0c94`
 - ✅ **與 O1 同一條，2026-12-12 已設 DSN（見上方「Sentry 開兩個 DSN」）。Sentry 沒有 DSN：** 2026-11-24 查，官網前端 bundle 沒有 `NEXT_PUBLIC_SENTRY_DSN`，目前不回報前端錯誤；伺服器端的 `SENTRY_DSN` 從外面看不到。要開就在官網專案設兩個 DSN（build 時要有 `NEXT_PUBLIC_SENTRY_DSN`），再到 Sentry 確認前端與伺服器各收得到一筆錯誤。`ops · S · 使用者手動`
-- ✅ **Sentry 送出前再收緊**（2026-12-10，O1）：console breadcrumbs 不送，其他 breadcrumbs 網址去參數、文字去 Email；錯誤訊息、log、transaction、tags 去網址參數與 Email，contexts 只留 app／browser／cloud_resource／culture／device／nextjs／os／react／runtime／trace；伺服器與瀏覽器都設 `tracePropagationTargets: []`；瀏覽器拿掉 `BrowserSession`、伺服器拿掉 `ProcessSession`（有 release 就會送帶 `did`／IP 的 session，CI 抓到的）。request 只留網址與方法、堆疊不送區域變數、breadcrumb `data` 只留白名單鍵。假收件端比對做成 `lib/sentry-client.envelope.test.ts`（jsdom）與 `lib/sentry-server.envelope.test.ts`（Node），在 main 的設定上會紅。`eng · S`
+- ✅ **Sentry 送出前再收緊**（2026-12-10，O1）：console breadcrumbs 不送，其他 breadcrumbs 網址去參數、文字去 Email；錯誤訊息、log、transaction、tags 去網址參數與 Email，contexts 只留 app／browser／cloud_resource／culture／device／nextjs／os／react／runtime／trace；伺服器與瀏覽器都設 `tracePropagationTargets: []`；瀏覽器拿掉 `BrowserSession`、伺服器拿掉 `ProcessSession`（有 release 就會送帶 `did`／IP 的 session，CI 抓到的）。request 只留網址與方法、堆疊不送區域變數、breadcrumb `data` 只留白名單鍵。假收件端比對做成 `lib/sentry/sentry-client.envelope.test.ts`（jsdom）與 `lib/sentry/sentry-server.envelope.test.ts`（Node），在 main 的設定上會紅。`eng · S`
 
 ### pending
 
@@ -390,7 +390,7 @@ Plan：`~/.claude/plans/play-map-simplify.md`（D1=A 北中南分組、D2=A 純�
 | G-M4 | M | 方塊背景把封面圖壓到 ~20% 透明度，看起來像圖沒載完 | — | 要嘛清楚一點當場景（加 scrim 保可讀），要嘛拿掉 | `components/games/BlockDropView.tsx` 背景層 | S | ✅ `ab5e489e` |
 | G-M5 | M | 命名：hub／h1 叫「繽紛樂園」，局內標題叫「繽紛方塊」 | `data/games.ts` title vs `BlockDropView` 內文 | 統一（建議局內拿掉，h1 已持有） | `components/games/BlockDropView.tsx` | S | ✅ `ab5e489e` |
 | G-M6 | M | 重複資訊：方塊 ready 畫面同時出現 3 組操作提示（modal 內、井下 HintChips、shell `.playHints`）；最佳分同時在抬頭 ⭐ 和 HUD 🏆；消消樂 `hasScore:false` 卻在抬頭顯示「最佳 ⭐ 500」 | `GameHost` `best>0` 就渲染；`GamePageShell` `controls` 恆顯示 | 各留一處；`hasScore:false` 的遊戲不顯示最佳分（或 `useBestScore` 不存） | `lib/gamekit/host/GameHost.tsx` toolbarRow、`components/games/GamePageShell.tsx`、`BlockDropView.tsx` | S | ✅ `ab5e489e` |
-| G-M7 | M | 著色本 chrome 不一致：只有它保留全站 nav，還疊「← 回遊樂園」「← 回封面」三層返回；桌機「← 回遊樂園」貼視窗左緣、內容置中不對齊 | `lib/is-story-play-route.ts` 把 `coloring-book` 排除在沉浸路由外（PLAY-IA-3 D5-A 決策「不動」） | 走 `GamePageShell` 同款 sticky 抬頭（返回＋h1＋主題），picker 的「回封面」併進抬頭 | `components/coloring/ColoringPageShell.tsx`、`lib/is-story-play-route.ts` | M | ✅ `6089fd07`（D5-A 已翻：著色本納入沉浸路由） |
+| G-M7 | M | 著色本 chrome 不一致：只有它保留全站 nav，還疊「← 回遊樂園」「← 回封面」三層返回；桌機「← 回遊樂園」貼視窗左緣、內容置中不對齊 | `lib/player/is-story-play-route.ts` 把 `coloring-book` 排除在沉浸路由外（PLAY-IA-3 D5-A 決策「不動」） | 走 `GamePageShell` 同款 sticky 抬頭（返回＋h1＋主題），picker 的「回封面」併進抬頭 | `components/coloring/ColoringPageShell.tsx`、`lib/player/is-story-play-route.ts` | M | ✅ `6089fd07`（D5-A 已翻：著色本納入沉浸路由） |
 | G-L1 | L | 方塊 Game Over 主 CTA 是「去玩：繽紛消消樂」，「再玩一次」變次要——挑戰型輸了應以重玩為主 | `GameEndStation` `mood="over"` 把 next-game 當 mainAction | `over` 時主鈕改 replay、下一站降為連結 | `components/games/GameEndStation.tsx` | S | ✅ `a9630107`（K-12 順帶） |
 | G-L2 | L | 星星／車庫／貼紙經濟還在算（消消樂會給星），但 hub 進度列在 `a166997b` 改版時拿掉；`lib/games/hub-progress.ts` 只剩測試在用。孩子拿到星星沒地方看 | — | 二選一：hub 卡下方補一列低壓進度（星星／已玩／下一輛），或刪 `hub-progress.ts`＋測試（knip） | `app/games/page.tsx`、`lib/games/hub-progress.ts` | S | ✅ `a9630107`（K-4：刪） |
 | G-L3 | L | 蠟筆不受線稿區域限制（會塗出界）；同齡產品常見「自動不出線」模式 | — | 以 flood-fill 區域當筆刷遮罩（可選開關） | `components/coloring/ColoringCanvas.tsx` 引擎 | M | ✅ `545fb370`（無開關，預設不出線） |
@@ -424,7 +424,7 @@ Plan：`~/.claude/plans/play-map-simplify.md`（D1=A 北中南分組、D2=A 純�
 
 ### 繽紛消消樂玩法更新（2026-10-04）　`product · L · 無`　✅ 完成（含人工試玩）
 
-計劃：[plans/2026-10-04-candy-match-gameplay-update.md](./plans/2026-10-04-candy-match-gameplay-update.md)。
+計劃：[docs/plans/2026-10-04-candy-match-gameplay-update.md](./docs/plans/2026-10-04-candy-match-gameplay-update.md)。
 任務列改回寫出任務句（「收集小紅，還差 12 個」），取代 K-5「只留 icon」的決定；圖示與數字仍在。
 
 - A 規則與生成：✅ `3413de74` 合法性集中到引擎、動畫與純解算共用 `stepWave`、保底盤、禮物分欄、髒格模板。
@@ -1282,7 +1282,7 @@ Draft 的 LatestHero full-bleed 16:9（需 20 集 ×2 版新資產，非計畫�
 
 ### LEGAL-3　資料最小化（移除 user-agent）　`security · S · 無`　✅ `fdbe8c9`
 
-訂閱與許願不再收集或寫入瀏覽器 `user-agent`（`lib/subscribe-db.ts`／`lib/zone-wish-db.ts` 及對應路由測試同步）；IP／user-agent 僅暫時用於防濫用速率限制，不入內容資料庫。
+訂閱與許願不再收集或寫入瀏覽器 `user-agent`（`lib/subscribe/subscribe-db.ts`／`lib/universe/zone-wish-db.ts` 及對應路由測試同步）；IP／user-agent 僅暫時用於防濫用速率限制，不入內容資料庫。
 
 ### LEGAL-4　/legal 擴充與文件同步　`docs · S · 無`　✅ `fdbe8c9`
 
@@ -1292,7 +1292,7 @@ Draft 的 LatestHero full-bleed 16:9（需 20 集 ×2 版新資產，非計畫�
 
 ## GEO（已完成 → 已封存）
 
-**Wave 1：** ✅ `e6e45a0` — 聚合頁 GEO 長導言改 `sr-only`（`GeoSrOnlyLede`／`StoriesIndexHeader`）；契約測試 `lib/geo-visibility-contract.test.tsx`；單集本集介紹仍可見（Wave 2 另議）。詳見 `docs/GEO-CONTENT-CONTRACT.md`。
+**Wave 1：** ✅ `e6e45a0` — 聚合頁 GEO 長導言改 `sr-only`（`GeoSrOnlyLede`／`StoriesIndexHeader`）；契約測試 `lib/geo/geo-visibility-contract.test.tsx`；單集本集介紹仍可見（Wave 2 另議）。詳見 `docs/GEO-CONTENT-CONTRACT.md`。
 
 > 全文見 [docs/archive/TODOS-completed-2026-07-11.md](./docs/archive/TODOS-completed-2026-07-11.md#geo-實作計畫--第二階段)。上線後人工檢查：[docs/geo-checklist.md](./docs/geo-checklist.md)。
 
@@ -1307,9 +1307,9 @@ Draft 的 LatestHero full-bleed 16:9（需 20 集 ×2 版新資產，非計畫�
 
 | Task | 狀態 | 主要產出 | 預計影響檔案 | 驗證 | Commit hash |
 |------|------|----------|--------------|------|-------------|
-| LIST-1 LINE OA CTA | 擱置·2026-12-13：等 LINE OA，沒有網址就不做 | env-gated LINE 加好友 CTA（`NEXT_PUBLIC_LINE_OA_URL` 未設即隱藏，沿用 `visibleSocials()` 空字串隱藏模式）；掛頁尾／單集頁 `SubscriptionCTA` 旁／landing／`/subscribe` | Modify: `lib/social.ts`（`SocialIcon` 加 `"line"`）、`lib/connect-icons.tsx`、`components/SiteFooter.tsx`、`app/story/[slug]/page.tsx`; Create: `components/LineCTA.tsx` | 設/不設 env 切換顯隱；`npm test` + `npm run build` | — |
-| LIST-2 新集通知 email 訂閱 | ✅ `25be373` | 保留 zod + rate limit + Neon + 防枚舉；新增 pending／confirmed 狀態、短效 token hash、確認頁與寄信 provider 契約；**不等同會員帳號登入** | Modify: `003/004_subscribers.sql`、`lib/subscribe-db.ts`、`app/api/subscribe/route.ts`; Create: `app/api/subscribe/confirm/route.ts`、`app/subscribe/confirmed/page.tsx`、`lib/subscribe-email.ts` | DB／provider 未設定時明確降級；token 一次性、過期失效；確認前不進可寄送名單；`npm test` + `npm run build` | `25be373` |
-| LIST-2 後續 文案誠實化 + e2e | ✅ `289fbc4` | 對齊「只收名單、不寄新集上線信」；確認信僅驗證信箱；SubscribeForm Playwright；ESP 另案 | `lib/subscribe-copy.ts`、`SubscribeForm`、`/subscribe`、`/legal`、`DISCLAIMER.md`、`e2e/subscribe.spec.ts` | `npm test` + `e2e/subscribe.spec.ts` | `289fbc4` |
+| LIST-1 LINE OA CTA | 擱置·2026-12-13：等 LINE OA，沒有網址就不做 | env-gated LINE 加好友 CTA（`NEXT_PUBLIC_LINE_OA_URL` 未設即隱藏，沿用 `visibleSocials()` 空字串隱藏模式）；掛頁尾／單集頁 `SubscriptionCTA` 旁／landing／`/subscribe` | Modify: `lib/social.ts`（`SocialIcon` 加 `"line"`）、`lib/connect-icons.tsx`、`components/site/SiteFooter.tsx`、`app/story/[slug]/page.tsx`; Create: `components/LineCTA.tsx` | 設/不設 env 切換顯隱；`npm test` + `npm run build` | — |
+| LIST-2 新集通知 email 訂閱 | ✅ `25be373` | 保留 zod + rate limit + Neon + 防枚舉；新增 pending／confirmed 狀態、短效 token hash、確認頁與寄信 provider 契約；**不等同會員帳號登入** | Modify: `003/004_subscribers.sql`、`lib/subscribe/subscribe-db.ts`、`app/api/subscribe/route.ts`; Create: `app/api/subscribe/confirm/route.ts`、`app/subscribe/confirmed/page.tsx`、`lib/subscribe/subscribe-email.ts` | DB／provider 未設定時明確降級；token 一次性、過期失效；確認前不進可寄送名單；`npm test` + `npm run build` | `25be373` |
+| LIST-2 後續 文案誠實化 + e2e | ✅ `289fbc4` | 對齊「只收名單、不寄新集上線信」；確認信僅驗證信箱；SubscribeForm Playwright；ESP 另案 | `lib/subscribe/subscribe-copy.ts`、`SubscribeForm`、`/subscribe`、`/legal`、`DISCLAIMER.md`、`e2e/subscribe.spec.ts` | `npm test` + `e2e/subscribe.spec.ts` | `289fbc4` |
 | LIST-3 分析事件 | ✅ `25be373` | 保留既有 `story_completed`／`return_visit`／平台／地圖／許願／訂閱／分享事件；補 `story_play_start`、`game_session_start`、`game_session_complete`，不送 PII | Modify: `lib/analytics.ts`、`StoryPlayer`、`GamePageShell`、GameKit session | 事件契約測試；payload 不含 email／兒童識別資料 | `25be373` |
 | REUSE-1 校對字幕採用檢查 | 完成 | 確認字幕正文在 `data/subtitles/<slug>.json`、校對標記在 `_proofread/`；`verify:episodes` 全過 | `npm run verify:episodes` passed；見 `docs/metrics/GEO-baseline-2026-07-10.md` | `dbfe7b3` |
 | REUSE-2 家長共讀指引呈現（= P2 `parentGuide`） | 完成 | `data/parent-guides.ts` + `ShowNotes` 收合區（ep-1、ep-5 試點）；`enrichStory` 合併 | `data/parent-guides.test.ts` + `npm test` + `npm run build` | `dbfe7b3` |
@@ -1329,12 +1329,12 @@ Draft 的 LatestHero full-bleed 16:9（需 20 集 ×2 版新資產，非計畫�
 
 ---
 
-## 週報 W27 提案（2026-07-04，詳見 [proposals/2026-W27.md](./proposals/2026-W27.md)）
+## 週報 W27 提案（2026-07-04，詳見 [docs/proposals/2026-W27.md](./docs/proposals/2026-W27.md)）
 
 > 首份週報產出，訊號驅動（/for-parents 實測、heuristics 掃描、TODOS 停滯項）。決策記錄請填 proposals 檔底部。
 
 ### W27-1 清除 /for-parents 全部「[待確認]」佔位文案　`content · S · 無`　〔review+geo〕 ✅ `dbfe7b3`
-集數／角色／車種直出資料層；適合年齡「約 3–7 歲」、同步「每 15 分鐘檢查 Apple Podcasts RSS」定稿。驗收：`lib/for-parents.test.ts` 無「待確認」；部署後 prod grep=0。
+集數／角色／車種直出資料層；適合年齡「約 3–7 歲」、同步「每 15 分鐘檢查 Apple Podcasts RSS」定稿。驗收：`lib/parents/for-parents.test.ts` 無「待確認」；部署後 prod grep=0。
 
 ### ~~W27-2 許願表單補隱私說明句 + footer 觸控目標~~　`trust · S · 無`　〔review+a11y〕 ✅ `964f418`
 **併入 [兒童 UX 稽核 UX-P0-2／UX-P0-3](#兒童-ux-與親子互動稽核2026-07-11)**（2026-07-11 `/agent-plan`）。`ZoneWishForm` 家長向隱私句 + 故事 placeholder；footer「節目數據」「使用條款」≥44px。
@@ -1430,8 +1430,8 @@ Draft 的 LatestHero full-bleed 16:9（需 20 集 ×2 版新資產，非計畫�
 ## 宇宙地圖小車呈現定版（2026-07-28）
 
 > **狀態：** 實作已落地（分支 `cursor/universe-roamer-presentation-design-f0ac`）。  
-> **Spec：** [docs/superpowers/specs/2026-07-28-universe-roamer-presentation-design.md](./docs/superpowers/specs/2026-07-28-universe-roamer-presentation-design.md)  
-> **Plan：** [docs/superpowers/plans/2026-07-28-universe-roamer-presentation.md](./docs/superpowers/plans/2026-07-28-universe-roamer-presentation.md)
+> **Spec：** [docs/specs/2026-07-28-universe-roamer-presentation-design.md](./docs/specs/2026-07-28-universe-roamer-presentation-design.md)  
+> **Plan：** [docs/plans/2026-07-28-universe-roamer-presentation.md](./docs/plans/2026-07-28-universe-roamer-presentation.md)
 
 | 項目 | 說明 | Commit |
 |------|------|--------|
@@ -1453,7 +1453,7 @@ Draft 的 LatestHero full-bleed 16:9（需 20 集 ×2 版新資產，非計畫�
 
 | # | 回饋 | 根因 | 處置 | 驗證 |
 |---|------|------|------|------|
-| 1 | 點小島未置中；想再點一次回原尺寸 | `targetToFlyParams` 把 `zone.camera.center`（＝`anchorUV [0.5, 0.84]` 的**沙岸底錨點**）當島心置中，84% 島高落在畫面上緣（1280×800 下 car-park 島頂被切約 117px） | 新增 `islandFocus(zoneId)`：焦點＝tile box 視覺中心＋木牌讓位 14px；`flyTo` 新增 `fitBox` 夾住「島放得進畫面」的縮放上限（桌面 >1.6 故手感不變，390 手機落到約 1.15）；`handleActivate` 對同島改 `router.push("/adventures")` | `lib/camera.test.ts`、`map-camera-utils.test.ts`、`useMapCamera.test.tsx`、e2e「點島後島真的置中」「再點一次同一座島」 |
+| 1 | 點小島未置中；想再點一次回原尺寸 | `targetToFlyParams` 把 `zone.camera.center`（＝`anchorUV [0.5, 0.84]` 的**沙岸底錨點**）當島心置中，84% 島高落在畫面上緣（1280×800 下 car-park 島頂被切約 117px） | 新增 `islandFocus(zoneId)`：焦點＝tile box 視覺中心＋木牌讓位 14px；`flyTo` 新增 `fitBox` 夾住「島放得進畫面」的縮放上限（桌面 >1.6 故手感不變，390 手機落到約 1.15）；`handleActivate` 對同島改 `router.push("/adventures")` | `lib/universe/camera.test.ts`、`map-camera-utils.test.ts`、`useMapCamera.test.tsx`、e2e「點島後島真的置中」「再點一次同一座島」 |
 | 2 | 島上各位置介紹的文字擺放不夠簡潔有力 | 探索點標籤 0.72rem 同權重、隨鏡頭縮放變形（fit 下命中區僅約 29px）、被木牌壓在下層；詳情視窗兩顆同重量全寬按鈕 | 標籤改印刷 chip 13px/800＋反縮放（命中區固定 48px）＋`hotspot` 層深＋下半島 `data-flip="up"`＋鎖定點降權；詳情視窗置中單欄、島名降為徽章、標題升 1.7rem、只留一顆膠囊主 CTA、回島降為文字鈕 | `HotspotLayer.test.tsx` |
 | 3 | 夜間右下縮放鍵與背景融合 | `.btn` 吃 `--card`／`--cta-warm-fg`：夜間深靛底壓深靛夜海、字為 `#2a1808`（約 1.4:1） | 新增 `--map-chip*`（日夜不反轉）；`.btn` 改奶油底＋深棕字（字底 5.4:1、鈕對夜海約 7.9:1） | `MapControls.module.css.test.ts` |
 | 4 | 白色對話框「還在蓋」非常不清楚 | 硬白底＋`var(--ink)`（夜間近白字壓白底）；在島 button 的 stacking context 內被木牌永久遮蓋；不反縮放；`top: 8%` 配上第 1 點常已被切出畫面 | 改 `--map-chip*` 色票＋反縮放（後續整體移除鎖島泡泡，改果凍回饋） | `ZoneIsland.bubble.test.tsx`、`universe-depth.test.ts` |
@@ -1491,7 +1491,7 @@ Draft 的 LatestHero full-bleed 16:9（需 20 集 ×2 版新資產，非計畫�
 |----|------|------|------|----------|------|
 | PLAY-IA-1 | P0 | ✅ `40c951b` | **遊戲頁兒童優先重排**：`#game-play` 前移；單一 52px **sticky** 抬頭持有唯一 h1 與唯一返回；`GameIntro` 降為「給家長的說明」第二層；操作提示留在遊戲正下方 | `GamePageShell.tsx`／`.module.css`、`GameIntro.tsx`／`.module.css` | `e2e/games.spec.ts`（首屏 <160px、DOM 順序、唯一 h1） |
 | PLAY-IA-2 | P0 | ✅ `40c951b` | **`GameHost` 工具列解耦**：改無條件渲染，修正 `hasScore:false` 遊戲會失去暫停／靜音／設定的缺陷；inline style → `GameHost.module.css` | `lib/gamekit/host/GameHost.tsx`、`GameHost.module.css` | 反向契約回歸測試 |
-| PLAY-IA-3 | P0 | ✅ `40c951b` | **沉浸式路由**：`/games/:slug` 隱藏 `SiteNavBar`；hub 與 `coloring-book` 除外 | `lib/is-story-play-route.ts`、`SiteNavBar.tsx` | `is-story-play-route.test.ts`（含巢狀／著色本負向） |
+| PLAY-IA-3 | P0 | ✅ `40c951b` | **沉浸式路由**：`/games/:slug` 隱藏 `SiteNavBar`；hub 與 `coloring-book` 除外 | `lib/player/is-story-play-route.ts`、`SiteNavBar.tsx` | `is-story-play-route.test.ts`（含巢狀／著色本負向） |
 | PLAY-IA-4 | P1 | ✅ `40c951b` | **hub 四層扁平為兩層**：取消 featured 區塊，主打改分類內大卡（桌面跨兩欄、圖左文右）；卡片補「約 N 分鐘／有無計時」；行動 hero `min(48svh, 340px)` | `app/games/page.tsx`／`page.module.css` | `e2e/games.spec.ts`（第一張卡 <560px、入口不重複） |
 | PLAY-IA-5 | P1 | ✅ `40c951b` | **DESIGN v0.2 收斂**：移除 hover rotate、厚底影下沉、內容卡 `--gloss`、麥克筆 `text-shadow`；`RoughFrame`／`SvgDefs` 整條刪除；`DESIGN.md` 刪 `/games` carve-out | `page.module.css`、`GameChrome.module.css`、`GameEndStation.module.css`、`components/decor/*`、`DESIGN.md` | `npm test` + `decor.module.css.test.ts` |
 | PLAY-IA-6 | P2 | ✅ `4224442` | **暫停覆蓋層補「回遊樂園」**：sticky 抬頭已保證出口可達，但「暫停 → 我要離開」仍是最自然的兒童動線 | `BlockDropView.tsx`、`car-adventure/CarAdventureMenu.tsx` | 手動 390×844 |
@@ -1666,7 +1666,7 @@ Draft 的 LatestHero full-bleed 16:9（需 20 集 ×2 版新資產，非計畫�
 - **(a) 首頁 `/`：** `segment-stories*.jpg`／portrait，原生 `<picture>` + 預生成 WebP/AVIF（`LandingSegment`、`lib/modern-image-src.ts`）；`npm run optimize:lcp-images`
 - **(b) 內頁 header：** `SiteHeader` `hero-home` 同管線 `<picture>` + WebP/AVIF
 - **(c) Next `Image`：** `next.config.ts` `images.formats` AVIF；`StoryImage` + `data/story-image-blurs.json` blur-up（`npm run generate:story-blurs`）
-- **(d) 播放頁全幕：** `01.jpg`～`NN.jpg` 同管線 `<picture>`（AVIF 62／WebP 84）；`lib/story-play-image.ts` `45bf010`。CACHE_STORY 不預抓整集 MP3／全幕 JPG `0420445`
+- **(d) 播放頁全幕：** `01.jpg`～`NN.jpg` 同管線 `<picture>`（AVIF 62／WebP 84）；`lib/player/story-play-image.ts` `45bf010`。CACHE_STORY 不預抓整集 MP3／全幕 JPG `0420445`
 - ~~landing hero jpg 小項~~ 併入本項
 
 #### D14 圖示與控制一致性　`design · S–M · 無`　〔design+a11y〕 ✅ `50f3885`
@@ -1677,7 +1677,7 @@ Draft 的 LatestHero full-bleed 16:9（需 20 集 ×2 版新資產，非計畫�
 
 #### D13 字幕閱讀排版（剩餘）　`ux · S–M · 無`　〔ux+content〕 ✅ `d42fae1`
 **已有（勿重做）：** 三段 `captionSize`、對比遮罩（`.caption` blur 底）、行高／字級階梯、句級 `{t,text}` 切換（`data/subtitles/*.json`）。
-**本輪 ✅：** `lib/subtitle-cue.ts` 前／當前／後一句 + `StoryCaptionStack` cue 過渡；即時字幕軌與翻頁 `captions`／`captionTimes` 對齊（`resolveCaptionStackState`）。`prefers-reduced-motion` 關閉動畫。
+**本輪 ✅：** `lib/story/subtitle-cue.ts` 前／當前／後一句 + `StoryCaptionStack` cue 過渡；即時字幕軌與翻頁 `captions`／`captionTimes` 對齊（`resolveCaptionStackState`）。`prefers-reduced-motion` 關閉動畫。
 **另開 spike（非本輪 M）：** 逐字卡拉 OK——需 word-level timestamps／VTT 擴充，工作量 **L**，單獨 ticket。
 
 ---
@@ -1685,13 +1685,13 @@ Draft 的 LatestHero full-bleed 16:9（需 20 集 ×2 版新資產，非計畫�
 ### L2 高價值體驗
 
 #### D6 播放器沉浸升級　`ux · M · D2+D13`　〔ux〕 ✅ `76f91c1`
-**落地：** `story.color` ambient 漸層底（`--ambient`）；Ken Burns 僅 `isPlaying` + 分頁可見 + 非 reduced-motion（`lib/player-stage.ts`）；夜間振幅／亮度降檔（`.playerNight`）。播放器狀態契約不動。
+**落地：** `story.color` ambient 漸層底（`--ambient`）；Ken Burns 僅 `isPlaying` + 分頁可見 + 非 reduced-motion（`lib/player/player-stage.ts`）；夜間振幅／亮度降檔（`.playerNight`）。播放器狀態契約不動。
 
 #### D12 分享卡（OG image）升級　`growth · S · 無`　〔design+growth〕 ✅ `76f91c1`
-**落地：** `app/story/[slug]/opengraph-image.tsx` + `lib/story-og.tsx`（1200×630、Noto Sans TC TTF、黏土相框＋EP＋角色＋品牌條）；`story-metadata` 改指向動態 OG；`trackShareClick`（copy_link／line）+ `ShareButton.storySlug`。
+**落地：** `app/story/[slug]/opengraph-image.tsx` + `lib/story/story-og.tsx`（1200×630、Noto Sans TC TTF、黏土相框＋EP＋角色＋品牌條）；`story-metadata` 改指向動態 OG；`trackShareClick`（copy_link／line）+ `ShareButton.storySlug`。
 
 #### D10 圖鑑「已認識」狀態　`ux · S · D3`　〔ux+design〕 ✅ `3ac73a3`
-**落地：** `lib/character-recognition.ts`（`storiesCompleted` ∩ `appearsIn` 或 `unlocks.characters`）；`hooks/useRecognizedCharacters.ts`（SSR 空集合 → mount 讀 store）；`CharacterCatalogGrid`／`CharacterCard` 統一定裝照相框＋已認識／待認識貼紙、`aria-label` 含狀態。3D tilt 仍列 **L4 D10-tilt**。
+**落地：** `lib/characters/character-recognition.ts`（`storiesCompleted` ∩ `appearsIn` 或 `unlocks.characters`）；`hooks/useRecognizedCharacters.ts`（SSR 空集合 → mount 讀 store）；`CharacterCatalogGrid`／`CharacterCard` 統一定裝照相框＋已認識／待認識貼紙、`aria-label` 含狀態。3D tilt 仍列 **L4 D10-tilt**。
 
 #### D4 View Transitions（spike）　`ux · S(spike) 可能升至 M · D2`　〔eng+ux〕 ✅ `3ac73a3`＋`42a9d38`；**驗收矩陣 #1–#7 全過**（2026-07-11）
 **落地：** `experimental.viewTransition`（Next 16.2.10）+ `StoryCoverMorph`（React 19.3 canary `ViewTransition`）故事卡封面↔詳情 hero；`sharedCoverMorph` 防同頁重複 slug；`app/view-transitions.css` + reduced-motion。驗收紀錄見 `docs/D4-VIEW-TRANSITIONS-SPIKE.md`（Chromium＋WebKit＋Firefox；#7 揪出並修復 `theme.ts ↔ progress-store.ts` 循環相依 TDZ → 抽 `lib/progress-keys.ts`）。未啟用 `Link transitionTypes`；iOS 真機滑動返回目視留日常觀察。**已達擴大門檻**。
@@ -1849,7 +1849,7 @@ D0 → D2-A(smoke) → D1 → D13-剩餘 → D3 → D14 → D6 ∥ D12
 
 ## 產品路線圖（互動 + STEM + 商業）
 
-> 依據：兒童數位產品研究共識（Thinkrolls／DragonBox／Khan Kids／Sago Mini 等）、台灣市場（《顛覆！故事 STEAM》、Firstory 付費成長、叮噹家族 VIP 月 99／年 999）、競品拆解（[RESEARCH.md — Hey Clay](./RESEARCH.md#2026-06-09hey-clay-app-架構拆解與適用性評估)）、以及本站現況（Next.js SSG、逐字字幕、4 款小遊戲、private 素材庫）。
+> 依據：兒童數位產品研究共識（Thinkrolls／DragonBox／Khan Kids／Sago Mini 等）、台灣市場（《顛覆！故事 STEAM》、Firstory 付費成長、叮噹家族 VIP 月 99／年 999）、競品拆解（[docs/RESEARCH.md — Hey Clay](./docs/RESEARCH.md#2026-06-09hey-clay-app-架構拆解與適用性評估)）、以及本站現況（Next.js SSG、逐字字幕、4 款小遊戲、private 素材庫）。
 
 ### 三個貫穿原則
 
@@ -1971,7 +1971,7 @@ D0 → D2-A(smoke) → D1 → D13-剩餘 → D3 → D14 → D6 ∥ D12
 依顏色、大小、車種分類；符號功能與數學啟蒙。可重用 `VehicleClayIcon`、`/vehicles` 資料。
 
 #### 「車車 DIY」手作教學（`craft` 內容類型）　`STEM-P2 · M · 插畫素材`　〔stem+research〕　【丟棄·2026-12-13】
-新增與 `Story` 並存的 **`craft`** 型別：分步 `steps[]`（每步示意圖 + 語音引導句），複用 `StoryPlayer` 翻頁與字幕同步（同 `captions`／`captionTimes` 時間序列）。例：色紙摺救護車、回收物做垃圾車。架構成本近零，產品從「聽故事」升級為 phygital 引導平台。見 [RESEARCH.md](./RESEARCH.md)。研究見 [RESEARCH.md 2026-06-11 節](./RESEARCH.md#2026-06-11逐步共作模式--lego-說明書--hey-clay-的共同機制與本站轉譯)。
+新增與 `Story` 並存的 **`craft`** 型別：分步 `steps[]`（每步示意圖 + 語音引導句），複用 `StoryPlayer` 翻頁與字幕同步（同 `captions`／`captionTimes` 時間序列）。例：色紙摺救護車、回收物做垃圾車。架構成本近零，產品從「聽故事」升級為 phygital 引導平台。見 [docs/RESEARCH.md](./docs/RESEARCH.md)。研究見 [docs/RESEARCH.md 2026-06-11 節](./docs/RESEARCH.md#2026-06-11逐步共作模式--lego-說明書--hey-clay-的共同機制與本站轉譯)。
 
 #### Phygital 故事延伸（聽完 → 線下手作）　`STEM-P2 · S · craft 上線`　〔stem+research+content〕　【丟棄·2026-12-13】
 每集故事結尾、`parentGuide` 或詳情頁 CTA 連結對應 `craft` 教學；明確傳達「螢幕引導你動手做」。車車版循環：聽故事（線上）→ 跟著做（線下）→ 完成後解鎖圖鑑（見 STEM-P3）。
@@ -1985,7 +1985,7 @@ D0 → D2-A(smoke) → D1 → D13-剩餘 → D3 → D14 → D6 ∥ D12
 - [x] 店內背景環境音（2026-10-12）：Game Kit `AmbiencePlayer`（music 分軌，跟 BGM 開關／暫停）；順手修掉每次點擊 BGM 從頭重播。
 - [x] 改版後壽司屋 6 張視覺 baseline 已在 Mac 重錄並目檢（`52102826`，#226）。
 - [x] 廚房三張的 darwin 重錄：2026-10-15 隨 #232–#236 一起重錄（見現役隊列）。見本 commit。
-- [x] 實機 QA（2026-10-15 使用者在 iOS Safari 與主畫面 App 試完，`GAME_PHYSICAL_DEVICE_QA.md` 壽司屋各項已勾，見本 commit）：Playwright WebKit iPhone 15 模擬 12 項 e2e 全過，並修掉 iPhone 橫向（扣掉 Safari 工具列約 343px 高）托盤第四列被切的問題。拖曳放料之後再評估。
+- [x] 實機 QA（2026-10-15 使用者在 iOS Safari 與主畫面 App 試完，`docs/GAME_PHYSICAL_DEVICE_QA.md` 壽司屋各項已勾，見本 commit）：Playwright WebKit iPhone 15 模擬 12 項 e2e 全過，並修掉 iPhone 橫向（扣掉 Safari 工具列約 343px 高）托盤第四列被切的問題。拖曳放料之後再評估。
 - [ ] 【擱置·2026-12-13】語音（請 Bonbon／馬米錄 5–6 句短語音）另案。見檔首真人錄音。
 - [ ] 【丟棄·2026-12-13】多多美食圖鑑（需新存檔欄位＋遷移，L3）；宇宙地圖恐龍島第二入口。
 
@@ -2102,9 +2102,9 @@ PDF printables 作加值；低成本高感知。會員可全解鎖（P4）。
 
 **相依鏈（現況修正）：** 正式網域 → sitemap/robots + JSON-LD 已完成；既有 analytics 與 `/legal#privacy` 已上線（`a844f20`）。本輪先完成音檔 origin 契約、double opt-in、播放／遊戲量測與 stable React；AUTH-P4 → ENT-P4 → BILL-P4 嚴格依序，會員付費不提前混入免費流程。
 
-**已備齊（勿重做）：** 全部故事頁、全螢幕播放器、每集落地頁 + **每集 OG 圖**（`lib/story-metadata.ts`）、**每集分享鈕**（`ShareButton`）、`/topic` 與車種 SEO 頁、RSS `/feed.xml`、`ageRange`、PWA／收藏／繼續收聽、ConnectHub（Spotify／Apple 優先 + 訂閱文案）、相關推薦、**`/games` 遊樂園**（繽紛消消樂／車車大冒險／繽紛樂園／繽紛卡丁車）、`/legal#privacy` 與版權合規、Vercel Analytics + 平台點擊事件、逐字字幕管線、角色定裝照名冊、`/characters` 公開角色頁、Apple 15 分鐘同步 + GitHub Issue 通知、**viewport 開放縮放**。
+**已備齊（勿重做）：** 全部故事頁、全螢幕播放器、每集落地頁 + **每集 OG 圖**（`lib/story/story-metadata.ts`）、**每集分享鈕**（`ShareButton`）、`/topic` 與車種 SEO 頁、RSS `/feed.xml`、`ageRange`、PWA／收藏／繼續收聽、ConnectHub（Spotify／Apple 優先 + 訂閱文案）、相關推薦、**`/games` 遊樂園**（繽紛消消樂／車車大冒險／繽紛樂園／繽紛卡丁車）、`/legal#privacy` 與版權合規、Vercel Analytics + 平台點擊事件、逐字字幕管線、角色定裝照名冊、`/characters` 公開角色頁、Apple 15 分鐘同步 + GitHub Issue 通知、**viewport 開放縮放**。
 
-**待決策（實作前定）：** ① ~~自訂網域最終選擇（`chechepark.tw` / `checheland.tw` / 其他）~~ → **已決：https://carcarplayground.com（2026-11-17 上線）**（`NEXT_PUBLIC_SITE_URL` + `CANONICAL_SITE_URL` fallback，P0 ✅）；② ~~`parentGuide` 與 `familyActivity` 邊界~~ → 已決（[GEO-CONTENT-CONTRACT](./docs/GEO-CONTENT-CONTRACT.md)）；擴充見 UX-P1-3；③ ~~縮放（鎖 vs 家長大字模式）~~ → **已決：開放縮放**（`app/layout.tsx`，P2 ✅）；④ **現有 4 款遊樂園遊戲與 STEM 原則** — 見下方「產品決策」；⑤ **兒童拍照分享** — 是否做、如何去識別化；跨裝置圖鑑是否需帳號與家長同意（見 [RESEARCH.md](./RESEARCH.md) 風險段）。
+**待決策（實作前定）：** ① ~~自訂網域最終選擇（`chechepark.tw` / `checheland.tw` / 其他）~~ → **已決：https://carcarplayground.com（2026-11-17 上線）**（`NEXT_PUBLIC_SITE_URL` + `CANONICAL_SITE_URL` fallback，P0 ✅）；② ~~`parentGuide` 與 `familyActivity` 邊界~~ → 已決（[GEO-CONTENT-CONTRACT](./docs/GEO-CONTENT-CONTRACT.md)）；擴充見 UX-P1-3；③ ~~縮放（鎖 vs 家長大字模式）~~ → **已決：開放縮放**（`app/layout.tsx`，P2 ✅）；④ **現有 4 款遊樂園遊戲與 STEM 原則** — 見下方「產品決策」；⑤ **兒童拍照分享** — 是否做、如何去識別化；跨裝置圖鑑是否需帳號與家長同意（見 [docs/RESEARCH.md](./docs/RESEARCH.md) 風險段）。
 
 ### 產品決策：現有遊樂園 vs STEM「不計時、不競爭」
 
@@ -2120,14 +2120,14 @@ PDF printables 作加值；低成本高感知。會員可全解鎖（P4）。
 
 **已決策（2026-07-16，使用者拍板）：採方案 A 分層**——現有 4 款維持「遊樂園經典區」定位（保留生命制／Game Over／最佳分；大冒險不改無限續關），卡面維持 6–12 挑戰標示；配套改善走教學示範 overlay＋kidsMode 預設 relaxed（UX-P2-1）＋GameIntro 家長提示。STEM-P2 新模組仍嚴守無計時／無排行榜 checklist。
 
-**新遊戲預設：** 無計時、無排行榜、可隨時離開（見 STEM-P2 設計紀律）。舊遊戲是否改版依上表決策後排入 P2 或 P3。**市售 pixel 精進**（Game Kit、三星、高分）已移至 [RESEARCH.md — 四款小遊戲精進](./RESEARCH.md#2026-06-09四款小遊戲精進方案對標可市售-pixel-game)，待 STEM-P1 gate 後再解凍。
+**新遊戲預設：** 無計時、無排行榜、可隨時離開（見 STEM-P2 設計紀律）。舊遊戲是否改版依上表決策後排入 P2 或 P3。**市售 pixel 精進**（Game Kit、三星、高分）已移至 [docs/RESEARCH.md — 四款小遊戲精進](./docs/RESEARCH.md#2026-06-09四款小遊戲精進方案對標可市售-pixel-game)，待 STEM-P1 gate 後再解凍。
 
 
 ## P0 — 地基 + 第一印象
 
 ### ~~首頁集數列表渲染修復~~　`P0 · S · 無`　〔eng〕 ✅
 `StoryFilter` 把整段全部故事頁包在 `<Suspense fallback="載入故事中…">`，內層用 `useSearchParams()`，Next.js 15 中此舉使該邊界退化為 client-only → **靜態 HTML 只有最新一集 + 「載入故事中…」，列表要等 JS 才出現**。這正是「看起來很簡陋」+ 首頁 SEO 空洞的根因。
-**修法：** `useState` 初值改 `null`（= server 的「全部」），`vehicleParam` 只在 `useEffect` 套用，避免 hydration mismatch；移除把列表藏在 fallback 的結構。影響檔 `components/StoryFilter.tsx`；`app/page.tsx` 已傳完整 `stories`，不動。修完「首頁載入骨架」需求基本消失。
+**修法：** `useState` 初值改 `null`（= server 的「全部」），`vehicleParam` 只在 `useEffect` 套用，避免 hydration mismatch；移除把列表藏在 fallback 的結構。影響檔 `components/stories/StoryFilter.tsx`；`app/page.tsx` 已傳完整 `stories`，不動。修完「首頁載入骨架」需求基本消失。
 
 ### ~~設定正式站網域 + `NEXT_PUBLIC_SITE_URL`~~　`P0 · S · 確認網域`　〔ceo〕 ✅
 Vercel 設 `NEXT_PUBLIC_SITE_URL=https://正式網域`。OG／Twitter／RSS／sitemap 的絕對連結都靠它；未設時 fallback 到 `VERCEL_URL`／`localhost`。**擋住 sitemap、JSON-LD、每集分享預覽。** `app/layout.tsx` 已讀此變數。
@@ -2136,7 +2136,7 @@ Vercel 設 `NEXT_PUBLIC_SITE_URL=https://正式網域`。OG／Twitter／RSS／si
 新增 `app/sitemap.ts`（首頁、`/story/[slug]`、`/topic`、`/topic/[tag]`、`/vehicles/[vehicle]`、`/about`、**`/games` hub + 各遊戲頁**、**`/legal`**）與 `app/robots.ts`（允許爬取、指向 sitemap）。主打「每集落地頁被搜尋到」卻沒給站點地圖，這是 SEO 最低門檻。Next.js 15 原生 `MetadataRoute`；重用 `stories()`、`allTags()`、`allVehicles()`、`lib/site-url.ts`。
 
 ### ~~Podcast 結構化資料 JSON-LD~~　`P0–P1 · S · 網域`　〔ceo〕 ✅
-首頁輸出 `PodcastSeries`、單集頁輸出 `PodcastEpisode`（schema.org `<script type="application/ld+json">`），欄位對應標題／日期／音檔 URL／封面，對齊 `/feed.xml`。協助 Google 理解節目與單集（豐富摘要）。建議抽 `lib/json-ld.ts` 集中產生。
+首頁輸出 `PodcastSeries`、單集頁輸出 `PodcastEpisode`（schema.org `<script type="application/ld+json">`），欄位對應標題／日期／音檔 URL／封面，對齊 `/feed.xml`。協助 Google 理解節目與單集（豐富摘要）。建議抽 `lib/geo/json-ld.ts` 集中產生。
 
 ### ~~同步 DESIGN.md 與實作~~　`P0 · S · 無`　〔design〕 ✅
 更新 `DESIGN.md`：`--ink-soft` → `#7a7268`、背景改 `.site-backdrop` + `.site-root`、StoryFilter 塗鴉現況，且 viewport 段落已同步為「允許使用者縮放」（實作見 `app/layout.tsx`）。設計文件漂移時改版易回到舊 token。實作見 `app/globals.css`。
@@ -2149,10 +2149,10 @@ Vercel 設 `NEXT_PUBLIC_SITE_URL=https://正式網域`。OG／Twitter／RSS／si
 ## P1 — 訂閱轉換 + 分享導流
 
 ### ~~ConnectHub 訂閱文案與平台排序~~　`P1 · S · 無`　〔growth〕 ✅
-頁尾「訂閱收聽」已加「訂閱後，新集會自動出現在你的 Podcast App」；`lib/platforms.ts` 陣列序為 **Spotify → Apple → KKBOX → YouTube**。`components/ConnectHub.tsx`。SoundOn／RSS 已移除，勿加回。
+頁尾「訂閱收聽」已加「訂閱後，新集會自動出現在你的 Podcast App」；`lib/platforms.ts` 陣列序為 **Spotify → Apple → KKBOX → YouTube**。`components/site/ConnectHub.tsx`。SoundOn／RSS 已移除，勿加回。
 
 ### ~~每集分享鈕（複製連結 / LINE）~~　`P1 · S · 網域`　〔growth〕 ✅
-單集頁 `ShareButton`：複製連結 + LINE 分享（`lib/share-story.ts` 組 URL）；可插 `leading` 放收藏鈕。OG 預覽圖已備齊（`lib/story-metadata.ts`）。B 戰場每則貼文固定連單集。
+單集頁 `ShareButton`：複製連結 + LINE 分享（`lib/story/share-story.ts` 組 URL）；可插 `leading` 放收藏鈕。OG 預覽圖已備齊（`lib/story/story-metadata.ts`）。B 戰場每則貼文固定連單集。
 
 ### Growth-P1a 單集訂閱 CTA 上移　`P1 · S · 無`　〔design〕 ✅ `eafe30a`
 單集頁主 CTA（收藏／分享）下方加「訂閱收聽」區塊，視覺層級低於主按鈕但高於次要連結。見現役隊列 #2。
@@ -2204,7 +2204,7 @@ EP1–7 已用 `large-v3` 轉錄 + 自動簡轉繁（`data/subtitles/*.json`）�
 延續 `/topic/[tag]`，每主題補一句家長向導語（非僅列表）、補站內連結結構。家長依「勇氣、睡前、安全」搜尋，主題頁是長尾入口。`generateStaticParams` 與 metadata 已具備。
 
 ### GEO 營運基礎（crawler 政策／IndexNow／逐字稿／verify:geo）　`P2 · M · 無`　〔eng+growth〕　de2774b／165b44e
-本輪已實作：`app/robots.ts` AI 檢索型 crawler（`OAI-SearchBot`／`ChatGPT-User`／`Claude-SearchBot`／`Claude-User`／`PerplexityBot`／`Perplexity-User`）放行、訓練型（`GPTBot`／`ClaudeBot`／`Google-Extended`／`Applebot-Extended`／`CCBot`／`Bytespider`／`meta-externalagent`）拒絕；`lib/json-ld.ts` 補 `PodcastSeries.sameAs`、`breadcrumbListJsonLd`（純 JSON-LD，無可見 UI）、`PodcastEpisode.associatedMedia` 逐字稿 MediaObject；`lib/feed.ts`／`app/feed.xml/route.ts` 補 RSS enclosure length（建置時 `generate:audio-lengths` → `data/audio-lengths.json`，route 禁止 runtime 掃 public/）；新增 `scripts/generate-indexnow-key.ts`（prebuild）＋ `scripts/submit-indexnow.ts`（sync 後 best-effort、fail-soft、`--dry-run`）＋ `.github/workflows/sync-apple-podcast.yml` 新步驟；新增 `scripts/verify-geo.ts`（`npm run verify:geo`，已入 `npm run check` 尾端）。完整營運手冊見 [docs/GEO.md](./docs/GEO.md)。
+本輪已實作：`app/robots.ts` AI 檢索型 crawler（`OAI-SearchBot`／`ChatGPT-User`／`Claude-SearchBot`／`Claude-User`／`PerplexityBot`／`Perplexity-User`）放行、訓練型（`GPTBot`／`ClaudeBot`／`Google-Extended`／`Applebot-Extended`／`CCBot`／`Bytespider`／`meta-externalagent`）拒絕；`lib/geo/json-ld.ts` 補 `PodcastSeries.sameAs`、`breadcrumbListJsonLd`（純 JSON-LD，無可見 UI）、`PodcastEpisode.associatedMedia` 逐字稿 MediaObject；`lib/feed.ts`／`app/feed.xml/route.ts` 補 RSS enclosure length（建置時 `generate:audio-lengths` → `data/audio-lengths.json`，route 禁止 runtime 掃 public/）；新增 `scripts/generate-indexnow-key.ts`（prebuild）＋ `scripts/submit-indexnow.ts`（sync 後 best-effort、fail-soft、`--dry-run`）＋ `.github/workflows/sync-apple-podcast.yml` 新步驟；新增 `scripts/verify-geo.ts`（`npm run verify:geo`，已入 `npm run check` 尾端）。完整營運手冊見 [docs/GEO.md](./docs/GEO.md)。
 **剩餘（使用者手動）：** 每週量測記錄（GSC／Bing Webmaster／Vercel logs／AI prompt baseline 五題，見 [docs/GEO-BASELINE.md](./docs/GEO-BASELINE.md)）。
 **已完成：** Google Search Console／Bing Webmaster 驗證與 sitemap 提交（2026-11-23）；`INDEXNOW_KEY`（GitHub Secret＋兩個 Vercel 專案同值，2026-11-20 設定）；`verify:geo-live` 與 IndexNow 由 `.github/workflows/live-domain.yml` 在 push `release` 後自動跑，2026-11-21 `c0af2130` 全綠。
 
@@ -2212,7 +2212,7 @@ EP1–7 已用 `large-v3` 轉錄 + 自動簡轉繁（`data/subtitles/*.json`）�
 ffmpeg 將每集 `audio.mp3` 壓到 mono 128kbps、目標 < 5MB（現每集 5–10MB，總 50MB+）。睡前=手機弱網，載入慢。指令見 README；壓後本機聽確認音質再覆蓋。
 
 ### ~~每集專屬 FAQ（episodeFaq sidecar）~~　`P1 · M · 無`　〔content+eng〕 ✅ `165b44e`
-新增 `data/episode-faqs.ts` sidecar：每集 1 題緊扣該集劇情／主題的 FAQ（非模板換名），`data/content.ts` `enrichStory()` 合併進 `Story.episodeFaq`；`lib/story-geo.ts` `storyFaqs()` 有值時放最前面，其餘 3 題通用 FAQ 順序不變（可見區＝FAQPage JSON-LD 同一份資料）；有則附 1 行到 `llms-full`。契約補進 [docs/GEO-CONTENT-CONTRACT.md](./docs/GEO-CONTENT-CONTRACT.md#episodefaq已上線)。目前 `getStories()` 23 集**全數覆蓋**（`episodeFaqCoverage()`／`verify:geo` 摘要「Unique episode FAQ coverage」皆 23/23，2026-07-29 覆核）；`verify:geo` 對 FAQ 缺漏／多餘 slug 會 fail，不得逐字重複 `familyActivity`／`reflectionPrompt`／`parentGuide`（`hasDuplicateGuideText` 迴歸測試）。測試：`data/episode-faqs.test.ts`、`lib/story-geo.test.ts`、`scripts/generate-llms-full.test.ts`。**待補齊：** 無（全數覆蓋）；新增集數時若暫無空寫優質題目，寧可留白，缺漏 slug 補在本行下次更新。
+新增 `data/episode-faqs.ts` sidecar：每集 1 題緊扣該集劇情／主題的 FAQ（非模板換名），`data/content.ts` `enrichStory()` 合併進 `Story.episodeFaq`；`lib/geo/story-geo.ts` `storyFaqs()` 有值時放最前面，其餘 3 題通用 FAQ 順序不變（可見區＝FAQPage JSON-LD 同一份資料）；有則附 1 行到 `llms-full`。契約補進 [docs/GEO-CONTENT-CONTRACT.md](./docs/GEO-CONTENT-CONTRACT.md#episodefaq已上線)。目前 `getStories()` 23 集**全數覆蓋**（`episodeFaqCoverage()`／`verify:geo` 摘要「Unique episode FAQ coverage」皆 23/23，2026-07-29 覆核）；`verify:geo` 對 FAQ 缺漏／多餘 slug 會 fail，不得逐字重複 `familyActivity`／`reflectionPrompt`／`parentGuide`（`hasDuplicateGuideText` 迴歸測試）。測試：`data/episode-faqs.test.ts`、`lib/geo/story-geo.test.ts`、`scripts/generate-llms-full.test.ts`。**待補齊：** 無（全數覆蓋）；新增集數時若暫無空寫優質題目，寧可留白，缺漏 slug 補在本行下次更新。
 
 ## 待議：主持人／創作者實體強化
 
@@ -2358,7 +2358,7 @@ Tiled 關卡管線、6–10 關+世界地圖、檢查點、多敵人類型、視
 
 > **根因備註（#46，2026-07-15）：** 先前 sync 已成功下載／轉錄 ep-19，但 `npm test` 因缺 zone／reflection／dates 三 sidecar 失敗而永不 push。現改由 `scripts/lib/sync-catalog-sidecars.ts` 在新集寫入時自動 upsert，並納入上列 `git add`。
 >
-> **根因備註（#251，2026-10-21）：** PR #249 起 `lib/story-image-blur.test.ts` 要求每一集封面都有 blur。新集寫入目錄後尚未產生 blur，`npm test` 在 commit 前失敗，集數永不 push。現由 sync 與 workflow 在單測前補 `data/story-image-blurs.json`，並列入 `git add`。
+> **根因備註（#251，2026-10-21）：** PR #249 起 `lib/story/story-image-blur.test.ts` 要求每一集封面都有 blur。新集寫入目錄後尚未產生 blur，`npm test` 在 commit 前失敗，集數永不 push。現由 sync 與 workflow 在單測前補 `data/story-image-blurs.json`，並列入 `git add`。
 
 ### Phase 2 — 同步後人工（生圖前）
 
@@ -2518,9 +2518,9 @@ T+2d    社群貼文（B 戰場）
 | 全站 redesign／換字體 | 字型維持 Baloo＋huninn；chrome 已依 Apple 原則升級（2026-07-17），不做 SF Pro／成人產品換皮 |
 | 首頁 3 欄 icon 功能介紹 | 違反 AI slop 黑名單，與品牌不符 |
 | 首頁列表「大圖單欄」模式 | 需先確認主攻 3–5 歲與實際瀏覽行為；現左圖右文在 5+ 較合適，非本季主戰場 |
-| 四款 pixel 精進 | 已移至 [RESEARCH.md — 四款小遊戲精進](./RESEARCH.md#2026-06-09四款小遊戲精進方案對標可市售-pixel-game)；玩法與美術升級全部 ❄️ FROZEN，待 STEM-P1 gate 後再排 |
+| 四款 pixel 精進 | 已移至 [docs/RESEARCH.md — 四款小遊戲精進](./docs/RESEARCH.md#2026-06-09四款小遊戲精進方案對標可市售-pixel-game)；玩法與美術升級全部 ❄️ FROZEN，待 STEM-P1 gate 後再排 |
 | iOS sticky 篩選列復活 | 除非有 fixed 複製列方案且通過 iOS 26 實機 |
-| 兒童照片上傳／分享手作作品 | COPPA／兒童隱私風險高；見 [RESEARCH.md](./RESEARCH.md) 待確認；可先只做本機「完成」勾選不傳圖 |
+| 兒童照片上傳／分享手作作品 | COPPA／兒童隱私風險高；見 [docs/RESEARCH.md](./docs/RESEARCH.md) 待確認；可先只做本機「完成」勾選不傳圖 |
 
 ---
 

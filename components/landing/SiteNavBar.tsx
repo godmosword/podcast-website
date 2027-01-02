@@ -10,7 +10,7 @@ import {
   useState,
   type MouseEvent,
 } from "react";
-import ThemeToggle from "@/components/ThemeToggle";
+import ThemeToggle from "@/components/site/ThemeToggle";
 import LanguageSwitch from "@/components/landing/LanguageSwitch";
 import ConnectMenu from "@/components/landing/SubscribeMenu";
 import Icon from "@/components/ui/Icon";
@@ -23,17 +23,17 @@ import { chromeI18n } from "@/lib/i18n/chrome";
 import { LocaleProvider, useI18n } from "@/lib/i18n/LocaleProvider";
 import { localeFromPath, localePath, type Locale } from "@/lib/i18n/locale";
 import type { Dict } from "@/lib/i18n/zh";
-import { isGameAreaRoute, isImmersiveRoute } from "@/lib/is-story-play-route";
-import { dismissIntroGate, isIntroGateOpen } from "@/lib/intro-gate";
+import { isGameAreaRoute, isImmersiveRoute } from "@/lib/player/is-story-play-route";
+import { dismissIntroGate, isIntroGateOpen } from "@/lib/landing/intro-gate";
 import {
   LANDING_FIRST_ANCHOR_ID,
   LANDING_SCROLL_ROOT_ATTR,
   transitionLandingToAnchor,
-} from "@/lib/landing-scroll";
+} from "@/lib/landing/landing-scroll";
 import {
   PARENT_SECTION_ITEMS,
   type ParentSectionId,
-} from "@/lib/parent-sections";
+} from "@/lib/parents/parent-sections";
 import { startDeferredBrandFonts } from "@/lib/deferred-brand-font";
 import styles from "./SiteNavBar.module.css";
 

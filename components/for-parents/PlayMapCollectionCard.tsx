@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Playground } from "@/data/playgrounds";
-import { formatAgeRangeLabel } from "@/lib/playground-distance";
-import { composeParentBlurb, clipParentVoice } from "@/lib/playground-parent-voice";
-import { playgroundDetailPath } from "@/lib/playground-detail";
+import { formatAgeRangeLabel } from "@/lib/play-map/playground-distance";
+import { composeParentBlurb, clipParentVoice } from "@/lib/play-map/playground-parent-voice";
+import { playgroundDetailPath } from "@/lib/play-map/playground-detail";
 import Icon from "@/components/ui/Icon";
 import { PlaygroundTypeBadge } from "./PlaygroundTypeBadge";
 import styles from "./PlayMapCollectionCard.module.css";

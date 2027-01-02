@@ -6,7 +6,7 @@ import {
   PARENT_ARTICLE_AUTHOR,
   parentArticlePath,
   parentArticlesIndexPath,
-} from "@/lib/parent-articles";
+} from "@/lib/parents/parent-articles";
 import Icon from "@/components/ui/Icon";
 import styles from "./ParentArticleView.module.css";
 

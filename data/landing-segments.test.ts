@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { EPISODE_THEMES } from "./episode-themes";
 import { LANDING_SEGMENTS } from "./landing-segments";
-import { resolveLandingSegments } from "@/lib/landing-query";
+import { resolveLandingSegments } from "@/lib/landing/landing-query";
 
 describe("landing-segments", () => {
   it("定義三段 segment", () => {

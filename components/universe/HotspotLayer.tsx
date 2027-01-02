@@ -12,7 +12,7 @@ import {
   hotspotToStage,
   resolvedZoneById,
 } from "@/lib/universe/hotspot";
-import { mapDepthZ } from "@/lib/universe-depth";
+import { mapDepthZ } from "@/lib/universe/universe-depth";
 import HotspotIcon from "./HotspotIcon";
 import styles from "./HotspotLayer.module.css";
 

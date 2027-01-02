@@ -7,7 +7,7 @@ import {
   INTRO_GATE_ATTRIBUTE,
   isIntroGateOpen,
   sealIntroBackground,
-} from "@/lib/intro-gate";
+} from "@/lib/landing/intro-gate";
 import styles from "./IntroOverlay.module.css";
 
 /**

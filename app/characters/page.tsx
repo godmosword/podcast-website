@@ -4,14 +4,14 @@ import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import { getCharacters } from "@/data/characters";
 import CharacterCatalogGrid from "@/components/characters/CharacterCatalogGrid";
 import CharacterCatalogMeta from "@/components/characters/CharacterCatalogMeta";
-import JsonLd from "@/components/JsonLd";
-import SiteFooter from "@/components/SiteFooter";
+import JsonLd from "@/components/site/JsonLd";
+import SiteFooter from "@/components/site/SiteFooter";
 import {
   breadcrumbListJsonLd,
   characterCreativeWorkJsonLd,
   faqPageJsonLd,
-} from "@/lib/json-ld";
-import { sortCatalogCharacters } from "@/lib/character-catalog";
+} from "@/lib/geo/json-ld";
+import { sortCatalogCharacters } from "@/lib/characters/character-catalog";
 import { STATIC_PAGE_MODIFIED_DATES } from "@/lib/page-freshness";
 import styles from "./page.module.css";
 

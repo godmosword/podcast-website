@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { ZoneId } from "@/data/universe-zones";
-import type { ZoneStoriesBundle } from "@/lib/story-zone-query";
+import type { ZoneStoriesBundle } from "@/lib/story/story-zone-query";
 import { getProgressSync, subscribeProgress } from "@/lib/progress-store";
 
 export type ZoneProgress = {

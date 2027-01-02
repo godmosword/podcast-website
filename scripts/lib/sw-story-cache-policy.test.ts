@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const sw = readFileSync(join(process.cwd(), "public/sw.js"), "utf8");
 const player = readFileSync(
-  join(process.cwd(), "components/StoryPlayer.tsx"),
+  join(process.cwd(), "components/player/StoryPlayer.tsx"),
   "utf8",
 );
 

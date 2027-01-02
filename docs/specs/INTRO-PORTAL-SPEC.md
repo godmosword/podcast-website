@@ -157,7 +157,7 @@ Intro 不是選關、角色圖鑑、遊戲 hub、故事目錄或可自由探索�
 > 隨後 [ADR-0004](../adr/0004-intro-overlay-on-home.md) 把 3D 開場改成首頁的同頁覆蓋層。**
 > `/` 仍然永遠回傳完整 Landing HTML、零 client redirect、零 middleware、canonical 不變；
 > 差別是首次到訪時有一層蓋在 Landing 上的 3D 開場，由 `<head>` 的同步 script
-> （`lib/intro-gate.ts`）在首次繪製前決定，按「進入」就地淡出，網址全程是 `/`。
+> （`lib/landing/intro-gate.ts`）在首次繪製前決定，按「進入」就地淡出，網址全程是 `/`。
 > Landing 首段的 opt-in 膠囊（`IntroEntry`）與之後的重回開場鈕都已移除。Landing **沒有**重回開場入口；首次進站覆蓋層仍在，之後要再看開場請開 `/intro`。§4.2 的舊 session 規則仍然作廢——
 > 覆蓋層用的是新的 key 與新的判斷，不是把舊機制接回來。
 >
@@ -182,9 +182,9 @@ ADR-0003 取消自動邀請時，`cheche-intro-visited-v1` 與 `components/intro
 連同掛載點一起刪除，那套 session 機制不會回來。
 
 ADR-0004 的覆蓋層另用一個 key：`cheche:intro-seen-v1`，語意是「這個分頁看過開場了」，
-只影響覆蓋層要不要打開，不影響任何路由。判斷寫在 `lib/intro-gate.ts` 的
+只影響覆蓋層要不要打開，不影響任何路由。判斷寫在 `lib/landing/intro-gate.ts` 的
 `shouldOpenIntroGate()` 純函式裡，`<head>` 的同步 script 是它的字串鏡像，兩者由
-`lib/intro-gate.test.ts` 交叉驗證。讀寫失敗時一律 fail-safe 成「不打開覆蓋層」——
+`lib/landing/intro-gate.test.ts` 交叉驗證。讀寫失敗時一律 fail-safe 成「不打開覆蓋層」——
 方向刻意選在這一邊，因為反向失效會讓 Landing 被一層關不掉的覆蓋層鎖死。
 Landing 沒有重回開場入口。storage 被封鎖時覆蓋層依 fail-safe 不打開，行為與無 JS 相同：直接看到 Landing。
 

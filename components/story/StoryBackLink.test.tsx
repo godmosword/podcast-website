@@ -3,13 +3,13 @@ import React, { StrictMode } from "react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import StoryListReturnGuard from "@/components/StoryListReturnGuard";
+import StoryListReturnGuard from "@/components/stories/StoryListReturnGuard";
 import {
   clearStoryListReturn,
   getStoryListReturn,
   saveStoryListReturn,
   startStoryListReturn,
-} from "@/lib/story-list-return";
+} from "@/lib/story/story-list-return";
 import StoryBackLink from "./StoryBackLink";
 
 vi.stubGlobal("React", React);

@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
 import FeedbackWallView from "./FeedbackWallView";
-import { FEEDBACK_WALL_HEADING } from "@/lib/feedback-copy";
+import { FEEDBACK_WALL_HEADING } from "@/lib/feedback/feedback-copy";
 
 const FIXTURE_EMAIL = "secret@example.com";
 

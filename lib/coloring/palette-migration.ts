@@ -51,7 +51,7 @@ const LINE_INK_LUMA = 36;
  * 舊彩圖 webp 壓縮後，離舊色票仍在這個平方距離內才換色。
  * 再遠的是抗鋸齒混色，不動。
  */
-export const LEGACY_RECOLOR_MAX_DISTANCE_SQ = 900;
+const LEGACY_RECOLOR_MAX_DISTANCE_SQ = 900;
 
 function distanceSq(
   r: number,

@@ -4,12 +4,12 @@ import { pairedAlternates } from "@/data/en/output";
 import { STORY_FINDER_THEMES } from "@/data/episode-themes";
 import { HomeSectionList } from "@/components/home/HomeSectionRenderer";
 import type { HomeSectionProps } from "@/components/home/HomeSectionRenderer";
-import JsonLd from "@/components/JsonLd";
-import SiteHeader from "@/components/SiteHeader";
-import SiteFooter from "@/components/SiteFooter";
-import { podcastSeriesJsonLd } from "@/lib/json-ld";
+import JsonLd from "@/components/site/JsonLd";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
+import { podcastSeriesJsonLd } from "@/lib/geo/json-ld";
 import { StoriesIndexHeader } from "@/components/stories/StoriesIndexHeader";
-import { storiesCatalogSummary } from "@/lib/stories-geo";
+import { storiesCatalogSummary } from "@/lib/geo/stories-geo";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import styles from "./page.module.css";
 

@@ -1,4 +1,4 @@
-import { canonicalStorySlug } from "@/lib/story-slug-aliases";
+import { canonicalStorySlug } from "@/lib/story/story-slug-aliases";
 import rawCharacters from "./characters.json";
 /** 角色一級資料（canonical 來源：data/characters.json）。 */
 export type Character = {

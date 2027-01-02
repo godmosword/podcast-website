@@ -8,7 +8,7 @@ const STOP_NOTCH: BrakeNotch = 3;
  * 聽到「現在拉停」到真的拉下去，孩子大約要這麼久（秒）。brake 拍對準「等這麼久再拉」會停在綠區正中間，
  * 一聽到就拉、或慢一倍才拉，都還在綠區裡（大司機第一站約 ±0.6 秒；小站長綠區窄一半，約 ±0.4 秒）。
  */
-export const COACH_LEAD = 0.6;
+const COACH_LEAD = 0.6;
 const LEAD_DT = 1 / 30;
 
 /**

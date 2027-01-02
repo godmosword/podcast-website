@@ -2,7 +2,7 @@ import Image from "next/image";
 import {
   formatParentArticleDate,
   PARENT_ARTICLE_AUTHOR,
-} from "@/lib/parent-articles";
+} from "@/lib/parents/parent-articles";
 import Icon from "@/components/ui/Icon";
 import styles from "./ParentArticlesMasthead.module.css";
 

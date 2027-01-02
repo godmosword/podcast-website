@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { storyTitleBreakParts } from "@/lib/story-title";
+import { storyTitleBreakParts } from "@/lib/story/story-title";
 
 /**
  * 可見故事標題。詞與詞之間放 `<wbr>`，CSS 再用 keep-all，

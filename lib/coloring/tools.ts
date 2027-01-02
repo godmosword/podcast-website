@@ -80,26 +80,6 @@ export function hexToRgba(hex: string): Rgba {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
 }
 
-export function coloringDraftKey(pageId: string): string {
-  return `coloring:v1:${pageId}`;
-}
-
-/** 線稿世代；重生／替換 line.png 時 +1，讓舊草稿失效（舊塗鴉對不上新線稿）。 */
-const COLORING_LINEART_REV = 2;
-
-/** IndexedDB 草稿 key（綁線稿世代）。 */
-export function coloringDraftStorageKey(pageId: string): string {
-  return `${pageId}@r${COLORING_LINEART_REV}`;
-}
-
-/** 從 IndexedDB key 還原 pageId；非當前世代回 null。 */
-export function parseColoringDraftPageId(storageKey: string): string | null {
-  const suffix = `@r${COLORING_LINEART_REV}`;
-  if (!storageKey.endsWith(suffix)) return null;
-  const id = storageKey.slice(0, -suffix.length);
-  return id.length > 0 ? id : null;
-}
-
 export function lumaAt(
   data: Uint8ClampedArray,
   width: number,
@@ -180,22 +160,6 @@ export function cropImageDataRect(
     );
   }
   return out;
-}
-
-/** 把裁出的補丁貼回 ImageData 的 rect 位置（undo 還原用）。 */
-export function pasteImageDataRect(
-  dest: ImageData,
-  patch: Uint8ClampedArray,
-  rect: DirtyRect,
-): void {
-  const { width } = dest;
-  for (let row = 0; row < rect.height; row += 1) {
-    const destStart = ((rect.y + row) * width + rect.x) * 4;
-    dest.data.set(
-      patch.subarray(row * rect.width * 4, (row + 1) * rect.width * 4),
-      destStart,
-    );
-  }
 }
 
 export type FloodFillResult = { filled: number; rect: DirtyRect | null };

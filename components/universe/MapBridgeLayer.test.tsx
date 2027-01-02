@@ -1,8 +1,8 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { mapDepthZ } from "@/lib/universe-depth";
-import { resolveUniverseMap } from "@/lib/universe-map";
+import { mapDepthZ } from "@/lib/universe/universe-depth";
+import { resolveUniverseMap } from "@/lib/universe/universe-map";
 import MapBridgeLayer from "./MapBridgeLayer";
 
 vi.stubGlobal("React", React);
@@ -11,7 +11,7 @@ describe("MapBridgeLayer", () => {
   it("renders each bridge as its own depth-sortable svg layer", () => {
     const { bridges, viewBox } = resolveUniverseMap();
     const html = renderToStaticMarkup(
-      <MapBridgeLayer bridges={bridges} viewBox={viewBox} paused={false} />,
+      <MapBridgeLayer bridges={bridges} viewBox={viewBox} />,
     );
 
     for (const bridge of bridges) {
@@ -31,7 +31,6 @@ describe("MapBridgeLayer", () => {
       <MapBridgeLayer
         bridges={bridges}
         viewBox={resolveUniverseMap().viewBox}
-        paused={false}
       />,
     );
     expect(html.match(/<svg/g)).toHaveLength(bridges.length);
