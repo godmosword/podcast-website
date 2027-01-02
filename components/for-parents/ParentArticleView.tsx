@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Story } from "@/data/content";
 import type { ParentArticle, ParentArticleBlock } from "@/data/parent-articles";
 import {
   formatParentArticleDate,
@@ -7,8 +8,11 @@ import {
   parentArticlePath,
   parentArticlesIndexPath,
 } from "@/lib/parents/parent-articles";
+import StoryCard from "@/components/story/StoryCard";
 import Icon from "@/components/ui/Icon";
 import styles from "./ParentArticleView.module.css";
+
+const STORY_HEADING_ID = "article-story-heading";
 
 function ArticleBlock({
   block,
@@ -54,6 +58,7 @@ export function ParentArticleView({
   article,
   previous,
   next,
+  story = null,
   indexHref = parentArticlesIndexPath(),
   indexLabel = "回到育兒文章",
   hrefFor = parentArticlePath,
@@ -61,6 +66,8 @@ export function ParentArticleView({
   article: ParentArticle;
   previous: ParentArticle | null;
   next: ParentArticle | null;
+  /** 文末的推薦故事；沒有就不顯示這一區。 */
+  story?: Story | null;
   indexHref?: string;
   indexLabel?: string;
   hrefFor?: (slug: string) => string;
@@ -130,6 +137,14 @@ export function ParentArticleView({
           <ArticleBlock key={index} block={block} index={index} />
         ))}
       </div>
+      {story ? (
+        <section className={styles.story} aria-labelledby={STORY_HEADING_ID}>
+          <h2 id={STORY_HEADING_ID} className={styles.storyHeading}>
+            推薦故事
+          </h2>
+          <StoryCard story={story} hideMeta sharedCoverMorph={false} scrollEnter={false} />
+        </section>
+      ) : null}
       <p className={styles.source}>
         原文刊於
         <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer">

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import React from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { getStory } from "@/data/content";
 import type { ParentArticle } from "@/data/parent-articles";
 import ParentTravelAbroadPage from "@/app/for-parents/overseas-travel/page";
 import { getTravelAbroadArticle, travelAbroadArticlePath } from "@/lib/parents/parent-travel-abroad";
@@ -184,5 +185,24 @@ describe("國外旅遊列表", () => {
     ).toBeTruthy();
     expect(screen.getByText("車車遊樂園又解鎖了一種特殊車子囉！")).toBeTruthy();
     expect(screen.queryByText(article.excerpt)).toBeNull();
+  });
+});
+
+describe("文末推薦故事", () => {
+  it("有指定時顯示一張連到故事頁的卡，沒指定就沒有這一區", () => {
+    const story = getStory("ep-34");
+    expect(story).toBeDefined();
+    const { rerender } = render(
+      <ParentArticleView article={fixture} previous={null} next={null} story={story} />,
+    );
+    const section = screen.getByRole("region", { name: "推薦故事" });
+    expect(
+      within(section)
+        .getByRole("link", { name: /小紅賽車好想生氣怎麼辦？/ })
+        .getAttribute("href"),
+    ).toBe("/story/ep-34");
+
+    rerender(<ParentArticleView article={fixture} previous={null} next={null} />);
+    expect(screen.queryByText("推薦故事")).toBeNull();
   });
 });

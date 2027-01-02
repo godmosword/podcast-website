@@ -11,6 +11,7 @@ import {
   parentArticleNeighbors,
   parentArticlePath,
   parentArticlesIndexPath,
+  parentArticleStory,
 } from "@/lib/parents/parent-articles";
 import { parentSection } from "@/lib/parents/parent-sections";
 import styles from "../page.module.css";
@@ -74,7 +75,12 @@ export default async function ParentArticlePage({ params }: ArticlePageProps) {
           { name: article.title, url: parentArticlePath(article.slug) },
         ])}
       />
-      <ParentArticleView article={article} previous={previous} next={next} />
+      <ParentArticleView
+        article={article}
+        previous={previous}
+        next={next}
+        story={parentArticleStory(article.slug)}
+      />
       <SiteFooter compact showPlatformSubscribe={false} />
     </main>
   );
