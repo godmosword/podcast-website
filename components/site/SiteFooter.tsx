@@ -65,7 +65,7 @@ export default function SiteFooter({
           kind="loop"
           size={28}
           color="var(--c-yellow)"
-          className={`${decor.doodle}`}
+          className={`${decor.doodle} ${styles.loopDoodle}`}
           style={{ left: "10px", bottom: "8px", opacity: 0.4 }}
         />
       )}

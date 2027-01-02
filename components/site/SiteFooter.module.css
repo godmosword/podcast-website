@@ -152,14 +152,23 @@
 /* 法律連結：>480 與前面三個連結同一行，分隔點掛在自己身上（換行時一起走）；≤480 獨立一行置中。 */
 .metaLegal::before {
   content: "·";
-  margin-right: 8px;
+  /* 左邊抵銷自己的 8px 內距、右邊補足，讓點到兩側文字都是 16px，和 .metaSep 一樣。 */
+  margin: 0 16px 0 -8px;
   font-weight: 600;
+  line-height: 1;
   color: var(--ink-soft);
   opacity: 1;
 }
 
 :global([data-theme="night"]) .metaLegal::before {
   opacity: 0.8;
+}
+
+/* 版權文字置中、最寬 420px；螢幕窄到剩不下左邊的空白時，左下角塗鴉會壓到字。 */
+@media (max-width: 640px) {
+  .loopDoodle {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {
