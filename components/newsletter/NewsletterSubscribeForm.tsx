@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { NEWSLETTER_HONEYPOT_FIELD } from "@/lib/newsletter-subscribe";
+import { NEWSLETTER_HONEYPOT_FIELD } from "@/lib/subscribe/newsletter-subscribe";
 import styles from "./NewsletterSubscribeForm.module.css";
 
 const COPY = {

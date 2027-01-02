@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ParentArticle } from "@/data/parent-articles";
-import { formatParentArticleDate } from "@/lib/parent-articles";
+import { formatParentArticleDate } from "@/lib/parents/parent-articles";
 import styles from "./ParentSectionPage.module.css";
 
 /**

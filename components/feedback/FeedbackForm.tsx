@@ -16,7 +16,7 @@ import {
   FEEDBACK_HONEYPOT_FIELD,
   FEEDBACK_PARENT_FIELD,
   FEEDBACK_STARTED_AT_FIELD,
-} from "@/lib/feedback-action";
+} from "@/lib/feedback/feedback-action";
 import { feedbackMailtoHref } from "@/lib/contact";
 import {
   FEEDBACK_CHAR_REMAINING,
@@ -31,8 +31,8 @@ import {
   FEEDBACK_PARENT_REQUIRED,
   FEEDBACK_SUBMIT_LABEL,
   FEEDBACK_UNAVAILABLE,
-} from "@/lib/feedback-copy";
-import { FEEDBACK_MESSAGE_MAX } from "@/lib/feedback-schema";
+} from "@/lib/feedback/feedback-copy";
+import { FEEDBACK_MESSAGE_MAX } from "@/lib/feedback/feedback-schema";
 import styles from "./FeedbackForm.module.css";
 
 type Props = {

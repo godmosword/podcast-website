@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import IntroOverlay from "@/components/landing/IntroOverlay";
 import LandingHub from "@/components/landing/LandingHub";
 import { pairedAlternates } from "@/data/en/output";
-import { HOME_PAGE_META_DESCRIPTION } from "@/lib/home-geo";
+import { HOME_PAGE_META_DESCRIPTION } from "@/lib/geo/home-geo";
 import { defaultOgImage } from "@/lib/site-url";
-import { INTRO_GATE_INERT_SCRIPT, INTRO_PORTAL_ENABLED } from "@/lib/intro-gate";
+import { INTRO_GATE_INERT_SCRIPT, INTRO_PORTAL_ENABLED } from "@/lib/landing/intro-gate";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {

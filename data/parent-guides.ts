@@ -3,7 +3,7 @@
  * 較完整的睡前共讀說明；短鉤子仍由 family-activities.ts 負責。
  * 契約：docs/GEO-CONTENT-CONTRACT.md
  */
-import type { ParentGuide } from "@/lib/geo-content-contract";
+import type { ParentGuide } from "@/lib/geo/geo-content-contract";
 
 const PARENT_GUIDES: Record<string, ParentGuide> = {
   "ep-1": {

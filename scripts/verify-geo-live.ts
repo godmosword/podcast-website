@@ -15,19 +15,19 @@
 
 import { allVehicles, getStories, storiesByNewest } from "../data/content";
 import { EN_OFFICIAL_ENABLED } from "../data/en/release";
-import { getSubtitles } from "../lib/subtitles";
-import { hasFullTranscript } from "../lib/transcript";
+import { getSubtitles } from "../lib/story/subtitles";
+import { hasFullTranscript } from "../lib/story/transcript";
 import {
   contentTypeMatches,
   extractCanonicalHref,
   flattenJsonLdNodes,
   isLikelyEdgeOrWafErrorPage,
   parseJsonLdBlocks,
-} from "../lib/geo-live-html";
-import { validateRobotsTxtPolicy } from "../lib/robots-policy";
-import { labAliasLiveCheckError } from "../lib/lab-production-redirects";
+} from "../lib/geo/geo-live-html";
+import { validateRobotsTxtPolicy } from "../lib/geo/robots-policy";
+import { labAliasLiveCheckError } from "../lib/redirects/lab-production-redirects";
 import { CANONICAL_SITE_URL, isTrackedProductionOrigin } from "../lib/site-url";
-import { storyAudioPath, storyCoverPath } from "../lib/story-utils";
+import { storyAudioPath, storyCoverPath } from "../lib/story/story-utils";
 import {
   associatedMediaHasVtt,
   firstRssItemXml,

@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import Icon from "@/components/ui/Icon";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
-import { uncataloguedNotice } from "@/lib/play-map-regions";
+import { uncataloguedNotice } from "@/lib/play-map/play-map-regions";
 import { LOCATION_DIALOG_ID, type PlayMapLocationPickerProps } from "./PlayMapContract";
 import styles from "./PlayMapLocationPicker.module.css";
 import { useModalLayer } from "@/hooks/useModalLayer";

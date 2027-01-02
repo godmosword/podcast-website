@@ -60,6 +60,13 @@ describe("repository architecture", () => {
     }
   });
 
+  it("components/ 根目錄不放檔案，一律進功能資料夾", () => {
+    const rootFiles = readdirSync(join(ROOT, "components"), { withFileTypes: true })
+      .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+      .map((entry) => entry.name);
+    expect(rootFiles).toEqual([]);
+  });
+
   it("uses one explicit Game Kit module tree", () => {
     expect(existsSync(join(ROOT, "lib/game-kit"))).toBe(false);
     expect(existsSync(join(ROOT, "lib/gamekit/index.ts"))).toBe(false);

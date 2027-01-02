@@ -14,7 +14,7 @@ import type { GameAdapter, GameInstance } from "@/lib/gamekit/adapter";
 import GameHost from "./GameHost";
 
 vi.stubGlobal("React", React);
-vi.mock("@/components/ThemeToggle", () => ({ default: () => null }));
+vi.mock("@/components/site/ThemeToggle", () => ({ default: () => null }));
 
 const GAMES = [
   ["candy-match", CandyMatchGameHost],

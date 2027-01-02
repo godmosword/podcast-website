@@ -10,9 +10,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { listPlaygrounds, PLAYGROUND_TYPES, getPlayground } from "@/data/playgrounds";
-import { filterPlaygrounds } from "@/lib/playgrounds-query";
-import { coverageHeadline } from "@/lib/playground-coverage";
-import { composeParentBlurb } from "@/lib/playground-parent-voice";
+import { filterPlaygrounds } from "@/lib/play-map/playgrounds-query";
+import { coverageHeadline } from "@/lib/play-map/playground-coverage";
+import { composeParentBlurb } from "@/lib/play-map/playground-parent-voice";
 import { VISIBLE_STEP } from "./PlayMapContract";
 import PlayMap from "./PlayMap";
 

@@ -9,24 +9,24 @@ import {
   assertCollectionDefinitions,
   collectionPath,
   listCollectionDefinitions,
-} from "@/lib/playground-collections";
+} from "@/lib/play-map/playground-collections";
 import { englishSitemapPaths } from "@/lib/i18n/seo";
 import {
   collectionModifiedDate,
   STATIC_PAGE_MODIFIED_DATES,
 } from "@/lib/page-freshness";
-import { playgroundDetailPath } from "@/lib/playground-detail";
+import { playgroundDetailPath } from "@/lib/play-map/playground-detail";
 import {
   listParentArticles,
   parentArticlePath,
-} from "@/lib/parent-articles";
+} from "@/lib/parents/parent-articles";
 import {
   listTravelAbroadArticles,
   travelAbroadArticlePath,
   travelAbroadIndexPath,
-} from "@/lib/parent-travel-abroad";
-import { listNewsletters, newsletterPath } from "@/lib/newsletters";
-import { pictureBookStories } from "@/lib/picture-books";
+} from "@/lib/parents/parent-travel-abroad";
+import { listNewsletters, newsletterPath } from "@/lib/subscribe/newsletters";
+import { pictureBookStories } from "@/lib/story/picture-books";
 import { getSiteUrl } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {

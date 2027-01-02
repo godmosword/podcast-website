@@ -30,8 +30,8 @@ import {
   getZoneNightArtSrcSet,
 } from "../../lib/universe/zone-art-src";
 import { modernRasterPaths } from "../../lib/modern-image-src";
-import { storyCoverMobileAvif } from "../../lib/story-play-image";
-import { storyCoverPath } from "../../lib/story-utils";
+import { storyCoverMobileAvif } from "../../lib/player/story-play-image";
+import { storyCoverPath } from "../../lib/story/story-utils";
 
 /** PR／CI 警示：超過此大小的 tracked JPG 列入 largeFiles。 */
 export const MAX_JPG_BYTES = 400 * 1024;

@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import { storyCoverPath } from "../../lib/story-utils";
+import { storyCoverPath } from "../../lib/story/story-utils";
 
 const BLUR_WIDTH = 12;
 

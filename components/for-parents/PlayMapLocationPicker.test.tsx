@@ -6,7 +6,7 @@ import { listCities } from "@/data/playgrounds";
 import {
   buildPlayMapRegions,
   listUncataloguedCities,
-} from "@/lib/play-map-regions";
+} from "@/lib/play-map/play-map-regions";
 import type { GeoStatus } from "./PlayMapContract";
 import { PlayMapLocationPicker } from "./PlayMapLocationPicker";
 

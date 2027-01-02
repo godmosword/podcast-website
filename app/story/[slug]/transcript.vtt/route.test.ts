@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { getSubtitles } from "@/lib/subtitles";
-import { hasFullTranscript } from "@/lib/transcript";
+import { getSubtitles } from "@/lib/story/subtitles";
+import { hasFullTranscript } from "@/lib/story/transcript";
 import { storiesByNewest } from "@/data/content";
 import { GET } from "@/app/story/[slug]/transcript.vtt/route";
 

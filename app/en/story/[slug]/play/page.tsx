@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import StoryPlayer from "@/components/StoryPlayerClient";
+import StoryPlayer from "@/components/player/StoryPlayerClient";
 import { getStory } from "@/data/content";
 import { englishNextStory, englishStories, englishStory, englishStoryEntry } from "@/data/en/catalog";
 import { EN_STORY } from "@/data/en/site";
 import { fill } from "@/lib/i18n/locale";
-import { storyPlayCoverPreloads, storyPlayImages } from "@/lib/story-play-image";
-import { storyAudioUrl } from "@/lib/story-utils";
-import { getSubtitles } from "@/lib/subtitles";
+import { storyPlayCoverPreloads, storyPlayImages } from "@/lib/player/story-play-image";
+import { storyAudioUrl } from "@/lib/story/story-utils";
+import { getSubtitles } from "@/lib/story/subtitles";
 
 type StoryPageProps = { params: Promise<{ slug: string }> };
 

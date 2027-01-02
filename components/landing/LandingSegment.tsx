@@ -3,14 +3,14 @@
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 import LandingPlayLink from "./LandingPlayLink";
-import type { ResolvedLandingSegment } from "@/lib/landing-query";
+import type { ResolvedLandingSegment } from "@/lib/landing/landing-query";
 import { fill } from "@/lib/i18n/locale";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { landingHeroPictureSources } from "@/lib/modern-image-src";
 import {
   LANDING_FIRST_ANCHOR_ID,
   transitionLandingToAnchor,
-} from "@/lib/landing-scroll";
+} from "@/lib/landing/landing-scroll";
 import styles from "./LandingSegment.module.css";
 
 type LandingSegmentProps = {

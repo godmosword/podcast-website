@@ -17,7 +17,7 @@ import {
   formatPlaceDistanceLabel,
   sortPlaygrounds,
   type LatLng,
-} from "@/lib/playground-distance";
+} from "@/lib/play-map/playground-distance";
 import {
   buildPlayMapQueryString,
   countByCity,
@@ -25,12 +25,12 @@ import {
   filterPlaygrounds,
   type PlaygroundBounds,
   type PlayMapQuery,
-} from "@/lib/playgrounds-query";
+} from "@/lib/play-map/playgrounds-query";
 import {
   coverageHeadline,
   DEFAULT_PLAY_MAP_CENTER,
   listCityCoverage,
-} from "@/lib/playground-coverage";
+} from "@/lib/play-map/playground-coverage";
 import { usePlayMapBrowseModel } from "./usePlayMapBrowseModel";
 import {
   SPLIT_MIN_WIDTH_PX,
@@ -44,9 +44,9 @@ import {
 import {
   resolvePlayMapEditorialPick,
   type PlayMapEditorialScope,
-} from "@/lib/play-map-editorial";
+} from "@/lib/play-map/play-map-editorial";
 import type { PlayMapEditorialIntent } from "@/data/play-map-editorial-picks";
-import { EXHIBIT_TYPE } from "@/lib/play-map-scenarios";
+import { EXHIBIT_TYPE } from "@/lib/play-map/play-map-scenarios";
 import { usePlayMapScenarios } from "./usePlayMapScenarios";
 
 function usePrefersReducedMotion(): boolean {

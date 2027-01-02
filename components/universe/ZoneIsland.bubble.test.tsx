@@ -2,7 +2,7 @@
 import React from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resolveUniverseMap } from "@/lib/universe-map";
+import { resolveUniverseMap } from "@/lib/universe/universe-map";
 import ZoneIsland from "./ZoneIsland";
 
 vi.stubGlobal("React", React);

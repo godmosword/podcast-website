@@ -1,5 +1,5 @@
 import { zh } from "@/lib/i18n/zh";
-import { GeoSrOnlyLede } from "@/lib/geo-sr-only-lede";
+import { GeoSrOnlyLede } from "@/lib/geo/geo-sr-only-lede";
 
 type StoriesIndexHeaderProps = {
   lede: string;

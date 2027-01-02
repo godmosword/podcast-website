@@ -10,8 +10,8 @@ import {
 import {
   formatAgeRangeLabel,
   listPlaceDecisionTags,
-} from "@/lib/playground-distance";
-import { formatVerifiedMonthLabel } from "@/lib/playground-parent-voice";
+} from "@/lib/play-map/playground-distance";
+import { formatVerifiedMonthLabel } from "@/lib/play-map/playground-parent-voice";
 import { SHEET_BG_HINT_ID, type PlayMapSheetProps } from "./PlayMapContract";
 import styles from "./PlayMap.module.css";
 

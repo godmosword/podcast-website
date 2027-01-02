@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ParentSectionPage } from "@/components/for-parents/ParentSectionPage";
-import { parentSection } from "@/lib/parent-sections";
+import { parentSection } from "@/lib/parents/parent-sections";
 
 const section = parentSection("parent-travel-taiwan");
 

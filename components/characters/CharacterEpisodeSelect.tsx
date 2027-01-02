@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   catalogEpisodeLabel,
   type CatalogEpisodeOption,
-} from "@/lib/character-catalog";
+} from "@/lib/characters/character-catalog";
 import { fill, localePath } from "@/lib/i18n/locale";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { playSfx } from "@/lib/sfx";

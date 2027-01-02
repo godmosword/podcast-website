@@ -2,7 +2,7 @@
 
 import type { ComponentType } from "react";
 import Icon from "@/components/ui/Icon";
-import type { PlayMapScenarioId } from "@/lib/play-map-scenarios";
+import type { PlayMapScenarioId } from "@/lib/play-map/play-map-scenarios";
 import type { PlayMapScenarioGridProps } from "./PlayMapContract";
 import { EnergyScene } from "./scene-art/EnergyScene";
 import { ExhibitScene } from "./scene-art/ExhibitScene";

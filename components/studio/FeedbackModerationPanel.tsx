@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
-import type { FeedbackAdminDto, FeedbackStats } from "@/lib/feedback-admin";
-import type { FeedbackKind, FeedbackStatus } from "@/lib/feedback-schema";
+import type { FeedbackAdminDto, FeedbackStats } from "@/lib/feedback/feedback-admin";
+import type { FeedbackKind, FeedbackStatus } from "@/lib/feedback/feedback-schema";
 import styles from "./FeedbackModerationPanel.module.css";
 
-/** 後台文案（繁中）；公開頁文案在 `lib/feedback-copy.ts`，兩邊不共用。 */
+/** 後台文案（繁中）；公開頁文案在 `lib/feedback/feedback-copy.ts`，兩邊不共用。 */
 const MOD_LOADING = "正在確認登入狀態…";
 export const MOD_SECRET_LABEL = "審核密語";
 export const MOD_LOGIN_SUBMIT = "進入審核";

@@ -7,7 +7,7 @@ import {
   podcastEpisodeJsonLd,
   podcastSeriesJsonLd,
   type FaqItem,
-} from "@/lib/json-ld";
+} from "@/lib/geo/json-ld";
 import { STATIC_PAGE_MODIFIED_DATES } from "@/lib/page-freshness";
 import { getSiteUrl } from "@/lib/site-url";
 import { EN_HOME, EN_SITE_NAME, EN_STORIES } from "./site";

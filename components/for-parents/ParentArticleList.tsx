@@ -6,7 +6,7 @@ import {
   parentArticleMonthLabel,
   parentArticlePath,
   parentArticleReadingMinutes,
-} from "@/lib/parent-articles";
+} from "@/lib/parents/parent-articles";
 import Icon from "@/components/ui/Icon";
 import styles from "./ParentArticleList.module.css";
 

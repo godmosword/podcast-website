@@ -5,8 +5,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { zoneById } from "@/data/universe";
 import { ZONES } from "@/data/universe-zones";
-import { getCarParkLinks } from "@/lib/universe-map";
-import type { ZoneStoriesBundle } from "@/lib/story-zone-query";
+import { getCarParkLinks } from "@/lib/universe/universe-map";
+import type { ZoneStoriesBundle } from "@/lib/story/story-zone-query";
 import ZoneSheet from "./ZoneSheet";
 
 vi.stubGlobal("React", React);

@@ -8,9 +8,9 @@ import { getSiteUrl } from "../lib/site-url";
 import {
   storyDefinitionSummary,
   storyOutlinePreviewItems,
-} from "../lib/story-geo";
-import { buildZoneStoryPreviewsMap } from "../lib/story-zone-query";
-import { llmsTranscriptBullet } from "../lib/transcript";
+} from "../lib/geo/story-geo";
+import { buildZoneStoryPreviewsMap } from "../lib/story/story-zone-query";
+import { llmsTranscriptBullet } from "../lib/story/transcript";
 
 type RawCharacter = {
   name: string;

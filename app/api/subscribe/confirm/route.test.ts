@@ -1,19 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
 
-vi.mock("@/lib/subscribe-db", () => ({
+vi.mock("@/lib/subscribe/subscribe-db", () => ({
   confirmSubscriber: vi.fn(),
   isSubscribeDbConfigured: vi.fn(),
 }));
 
-vi.mock("@/lib/subscribe-tokens", () => ({
+vi.mock("@/lib/subscribe/subscribe-tokens", () => ({
   hashSubscribeToken: vi.fn(() => "hashed-token"),
 }));
 
 describe("/api/subscribe/confirm", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
-    const { isSubscribeDbConfigured, confirmSubscriber } = await import("@/lib/subscribe-db");
+    const { isSubscribeDbConfigured, confirmSubscriber } = await import("@/lib/subscribe/subscribe-db");
     vi.mocked(isSubscribeDbConfigured).mockReturnValue(true);
     vi.mocked(confirmSubscriber).mockResolvedValue(false);
     const { resetLocalRateLimits } = await import("@/lib/distributed-rate-limit");
@@ -35,7 +35,7 @@ describe("/api/subscribe/confirm", () => {
   });
 
   it("confirms a valid token and keeps the redirect cache private", async () => {
-    const { confirmSubscriber } = await import("@/lib/subscribe-db");
+    const { confirmSubscriber } = await import("@/lib/subscribe/subscribe-db");
     vi.mocked(confirmSubscriber).mockResolvedValue(true);
 
     const res = await GET(

@@ -16,7 +16,7 @@ import {
 } from "@/data/universe-zones";
 import { universe } from "@/data/universe";
 import { universeSchema } from "@/data/universe.schema";
-import { bridgeEdgesFor, resolveUniverseMap } from "@/lib/universe-map";
+import { bridgeEdgesFor, resolveUniverseMap } from "@/lib/universe/universe-map";
 import {
   MAP_CONTROLS_STACK_MOBILE,
   MAP_PICKER_GAP,

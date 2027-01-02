@@ -4,13 +4,13 @@ import { storyDateModified } from "@/data/story-dates";
 import { listPlaygrounds } from "@/data/playgrounds";
 import { universe } from "@/data/universe";
 import { STATIC_PAGE_MODIFIED_DATES } from "@/lib/page-freshness";
-import { podcastEpisodeJsonLd } from "@/lib/json-ld";
+import { podcastEpisodeJsonLd } from "@/lib/geo/json-ld";
 import {
   collectionPath,
   listCollectionDefinitions,
-} from "@/lib/playground-collections";
-import { storyDetailMetadata } from "@/lib/story-metadata";
-import { playgroundDetailPath } from "@/lib/playground-detail";
+} from "@/lib/play-map/playground-collections";
+import { storyDetailMetadata } from "@/lib/story/story-metadata";
+import { playgroundDetailPath } from "@/lib/play-map/playground-detail";
 import sitemap from "./sitemap";
 
 describe("sitemap freshness", () => {

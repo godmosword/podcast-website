@@ -8,7 +8,7 @@ import { zoneToDef } from "@/data/universe-zones";
 import {
   buildZoneStoryPreviewsMap,
   zoneStoryTitleLines,
-} from "@/lib/story-zone-query";
+} from "@/lib/story/story-zone-query";
 import { getSiteUrl } from "@/lib/site-url";
 
 type ZonePageProps = {

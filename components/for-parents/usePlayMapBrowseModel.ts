@@ -6,20 +6,20 @@ import {
   buildPlayMapRegions,
   listUncataloguedCities,
   type PlayMapRegion,
-} from "@/lib/play-map-regions";
+} from "@/lib/play-map/play-map-regions";
 import {
   DRIVE_GROUP_NOTE,
   groupPlayMapResults,
   resolvePlayMapGroupMode,
   type PlayMapGroupMode,
   type PlayMapResultGroup,
-} from "@/lib/play-map-groups";
+} from "@/lib/play-map/play-map-groups";
 import {
   playMapResultSentence,
   type PlayMapResultSentenceView,
-} from "@/lib/play-map-copy";
-import type { LatLng } from "@/lib/playground-distance";
-import { deriveActiveScenario, scenarioDef } from "@/lib/play-map-scenarios";
+} from "@/lib/play-map/play-map-copy";
+import type { LatLng } from "@/lib/play-map/playground-distance";
+import { deriveActiveScenario, scenarioDef } from "@/lib/play-map/play-map-scenarios";
 
 /**
  * 瀏覽層的衍生資料。

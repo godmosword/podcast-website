@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { HomeSectionList } from "@/components/home/HomeSectionRenderer";
-import JsonLd from "@/components/JsonLd";
-import SiteFooter from "@/components/SiteFooter";
-import SiteHeader from "@/components/SiteHeader";
+import JsonLd from "@/components/site/JsonLd";
+import SiteFooter from "@/components/site/SiteFooter";
+import SiteHeader from "@/components/site/SiteHeader";
 import { StoriesIndexHeader } from "@/components/stories/StoriesIndexHeader";
 import { englishStories } from "@/data/en/catalog";
 import { englishSeriesJsonLd } from "@/data/en/json-ld";

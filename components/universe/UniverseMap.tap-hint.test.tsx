@@ -2,7 +2,7 @@
 import React, { StrictMode } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import { ThemeProvider } from "@/components/site/ThemeProvider";
 import { TAP_HINT_KEY } from "./UniverseMap";
 
 // StrictMode 會模擬 effect 雙跑；本測試鎖定 hint 僅 dismiss 才寫 session key，

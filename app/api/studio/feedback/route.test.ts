@@ -1,17 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { FeedbackAdminDto } from "@/lib/feedback-admin";
-import { FEEDBACK_MOD_COOKIE, moderationSessionToken } from "@/lib/studio-feedback-auth";
+import type { FeedbackAdminDto } from "@/lib/feedback/feedback-admin";
+import { FEEDBACK_MOD_COOKIE, moderationSessionToken } from "@/lib/feedback/studio-feedback-auth";
 import { GET } from "./route";
 
 const SECRET = "super-secret-passphrase";
 const FIXTURE_EMAIL = "parent@example.com";
 
-vi.mock("@/lib/feedback-admin", () => ({
+vi.mock("@/lib/feedback/feedback-admin", () => ({
   listFeedbackForModeration: vi.fn(),
 }));
 
-vi.mock("@/lib/feedback-db", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/feedback-db")>();
+vi.mock("@/lib/feedback/feedback-db", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/feedback/feedback-db")>();
   return { ...actual, isFeedbackDbConfigured: vi.fn() };
 });
 
@@ -47,7 +47,7 @@ function adminRequest(withCookie: boolean): Request {
 }
 
 async function mockDbAvailable(available: boolean): Promise<void> {
-  const { isFeedbackDbConfigured } = await import("@/lib/feedback-db");
+  const { isFeedbackDbConfigured } = await import("@/lib/feedback/feedback-db");
   vi.mocked(isFeedbackDbConfigured).mockReturnValue(available);
 }
 
@@ -63,7 +63,7 @@ afterEach(() => {
 describe("GET /api/studio/feedback", () => {
   it("無 cookie 回 401，且不查資料庫", async () => {
     await mockDbAvailable(true);
-    const { listFeedbackForModeration } = await import("@/lib/feedback-admin");
+    const { listFeedbackForModeration } = await import("@/lib/feedback/feedback-admin");
 
     const res = await GET(adminRequest(false));
 
@@ -103,7 +103,7 @@ describe("GET /api/studio/feedback", () => {
 
   it("已登入回聚合＋含 email 的後台列", async () => {
     await mockDbAvailable(true);
-    const { listFeedbackForModeration } = await import("@/lib/feedback-admin");
+    const { listFeedbackForModeration } = await import("@/lib/feedback/feedback-admin");
     vi.mocked(listFeedbackForModeration).mockResolvedValue({ stats, messages: [message] });
 
     const res = await GET(adminRequest(true));
@@ -123,7 +123,7 @@ describe("GET /api/studio/feedback", () => {
 
   it("stats 只有數字，不含 email／正文字串", async () => {
     await mockDbAvailable(true);
-    const { listFeedbackForModeration } = await import("@/lib/feedback-admin");
+    const { listFeedbackForModeration } = await import("@/lib/feedback/feedback-admin");
     vi.mocked(listFeedbackForModeration).mockResolvedValue({ stats, messages: [message] });
 
     const res = await GET(adminRequest(true));
@@ -138,7 +138,7 @@ describe("GET /api/studio/feedback", () => {
 
   it("未登入的回應不含任何留言內容", async () => {
     await mockDbAvailable(true);
-    const { listFeedbackForModeration } = await import("@/lib/feedback-admin");
+    const { listFeedbackForModeration } = await import("@/lib/feedback/feedback-admin");
     vi.mocked(listFeedbackForModeration).mockResolvedValue({ stats, messages: [message] });
 
     const text = await (await GET(adminRequest(false))).text();
@@ -158,7 +158,7 @@ describe("GET /api/studio/feedback", () => {
 
   it("DB 失敗回 500 db_error", async () => {
     await mockDbAvailable(true);
-    const { listFeedbackForModeration } = await import("@/lib/feedback-admin");
+    const { listFeedbackForModeration } = await import("@/lib/feedback/feedback-admin");
     vi.mocked(listFeedbackForModeration).mockRejectedValue(new Error("db down"));
 
     const res = await GET(adminRequest(true));

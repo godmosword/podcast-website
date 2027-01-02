@@ -60,7 +60,7 @@ const PRIMARY = [
   },
   // H1 收尾（2026-09-16）：/stories 唯一主行動，原本是 story.color 22% 淡紫 pill
   {
-    file: "components/LatestHero.module.css",
+    file: "components/home/LatestHero.module.css",
     className: "cta",
   },
 ] as const;

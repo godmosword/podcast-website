@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { AdultHoldGate } from "@/components/games/AdultHoldGate";
 import { useGamePlayChromeSlot } from "@/components/games/GamePlayChromeSlot";
-import SfxToggle from "@/components/SfxToggle";
+import SfxToggle from "@/components/site/SfxToggle";
 import type {
   BrushSizeId,
   ColorGroupId,

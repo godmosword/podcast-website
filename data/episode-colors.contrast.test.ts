@@ -15,7 +15,7 @@ function rootHex(name: string): string {
 describe("主按鈕與每集墊色", () => {
   it("開始看故事綁深墨主鈕，不再用單集色壓暗", () => {
     const css = readFileSync(
-      join(process.cwd(), "components", "PlayButton.module.css"),
+      join(process.cwd(), "components", "story", "PlayButton.module.css"),
       "utf8",
     );
     expect(css).toContain("var(--cta-solid-bg)");

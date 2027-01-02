@@ -1,5 +1,5 @@
 import { appendPlatformUtm } from "@/lib/platform-utm";
-import { storyShareUrl } from "@/lib/share-story";
+import { storyShareUrl } from "@/lib/story/share-story";
 
 /** Growth-Measure-1：SoundOn show notes 用官網單集回鏈（含 UTM）。 */
 export function soundOnStoryBacklinkUrl(slug: string): string {

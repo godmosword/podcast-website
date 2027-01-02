@@ -1,6 +1,6 @@
 import Link from "next/link";
 import NotFoundHero from "@/components/not-found/NotFoundHero";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 import Icon from "@/components/ui/Icon";
 import styles from "./not-found.module.css";
 

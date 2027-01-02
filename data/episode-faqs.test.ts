@@ -8,7 +8,7 @@ import {
   listEpisodeFaqSlugs,
 } from "./episode-faqs";
 import { getStories, getStory } from "./content";
-import { hasDuplicateGuideText } from "@/lib/geo-content-contract";
+import { hasDuplicateGuideText } from "@/lib/geo/geo-content-contract";
 
 function chars(text: string): number {
   return Array.from(text).length;

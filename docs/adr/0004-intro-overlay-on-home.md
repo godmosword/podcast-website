@@ -21,7 +21,7 @@ ADR-0003 的兩項核心反對意見，在同頁覆蓋層下的處境完全不�
 
 那個時間窗的成因是「Landing 先繪製 → client 判斷 → `replace()` 導航」。同頁覆蓋層沒有導航：覆蓋層的存在與否由 `<head>` 裡的同步 inline script 在**首次繪製之前**決定。時間窗是被架構消滅，不是被縮小。
 
-這與專案既有的 `THEME_INIT_SCRIPT`（`lib/theme.ts`）和 `STORIES_VIEW_INIT_SCRIPT`（`lib/stories-view.ts`）是同一個模式，兩者都已在 production 驗證過無閃爍。
+這與專案既有的 `THEME_INIT_SCRIPT`（`lib/theme.ts`）和 `STORIES_VIEW_INIT_SCRIPT`（`lib/story/stories-view.ts`）是同一個模式，兩者都已在 production 驗證過無閃爍。
 
 ### 反對意見二：把「明確表達不要動畫的人」推去看靜態圖
 
@@ -35,7 +35,7 @@ ADR-0003 否決方案 A（cookie + middleware）的三個理由在這裡也全�
 
 ## 決策內容
 
-1. 新增 `lib/intro-gate.ts`：`shouldOpenIntroGate()` 純函式為唯一真相，`INTRO_GATE_INIT_SCRIPT` 掛在 `app/layout.tsx` 的 `<head>`，比照既有兩支 no-flash script。
+1. 新增 `lib/landing/intro-gate.ts`：`shouldOpenIntroGate()` 純函式為唯一真相，`INTRO_GATE_INIT_SCRIPT` 掛在 `app/layout.tsx` 的 `<head>`，比照既有兩支 no-flash script。
 2. **預設隱藏、script 決定打開**（`html[data-intro-gate="on"]`），不是反過來。見下方「失效方向」。
 3. 覆蓋層每個瀏覽分頁出現一次（`sessionStorage`，key `cheche:intro-seen-v1`，新 key 不復用已刪除的 `cheche-intro-visited-v1`）。頻率是一個常數，可切換為每次都出現。
 4. 移除 `components/landing/IntroEntry.tsx`。

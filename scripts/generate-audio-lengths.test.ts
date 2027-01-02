@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { getStories } from "../data/content";
-import { storyAudioPath } from "../lib/story-utils";
+import { storyAudioPath } from "../lib/story/story-utils";
 import { buildAudioLengthBySlug } from "./generate-audio-lengths";
 
 describe("buildAudioLengthBySlug", () => {

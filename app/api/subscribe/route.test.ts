@@ -2,17 +2,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LEGAL_POLICY_VERSION } from "@/lib/legal-policy";
 import { GET, POST } from "./route";
 
-vi.mock("@/lib/subscribe-db", () => ({
+vi.mock("@/lib/subscribe/subscribe-db", () => ({
   isSubscribeDbConfigured: vi.fn(),
   upsertPendingSubscriber: vi.fn(),
 }));
 
-vi.mock("@/lib/subscribe-email", () => ({
+vi.mock("@/lib/subscribe/subscribe-email", () => ({
   isSubscribeEmailConfigured: vi.fn(),
   sendSubscribeConfirmation: vi.fn(),
 }));
 
-vi.mock("@/lib/subscribe-tokens", () => ({
+vi.mock("@/lib/subscribe/subscribe-tokens", () => ({
   createSubscribeToken: vi.fn(() => ({ token: "raw-token", tokenHash: "token-hash" })),
 }));
 
@@ -20,18 +20,18 @@ describe("/api/subscribe", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     const { isSubscribeEmailConfigured, sendSubscribeConfirmation } = await import(
-      "@/lib/subscribe-email"
+      "@/lib/subscribe/subscribe-email"
     );
     vi.mocked(isSubscribeEmailConfigured).mockReturnValue(true);
     vi.mocked(sendSubscribeConfirmation).mockResolvedValue(undefined);
-    const { upsertPendingSubscriber } = await import("@/lib/subscribe-db");
+    const { upsertPendingSubscriber } = await import("@/lib/subscribe/subscribe-db");
     vi.mocked(upsertPendingSubscriber).mockResolvedValue("pending");
-    const { resetSubscribeRateLimits } = await import("@/lib/subscribe-rate-limit");
+    const { resetSubscribeRateLimits } = await import("@/lib/subscribe/subscribe-rate-limit");
     resetSubscribeRateLimits();
   });
 
   it("GET 回報 DB 與確認信服務是否可用", async () => {
-    const { isSubscribeDbConfigured } = await import("@/lib/subscribe-db");
+    const { isSubscribeDbConfigured } = await import("@/lib/subscribe/subscribe-db");
     vi.mocked(isSubscribeDbConfigured).mockReturnValue(true);
 
     const res = await GET();
@@ -40,7 +40,7 @@ describe("/api/subscribe", () => {
   });
 
   it("無必要服務設定時 POST 回 503", async () => {
-    const { isSubscribeDbConfigured } = await import("@/lib/subscribe-db");
+    const { isSubscribeDbConfigured } = await import("@/lib/subscribe/subscribe-db");
     vi.mocked(isSubscribeDbConfigured).mockReturnValue(false);
 
     const res = await POST(
@@ -59,9 +59,9 @@ describe("/api/subscribe", () => {
 
   it("有效 payload 寫入 pending 並寄確認信回 202", async () => {
     const { isSubscribeDbConfigured, upsertPendingSubscriber } = await import(
-      "@/lib/subscribe-db"
+      "@/lib/subscribe/subscribe-db"
     );
-    const { sendSubscribeConfirmation } = await import("@/lib/subscribe-email");
+    const { sendSubscribeConfirmation } = await import("@/lib/subscribe/subscribe-email");
     vi.mocked(isSubscribeDbConfigured).mockReturnValue(true);
     vi.mocked(upsertPendingSubscriber).mockResolvedValue("pending");
 
@@ -97,7 +97,7 @@ describe("/api/subscribe", () => {
 
   it("重複 email 仍回 202（冪等）", async () => {
     const { isSubscribeDbConfigured, upsertPendingSubscriber } = await import(
-      "@/lib/subscribe-db"
+      "@/lib/subscribe/subscribe-db"
     );
     vi.mocked(isSubscribeDbConfigured).mockReturnValue(true);
     vi.mocked(upsertPendingSubscriber).mockResolvedValue("pending");
@@ -123,9 +123,9 @@ describe("/api/subscribe", () => {
 
   it("已確認 email 不重寄確認信", async () => {
     const { isSubscribeDbConfigured, upsertPendingSubscriber } = await import(
-      "@/lib/subscribe-db"
+      "@/lib/subscribe/subscribe-db"
     );
-    const { sendSubscribeConfirmation } = await import("@/lib/subscribe-email");
+    const { sendSubscribeConfirmation } = await import("@/lib/subscribe/subscribe-email");
     vi.mocked(isSubscribeDbConfigured).mockReturnValue(true);
     vi.mocked(upsertPendingSubscriber).mockResolvedValue("confirmed");
 
@@ -145,7 +145,7 @@ describe("/api/subscribe", () => {
   });
 
   it("超過 rate limit 回 429", async () => {
-    const { isSubscribeDbConfigured } = await import("@/lib/subscribe-db");
+    const { isSubscribeDbConfigured } = await import("@/lib/subscribe/subscribe-db");
     vi.mocked(isSubscribeDbConfigured).mockReturnValue(true);
 
     const headers = {

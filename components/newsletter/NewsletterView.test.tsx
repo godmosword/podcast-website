@@ -3,7 +3,7 @@ import React from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NEWSLETTERS } from "@/data/newsletters";
-import { newsletterPath, newsletterReadingMinutes, newslettersLayout } from "@/lib/newsletters";
+import { newsletterPath, newsletterReadingMinutes, newslettersLayout } from "@/lib/subscribe/newsletters";
 import { ParentArticleList } from "@/components/for-parents/ParentArticleList";
 import { ParentArticlesMasthead } from "@/components/for-parents/ParentArticlesMasthead";
 import { NewsletterView } from "./NewsletterView";

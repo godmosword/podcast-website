@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { STORY_FINDER_THEMES } from "@/data/episode-themes";
-import JsonLd from "@/components/JsonLd";
-import SiteFooter from "@/components/SiteFooter";
-import SiteHeader from "@/components/SiteHeader";
-import { StoryFilterHost } from "@/components/StoryFilter";
+import JsonLd from "@/components/site/JsonLd";
+import SiteFooter from "@/components/site/SiteFooter";
+import SiteHeader from "@/components/site/SiteHeader";
+import { StoryFilterHost } from "@/components/stories/StoryFilter";
 import { StoriesIndexHeader } from "@/components/stories/StoriesIndexHeader";
-import { pictureBookListJsonLd } from "@/lib/json-ld";
+import { pictureBookListJsonLd } from "@/lib/geo/json-ld";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import {
   pictureBookCatalogSummary,
   pictureBookStories,
   pictureBookVehicles,
-} from "@/lib/picture-books";
+} from "@/lib/story/picture-books";
 import styles from "../stories/page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {

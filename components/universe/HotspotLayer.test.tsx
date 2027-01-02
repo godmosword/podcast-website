@@ -4,7 +4,7 @@ import { join } from "node:path";
 import React from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mapDepthZ } from "@/lib/universe-depth";
+import { mapDepthZ } from "@/lib/universe/universe-depth";
 import { resolvedZoneById } from "@/lib/universe/hotspot";
 import HotspotLayer from "./HotspotLayer";
 

@@ -8,7 +8,7 @@ import {
 } from "react";
 import type { ColoringPage } from "@/data/coloring-pages";
 import type { ColoringStage } from "@/lib/coloring/flow";
-import { getColoringPage, listColoringPages } from "@/lib/coloring-query";
+import { getColoringPage, listColoringPages } from "@/lib/coloring/coloring-query";
 import { ColoringCanvas } from "./ColoringCanvas";
 import { ColoringCover } from "./ColoringCover";
 import { ColoringPagePicker } from "./ColoringPagePicker";

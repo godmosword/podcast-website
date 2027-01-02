@@ -75,7 +75,7 @@ describe("英文版的引用邊界", () => {
   it("Client 元件一路往下引用，都碰不到完整英文字典或英文稿，否則中文頁也會下載", () => {
     const clientModules = reachableFromClient();
     // 沒有寫 "use client" 的共用元件，也會跟著引用它的 Client 元件一起打包。
-    expect(clientModules.has("components/StoryCard.tsx")).toBe(true);
+    expect(clientModules.has("components/story/StoryCard.tsx")).toBe(true);
     const heavy = /^lib\/i18n\/(?:en|en-i18n|en-stories|source-hash)\.ts$|^data\/en\/(?:stories|catalog|site|characters)\.ts$/;
     expect([...clientModules].filter((file) => heavy.test(file))).toEqual([]);
   });
