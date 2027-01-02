@@ -252,14 +252,14 @@
   }
 
   .backLink {
-    display: inline-block;
-    min-height: 36px;
-    padding-top: 6px;
-    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0;
   }
 
   .hero {
-    padding-top: 20px;
+    padding-top: var(--space-3);
     padding-bottom: var(--space-3);
   }
 
@@ -289,13 +289,8 @@
   }
 
   .mapAction {
-    min-height: 38px;
     padding: 8px 12px;
     font-size: var(--fs-control);
-  }
-
-  .aggregateSummary {
-    display: none;
   }
 
   .sectionHeading {

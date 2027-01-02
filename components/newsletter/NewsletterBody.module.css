@@ -7,7 +7,7 @@
   gap: var(--space-3);
   align-items: start;
   margin: 1.1em 0 0;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-page);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
   background: var(--warm-surface);
