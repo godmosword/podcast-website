@@ -193,14 +193,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   return `${lines.join("\n")}\n`;
 }
 
-/** ffmpeg ass filter 路徑跳脫（filter_complex 內 `:` `,` `\` 需跳脫，勿加引號）。 */
-export function escapeAssFilterPath(filePath: string): string {
-  return filePath
-    .replace(/\\/g, "\\\\")
-    .replace(/:/g, "\\:")
-    .replace(/,/g, "\\,");
-}
-
 export type FfmpegPlan = {
   /** spawn 用參數（不含 ffmpeg 本身） */
   args: string[];

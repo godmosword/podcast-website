@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, type ReactNode } from "react";
-import { loadContinue } from "@/lib/continue-playback";
-import { cancelPlaybackUnlessAt, isPlaybackStarting, startPlayback } from "@/lib/started-playback";
+import { loadContinue } from "@/lib/player/continue-playback";
+import { cancelPlaybackUnlessAt, isPlaybackStarting, startPlayback } from "@/lib/player/started-playback";
 
 type StoryPlayLinkProps = {
   href: string;

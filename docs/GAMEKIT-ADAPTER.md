@@ -2,7 +2,7 @@
 
 ## Goal
 
-Keep the two arcade games (Candy Match and Block Drop) behind a single
+Keep the shipped games (Candy Match, Dino Sushi, Orange Express) behind a single
 `GameAdapter` contract so that:
 
 1. Lifecycle, input, audio, pause, progress and chrome live in one place (`GameHost`).
@@ -36,14 +36,15 @@ interface GameInstance {
 - Owns `GameChrome`, toolbar, settings dialog, tutorial overlay.
 - Owns audio bus via `useGameAudio`，以 `options.audio` 交給 adapter：`tone()` 播單音；選用的 `voices()` 播一組宣告式合成音色（`SynthVoice`：振盪器或白噪音、滑音、濾波，以 AudioContext 時鐘排程、一次最多 16 個），用來做有材質的音效（多多壽司屋的「啵」「咚」「叮」）。兩者都走 sfx 分軌、跟著靜音與遊戲音量。店內環境音（`runtime/ambience.ts` 的 `AMBIENCE_THEMES`，以遊戲 id 登錄）由 bus 跟 BGM 一起開關、暫停，走 music 分軌，adapter 不用寫任何程式。
 - Owns best-score + `reportGameSession`（每次 `onSession` 都寫入；中關通關可多次，終局由 adapter 去重）。
-- Maps keyboard / touch / gamepad → `setAction`.
+- Maps keyboard / gamepad → `setAction`（`hooks/useGameInput.ts`：只有按著鍵或接著手把時才每幀輪詢，平常不排幀）。
 - Runs the shared `GameLoop` when the instance exposes `fixedUpdate`.
-- 不提供共用觸控列：觸控鍵由各遊戲 View 自己做（消消樂點格、方塊轉轉井下鍵列），Host 只接 `setAction`。
+- 不提供共用觸控列：觸控鍵由各遊戲 View 自己做（消消樂點格、小橘的停車拉桿），Host 只接 `setAction`。
 
 ## Migration Order
 
 1. **Candy Match** – ✅ overlay adapter（`lib/gamekit/games/candy-match/`）
-2. **Block Drop** – ✅ overlay adapter（DOM board）
+2. **Dino Sushi** – ✅ overlay adapter（`lib/gamekit/games/dino-sushi/`）
+3. **Orange Express** – ✅ overlay adapter（`lib/gamekit/games/orange-express/`；擋風玻璃 canvas 由 View 自己持有）
 
 ## Compatibility Rules
 
@@ -85,11 +86,10 @@ No new chrome / audio / progress code required.
 | 路徑 | 檢查 |
 |------|------|
 | candy-match | 輕點格可選取；手指微飄仍可 tap；滑出格後抬起不應吞掉有效 tap |
-| block-drop | 棋盤拖移／點按旋轉；cancel／失焦後不黏手勢 |
 
 契約要點：
 
-- 虛擬鍵：**capture 後滑出＝續按**；放開三路＝`pointerup`／`pointercancel`／`lostpointercapture`（見 `DESIGN.md` 互動節）。BlockDrop 左右移鍵同約；`HintChips` 暫除外。
+- 虛擬鍵：**capture 後滑出＝續按**；放開三路＝`pointerup`／`pointercancel`／`lostpointercapture`（見 `DESIGN.md` 互動節）。
 - 消消樂格寬：`candyMatchCellPx(availableWidth, cols)`（`ResizeObserver` 量 `boardWrap`）；min 44／max 64；gap／padding 常數見 `lib/games/candy-match/cell-size.ts`。
 - 單元測須 shim `setPointerCapture`／`releasePointerCapture` 並**斷言呼叫**（jsdom 無實作）。
 - `test:visual` 預設 skip ≠ visual 通過；勿以未 trusted 的 visual 當回歸綠燈。

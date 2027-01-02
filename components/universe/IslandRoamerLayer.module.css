@@ -6,83 +6,6 @@
   z-index: 2;
 }
 
-/* roamer 節點：bottom-center 對齊地面接觸點。engine 每幀寫 transform
-   （translate3d 定位 + translate(-50%,-100%) 對齊），不動 left/top 避免 reflow。 */
-.roamer {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 15%;
-  aspect-ratio: 1.25;
-  height: auto;
-  transform: translate(-50%, -100%);
-  pointer-events: none;
-  will-change: transform, z-index;
-}
-
-/* 接地陰影：獨立於車身，不隨 bob 浮動；engine 只縮放它（hop 起伏感）。 */
-.shadow {
-  position: absolute;
-  left: 50%;
-  bottom: 2%;
-  width: 64%;
-  height: 16%;
-  border-radius: var(--radius-circle);
-  background: radial-gradient(
-    ellipse at center,
-    rgba(72, 58, 44, 0.42) 0%,
-    rgba(72, 58, 44, 0.28) 45%,
-    rgba(72, 58, 44, 0) 72%
-  );
-  transform: translateX(-50%) scale(1);
-  transform-origin: center;
-  pointer-events: none;
-}
-
-/* 車身：engine 套 translateY(bob) rotate(bank) scale(depth) scaleX(flip)，以輪子（底中）為支點。 */
-.body {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 92%;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.body picture {
-  position: absolute;
-  inset: 0;
-  display: block;
-}
-
-.sprite {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  user-select: none;
-  filter: drop-shadow(0 1px 1px rgba(107, 90, 72, 0.22));
-}
-
-.spriteRear {
-  opacity: 0;
-}
-
-.body[data-dir="rear"] .spriteFront {
-  opacity: 0;
-}
-
-.body[data-dir="rear"] .spriteRear {
-  opacity: 1;
-}
-
-.placeholder {
-  position: absolute;
-  inset: 12% 6%;
-  border-radius: var(--radius-xs);
-  background: color-mix(in srgb, var(--c-pink) 55%, transparent);
-}
-
 .occluder {
   position: absolute;
   inset: 0;
@@ -107,11 +30,4 @@
   stroke: rgba(239, 71, 111, 0.55);
   stroke-width: 2;
   stroke-dasharray: 4 3;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .roamer,
-  .body {
-    will-change: auto;
-  }
 }

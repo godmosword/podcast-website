@@ -6,7 +6,7 @@ import {
   CHANNEL_PODCAST_GUID,
 } from "@/lib/feed-constants";
 import { buildRssFeed } from "./feed";
-import { hasFullTranscript } from "@/lib/transcript";
+import { hasFullTranscript } from "@/lib/story/transcript";
 
 function storyFixture(partial: Partial<Story> & Pick<Story, "slug">): Story {
   const base = storiesByNewest()[0];

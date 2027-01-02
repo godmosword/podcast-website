@@ -6,7 +6,7 @@ import {
   FEEDBACK_TOO_FAST,
   FEEDBACK_UNAVAILABLE,
   FEEDBACK_VALIDATION_ERROR,
-} from "@/lib/feedback-copy";
+} from "@/lib/feedback/feedback-copy";
 import { LEGAL_POLICY_VERSION } from "@/lib/legal-policy";
 import {
   FEEDBACK_ACTION_IDLE,
@@ -14,7 +14,7 @@ import {
   FEEDBACK_MIN_FILL_MS,
   FEEDBACK_PARENT_FIELD,
   FEEDBACK_STARTED_AT_FIELD,
-} from "@/lib/feedback-action";
+} from "@/lib/feedback/feedback-action";
 import { submitFeedback } from "./actions";
 
 vi.mock("next/headers", () => ({
@@ -25,12 +25,12 @@ vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
 
-vi.mock("@/lib/feedback-db", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/feedback-db")>();
+vi.mock("@/lib/feedback/feedback-db", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/feedback/feedback-db")>();
   return { ...actual, isFeedbackDbConfigured: vi.fn() };
 });
 
-vi.mock("@/lib/feedback-query", () => ({
+vi.mock("@/lib/feedback/feedback-query", () => ({
   createFeedbackMessage: vi.fn(),
   listPublishedFeedback: vi.fn(),
 }));
@@ -56,26 +56,26 @@ function filledForm(overrides: Record<string, string | null> = {}): FormData {
 }
 
 async function mockDbAvailable(available: boolean): Promise<void> {
-  const { isFeedbackDbConfigured } = await import("@/lib/feedback-db");
+  const { isFeedbackDbConfigured } = await import("@/lib/feedback/feedback-db");
   vi.mocked(isFeedbackDbConfigured).mockReturnValue(available);
 }
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  const { resetFeedbackRateLimits } = await import("@/lib/feedback-rate-limit");
+  const { resetFeedbackRateLimits } = await import("@/lib/feedback/feedback-rate-limit");
   resetFeedbackRateLimits();
 });
 
 afterEach(async () => {
   vi.unstubAllEnvs();
-  const { resetFeedbackRateLimits } = await import("@/lib/feedback-rate-limit");
+  const { resetFeedbackRateLimits } = await import("@/lib/feedback/feedback-rate-limit");
   resetFeedbackRateLimits();
 });
 
 describe("submitFeedback", () => {
   it("蜜罐有值時假裝成功且不寫庫", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
     const { revalidatePath } = await import("next/cache");
 
     const state = await submitFeedback(
@@ -90,7 +90,7 @@ describe("submitFeedback", () => {
 
   it("未勾選家長確認不收件，也不寫庫", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
 
     const state = await submitFeedback(
       FEEDBACK_ACTION_IDLE,
@@ -103,7 +103,7 @@ describe("submitFeedback", () => {
 
   it("未填暱稱退件", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
 
     const state = await submitFeedback(
       FEEDBACK_ACTION_IDLE,
@@ -116,7 +116,7 @@ describe("submitFeedback", () => {
 
   it("填太快退件且不暴露機器人", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
 
     const state = await submitFeedback(
       FEEDBACK_ACTION_IDLE,
@@ -130,7 +130,7 @@ describe("submitFeedback", () => {
 
   it("無 startedAt（無 JS）略過計時並可收件", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
     vi.mocked(createFeedbackMessage).mockResolvedValue({ needsReview: false, reasons: [] });
 
     const state = await submitFeedback(
@@ -150,7 +150,7 @@ describe("submitFeedback", () => {
 
   it("無 DB 降級 unavailable", async () => {
     await mockDbAvailable(false);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
 
     const state = await submitFeedback(FEEDBACK_ACTION_IDLE, filledForm());
 
@@ -160,7 +160,7 @@ describe("submitFeedback", () => {
 
   it("未填信箱仍可收件", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
     vi.mocked(createFeedbackMessage).mockResolvedValue({ needsReview: false, reasons: [] });
 
     const state = await submitFeedback(FEEDBACK_ACTION_IDLE, filledForm({ email: "" }));
@@ -177,7 +177,7 @@ describe("submitFeedback", () => {
 
   it("有效留言寫 pending 並 revalidate", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
     const { revalidatePath } = await import("next/cache");
     vi.mocked(createFeedbackMessage).mockResolvedValue({ needsReview: false, reasons: [] });
 
@@ -190,7 +190,7 @@ describe("submitFeedback", () => {
 
   it("節流時回友善錯誤、不寫庫", async () => {
     await mockDbAvailable(true);
-    const { createFeedbackMessage } = await import("@/lib/feedback-query");
+    const { createFeedbackMessage } = await import("@/lib/feedback/feedback-query");
     vi.mocked(createFeedbackMessage).mockResolvedValue({ needsReview: false, reasons: [] });
 
     for (let i = 0; i < 10; i += 1) {

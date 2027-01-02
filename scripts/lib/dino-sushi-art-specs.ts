@@ -5,8 +5,8 @@
 import { join } from "node:path";
 import { ROOT } from "./transcribe-core";
 
-export const FOOD_DIR = join(ROOT, "public/games/v2/dino-sushi/food");
-export const CUSTOMER_DRAFTS = join(ROOT, "scripts/assets/dino-sushi-customer-drafts");
+const FOOD_DIR = join(ROOT, "public/games/v2/dino-sushi/food");
+const CUSTOMER_DRAFTS = join(ROOT, "scripts/assets/dino-sushi-customer-drafts");
 
 export type ArtSpec = {
   slug: string;

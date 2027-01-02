@@ -94,7 +94,7 @@ export function HornIcon() {
 }
 
 /** 速限牌：紅圈白底、三個格子亮幾格，跟前窗畫的那面牌一樣。 */
-export function SignGlyph({ bars }: { bars: 1 | 2 | 3 }) {
+function SignGlyph({ bars }: { bars: 1 | 2 | 3 }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden className={styles.noticeGlyph}>
       <circle cx="16" cy="16" r="15" fill="rgb(232, 106, 74)" />

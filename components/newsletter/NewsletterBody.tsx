@@ -3,7 +3,7 @@ import {
   parseNewsletterMarkdown,
   type NewsletterBlock,
   type NewsletterInline,
-} from "@/lib/newsletter-markdown";
+} from "@/lib/subscribe/newsletter-markdown";
 import styles from "./NewsletterBody.module.css";
 
 function InlineNode({ node }: { node: NewsletterInline }) {

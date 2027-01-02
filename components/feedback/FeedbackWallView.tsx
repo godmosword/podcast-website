@@ -1,11 +1,11 @@
-import type { FeedbackPublicDto } from "@/lib/feedback-db";
+import type { FeedbackPublicDto } from "@/lib/feedback/feedback-db";
 import {
   feedbackAvatarColor,
   feedbackAvatarInitial,
   type FeedbackAvatarColor,
-} from "@/lib/feedback-avatar";
-import { FEEDBACK_WALL_COUNT, FEEDBACK_WALL_HEADING } from "@/lib/feedback-copy";
-import { canShowPublicFeedbackList } from "@/lib/feedback-wall";
+} from "@/lib/feedback/feedback-avatar";
+import { FEEDBACK_WALL_COUNT, FEEDBACK_WALL_HEADING } from "@/lib/feedback/feedback-copy";
+import { canShowPublicFeedbackList } from "@/lib/feedback/feedback-wall";
 import styles from "./FeedbackWall.module.css";
 
 export type FeedbackWallViewProps = {

@@ -12,7 +12,7 @@ import { existsSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getStories } from "../data/content";
-import { storyAudioPath } from "../lib/story-utils";
+import { storyAudioPath } from "../lib/story/story-utils";
 
 const OUT_PATH = resolve(process.cwd(), "data/audio-lengths.json");
 

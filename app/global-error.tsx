@@ -1,6 +1,6 @@
 "use client";
 
-import { reportClientBoundaryError } from "@/lib/sentry-client";
+import { reportClientBoundaryError } from "@/lib/sentry/sentry-client";
 import Link from "next/link";
 import { useEffect } from "react";
 

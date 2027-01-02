@@ -1,7 +1,7 @@
 "use client";
 
 import { useRecognizedCharacterIds } from "@/hooks/useRecognizedCharacters";
-import type { CatalogEpisodeOption } from "@/lib/character-catalog";
+import type { CatalogEpisodeOption } from "@/lib/characters/character-catalog";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import CharacterCard, { type CatalogCharacter } from "./CharacterCard";
 import styles from "./CharacterCatalogGrid.module.css";

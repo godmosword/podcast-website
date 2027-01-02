@@ -34,7 +34,7 @@ function LiveStoryProgressBadge({ slug }: { slug: string }) {
  *
  * 只表達「聽完」單一狀態：progress store 的 `continue` 是全站單一欄位（只記最近
  * 一集），做成「聽到一半」會導致標記至多出現一張、且因為改聽別集而無預警消失，
- * 對幼兒是反向學習訊號。「繼續聽」動線另由 `lib/continue-playback` 既有入口負責。
+ * 對幼兒是反向學習訊號。「繼續聽」動線另由 `lib/player/continue-playback` 既有入口負責。
  */
 export default function StoryProgressBadge({ slug, completedStories }: StoryProgressBadgeProps) {
   if (completedStories) {

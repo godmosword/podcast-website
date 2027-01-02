@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   cancelStartedPlayback,
   startPlayback,
-} from "@/lib/started-playback";
+} from "@/lib/player/started-playback";
 
 type LandingPlayLinkProps = {
   href: string;

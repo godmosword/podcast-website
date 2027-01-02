@@ -170,7 +170,6 @@
   outline-offset: 2px;
 }
 
-.loading,
 .unavailable,
 .success,
 .error {
@@ -185,11 +184,6 @@
   align-items: flex-start;
   gap: var(--space-3);
   color: var(--ink);
-}
-
-.loading {
-  min-height: 3.2em;
-  color: var(--ink-soft);
 }
 
 .success {

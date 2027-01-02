@@ -18,7 +18,7 @@
 | **重點場景** | 僅在沒有場景字幕時，由 `data/subtitles/<slug>.json` 抽出數句 | 沿時間軸的劇情片段，不是逐句全文 | **否** | 故事頁「重點場景」`<details>`（預設收合）。不得稱完整逐字稿，不放 VTT 下載連結 |
 | **完整逐字稿** | `data/subtitles/<slug>.json`（`getSubtitles`） | 音檔逐句 `{ t, text }` | **是** | `/story/<slug>/transcript.vtt`、RSS `podcast:transcript`、JSON-LD `MediaObject`（`text/vtt`）、`llms-full`「完整逐字稿」行 |
 
-**程式錨點（單一真相）：** [`lib/transcript.ts`](../lib/transcript.ts) — `hasSceneCaptions`、`hasFullTranscript`／`validateFullTranscript`、`hasTranscriptVtt`、`buildFullTranscriptVtt`；字幕側車由 [`lib/subtitles.ts`](../lib/subtitles.ts) 驗證非空文字、非負且單調時間，build gate 另以 `data/scenes/<slug>.json` 的 `audioDuration` 檢查 cue 不超出音檔；舊名 `hasVtt`／`buildStoryVtt` 語意已對齊完整逐字稿。
+**程式錨點（單一真相）：** [`lib/story/transcript.ts`](../lib/story/transcript.ts) — `hasSceneCaptions`、`hasFullTranscript`／`validateFullTranscript`、`hasTranscriptVtt`、`buildFullTranscriptVtt`；字幕側車由 [`lib/story/subtitles.ts`](../lib/story/subtitles.ts) 驗證非空文字、非負且單調時間，build gate 另以 `data/scenes/<slug>.json` 的 `audioDuration` 檢查 cue 不超出音檔。
 
 **禁止：** 用場景 `captions` 產生 `transcript.vtt`、在 JSON-LD／RSS／頁面文案把場景字幕標成「完整逐字稿」或「逐字字幕」。
 
@@ -30,8 +30,6 @@
 | `reflectionPrompt` | `data/reflection-prompts.ts` | 短：孩子問句 + 家長追問 | 播放結束／`ReflectionPrompt`；單集頁「給爸媽」可複述 | **不進** | **不另加 FAQ** | **不進** |
 | `parentGuide` | `data/parent-guides.ts` | 中：2–3 句摘要 + 1–2 延伸提問／小活動 | 單集頁 `#co-listen` 裡的 ShowNotes 仍預設收合 | 可選 1 段，**不得**複製 `familyActivity` 全文 | 可併入 `description` 衍生句，**不**重複 FAQ 題幹 | 可摘 1 段要點 |
 | `episodeFaq` | `data/episode-faqs.ts` | 短：1 題緊扣該集劇情／主題 | **單集頁不渲染 UI** | **不進** | **不進**單集頁（看不到就不標） | 有則附 1 行 `❓` |
-| `storyParentExtension` | `lib/story-geo.ts` 程式產生 | 通用共聽引導（非逐集手寫） | **不在單集頁渲染**（語意併入家長指南／FAQ） | **不進** | 已含於 `storyFaqs` 通用答案語意 | **不進** |
-| `storyFaqs` | `lib/story-geo.ts` 程式產生 | 3 題模板化 FAQ | **單集頁不渲染** | **不進** | **不進**單集頁 | **不進** |
 
 ## `familyActivity`（已上線）
 
@@ -40,14 +38,13 @@
 **允許通路：**
 
 - 單集詳情頁：「出場角色」之後的 `#co-listen`（`StoryCoListen` + `FamilyActivityCard` + `ShowNotes`），預設展開、整頁只出現一次
-- RSS：`lib/story-geo.ts` → `familyActivityShowNote`
+- RSS：`lib/geo/story-geo.ts` → `familyActivityShowNote`
 - JSON-LD：不併入單集 FAQPage。看得見的問句在 `#co-listen`。
 - `llms-full`：`scripts/generate-llms-full.ts`
 
 **禁止：**
 
 - 不要把同一 `question` 再寫進 `reflectionPrompt.child`
-- 不要在 `storyParentExtension` 手動複製 `familyActivity` 文案
 - 不要用 `familyActivity` 承載整段家長共讀長文（那是 `parentGuide`）
 
 ## `reflectionPrompt`（已上線）
@@ -63,7 +60,7 @@
 
 - 不另產生 FAQPage 題目
 - 不進 RSS show notes
-- 不與 `familyActivity.question` 逐字相同（見 `lib/geo-content-contract.ts` 迴歸測試）
+- 不與 `familyActivity.question` 逐字相同（見 `lib/geo/geo-content-contract.ts` 迴歸測試）
 - 不在單集詳情頁再掛一份可見反思卡（避免與結束畫面／家長延伸重複）
 
 ## `parentGuide`（REUSE-2 已上線）
@@ -96,9 +93,9 @@ type ParentGuide = {
 
 ## `episodeFaq`（已上線）
 
-**定位：** 每集專屬、緊扣該集劇情／主題的 1 題 FAQ，避免全站每集 `storyFaqs()` 首題都是同一套模板問句。
+**定位：** 每集專屬、緊扣該集劇情／主題的 1 題 FAQ，避免全站每集都是同一套模板問句。
 
-**資料來源：** `data/episode-faqs.ts` sidecar，於 `data/content.ts` `enrichStory()` 合併；`lib/story-geo.ts` `storyFaqs()` 有值時放在最前面，其餘 3 題通用 FAQ 順序不變。
+**資料來源：** `data/episode-faqs.ts` sidecar，於 `data/content.ts` `enrichStory()` 合併成 `Story.episodeFaq`。
 
 **允許通路：**
 
@@ -115,7 +112,7 @@ type ParentGuide = {
 
 ## 可索引路由（不在本契約檔列舉）
 
-`lib/geo-content-contract.ts` **不**維護路由清單；build 後受管頁檢查集中在 [`scripts/verify-geo.ts`](../scripts/verify-geo.ts)（`checkStaticPage`／`checkCollectionPage`）。
+`lib/geo/geo-content-contract.ts` **不**維護路由清單；build 後受管頁檢查集中在 [`scripts/verify-geo.ts`](../scripts/verify-geo.ts)（`checkStaticPage`／`checkCollectionPage`）。
 
 | 路由 | 資料來源 | sitemap | llms-full | verify:geo |
 |------|----------|---------|-----------|------------|
@@ -128,12 +125,12 @@ type ParentGuide = {
 
 | 用途 | 檔案 |
 |------|------|
-| 契約常數與重複檢查 | `lib/geo-content-contract.ts` |
-| 迴歸測試 | `lib/geo-content-contract.test.ts` |
+| 契約常數與重複檢查 | `lib/geo/geo-content-contract.ts` |
+| 迴歸測試 | `lib/geo/geo-content-contract.test.ts` |
 | familyActivity／episodeFaq 合併 | `data/content.ts` → `enrichStory()` |
 | episodeFaq sidecar＋覆蓋率 | `data/episode-faqs.ts` |
-| FAQ／RSS 輸出 | `lib/story-geo.ts`、`lib/feed.ts` |
-| 場景字幕 vs 完整逐字稿 | `lib/transcript.ts`、`lib/subtitles.ts` |
+| FAQ／RSS 輸出 | `lib/geo/story-geo.ts`、`lib/feed.ts` |
+| 場景字幕 vs 完整逐字稿 | `lib/story/transcript.ts`、`lib/story/subtitles.ts` |
 | 單集頁編排 | `app/story/[slug]/page.tsx` |
 | 開放島 sitemap／llms／verify | `app/sitemap.ts`、`scripts/generate-llms-full.ts`、`scripts/verify-geo.ts` |
 

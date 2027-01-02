@@ -8,7 +8,7 @@ import {
   startStoryListReturn,
   storyListReturnHref,
   subscribeStoryListReturn,
-} from "@/lib/story-list-return";
+} from "@/lib/story/story-list-return";
 
 type StoryBackLinkProps = {
   /** 直接開單集、重新整理後，或換了語系時的去處。 */

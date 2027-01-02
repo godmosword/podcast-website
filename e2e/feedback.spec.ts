@@ -13,7 +13,7 @@ import {
   FEEDBACK_SUBMIT_LABEL,
   FEEDBACK_UNAVAILABLE,
   FEEDBACK_WALL_HEADING,
-} from "../lib/feedback-copy";
+} from "../lib/feedback/feedback-copy";
 
 const FIXTURE_EMAIL = "secret-parent@example.com";
 
@@ -161,18 +161,16 @@ test.describe("站內留言牆 /feedback", () => {
     await context.close();
   });
 
-  test("頂欄留言連 /feedback 且目前頁；抽屜沒有留言列", async ({ page }) => {
+  test("抽屜底部的留言連 /feedback 且標目前頁", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/feedback");
 
-    const topFeedback = page.getByRole("link", { name: "留言", exact: true });
-    await expect(topFeedback).toBeVisible();
-    await expect(topFeedback).toHaveAttribute("href", "/feedback");
-    await expect(topFeedback).toHaveAttribute("aria-current", "page");
-
     await page.getByRole("button", { name: "選單", exact: true }).click();
     const drawer = page.getByRole("navigation", { name: "網站選單" });
-    await expect(drawer.getByRole("link", { name: "留言", exact: true })).toHaveCount(0);
+    const feedback = drawer.getByRole("link", { name: "留言", exact: true });
+    await expect(feedback).toBeVisible();
+    await expect(feedback).toHaveAttribute("href", "/feedback");
+    await expect(feedback).toHaveAttribute("aria-current", "page");
   });
 
   test("/studio/feedback 不進索引", async ({ page }) => {

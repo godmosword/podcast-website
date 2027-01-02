@@ -7,7 +7,7 @@ import {
   INTRO_GATE_ATTRIBUTE,
   isIntroGateOpen,
   sealIntroBackground,
-} from "@/lib/intro-gate";
+} from "@/lib/landing/intro-gate";
 import styles from "./IntroOverlay.module.css";
 
 /**
@@ -20,7 +20,7 @@ import styles from "./IntroOverlay.module.css";
  *
  * 底下的 Landing 是完整的 HTML，覆蓋層只是視覺層：`inert` 由 `<main>`
  * 之後的同步 script 先設好（頂欄不封），這裡只負責關閉時收拾。
- * 不設焦點陷阱——開場期間頂欄訂閱／留言／漢堡要能 Tab 進去。
+ * 不設焦點陷阱——開場期間頂欄連結／收聽／漢堡要能 Tab 進去。
  */
 export default function IntroOverlay() {
   const container = useRef<HTMLDivElement>(null);

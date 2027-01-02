@@ -18,9 +18,9 @@ const STOP_NOTCH = 3;
 /** 小站長讓小鴨過時亮的煞車格（PR-I4）。 */
 const DUCK_BRAKE = 2;
 
-export type NextControl = "power" | "brake" | "horn" | "door" | "point" | "wave";
+type NextControl = "power" | "brake" | "horn" | "door" | "point" | "wave";
 
-export type NextReason =
+type NextReason =
   | "greet"
   | "close"
   | "point"

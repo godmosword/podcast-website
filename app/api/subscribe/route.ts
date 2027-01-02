@@ -5,14 +5,14 @@ import { LEGAL_POLICY_VERSION } from "@/lib/legal-policy";
 import {
   isSubscribeDbConfigured,
   upsertPendingSubscriber,
-} from "@/lib/subscribe-db";
-import { checkSubscribeRateLimit } from "@/lib/subscribe-rate-limit";
-import { subscribeBodySchema } from "@/lib/subscribe-schema";
+} from "@/lib/subscribe/subscribe-db";
+import { checkSubscribeRateLimit } from "@/lib/subscribe/subscribe-rate-limit";
+import { subscribeBodySchema } from "@/lib/subscribe/subscribe-schema";
 import {
   isSubscribeEmailConfigured,
   sendSubscribeConfirmation,
-} from "@/lib/subscribe-email";
-import { createSubscribeToken } from "@/lib/subscribe-tokens";
+} from "@/lib/subscribe/subscribe-email";
+import { createSubscribeToken } from "@/lib/subscribe/subscribe-tokens";
 
 export async function GET(): Promise<NextResponse> {
   return NextResponse.json({

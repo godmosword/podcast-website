@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GAME_NEXT, GAMES } from "@/data/games";
 import { localDateKey, readActivityLog, recordGameSession } from "@/lib/activity-log";
 import { stickerLabel } from "@/lib/gamekit/progress/stickers";
-import { RETIRED_GAME_SLUGS } from "@/lib/retired-game-redirects";
+import { RETIRED_GAME_SLUGS } from "@/lib/redirects/retired-game-redirects";
 import { GAMEKIT_GAME_IDS } from "@/lib/gamekit/types";
 
 const RETIRED = new Set<string>(RETIRED_GAME_SLUGS);

@@ -1,5 +1,5 @@
 import { GAMEKIT_GAME_IDS, type GameKitGameId } from "@/lib/gamekit/types";
-import { canonicalStorySlug } from "@/lib/story-slug-aliases";
+import { canonicalStorySlug } from "@/lib/story/story-slug-aliases";
 
 /** 本機活動紀錄。與 cheche:progress 分開，方便之後只同步這一份白名單。 */
 export const ACTIVITY_STORAGE_KEY = "cheche:activity";

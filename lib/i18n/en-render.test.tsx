@@ -8,31 +8,31 @@ import CharacterCatalogGrid from "@/components/characters/CharacterCatalogGrid";
 import CharacterCatalogMeta from "@/components/characters/CharacterCatalogMeta";
 import type { CatalogCharacter } from "@/components/characters/CharacterCard";
 import DuduSprite from "@/components/dudu/DuduSprite";
-import FavoriteButton from "@/components/FavoriteButton";
+import FavoriteButton from "@/components/story/FavoriteButton";
 import { HomeSectionList } from "@/components/home/HomeSectionRenderer";
 import LandingHub from "@/components/landing/LandingHub";
 import SiteNavBar from "@/components/landing/SiteNavBar";
-import LatestHero from "@/components/LatestHero";
+import LatestHero from "@/components/home/LatestHero";
 import NotFoundHero from "@/components/not-found/NotFoundHero";
-import PlayButton from "@/components/PlayButton";
-import RelatedStories from "@/components/RelatedStories";
-import ShareButton from "@/components/ShareButton";
-import SiteFooter from "@/components/SiteFooter";
-import SiteHeader from "@/components/SiteHeader";
-import SkipLink from "@/components/SkipLink";
+import PlayButton from "@/components/story/PlayButton";
+import RelatedStories from "@/components/story/RelatedStories";
+import ShareButton from "@/components/story/ShareButton";
+import SiteFooter from "@/components/site/SiteFooter";
+import SiteHeader from "@/components/site/SiteHeader";
+import SkipLink from "@/components/site/SkipLink";
 import CoverOnlyTag from "@/components/story/CoverOnlyTag";
 import StoryCoListen from "@/components/story/StoryCoListen";
 import { StoryTitleText } from "@/components/story/StoryTitleText";
-import StoryBedtimeScreen from "@/components/StoryBedtimeScreen";
-import StoryEndScreen from "@/components/StoryEndScreen";
-import StoryMeta from "@/components/StoryMeta";
-import StoryPlayer from "@/components/StoryPlayer";
-import StoryPlayerSkeleton from "@/components/StoryPlayerSkeleton";
+import StoryBedtimeScreen from "@/components/player/StoryBedtimeScreen";
+import StoryEndScreen from "@/components/player/StoryEndScreen";
+import StoryMeta from "@/components/story/StoryMeta";
+import StoryPlayer from "@/components/player/StoryPlayer";
+import StoryPlayerSkeleton from "@/components/player/StoryPlayerSkeleton";
 import ReflectionPrompt from "@/components/story/ReflectionPrompt";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import { ThemeProvider } from "@/components/site/ThemeProvider";
 import { getStories } from "@/data/content";
 import type { EnglishStoryEntry } from "@/data/en/types";
-import { lineShareUrl, storyLineShareText, storyShareUrl } from "@/lib/share-story";
+import { lineShareUrl, storyLineShareText, storyShareUrl } from "@/lib/story/share-story";
 import { recordStoryCompletion } from "@/lib/activity-log";
 import { toggleFavorite } from "@/lib/favorites";
 import {
@@ -223,12 +223,16 @@ describe("導覽列", () => {
     expect(screen.getByTestId("site-nav-bar").getAttribute("lang")).toBe("en");
   });
 
-  it("Home 只在英文首頁標成目前頁面；「中文」連到對應的中文頁", () => {
+  it("頂欄是 Stories、Characters、About；「中文」連到對應的中文頁", () => {
     nav.pathname = "/en/story/ep-4";
     renderEnglish(<SiteNavBar />);
-    const home = screen.getByRole("link", { name: "Home" });
-    expect(home.getAttribute("aria-current")).toBeNull();
-    // 頂欄一個、抽屜最上面一個，去處相同。
+    const bar = document.querySelector('[role="group"]')!;
+    expect([...bar.querySelectorAll("a")].map((link) => link.textContent)).toEqual([
+      "Stories",
+      "Characters",
+      "About",
+    ]);
+    // 768 以上頂欄的膠囊、手機抽屜最上面的膠囊，去處相同（CSS 只顯示該寬度用得到的）。
     const zhLinks = screen.getAllByRole("link", { name: "中文" });
     expect(zhLinks).toHaveLength(2);
     for (const zhLink of zhLinks) {
@@ -240,7 +244,9 @@ describe("導覽列", () => {
     cleanup();
     nav.pathname = "/en";
     renderEnglish(<SiteNavBar />);
-    expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
+    expect(
+      screen.getByRole("link", { name: "Car Car Playground" }).getAttribute("aria-current"),
+    ).toBe("page");
   });
 
   it("抽屜只有英文版有的頁面", () => {

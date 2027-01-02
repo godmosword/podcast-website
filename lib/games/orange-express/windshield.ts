@@ -91,7 +91,7 @@ export function signalBoxWidth(view: View, z: number, passing = false): number {
 export const PASS_FAR = 220;
 export const PASS_LENGTH = 110;
 /** 減少動態時對向列車定格在這個時刻：車頭約十公尺外，整列看得清楚。 */
-export const REDUCED_PASS = 1.85;
+const REDUCED_PASS = 1.85;
 const LAMP_GAP = 14;
 /** 路旁樹叢每隔多遠一排；太近不畫（高速時大樹不會一閃一閃）、太遠合成一團。 */
 const TREE_GAP = 22;
@@ -616,7 +616,7 @@ function drawTrack(
 }
 
 /** 門形線柱近處實、遠處淡：90 公尺以外漸淡，最淡留三成五。 */
-export function poleAlpha(z: number): number {
+function poleAlpha(z: number): number {
   if (z <= 90) return 1;
   return Math.max(0.35, 1 - (z - 90) / 160);
 }
@@ -759,7 +759,7 @@ function drawTrees(
  * 地標在哪一邊：回家站右邊是海，小房子放左邊陸地上；其他站放月台另一側（右邊）。
  * 直式矮手機（compact）一律放右邊那一欄：見 landmarkX。
  */
-export function landmarkSide(scene: SceneId, compact = false): -1 | 1 {
+function landmarkSide(scene: SceneId, compact = false): -1 | 1 {
   if (compact) return 1;
   return scene === "sea" ? -1 : 1;
 }

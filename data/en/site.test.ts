@@ -13,7 +13,7 @@ describe("英文頁面文案", () => {
       }
     };
     collect(Object.values(site).filter((value) => typeof value !== "function"));
-    collect(site.englishParentFaq());
+    collect(site.englishParentFaq(45));
     expect(texts.length).toBeGreaterThan(20);
     expect(texts.filter((text) => text.trim() === "")).toEqual([]);
     expect(texts.filter((text) => /[\u3000-\u9fff]/.test(text.replaceAll("中文", "")))).toEqual([]);

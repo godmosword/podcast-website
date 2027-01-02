@@ -12,7 +12,6 @@ import {
   roundVariety,
   SKY_MOODS,
   THEME_DAYS,
-  todayAnnouncement,
 } from "./variety";
 
 describe("每輪小變化", () => {
@@ -62,20 +61,13 @@ describe("每輪小變化", () => {
     expect(missed).toEqual(seen);
   });
 
-  it("主題日只用熟食，標題那句報主題和今天會來的名字", () => {
+  it("主題日只用熟食，開場那句報主題", () => {
     for (const theme of THEME_DAYS) {
       expect(theme.label.startsWith("今天是")).toBe(true);
       expect(theme.toppings.length).toBeGreaterThan(0);
       for (const id of theme.toppings) expect(toppingById(id).kind).toBe("savory");
       expect(`${theme.label}${theme.name}`).not.toMatch(/草莓|布丁|芥末/);
     }
-    const line = todayAnnouncement(roundVariety(4));
-    expect(line.startsWith(roundVariety(4).theme.label)).toBe(true);
-    expect(line).toContain("今天會來");
-    for (const id of roundVariety(4).visitors) {
-      expect(line).toContain(CUSTOMERS.find((customer) => customer.id === id)!.name);
-    }
-    expect(line).not.toMatch(/草莓|布丁|芥末/);
     const variety = roundVariety(4);
     expect(orderLead(0, variety)).toBe(`${variety.theme.label}。`);
     expect(orderLead(0, { ...variety, showTheme: false })).toBe("");

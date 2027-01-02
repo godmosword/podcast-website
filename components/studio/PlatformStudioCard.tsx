@@ -1,4 +1,4 @@
-import BrandMark from "@/components/BrandMark";
+import BrandMark from "@/components/site/BrandMark";
 import type { PlatformIcon } from "@/lib/platforms";
 import {
   listenUrlForStudioPlatform,

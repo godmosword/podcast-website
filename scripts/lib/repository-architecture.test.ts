@@ -52,9 +52,19 @@ describe("repository architecture", () => {
       "lib/studio/metrics.ts",
       "lib/studio/types.ts",
       "lib/games/catalog.ts",
+      "lib/gamekit/react/TouchControls.tsx",
+      "lib/gamekit/runtime/juice.ts",
+      "lib/gamekit/runtime/palette.ts",
     ]) {
       expect(existsSync(join(ROOT, path)), path).toBe(false);
     }
+  });
+
+  it("components/ 根目錄不放檔案，一律進功能資料夾", () => {
+    const rootFiles = readdirSync(join(ROOT, "components"), { withFileTypes: true })
+      .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+      .map((entry) => entry.name);
+    expect(rootFiles).toEqual([]);
   });
 
   it("uses one explicit Game Kit module tree", () => {

@@ -44,9 +44,9 @@ const BATCH_2: readonly { file: string; glyphs: string; icons: readonly string[]
   { file: "app/topic/page.tsx", glyphs: "←", icons: ["arrow-left"] },
   { file: "app/topic/[tag]/page.tsx", glyphs: "←→", icons: ["arrow-left", "arrow-right"] },
   { file: "app/vehicles/[vehicle]/page.tsx", glyphs: "←", icons: ["arrow-left"] },
-  { file: "components/FilterSelect.tsx", glyphs: "▾✓", icons: ["chevron-down", "check"] },
+  { file: "components/stories/FilterSelect.tsx", glyphs: "▾✓", icons: ["chevron-down", "check"] },
   { file: "components/characters/CharacterEpisodeSelect.tsx", glyphs: "▾", icons: ["chevron-down"] },
-  { file: "components/LatestHero.tsx", glyphs: "→", icons: ["arrow-right"] },
+  { file: "components/home/LatestHero.tsx", glyphs: "→", icons: ["arrow-right"] },
   { file: "components/errors/SegmentNotFound.tsx", glyphs: "←", icons: ["arrow-left"] },
   { file: "components/for-parents/ParentArticleView.tsx", glyphs: "←", icons: ["arrow-left"] },
   { file: "components/for-parents/ParentSectionPage.tsx", glyphs: "←", icons: ["arrow-left"] },
@@ -60,12 +60,12 @@ const BATCH_2: readonly { file: string; glyphs: string; icons: readonly string[]
   { file: "components/story/ShowNotes.module.css", glyphs: "▸▾", icons: [] },
   { file: "components/universe/MapControls.tsx", glyphs: "＋－", icons: ["home", "plus", "minus"] },
   { file: "components/games/CandyMatchMap.tsx", glyphs: "★✓", icons: ["star", "check"] },
-  { file: "components/StoryCuePanel.tsx", glyphs: "✓", icons: ["check"] },
+  { file: "components/player/StoryCuePanel.tsx", glyphs: "✓", icons: ["check"] },
 ];
 
 /** 原本各自畫一份、現在改用共用 Icon 的地方：那份路徑不再出現在元件裡。 */
 const MERGED_SVGS: readonly { file: string; icon: string; path: string }[] = [
-  { file: "components/ShareButton.tsx", icon: "link", path: "M10 13a5 5 0 0 0 7.54.54" },
+  { file: "components/story/ShareButton.tsx", icon: "link", path: "M10 13a5 5 0 0 0 7.54.54" },
   { file: "components/universe/MapControls.tsx", icon: "home", path: "M3 11.5 12 4l9 7.5" },
   { file: "components/landing/LandingSegment.tsx", icon: "chevron-down", path: "M7 9.5 L12 14.5 L17 9.5" },
 ];

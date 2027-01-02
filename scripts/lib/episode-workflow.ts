@@ -9,6 +9,7 @@ import { join } from "node:path";
 import type { Story } from "../../data/content";
 import { episodeFinderTheme } from "../../data/episode-themes";
 import { STORIES_DIR, subtitleSidecarPath } from "./transcribe-core";
+import { englishStatus, type EnglishStatus } from "./english-content";
 import { scenesSidecarPath } from "./illustrate-core";
 import {
   isSubtitleProofreadMarked,
@@ -45,6 +46,8 @@ export type WorkflowProbes = {
   hasProofreadMarker: (slug: string) => boolean;
   /** 這集有沒有歸主題（data/episode-themes.ts）。 */
   hasTheme: (slug: string) => boolean;
+  /** 英文版有沒有跟上（data/en/stories.ts）。 */
+  englishStatus: (story: Story) => EnglishStatus;
 };
 
 function illustrationJpgCount(slug: string): number {
@@ -87,15 +90,16 @@ const defaultWorkflowProbes: WorkflowProbes = {
   sceneCount: scenesSidecarCount,
   hasProofreadMarker: isSubtitleProofreadMarked,
   hasTheme: (slug) => episodeFinderTheme(slug) !== "",
+  englishStatus,
 };
 
-export type WorkflowJsonIssue = {
+type WorkflowJsonIssue = {
   code: string;
   message: string;
   details: Record<string, unknown>;
 };
 
-export type WorkflowEpisodeChecks = {
+type WorkflowEpisodeChecks = {
   subtitle_exists: boolean;
   subtitle_marked: boolean;
   scenes_exists: boolean;
@@ -116,7 +120,7 @@ export type WorkflowEpisodeChecks = {
   matches_reference_standard: boolean;
 };
 
-export type WorkflowEpisodeJsonReport = {
+type WorkflowEpisodeJsonReport = {
   slug: string;
   timestamp: string;
   passed: boolean;
@@ -293,11 +297,28 @@ function themeIssues(story: Story, probes: WorkflowProbes): WorkflowIssue[] {
   ];
 }
 
+/** 中英要一起上官網：同步時只列 warn，release:approve 與發行守門測試會擋。 */
+function englishIssues(story: Story, probes: WorkflowProbes): WorkflowIssue[] {
+  const status = probes.englishStatus(story);
+  if (status === "ok") return [];
+  return [
+    {
+      slug: story.slug,
+      level: "warn",
+      code: status === "missing" ? "english-missing" : "english-stale",
+      message:
+        status === "missing"
+          ? "還沒有英文版：字幕校對後在 data/en/stories.ts 加一集"
+          : "中文標題或字幕改過，英文版要重看",
+    },
+  ];
+}
+
 export function verifyStoryWorkflow(
   story: Story,
   probes: WorkflowProbes = defaultWorkflowProbes,
 ): WorkflowIssue[] {
-  return [...verifyStoryAssets(story, probes), ...themeIssues(story, probes)];
+  return [...verifyStoryAssets(story, probes), ...themeIssues(story, probes), ...englishIssues(story, probes)];
 }
 
 function verifyStoryAssets(story: Story, probes: WorkflowProbes): WorkflowIssue[] {
@@ -453,6 +474,9 @@ function recommendationsForIssue(issue: WorkflowIssue): string[] {
       return [
         `重新 npm run illustrate -- ${issue.slug} --approve 以回寫 captions/captionTimes`,
       ];
+    case "english-missing":
+    case "english-stale":
+      return [`對照字幕寫好或重看 data/en/stories.ts 的 ${issue.slug}，再執行 npm run en:source-hash -- ${issue.slug}`];
     case "missing-story":
       return ["檢查 REFERENCE_ILLUSTRATED_SLUGS 與 data/content.ts"];
     default:

@@ -12,7 +12,7 @@ import styles from "./orange-express.module.css";
 const LANDMARKS: readonly LandmarkId[] = ["ferris", "orange-tree", "house"];
 
 /** 讀屏與點了朗讀的那一句：「沿途見聞：找到 N 個，共 7 個（…）」。 */
-export function journalSummary(journal: OrangeExpressJournal): string {
+function journalSummary(journal: OrangeExpressJournal): string {
   const got = journal.eventsDone.length + journal.landmarks.length;
   const names = [
     ...JOURNAL_EVENT_KINDS.filter((kind) => journal.eventsDone.includes(kind)).map((kind) => EVENT_NAME[kind]),

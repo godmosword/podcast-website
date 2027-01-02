@@ -921,7 +921,7 @@
 }
 
 /*
- * 類型剪影 holder（內容由 lib/playground-type-glyph.ts 產生）。
+ * 類型剪影 holder（內容由 lib/play-map/playground-type-glyph.ts 產生）。
  * 圓形容器不再旋轉，剪影維持正向、可比水滴針更大。
  */
 :global(.playMapPinGlyph) {

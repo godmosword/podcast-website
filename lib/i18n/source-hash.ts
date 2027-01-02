@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { getStory } from "@/data/content";
-import { getSubtitles } from "@/lib/subtitles";
+import { getSubtitles } from "@/lib/story/subtitles";
 
 /**
  * 中文標題加字幕文字的指紋。不含時間軸：只調字幕時間不影響英文導讀，不必重審。

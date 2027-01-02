@@ -10,9 +10,9 @@ export const SEAT_COLOR: Record<PassengerId, string> = {
   sprout: "rgb(120, 190, 100)",
 };
 
-export type Seat = { id: PassengerId; name: string; aboard: boolean };
+type Seat = { id: PassengerId; name: string; aboard: boolean };
 
-export type SeatGroup = {
+type SeatGroup = {
   id: StationId;
   name: string;
   landmark: LandmarkId;
@@ -28,7 +28,7 @@ export type Seats = {
 };
 
 /** 這一站上車了幾位：開過的站全上了，正在開門的站看 boarded，到家時全上了。 */
-export function boardedAt(state: RunState, index: number): number {
+function boardedAt(state: RunState, index: number): number {
   const station = state.stations[index]!;
   if (index < state.stationIndex) return station.passengers.length;
   if (index === state.stationIndex && state.phase === "doors-open") return state.boarded;

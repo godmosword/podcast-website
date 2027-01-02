@@ -3,7 +3,7 @@ import React from "react";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getStories } from "@/data/content";
-import { parentLandingFacts, parentLandingFaqs } from "@/lib/for-parents";
+import { parentLandingFacts, parentLandingFaqs } from "@/lib/parents/for-parents";
 import AboutParentFaq from "./AboutParentFaq";
 
 vi.stubGlobal("React", React);

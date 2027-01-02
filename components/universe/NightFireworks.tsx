@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { ThemePreference } from "@/lib/theme";
-import { mapDepthZ } from "@/lib/universe-depth";
+import { mapDepthZ } from "@/lib/universe/universe-depth";
 import styles from "./NightFireworks.module.css";
 
 /**

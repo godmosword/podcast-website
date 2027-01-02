@@ -5,7 +5,7 @@ import type { ColoringPageKind } from "@/data/coloring-pages";
  * 線稿圖內禁止文字、字母、數字。
  * 唯一例外：小紅賽車車身的數字「2」（定裝照 `public/characters/小紅賽車.jpg`）。
  * 該角色在畫面中時只畫這一個描線「2」，不得再加別的文字、字母或數字。
- * 同一例外也寫在 `plans/2026-10-05-coloring-lineart-prompts.md`、
+ * 同一例外也寫在 `docs/plans/2026-10-05-coloring-lineart-prompts.md`、
  * `docs/art-prompts/games-hub-hero-*.txt`，以及 `illustrate-core.ts` 的 CLAY_NEGATIVE。
  */
 const NO_TEXT_EXCEPT_XIAO_HONG_2 =

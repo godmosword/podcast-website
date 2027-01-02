@@ -1,5 +1,5 @@
 import { type Browser, expect, test } from "@playwright/test";
-import { PLAYER_IMAGE_ERROR_LABEL } from "../lib/player-audible";
+import { PLAYER_IMAGE_ERROR_LABEL } from "../lib/player/player-audible";
 
 /**
  * 播放頁插圖的退回（2026-11-04）：<picture> 遇到 AVIF 404 不會自己退回 JPG，ep-33～36 因此破圖。

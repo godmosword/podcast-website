@@ -58,7 +58,7 @@ export function runsAfterPubDate(
 }
 
 /** sync/apple 開超過這麼久還沒合入，看門狗就記一筆。 */
-export const DEFAULT_UNMERGED_PR_HOURS = 2;
+const DEFAULT_UNMERGED_PR_HOURS = 2;
 
 export type SyncLandingPr = {
   headRefName?: string;

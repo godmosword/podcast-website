@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { requestIp } from "@/lib/request-ip";
 import { checkDistributedRateLimit } from "@/lib/distributed-rate-limit";
-import { confirmSubscriber, isSubscribeDbConfigured } from "@/lib/subscribe-db";
-import { hashSubscribeToken } from "@/lib/subscribe-tokens";
+import { confirmSubscriber, isSubscribeDbConfigured } from "@/lib/subscribe/subscribe-db";
+import { hashSubscribeToken } from "@/lib/subscribe/subscribe-tokens";
 
 export async function GET(request: Request): Promise<NextResponse> {
   const rate = await checkDistributedRateLimit(requestIp(request), {

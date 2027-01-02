@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { COLORING_PAGES } from "@/data/coloring-pages";
-import { getColoringPage } from "@/lib/coloring-query";
+import { getColoringPage } from "@/lib/coloring/coloring-query";
 import { COLORING_COVER_CTA, COLORING_COVER_STEPS } from "@/lib/coloring/flow";
 import { CrayonIcon } from "./ColoringToolbarIcons";
 import styles from "./ColoringCover.module.css";

@@ -98,13 +98,13 @@ Sentry 負責 client/server exception 與 request error；演練應在本機或 
 
 ## Sentry 開 DSN
 
-送出前會清掉的東西（`lib/sentry-options.ts`、`lib/sentry-redact.ts`）：
+送出前會清掉的東西（`lib/sentry/sentry-options.ts`、`lib/sentry/sentry-redact.ts`）：
 
 - SDK 自己收的：使用者、cookie、標頭、內文、網址參數、區域變數一律不收（`SENTRY_DATA_COLLECTION`）。
 - 錯誤事件：`request` 只留去參數的網址與方法（Node 的 `env` 會放 IP，不送）；`user`、`extra` 拿掉；錯誤訊息、`mechanism.data`、log、transaction、tags 的字串去網址參數與 Email（超過 8 KB 先截）；堆疊不送區域變數、檔案網址去參數；contexts 只留裝置、執行環境、追蹤編號這幾類。
 - breadcrumbs：console 整類不送；`data` 只留方法、網址、狀態與大小，網址去參數；點擊只留選擇器。
 - 不在對外請求帶 `sentry-trace`／`baggage`（`tracePropagationTargets: []`）；瀏覽器與伺服器都不送單一 session（session 會帶使用者的 `did` 與 IP，而且不經過 `beforeSend`），伺服器只留請求計數。
-- 回歸：`lib/sentry-client.envelope.test.ts`（jsdom）、`lib/sentry-server.envelope.test.ts`（Node）用假收件端塞金絲雀字串走一次 SDK，收到的資料裡一個都不能出現。
+- 回歸：`lib/sentry/sentry-client.envelope.test.ts`（jsdom）、`lib/sentry/sentry-server.envelope.test.ts`（Node）用假收件端塞金絲雀字串走一次 SDK，收到的資料裡一個都不能出現。
 - 範圍限制：Email 與網址是用規則比對，只是補強，不能保證抓到所有自由文字；不要把孩子或家長填的內容寫進錯誤訊息。Replay、User Feedback、attachments 不走 `beforeSend`，目前都沒開；要開之前先補對應的假收件端測試。伺服器 HTML 會帶 `sentry-trace`／`baggage` meta（追蹤編號、環境、取樣率，沒有使用者資料），讓瀏覽器接續同一條追蹤。
 
 開 DSN（負責人在 Vercel 官網專案 `podcast-website-official` 的 Production 環境做）：
@@ -128,7 +128,7 @@ Sentry 負責 client/server exception 與 request error；演練應在本機或 
 | Upstash | 在 Vercel Production 設定 `UPSTASH_REDIS_REST_URL`、`UPSTASH_REDIS_REST_TOKEN`；確認公開表單限流在 Redis 失敗時回 503，而非 memory fallback | Upstash key/TTL 觀測或 staging 契約測試 |
 | Uptime | 每 5 分鐘 GET canonical `/robots.txt`，預期 HTTP 200 與 `text/plain`，通知送至團隊告警通道 | Monitor 設定與一次成功探測 |
 | Episode content | 官網清單裡目前沒有 `subtitle-unproofread` 集；若再出現，人工校對後執行 `npm run proofread:subtitles -- <slug> --mark`，再跑 `npm run release:approve -- <slug>`：它會跑官網版 `verify:release-content`，有 blocker 就不寫清單。此列刻意維持 `<slug>` 模板、不列當下 live slug，避免 Apple sync 新集時 vitest 擋下 sync | proofread marker、approve exit 0、清單 `qualityCheck.status` 為 `passed` |
-| Physical device QA | 依 `GAME_PHYSICAL_DEVICE_QA.md` 在真實 iPhone、iPad 執行 Safari、旋轉、切 app、畫線、音效與 mute 檢查 | QA checklist 與裝置/OS/日期紀錄 |
+| Physical device QA | 依 `docs/GAME_PHYSICAL_DEVICE_QA.md` 在真實 iPhone、iPad 執行 Safari、旋轉、切 app、畫線、音效與 mute 檢查 | QA checklist 與裝置/OS/日期紀錄 |
 
 P2 的 stories/play-map URL state cache 調查不列入本次 release gate；若日後實作，必須
 保留 `?tag=`、`?city=`、返回鍵與 `/topic`、地圖 collection SEO，並以獨立 PR 驗證。
@@ -162,7 +162,7 @@ SITE_EDITION=official NEXT_PUBLIC_SITE_URL=https://carcarplayground.com \
 
 2026-11-21 起，`carcarplayground.com`（含 www）掛在官網專案 `podcast-website-official`，追 `release`。舊專案 `podcast-website` 追 `main`，是 `SITE_EDITION=lab` 的實驗站。
 
-官網專案：Production Branch `release`，build command `npm run build:official`，環境變數 `SITE_EDITION=official`、`NEXT_PUBLIC_SITE_URL=https://carcarplayground.com`、`INDEXNOW_KEY`（與 GitHub Secret 同值）。實驗站：`SITE_EDITION=lab`、`NEXT_PUBLIC_SITE_URL=https://podcast-website-mu.vercel.app`。官網專案固定的 `podcast-website-official.vercel.app` 整站 308 轉到正式網域（`lib/official-alias-redirects.ts`，避免被收錄成重複內容）。實驗站固定網址 `podcast-website-mu.vercel.app` 同樣 308 到正式網域的同一路徑（`lib/lab-production-redirects.ts`）；`/studio`、`/api`、`/sw.js` 與還沒進發行清單的內容不轉。要看實驗站或繞過正式網域檢查，改用該次部署的獨立網址，或非 production 分支的預覽網址。308 會被瀏覽器長期快取：就算回滾這條規則，去過的瀏覽器仍會被帶到正式網域，檢查時改用無痕視窗或單次部署網址。ruleset `official-release` 只讓管理員建立或更新 `release`；每 15 分鐘的 sync 只更新 `main`。
+官網專案：Production Branch `release`，build command `npm run build:official`，環境變數 `SITE_EDITION=official`、`NEXT_PUBLIC_SITE_URL=https://carcarplayground.com`、`INDEXNOW_KEY`（與 GitHub Secret 同值）。實驗站：`SITE_EDITION=lab`、`NEXT_PUBLIC_SITE_URL=https://podcast-website-mu.vercel.app`。官網專案固定的 `podcast-website-official.vercel.app` 整站 308 轉到正式網域（`lib/redirects/official-alias-redirects.ts`，避免被收錄成重複內容）。實驗站固定網址 `podcast-website-mu.vercel.app` 同樣 308 到正式網域的同一路徑（`lib/redirects/lab-production-redirects.ts`）；`/studio`、`/api`、`/sw.js` 與還沒進發行清單的內容不轉。要看實驗站或繞過正式網域檢查，改用該次部署的獨立網址，或非 production 分支的預覽網址。308 會被瀏覽器長期快取：就算回滾這條規則，去過的瀏覽器仍會被帶到正式網域，檢查時改用無痕視窗或單次部署網址。ruleset `official-release` 只讓管理員建立或更新 `release`；每 15 分鐘的 sync 只更新 `main`。
 
 發行時只把 `release` 快轉到 `main` 上已經驗過的 commit。推 `release` 之後，`live-domain` 會等網域換上該次 commit，再跑 `verify:geo-live --production` 與 IndexNow；25 分鐘內沒換上就失敗。
 
@@ -182,6 +182,7 @@ SITE_EDITION=official NEXT_PUBLIC_SITE_URL=https://carcarplayground.com \
 
 `npm run release:approve -- <slug>` 寫清單前，會對「加進這集後的官網集數」跑 `verify:release-content` 同一套檢查（`scripts/lib/release-quality.ts`）。上官網由負責人決定；agent 經同意後才代跑。
 
+- 中英一起上：這集沒有英文版（`english-missing`），或中文改過、英文還沒重看（`english-stale`），都算 blocker。做法見 [EPISODE-WORKFLOW.md](./EPISODE-WORKFLOW.md#英文版)。
 - 有 blocker：分成「這次要核准的集」和「已在官網上的集」兩組列出，每條附下一步，結束碼 2；清單、素材表、`sw.js` 都不寫。
 - 檢查本身出錯（讀檔權限、壞掉的 JSON）：結束碼 1，也不寫檔。
 - approve 沒過不會改任何檔；過了就直接寫進清單，等於核准。還沒決定上官網的集，不要拿 approve 來試。
@@ -227,7 +228,7 @@ SITE_EDITION=official NEXT_PUBLIC_SITE_URL=https://carcarplayground.com \
 
 **每週（跟著新集）**
 
-- sync 後 7 天內：歸主題、字幕校對與 `--mark`，`npm run release:approve -- <slug>`，合併後推 `release`。`content-pending` Issue 會提醒。
+- sync 後 7 天內：歸主題、字幕校對與 `--mark`、寫英文版，`npm run release:approve -- <slug>`，合併後推 `release`。`content-pending` Issue 會提醒。
 - Search Console 對新集網址「要求建立索引」（負責人手動）。
 
 **每月第一週**

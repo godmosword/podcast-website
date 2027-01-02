@@ -252,14 +252,14 @@ describe("formatFallbackMismatchWarnings", () => {
   it("有不符時列檔案／token／定義／fallback", () => {
     const text = formatFallbackMismatchWarnings([
       {
-        file: "components/StoryPlayer.module.css",
+        file: "components/player/StoryPlayer.module.css",
         token: "--radius-md",
         defined: "20px",
         fallback: "18px",
       },
     ]);
     expect(text).toMatch(/警告/);
-    expect(text).toContain("components/StoryPlayer.module.css");
+    expect(text).toContain("components/player/StoryPlayer.module.css");
     expect(text).toContain("--radius-md");
     expect(text).toContain("20px");
     expect(text).toContain("18px");

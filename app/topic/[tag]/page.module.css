@@ -55,13 +55,6 @@
   font-weight: 600;
 }
 
-.lede {
-  margin: 0 0 10px;
-  font-size: var(--fs-body);
-  line-height: 1.75;
-  color: var(--ink);
-}
-
 .list {
   list-style: none;
   margin: 0;

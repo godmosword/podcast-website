@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Character } from "@/data/characters";
-import { computeRecognizedCharacterIds } from "@/lib/character-recognition";
+import { computeRecognizedCharacterIds } from "@/lib/characters/character-recognition";
 import { getProgressSync, subscribeProgress } from "@/lib/progress-store";
 import { useCompletedSlugs } from "@/hooks/useZoneProgress";
 

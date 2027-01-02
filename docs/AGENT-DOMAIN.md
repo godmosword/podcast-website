@@ -40,7 +40,7 @@ Skill／Agent 發現只掃描 repository 受版本控制的檔案；排除 `node
 | **字幕校對** | [`SUBTITLE-PROOFREAD.md`](SUBTITLE-PROOFREAD.md)、`data/subtitles/<slug>.json` |
 | **生圖 / 切場景** | README § illustrate、`scripts/lib/illustrate-core.ts`、`data/characters.json` |
 | **Apple 同步 / CI** | [`.github/workflows/sync-apple-podcast.yml`](../.github/workflows/sync-apple-podcast.yml) |
-| **小遊戲** | [`app/games/`](../app/games/)、[`RESEARCH.md`](../RESEARCH.md) |
+| **小遊戲** | [`app/games/`](../app/games/)、[`docs/RESEARCH.md`](./RESEARCH.md) |
 | **前端 / 播放器** | `app/`、`components/`、`data/content.ts` |
 | **字型 / 中文子集** | README § 字型維護、`npm run font:subset` |
 
@@ -53,6 +53,7 @@ Skill／Agent 發現只掃描 repository 受版本控制的檔案；排除 `node
 | 任務 | 必守 | 必驗 |
 |------|------|------|
 | 新集歸主題 | [`EPISODE-WORKFLOW.md`](EPISODE-WORKFLOW.md)「歸主題」；依字幕選一個主要主題，副主題要 Michael 同意 | `npx vitest run data/episode-themes.test.ts`；`npm run verify:episodes` 這集沒有 `theme-pending` |
+| 新集英文版 | [`EPISODE-WORKFLOW.md`](EPISODE-WORKFLOW.md)「英文版」；字幕 `--mark` 後才寫，讀完整份字幕，不逐字翻譯 | `npm run verify:en`；`npm run verify:episodes` 這集沒有 `english-missing`、`english-stale` |
 | 字幕校對 | [`SUBTITLE-PROOFREAD.md`](SUBTITLE-PROOFREAD.md)；`--mark` 後才可 illustrate | 人工校對品質 |
 | 切場景／scenes | 對齊 ep-9／ep-10 全幕契約；中文 → Sonnet | `verify:episodes` |
 | illustrate 出圖（SOP 內） | 未 `--mark` 不得生圖；**一輪**生圖後停；重抽須先列幕號等文字確認；暫存 → 人工審 contact → 才 `--approve` | `verify:episodes`；strict 於 approve 前 |
@@ -74,7 +75,8 @@ Skill／Agent 發現只掃描 repository 受版本控制的檔案；排除 `node
 | **保留 Apple 封面** | 重抽單幕時勿用 `--approve` 覆蓋 `01.jpg`；單張 `cp` 進 `public/stories/<slug>/` |
 | **禁止 `git add -A`** | 只 stage 本次相關檔（曾混入無關 WIP） |
 | **發行檢查不能繞** | 不得為了讓 `release:approve` 或發行守門測試通過，對沒做完校對流程的字幕 `--mark`，也不得手改 `data/official-release.json` 的 `qualityCheck`／`stories`；要修內容。上官網（`release:approve`）與拿下某集（`release:revoke`）都先取得負責人同意 |
-| **Hero 首圖要 Michael 同意** | 內頁最上面的主圖（`components/SiteHeader.tsx`，`/stories`、`/subscribe`、`/picture-books` 共用）固定用「陪孩子，成長的路上」`public/hero-home.jpg`；首頁第一屏大圖（`public/landing/segment-stories*`）同一條規則。換圖、重生、裁切、加字、加署名、移位置前，都要先給 Michael 看並得到同意，不能由 agent 或審查建議自行決定（使用者要求，2026-12-31） |
+| **新內容中英同步** | 主站上新內容時，英文版要在同一次發行一起上（使用者要求，2027-01-01）。新集沒有英文版，`release:approve` 會擋；新角色、新頁面沒有英文版，`npm test` 會紅。改到已有英文版的頁面（首頁、故事、角色、關於）的內容時，同一個 PR 改英文。目前只有中文的區塊列在 `lib/i18n/english-coverage.test.ts` 的 `CHINESE_ONLY`，要多加一項先取得負責人同意，不能為了過測試自己加。不得沒重看英文就只更新 `sourceHash`。這條不授權打開 `EN_OFFICIAL_ENABLED` |
+| **Hero 首圖要 Michael 同意** | 內頁最上面的主圖（`components/site/SiteHeader.tsx`，`/stories`、`/subscribe`、`/picture-books` 共用）固定用「陪孩子，成長的路上」`public/hero-home.jpg`；首頁第一屏大圖（`public/landing/segment-stories*`）同一條規則。換圖、重生、裁切、加字、加署名、移位置前，都要先給 Michael 看並得到同意，不能由 agent 或審查建議自行決定（使用者要求，2026-12-31） |
 | **Production URL** | 正式環境須設 `NEXT_PUBLIC_SITE_URL`（OG、RSS、絕對連結） |
 
 ---
@@ -89,6 +91,7 @@ Skill／Agent 發現只掃描 repository 受版本控制的檔案；排除 `node
 | **全 repo（L3、發布或明確要求）** | `npm test` |
 | **Lint** | `npm run lint` |
 | **故事／插圖／字幕／metadata** | `npm run verify:episodes` |
+| **英文版／新頁面** | `npm run verify:en` |
 | **找車車／主題索引** | `npm run verify:browse-index` |
 | **approve 前最後把關** | `npm run verify:episodes -- --strict` |
 | **上線前完整檢查** | `npm run check`（test + verify + build，與 CI 同一套） |

@@ -7,7 +7,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import { STORY_COVER_MOBILE_WIDTH, storyCoverMobileAvif } from "../../lib/story-play-image";
+import { STORY_COVER_MOBILE_WIDTH, storyCoverMobileAvif } from "../../lib/player/story-play-image";
 
 const LCP_WEBP_QUALITY = 82;
 export const LCP_AVIF_QUALITY = 50;

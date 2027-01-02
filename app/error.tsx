@@ -1,10 +1,10 @@
 "use client";
 
-import { reportClientBoundaryError } from "@/lib/sentry-client";
+import { reportClientBoundaryError } from "@/lib/sentry/sentry-client";
 import Link from "next/link";
 import { useEffect } from "react";
 import DuduMoment from "@/components/dudu/DuduMoment";
-import SiteFooter from "@/components/SiteFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 import styles from "./not-found.module.css";
 
 /** 全站 route segment 的 500 fallback；不把 server error 細節暴露給訪客。 */

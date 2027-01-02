@@ -43,8 +43,8 @@
 
 | 功能 | 位置 |
 |------|------|
-| 信任文案 | `components/ParentTrustStrip.tsx` |
-| GEO 家長常見問題 | `/about`（`lib/for-parents.ts`、`components/about/AboutParentFaq.tsx`）；舊 `/for-parents` 永久轉址 |
+| 信任文案 | `components/universe/ParentTrustStrip.tsx` |
+| GEO 家長常見問題 | `/about`（`lib/parents/for-parents.ts`、`components/about/AboutParentFaq.tsx`）；舊 `/for-parents` 永久轉址 |
 | 隱私 | `/legal#privacy`（`/privacy` 轉到這裡） |
 
 ## 尚未有、P3 後續可接

@@ -1,4 +1,4 @@
-/** Landing Hub segment 定義（Storyline 式 IA）。首頁只渲染 LANDING_PAGE_SEGMENT_IDS。 */
+/** Landing Hub segment 定義（Storyline 式 IA）。首頁只渲染 LANDING_SEGMENT_IDS。 */
 
 export type LandingSegmentId = "stories" | "health" | "picture-books";
 
@@ -18,7 +18,7 @@ export type LandingSegmentDef = {
     external?: boolean;
   };
   /** 段落短標。ADR-0004 移除首頁底列導覽後，消費者是宇宙地圖的車庫連結
-   *  （lib/universe-map.ts 的 getCarParkLinks），不是 Landing 自己。 */
+   *  （lib/universe/universe-map.ts 的 getCarParkLinks），不是 Landing 自己。 */
   navLabel: string;
   /** 標題下一行副標（≤18 字；僅需要說明身分的段落使用）。 */
   subtitle?: string;
@@ -30,15 +30,12 @@ export type LandingSegmentDef = {
   bedtimeVeil?: "warm-bottom";
 };
 
-export const LANDING_SEGMENT_IDS: LandingSegmentId[] = [
+/** 首頁直向分段，與車庫連結同一份名單。 */
+export const LANDING_SEGMENT_IDS: readonly LandingSegmentId[] = [
   "stories",
   "health",
   "picture-books",
 ];
-
-/** 首頁直向分段，與車庫連結同一份名單。 */
-export const LANDING_PAGE_SEGMENT_IDS: readonly LandingSegmentId[] =
-  LANDING_SEGMENT_IDS;
 
 export const LANDING_SEGMENTS: LandingSegmentDef[] = [
   {

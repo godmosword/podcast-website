@@ -1,0 +1,261 @@
+.card {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  background: var(--surface-elevated);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4);
+  /* 列表卡 elev-1；hover 升 elev-2。 */
+  box-shadow: var(--elev-1);
+  transition: transform var(--motion-press), box-shadow var(--motion-press),
+    opacity var(--motion-press);
+}
+
+.card:active {
+  transform: scale(0.98);
+  opacity: 0.96;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-2px);
+    /* hover 升一階 elev-2（原 shadow-md 因 inline 覆蓋而永不生效，VIS-W3 修復）。 */
+    box-shadow: var(--elev-2);
+  }
+}
+
+.thumbWrap {
+  position: relative;
+  flex: 0 0 auto;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.thumb {
+  object-fit: contain;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.ep {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+/* 夜間：全域 .marker::before 有 opacity 0.55，淡紫底再透出深色卡底，配深字只剩約 2:1。
+   夜間改不透明，底色往亮處混 20%，深字約 5:1（AA），仍看得出是淡紫。 */
+:global([data-theme="night"]) .ep::before {
+  opacity: 1;
+  background: color-mix(in srgb, var(--c-lilac) 80%, var(--on-dark));
+}
+
+.title {
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  font-family: var(--font-stack-display);
+  color: var(--ink);
+  line-height: 1.25;
+  /* 列表窄欄只在詞界換行，避免「吵／架」這種從詞中間切開。 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.summary {
+  font-size: var(--fs-control);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tags {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.arrow {
+  flex: 0 0 auto;
+  /* 沒有主題標籤的卡片（.tags 不渲染）也要靠右，和其他卡同一個位置。 */
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  border-radius: var(--radius-circle);
+}
+
+/* ---- 網格版型（首頁故事卡片） ---- */
+.cardGrid {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-3);
+}
+
+.thumbWrapGrid {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+.bodyGrid {
+  gap: var(--space-2);
+}
+
+.cardGrid .title {
+  font-size: var(--fs-h3-compact);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.footerGrid {
+  padding-top: 2px;
+}
+
+.footerGrid .tags {
+  flex: 1 1 auto;
+}
+
+/*
+ * /stories 找故事目錄：桌機「大圖」才直式。主題／車種／相關／收藏沒有
+ * 目錄卡 class，不會吃到。規則必須整段活在 768 內，手機零位移。
+ */
+@media (min-width: 768px) {
+  :global(html:not([data-stories-view="list"])) .catalogCard {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    width: 100%;
+    height: 100%;
+    padding: var(--space-3);
+  }
+
+  :global(html:not([data-stories-view="list"])) .catalogCard .thumbWrap {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  :global(html:not([data-stories-view="list"])) .catalogCard .body {
+    gap: var(--space-2);
+  }
+
+  :global(html:not([data-stories-view="list"])) .catalogCard .title {
+    font-size: var(--fs-h3-compact);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  :global(html:not([data-stories-view="list"])) .catalogCard .footer {
+    padding-top: 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    gap: var(--space-3);
+    padding: 14px;
+  }
+
+  /* 美術審 M5：手機列表要像繪本架不像節目目錄——縮圖 88 → 120px、摘要 3 → 2 行，
+     圖重於字；整卡仍是一個 <a>。桌機 96px 與目錄卡直式模式不動。 */
+  .thumbWrap {
+    width: 120px;
+    height: 120px;
+  }
+
+  /* 手機密度：較 --fs-h3 略收（不低於原 1.1rem，DESIGN.md 只加不減）。
+     註：.cardGrid .title 特異性 (0,2,0) 高於此處 (0,1,0)，grid 變體不受本規則
+     影響——兩者皆指向 --fs-h3-compact，值一致故無衝突。 */
+  .title {
+    font-size: var(--fs-h3-compact);
+  }
+
+  .summary {
+    font-size: var(--fs-label);
+    -webkit-line-clamp: 2;
+  }
+
+  /* 英文說明比較長，兩行會切掉家長挑故事要看的後半句。 */
+  :global([lang="en"]) .summary {
+    -webkit-line-clamp: 3;
+  }
+}
+
+/* 最窄的手機放英文：封面旁只剩約 128px，標題、標籤各多折一行，從「Everyday Habits」進來時
+   第一張卡會超出第一屏。封面與內距讓出空間給文字，要留餘裕：各系統的字寬差幾個 px，
+   剛好放得下的那一列換台機器就會折行。中文版不變。 */
+@media (max-width: 359px) {
+  :global([lang="en"]) .card:not(.cardGrid) {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  :global([lang="en"]) .thumbWrap:not(.thumbWrapGrid) {
+    width: 84px;
+    height: 84px;
+  }
+
+  :global([lang="en"]) .tags > * {
+    padding-inline: 8px;
+  }
+}
+
+/* DESIGN.md：prefers-reduced-motion 一律關閉非必要位移。
+   除 :hover 外，:active 的 scale(0.98) 與 transition 也須收斂。 */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card:hover,
+  .card:active {
+    transform: none;
+    transition: none;
+  }
+}

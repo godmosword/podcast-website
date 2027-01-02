@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { FeedbackAdminDto, FeedbackAdminRow } from "@/lib/feedback-admin";
-import { FEEDBACK_MOD_COOKIE, moderationSessionToken } from "@/lib/studio-feedback-auth";
+import type { FeedbackAdminDto, FeedbackAdminRow } from "@/lib/feedback/feedback-admin";
+import { FEEDBACK_MOD_COOKIE, moderationSessionToken } from "@/lib/feedback/studio-feedback-auth";
 import { GET } from "../route";
 import { DELETE, PATCH } from "./route";
 
@@ -10,8 +10,8 @@ const FIXTURE_EMAIL = "parent@example.com";
 const store = vi.hoisted(() => ({ rows: [] as FeedbackAdminRow[] }));
 
 // 以記憶體 store 取代 Neon，讓「刪除後 GET 取不到」可以端到端驗。
-vi.mock("@/lib/feedback-admin", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/feedback-admin")>();
+vi.mock("@/lib/feedback/feedback-admin", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/feedback/feedback-admin")>();
 
   return {
     ...actual,
@@ -48,8 +48,8 @@ vi.mock("@/lib/feedback-admin", async (importOriginal) => {
   };
 });
 
-vi.mock("@/lib/feedback-db", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/feedback-db")>();
+vi.mock("@/lib/feedback/feedback-db", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/feedback/feedback-db")>();
   return { ...actual, isFeedbackDbConfigured: () => true };
 });
 

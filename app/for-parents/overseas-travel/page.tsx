@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { ParentSectionArticleList } from "@/components/for-parents/ParentSectionArticleList";
 import { ParentSectionPage } from "@/components/for-parents/ParentSectionPage";
-import JsonLd from "@/components/JsonLd";
-import { breadcrumbListJsonLd } from "@/lib/json-ld";
+import JsonLd from "@/components/site/JsonLd";
+import { breadcrumbListJsonLd } from "@/lib/geo/json-ld";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import {
   TRAVEL_ABROAD_LEDE,
@@ -10,8 +10,8 @@ import {
   listTravelAbroadArticlesByRecency,
   travelAbroadArticlePath,
   travelAbroadIndexPath,
-} from "@/lib/parent-travel-abroad";
-import { parentSection } from "@/lib/parent-sections";
+} from "@/lib/parents/parent-travel-abroad";
+import { parentSection } from "@/lib/parents/parent-sections";
 
 const section = parentSection("parent-travel-abroad");
 const articles = listTravelAbroadArticles();

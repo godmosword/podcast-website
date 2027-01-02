@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import SiteFooter from "@/components/SiteFooter";
-import JsonLd from "@/components/JsonLd";
+import SiteFooter from "@/components/site/SiteFooter";
+import JsonLd from "@/components/site/JsonLd";
 import { getStory } from "@/data/content";
 import {
   buildGoogleMapsNavUrl,
@@ -13,26 +13,26 @@ import {
 import {
   breadcrumbListJsonLd,
   playgroundPlaceJsonLd,
-} from "@/lib/json-ld";
-import { formatAgeRangeLabel } from "@/lib/playground-distance";
+} from "@/lib/geo/json-ld";
+import { formatAgeRangeLabel } from "@/lib/play-map/playground-distance";
 import {
   isEasyParking,
   isStrollerFriendly,
-} from "@/lib/playground-context";
+} from "@/lib/play-map/playground-context";
 import {
   playgroundDetailDescription,
   playgroundDetailPath,
   playgroundDetailTitle,
   playgroundFromRouteParam,
-} from "@/lib/playground-detail";
+} from "@/lib/play-map/playground-detail";
 import {
   formatNearbyDistanceLabel,
   resolveNearbyPlaces,
-} from "@/lib/playground-nearby";
-import { formatVerifiedMonthLabel } from "@/lib/playground-parent-voice";
+} from "@/lib/play-map/playground-nearby";
+import { formatVerifiedMonthLabel } from "@/lib/play-map/playground-parent-voice";
 import Icon from "@/components/ui/Icon";
 import styles from "./page.module.css";
-import { storyDisplayTitle } from "@/lib/story-title";
+import { storyDisplayTitle } from "@/lib/story/story-title";
 import { PlaygroundTypeBadge } from "@/components/for-parents/PlaygroundTypeBadge";
 
 type PlaceDetailPageProps = {

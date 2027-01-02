@@ -1,0 +1,225 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-width: 420px;
+}
+
+.label {
+  font-size: var(--fs-control);
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.input {
+  min-height: 48px;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 2px solid color-mix(in srgb, var(--ink) 14%, var(--card));
+  font-size: var(--fs-body);
+  color: var(--ink);
+  background: var(--card);
+}
+
+.input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: var(--fs-control);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.consent a {
+  color: var(--accent-ink);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.consentHit {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -11px -8px -11px -12px;
+  flex: none;
+}
+
+.consentCheckbox {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0.65rem 1rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--cta-solid-fg);
+  background: var(--cta-solid-bg);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--motion-press), box-shadow var(--motion-press),
+    opacity var(--motion-press);
+}
+
+.submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.submit[aria-busy="true"] {
+  cursor: wait;
+}
+
+@media (hover: hover) {
+  .submit:hover:not(:disabled) {
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.submit:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.privacyNote {
+  margin: 0;
+  font-size: var(--fs-label);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.privacyLink {
+  color: var(--accent-ink);
+  font-weight: 800;
+}
+
+.hint,
+.success,
+.error {
+  margin: 0;
+  font-size: var(--fs-control);
+  line-height: 1.6;
+}
+
+.hint {
+  min-height: 3.2em;
+  color: var(--ink-soft);
+}
+
+.success {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--c-mint) 18%, var(--card));
+  border: 1.5px solid color-mix(in srgb, var(--c-mint) 40%, var(--line));
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.error {
+  color: var(--status-error);
+  font-weight: 700;
+}
+
+/* 名單狀態與下面那一組平台：這一頁只有這一組收聽入口。 */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.listenLabel {
+  margin: 0;
+  font-size: var(--fs-label);
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.platformList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-3);
+}
+
+.platformBtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  /* 次行動 soft：卡片底、深墨字、細線、elev-1（同 CTA 三階） */
+  background: var(--cta-soft-bg);
+  color: var(--cta-soft-fg);
+  border: 1px solid var(--cta-soft-line);
+  box-shadow: var(--elev-1);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: var(--fs-control);
+  transition: transform var(--motion-press), background var(--motion-press);
+}
+
+.platformBtn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .platformBtn:hover {
+    background: var(--bg-2);
+  }
+}
+
+/* 按鈕裡有品牌標誌，不縮放（品牌規範禁止變形），只下沉 1px。 */
+.platformBtn:active {
+  transform: translateY(1px);
+}
+
+/* 不加章：日間按鈕底是 --card 純白，Spotify 用官方綠標；夜間改白標。KKBOX 文字列用黑色版。
+   槽位 38px（KKBOX 字標寬），標誌靠左，加上和文字的 12px 間距，30px 標誌與字距 20px，過半個標誌的淨空。 */
+.platformBadge {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  /* 靠左，理由同 SubscribeMenu .badge：四顆按鈕的標誌左緣對齊。 */
+  justify-content: flex-start;
+  width: 38px;
+  height: 30px;
+}
+
+.platformLabel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 360px) {
+  .platformList {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .platformBtn,
+  .platformBtn:active {
+    transform: none;
+    transition: none;
+  }
+}

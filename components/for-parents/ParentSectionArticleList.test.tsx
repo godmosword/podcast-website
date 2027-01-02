@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ParentArticle } from "@/data/parent-articles";
 import ParentTravelAbroadPage from "@/app/for-parents/overseas-travel/page";
-import { getTravelAbroadArticle, travelAbroadArticlePath } from "@/lib/parent-travel-abroad";
+import { getTravelAbroadArticle, travelAbroadArticlePath } from "@/lib/parents/parent-travel-abroad";
 import { pinnedVocusExcerpt } from "../../scripts/lib/vocus-article-excerpts";
 import { ParentArticleView } from "./ParentArticleView";
 import { ParentSectionArticleList } from "./ParentSectionArticleList";

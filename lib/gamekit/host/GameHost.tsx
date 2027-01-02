@@ -9,6 +9,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useGameInput } from "@/hooks/useGameInput";
 import { useGameKitSettings } from "@/hooks/useGameKitSettings";
 import GameChrome, { GameChromeToolbar } from "@/components/games/GameChrome";
 import {
@@ -18,7 +19,6 @@ import {
 import { TutorialOverlay } from "@/lib/gamekit/react/TutorialOverlay";
 import { useBestScore } from "@/lib/gamekit/react/useBestScore";
 import { useGameAudio } from "@/lib/gamekit/react/useGameAudio";
-import { useTouchControls } from "@/lib/gamekit/react/useTouchControls";
 import { useVisibilityPause } from "@/lib/gamekit/react/useVisibilityPause";
 import { GameLoop } from "@/lib/gamekit/runtime/loop";
 import { reportGameSession } from "@/lib/gamekit/progress/session";
@@ -74,7 +74,6 @@ export default function GameHost({
   const { best, saveBest } = useBestScore(adapter.id);
   /** G-M6：`hasScore: false` 的遊戲（消消樂）不顯示也不存最佳分，抬頭不再冒出「最佳 ⭐ 500」。 */
   const hasScore = GAMES.find((g) => g.slug === adapter.id)?.hasScore ?? true;
-  const { useKeyboardInput } = useTouchControls();
   /** PLAY-IA-7：有 shell slot 就 portal；否則 fallback 畫布上方原列 */
   const chromeSlot = useGamePlayChromeSlot();
   const expectsChromeSlot = useExpectsGamePlayChromeSlot();
@@ -207,7 +206,7 @@ export default function GameHost({
   });
 
   // ── unified keyboard / gamepad ─────────────────────────────────────────
-  useKeyboardInput(
+  useGameInput(
     (input) => {
       const g = instanceRef.current;
       if (!g) return;

@@ -1,7 +1,7 @@
 # GameKit Architecture
 
-GameKit is the shared layer for the two shipped arcade games: Block Drop and
-Candy Match. It is intentionally small. Game-specific UI can live
+GameKit is the shared layer for the three shipped games: Candy Match, Dino Sushi
+and Orange Express (the coloring book does not use it). It is intentionally small. Game-specific UI can live
 in `components/games/`, while reusable loops, input, rendering, audio, progress,
 and bridge contracts live under `lib/gamekit/`.
 
@@ -27,14 +27,14 @@ results, but they should not own UI.
 ## Directory Responsibilities
 
 `lib/gamekit/react/`
-: React-only adapters for reusable game interaction: hooks, touch controls,
+: React-only adapters for reusable game interaction: hooks, tutorial overlay,
 visibility pause, audio hook wrappers, and score hooks. Files in this directory
 may use React APIs and CSS modules.
 
 `lib/gamekit/runtime/`
 : Browser runtime primitives that do not depend on React components: fixed-step
-loops, input mapping, palettes, audio bus, chiptune BGM, preloading, procedural
-sheets, and juice effects.
+loops, input mapping, audio bus, ambience, synth voices, chiptune BGM, and
+preloading.
 
 `lib/gamekit/progress/`
 : Persistent player data and cross-game progression: save migration, settings,
@@ -88,8 +88,8 @@ single-game bridge belongs in `lib/gamekit/games/`.
 
 | Game | Main Surface | GameKit Usage | External Runtime |
 | --- | --- | --- | --- |
-| Block Drop | `components/games/BlockDropGame.tsx` | `useGameLoop`, `useTouchControls`, `useVisibilityPause`, `useBestScore`, `useGameAudio`; `progress/settings`; `progress/session` | local component game logic |
 | Candy Match | `components/games/CandyMatchGame.tsx` | `useGameAudio`; `progress/save`, `progress/meta`, `progress/session` | engine/levels in `lib/games/candy-match/` |
+| Dino Sushi | `components/games/DinoSushiView.tsx` | `useGameAudio`; `progress/dino-sushi-days`, `progress/dino-sushi-stickers`, `progress/session` | orders/recipes/stickers in `lib/games/dino-sushi/` |
 | Orange Express | `components/games/OrangeExpressView.tsx` | `useGameLoop`, `useGameAudio`; `progress/session` | reducer in `lib/games/orange-express/`; windshield canvas is owned by the view, not GameHost |
 
 ## Adding a New Game

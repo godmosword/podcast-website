@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from "react";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
-import { bindLandingWheel, scrollLandingToAnchor } from "@/lib/landing-scroll";
+import { bindLandingWheel, scrollLandingToAnchor } from "@/lib/landing/landing-scroll";
 import { LandingScrollContext } from "./LandingScrollContext";
 
 type LandingScrollViewProps = {

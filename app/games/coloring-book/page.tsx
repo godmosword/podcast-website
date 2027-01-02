@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { pageSocialMetadata } from "@/lib/page-social-metadata";
 import ColoringBook from "@/components/coloring/ColoringBook";
-import JsonLd from "@/components/JsonLd";
-import { videoGameJsonLd } from "@/lib/json-ld";
+import JsonLd from "@/components/site/JsonLd";
+import { videoGameJsonLd } from "@/lib/geo/json-ld";
 import { gameBySlug } from "@/data/games";
 import { getSiteUrl } from "@/lib/site-url";
 

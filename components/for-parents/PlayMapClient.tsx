@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import {
   buildPlayMapQueryString,
   parsePlayMapQuery,
-} from "@/lib/playgrounds-query";
+} from "@/lib/play-map/playgrounds-query";
 import PlayMap from "./PlayMap";
 
 /** 靜態殼 fallback：不讀 URL，避免 searchParams 把整頁打成 dynamic。 */

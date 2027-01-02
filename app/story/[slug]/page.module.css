@@ -115,10 +115,6 @@
   margin-top: 0;
 }
 
-.playWrap {
-  margin: 24px 0 8px;
-}
-
 .contentSection {
   /* 大綱／逐句／FAQ 都在 CTA 之下：延後 layout，首次 layout 只算 hero 與 CTA。
      6× CPU 下 story detail 的長任務停在 200ms 門檻邊緣（200／203）。 */
@@ -187,13 +183,6 @@
   font-weight: 600;
   line-height: 1.85;
   color: var(--ink);
-}
-
-.summary {
-  margin: 10px 0 0;
-  font-size: var(--fs-body);
-  line-height: 1.75;
-  color: var(--ink-soft);
 }
 
 /* ── 桌機兩欄（≥980，DESIGN.md 允許的第四層斷點）────────────────────────
@@ -354,13 +343,6 @@
   font-weight: 800;
   text-decoration-thickness: 0.12em;
   text-underline-offset: 0.18em;
-}
-
-.teaser {
-  margin: 0;
-  font-size: var(--fs-body);
-  line-height: 1.7;
-  color: var(--ink-soft);
 }
 
 /* 「給爸媽」從頂部 CTA 跳過來時停在 sticky 導覽列下方，摘要列不被蓋住 */

@@ -111,7 +111,6 @@ details[open] > summary .icon-disclosure {
   --sky-2: #eaf6ff;
   --sun: #ffd866;
   --leaf: #b7df9b;
-  --sky-blue: #8fcde8;
 
   /* 圓角（連續圓角感，對齊 Apple 式產品曲面）。
      舊政策是「只在觸碰處換用」。那結構上無法收斂：多數 CSS 行寫完就不會再被碰。
@@ -203,8 +202,6 @@ details[open] > summary .icon-disclosure {
   --landing-heading: #2a9d8f;
 
   /* Landing nav 與 segment CTA（全部故事／睡前故事）統一淡蜜桃橘；字暖深棕（非黑） */
-  --landing-nav-from: var(--landing-cta-from);
-  --landing-nav-to: var(--landing-cta-to);
   --landing-nav-ink: var(--landing-cta-fg);
   --landing-nav-border: rgba(180, 120, 60, 0.22);
   --landing-cta-from: #ffe7cf;
@@ -264,7 +261,6 @@ details[open] > summary .icon-disclosure {
      分工：--accent → 邊框／底色／裝飾；--accent-ink → 文字／圖示。 */
   --accent-ink: #1f7268;
   --on-dark: #ffffff;
-  --brand-instagram: #e6683c;
   --brand-favorite: #e64980;
   --brand-favorite-surface: #fff5f8;
   --brand-line: #06c755;
@@ -385,7 +381,6 @@ html[data-brand-fonts-cold] body:not(:has(main[data-game-id], main[data-deferred
   --sky-2: #2b2926;
   --sun: #dcc87a;
   --leaf: #7fa86c;
-  --sky-blue: #5f98b0;
 
   --elev-1: 0 1px 2px rgba(0, 0, 0, 0.22), 0 10px 28px rgba(0, 0, 0, 0.36);
   --elev-2: 0 2px 6px rgba(0, 0, 0, 0.28), 0 18px 44px rgba(0, 0, 0, 0.46);
@@ -588,15 +583,6 @@ button:focus-visible {
   }
 }
 
-@keyframes drift-x {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(14px);
-  }
-}
-
 @keyframes wheel-spin {
   to {
     transform: rotate(360deg);
@@ -612,40 +598,6 @@ button:focus-visible {
   50% {
     opacity: 1;
     transform: scale(1.1);
-  }
-}
-
-/* 吉祥物打招呼：輕點頭 + 揮手般的小晃動（讓站「說哈囉」）。 */
-@keyframes mascot-greet {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  20% {
-    transform: translateY(-4px) rotate(-4deg);
-  }
-  40% {
-    transform: translateY(0) rotate(0deg);
-  }
-  55% {
-    transform: translateY(-2px) rotate(5deg);
-  }
-  70% {
-    transform: translateY(0) rotate(-3deg);
-  }
-  85% {
-    transform: translateY(-1px) rotate(2deg);
-  }
-}
-
-/* 車車輕浮：封面/車車緩緩上下，永遠有生命感。 */
-@keyframes car-idle {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
   }
 }
 

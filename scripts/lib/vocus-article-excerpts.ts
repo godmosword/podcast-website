@@ -4,7 +4,7 @@
  */
 import { contentIdFromVocusSlug } from "./vocus-article-covers";
 
-export const PINNED_VOCUS_EXCERPTS: Readonly<Record<string, string>> = {
+const PINNED_VOCUS_EXCERPTS: Readonly<Record<string, string>> = {
   "6ae34027fd897800012f3e51":
     "帶孩子到 JR 小松站旁的小松之杜，近看超大自卸卡車 930E 與巨型挖土機 PC4000，還親手操作了小型挖土機。雨停後大機具真的動起來，車車遊樂園又解鎖一種特殊車子！",
 };

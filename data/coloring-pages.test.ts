@@ -1,11 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import {
-  COLORING_PAGE_IDS,
-  COLORING_PAGES,
-  type ColoringPage,
-} from "@/data/coloring-pages";
+import { COLORING_PAGES, type ColoringPage } from "@/data/coloring-pages";
 
 const PUBLIC_DIR = join(process.cwd(), "public");
 
@@ -18,10 +14,9 @@ describe("coloring-pages catalog", () => {
     expect(COLORING_PAGES.filter((p) => p.kind === "scene")).toHaveLength(8);
   });
 
-  test("id 唯一且與 COLORING_PAGE_IDS 對齊", () => {
+  test("id 唯一", () => {
     const ids = COLORING_PAGES.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(COLORING_PAGE_IDS).toEqual(ids);
   });
 
   test("每頁欄位完整、路徑格式正確", () => {

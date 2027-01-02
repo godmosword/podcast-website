@@ -5,11 +5,11 @@ import {
   parentLandingFacts,
   parentLandingFaqs,
   representativeParentStories,
-} from "@/lib/for-parents";
+} from "@/lib/parents/for-parents";
 import { zhI18n, type I18n } from "@/lib/i18n/i18n";
 import { fill, localePath } from "@/lib/i18n/locale";
-import { storyDisplayTitle } from "@/lib/story-title";
-import { storyCoverPath } from "@/lib/story-utils";
+import { storyDisplayTitle } from "@/lib/story/story-title";
+import { storyCoverPath } from "@/lib/story/story-utils";
 import styles from "./AboutParentFaq.module.css";
 
 export type ParentFaqContent = {

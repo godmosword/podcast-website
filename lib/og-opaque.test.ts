@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { storiesByNewest } from "@/data/content";
 import { createGameOgImage } from "./games/og";
-import { createStoryOgImage } from "./story-og";
+import { createStoryOgImage } from "./story/story-og";
 
 /** 聊天軟體的深色模式會把透明處透出深底，深墨字就看不清楚。 */
 async function minAlpha(res: Response): Promise<number> {

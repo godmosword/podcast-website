@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SiteFooter from "@/components/SiteFooter";
-import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
+import SiteHeader from "@/components/site/SiteHeader";
 import {
   SUBSCRIBE_CONFIRMED_INVALID_LEDE,
   SUBSCRIBE_CONFIRMED_INVALID_TITLE,
   SUBSCRIBE_CONFIRMED_OK_LEDE,
   SUBSCRIBE_CONFIRMED_OK_TITLE,
-} from "@/lib/subscribe-copy";
+} from "@/lib/subscribe/subscribe-copy";
 import styles from "../page.module.css";
 
 export const metadata: Metadata = {

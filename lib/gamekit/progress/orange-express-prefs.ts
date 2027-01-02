@@ -17,8 +17,6 @@ import {
 import type { DriverId, LevelId } from "@/lib/games/orange-express/types";
 
 export {
-  normalizeOrangeExpressDriver,
-  normalizeOrangeExpressLevel,
   resolveOrangeExpressDriver,
   resolveOrangeExpressLevel,
 };

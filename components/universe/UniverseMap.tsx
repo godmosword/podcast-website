@@ -20,8 +20,8 @@ import {
   type ZoneId,
   type ZoneStatus,
 } from "@/data/universe-zones";
-import { isIslandPath, targetFor, targetToFlyParams } from "@/lib/camera";
-import { resolveUniverseMap } from "@/lib/universe-map";
+import { isIslandPath, targetFor, targetToFlyParams } from "@/lib/universe/camera";
+import { resolveUniverseMap } from "@/lib/universe/universe-map";
 import {
   MAP_PICKER_GAP,
   MAP_PICKER_HEIGHT,
@@ -40,8 +40,8 @@ import {
 import { getZoneArtTile } from "@/lib/universe/zone-art-tile";
 import { getIslandGround } from "@/lib/universe/island-ground";
 import { parseDevStatusOverrides } from "@/lib/universe/dev-map-flags";
-import type { ZoneStoriesBundle } from "@/lib/story-zone-query";
-import { mapDepthZ } from "@/lib/universe-depth";
+import type { ZoneStoriesBundle } from "@/lib/story/story-zone-query";
+import { mapDepthZ } from "@/lib/universe/universe-depth";
 import { seaTexturePath } from "@/lib/universe/map-art-src";
 import { pngToWebp } from "@/lib/universe/png-to-webp";
 import { playSfx } from "@/lib/sfx";
@@ -51,7 +51,7 @@ import {
 } from "@/lib/analytics";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { computeZoneProgress, useCompletedSlugs } from "@/hooks/useZoneProgress";
-import { useTheme } from "@/components/ThemeProvider";
+import { useTheme } from "@/components/site/ThemeProvider";
 import { MapDecorBirds, MapDecorNearWater } from "./MapDecorLayer";
 import MapBridgeLayer from "./MapBridgeLayer";
 import MapRoamerLayer from "./MapRoamerLayer";
@@ -458,8 +458,6 @@ function UniverseMapContent({
     [camera],
   );
 
-  const sceneClass = [styles.scene, paused ? styles.paused : ""].filter(Boolean).join(" ");
-
   const sheetReady = useSheetReadyLatch({
     targetKey: cameraTarget.key,
     onIsland,
@@ -544,7 +542,7 @@ function UniverseMapContent({
           }}
         >
           <svg
-            className={sceneClass}
+            className={styles.scene}
             viewBox={viewBox}
             width={stage.width}
             height={stage.height}
@@ -639,7 +637,7 @@ function UniverseMapContent({
             <MapDecorBirds reduced={reduced} paused={paused} daylight={daylight} layout={layout} />
           </svg>
 
-          <MapBridgeLayer bridges={bridges} viewBox={viewBox} stage={stage} paused={paused} />
+          <MapBridgeLayer bridges={bridges} viewBox={viewBox} stage={stage} />
 
           <NightFireworks daylight={daylight} reduced={reduced} paused={paused} />
 

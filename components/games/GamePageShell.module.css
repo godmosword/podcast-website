@@ -61,10 +61,6 @@
   font-family: var(--font-stack-body);
 }
 
-.main[data-game-id="candy-match"] .titleScreen h2 {
-  line-height: 48px;
-}
-
 /*
  * 夜間：消消樂、壽司屋、著色本、小橘特快車的頁底鎖奶油，字色釘回日間墨色。
  * 棋盤、店面、著色紙本身不改。方塊轉轉不在這三條路由裡。

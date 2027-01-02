@@ -1,5 +1,5 @@
 import manifestJson from "../data/official-release.json";
-import { canonicalStorySlug } from "./story-slug-aliases";
+import { canonicalStorySlug } from "./story/story-slug-aliases";
 import { OFFICIAL_SITE_ORIGIN, getSiteEdition } from "./site-edition";
 
 /**

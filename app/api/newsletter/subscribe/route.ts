@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import {
   NEWSLETTER_HONEYPOT_FIELD,
   subscribeToNewsletter,
-} from "@/lib/newsletter-subscribe";
+} from "@/lib/subscribe/newsletter-subscribe";
 
 export async function POST(request: Request): Promise<NextResponse> {
   let body: unknown;
