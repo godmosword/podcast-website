@@ -2,7 +2,9 @@ import {
   PARENT_ARTICLE_SERIES,
   type ParentArticleSeries,
 } from "@/data/parent-article-series";
+import { getStory, type Story } from "@/data/content";
 import { PARENT_ARTICLE_EDITS } from "@/data/parent-article-edits";
+import { PARENT_ARTICLE_STORIES } from "@/data/parent-article-stories";
 import {
   PARENT_ARTICLES,
   type ParentArticle,
@@ -49,6 +51,12 @@ export function parentArticleNeighbors(slug: string): {
     previous: articles[index - 1] ?? null,
     next: articles[index + 1] ?? null,
   };
+}
+
+/** 文末的推薦故事。沒有指定，或那一集還沒上官網時是 null。 */
+export function parentArticleStory(slug: string): Story | null {
+  const storySlug = PARENT_ARTICLE_STORIES[slug];
+  return storySlug ? (getStory(storySlug) ?? null) : null;
 }
 
 /** `2026-09-12` → `2026年9月12日`。無法解析時原樣返回。 */

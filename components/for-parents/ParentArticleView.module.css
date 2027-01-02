@@ -185,6 +185,17 @@
   border-radius: var(--radius-sm);
 }
 
+.story {
+  margin-top: var(--space-8);
+}
+
+.storyHeading {
+  margin: 0 0 var(--space-3);
+  color: var(--ink);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+}
+
 .source {
   margin: var(--space-6) 0 0;
   color: var(--ink-soft);

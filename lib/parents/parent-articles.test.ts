@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PARENT_ARTICLE_EDITS } from "@/data/parent-article-edits";
+import { PARENT_ARTICLE_STORIES } from "@/data/parent-article-stories";
 import { PARENT_ARTICLE_SERIES } from "@/data/parent-article-series";
 import { PARENT_ARTICLES, type ParentArticle } from "@/data/parent-articles";
 import {
@@ -13,6 +14,7 @@ import {
   parentArticlePath,
   parentArticleReadingMinutes,
   parentArticlesLayout,
+  parentArticleStory,
 } from "./parent-articles";
 
 function article(
@@ -131,6 +133,23 @@ describe("育兒文章編輯版", () => {
         expect(heading.level).toBe(2);
         expect(heading.text).not.toMatch(/\p{Extended_Pictographic}/u);
       }
+    }
+  });
+});
+
+describe("推薦故事", () => {
+  it("情緒那篇推薦第 34 集，沒指定的文章沒有推薦", () => {
+    expect(parentArticleStory("vocus-6ad06360fd89780001c70f77")).toMatchObject({
+      ep: 34,
+      title: expect.stringContaining("小紅賽車好想生氣怎麼辦？"),
+    });
+    expect(parentArticleStory("vision-care-1")).toBeNull();
+  });
+
+  it("每筆都對得到文章與集數", () => {
+    for (const slug of Object.keys(PARENT_ARTICLE_STORIES)) {
+      expect(getParentArticle(slug), slug).toBeDefined();
+      expect(parentArticleStory(slug), slug).not.toBeNull();
     }
   });
 });
