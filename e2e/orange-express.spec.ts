@@ -294,6 +294,33 @@ test.describe("小橘特快車", () => {
     expect(after).toBe(before);
   });
 
+  test("鍵盤：按著切走視窗、沒收到放開，回來第一下照樣有反應；⌘ 組合鍵不會踩到煞車", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__orangeExpress = {};
+      // 在別的視窗放開按鍵時，這一頁收不到 keyup。
+      window.addEventListener("keyup", (e) => document.body.dataset.away && e.stopImmediatePropagation(), true);
+    });
+    await page.goto("/games/orange-express");
+    await startLevel(page, "自己開");
+    const power = page.getByRole("slider", { name: "動力" });
+    await page.keyboard.down("ArrowUp");
+    await expect(power).toHaveAttribute("aria-valuenow", "1");
+    // 等一幀再回來：真人切視窗不會比一幀還快。
+    await page.evaluate(() => {
+      document.body.dataset.away = "1";
+      window.dispatchEvent(new Event("blur"));
+      return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    });
+    await page.keyboard.up("ArrowUp");
+    await page.evaluate(() => delete document.body.dataset.away);
+    await tap(page, "ArrowUp");
+    await expect(power).toHaveAttribute("aria-valuenow", "2");
+
+    await page.keyboard.press("Meta+a");
+    await page.waitForTimeout(100);
+    await expect(page.getByRole("slider", { name: "煞車" })).toHaveAttribute("aria-valuenow", "0");
+  });
+
   test("關掉音效仍可以到家", async ({ page }) => {
     await page.addInitScript(() => {
       window.__orangeExpress = { progress: 0.6, speed: 0 };
