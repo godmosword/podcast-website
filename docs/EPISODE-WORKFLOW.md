@@ -70,7 +70,7 @@ gh pr view sync/apple --json state,mergeable   # 第 1、3 步：OPEN 又 CONFLI
 
 之後改到中文標題或字幕文字，會列 `english-stale`：重看英文再更新指紋，同一個 PR 一起改。已上官網的集不更新，`npm test` 會紅。只調字幕時間不算。插圖 `--approve` 後，英文的 `scenes` 也要從 `keyScenes` 改成每一幕的 `outline`。
 
-`EN_OFFICIAL_ENABLED` 還沒打開時規則一樣：英文要備齊，但官網看不到，開關由負責人決定。
+官網的英文版由 `EN_OFFICIAL_ENABLED` 控制，負責人 2027-01-01 決定打開；要關掉也由負責人決定。
 
 ### 下一集上架時順便確認
 
