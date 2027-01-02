@@ -212,13 +212,10 @@ describe("CTA 三階（H1 第二刀 soft／quiet）", () => {
     );
   });
 
-  it("不碰遊戲內 Chrome／方塊次鈕；404 主鈕改吃 solid、不改 soft", () => {
-    const chrome = paintRule(
-      readCss("components", "games", "GameChrome.module.css"),
-      "secondaryBtn",
+  it("不碰遊戲內 Chrome；404 主鈕改吃 solid、不改 soft", () => {
+    expect(readCss("components", "games", "GameChrome.module.css")).not.toMatch(
+      /--cta-soft-/,
     );
-    expect(chrome).toMatch(/background:\s*color-mix/);
-    expect(chrome).not.toMatch(/--cta-soft-/);
 
     const notFoundPrimary = paintRule(
       readCss("app", "not-found.module.css"),

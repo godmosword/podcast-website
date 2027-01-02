@@ -18,7 +18,7 @@ export type DriveMix = {
 
 export const MIX_CEILING = 0.14;
 /** 這一站的 0–1 走多少就壓過一次接縫。 */
-export const JOINT_SPACING = 0.05;
+const JOINT_SPACING = 0.05;
 
 export function driveMix(
   speed: number,

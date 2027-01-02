@@ -160,12 +160,6 @@
   }
 }
 
-.route {
-  margin: 4px 0 0;
-  font-size: var(--fs-h3);
-  font-weight: 900;
-}
-
 .routeTabs {
   display: inline-flex;
   align-items: center;

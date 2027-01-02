@@ -3,7 +3,7 @@ import { COURSE_RULES } from "@/lib/games/orange-express/routes";
 import { stopBarFor } from "@/lib/games/orange-express/stop-target";
 import type { LandmarkId, RunState, StationId } from "@/lib/games/orange-express/types";
 
-export type RouteStripStop = {
+type RouteStripStop = {
   id: StationId;
   name: string;
   landmark: LandmarkId;

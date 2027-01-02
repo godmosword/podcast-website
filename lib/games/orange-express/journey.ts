@@ -51,7 +51,7 @@ function legLength(station: Station): number {
 }
 
 /** 全程長度（每一站出站到停車目標加起來）。 */
-export function routeTotal(stations: readonly Station[]): number {
+function routeTotal(stations: readonly Station[]): number {
   return stations.reduce((sum, station) => sum + legLength(station), 0);
 }
 

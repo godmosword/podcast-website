@@ -2,12 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Story } from "@/data/content";
 import {
   buildFullTranscriptVtt,
-  buildStoryVtt,
   hasFullTranscript,
   hasSceneCaptions,
-  hasTranscript,
   hasTranscriptVtt,
-  hasVtt,
   llmsTranscriptBullet,
   validateFullTranscript,
 } from "./transcript";
@@ -65,17 +62,14 @@ describe("hasFullTranscript", () => {
     expect(validation.ok).toBe(true);
   });
 
-  it("hasTranscript／hasVtt／hasTranscriptVtt 與完整逐字稿對齊", () => {
+  it("hasTranscriptVtt 與完整逐字稿對齊", () => {
     const withSubs = story({ slug: "ep-1" });
     const withoutSubs = story({
       slug: "ep-no-subtitles-fixture",
       captions: ["a"],
     });
-    expect(hasTranscript(withSubs)).toBe(true);
-    expect(hasVtt(withSubs)).toBe(true);
     expect(hasTranscriptVtt(withSubs)).toBe(true);
-    expect(hasTranscript(withoutSubs)).toBe(false);
-    expect(hasVtt(withoutSubs)).toBe(false);
+    expect(hasTranscriptVtt(withoutSubs)).toBe(false);
   });
 });
 
@@ -117,7 +111,6 @@ describe("buildFullTranscriptVtt", () => {
         }),
       ),
     ).toBeNull();
-    expect(buildStoryVtt(story({ slug: "ep-no-subtitles-fixture" }))).toBeNull();
   });
 
   it("由 subtitles 產出 WEBVTT，cue 數遠多於場景 captions", () => {

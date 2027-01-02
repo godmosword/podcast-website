@@ -6,11 +6,11 @@
  */
 
 import { pickIndex, seededRng } from "@/lib/games/candy-match/rng";
-import { CUSTOMERS, customerById, type CustomerId } from "./customers";
+import { CUSTOMERS, type CustomerId } from "./customers";
 import { isDinoSushiStickerId } from "./stickers";
 import type { ToppingId } from "./toppings";
 
-export type ThemeId = "yellow" | "green" | "seafood";
+type ThemeId = "yellow" | "green" | "seafood";
 export type SkyMood = "sunny" | "evening" | "snow";
 export type LanternTone = "red" | "orange" | "pink" | "gold";
 
@@ -107,12 +107,6 @@ export function roundVariety(seed: number): RoundVariety {
   return { visitors, seats: seatVisitors(visitors, rng), theme, sky, lantern };
 }
 
-function joinNames(names: readonly string[]): string {
-  if (names.length <= 1) return names[0] ?? "";
-  if (names.length === 2) return `${names[0]}和${names[1]}`;
-  return `${names.slice(0, -1).join("、")}和${names.at(-1)}`;
-}
-
 /**
  * 第 1 單先說主題日。送完第 3 盤、第 4 單出現時說圓蓋打開。
  * 合成進同一句訂單，才不會把訂單從朗讀排隊裡擠掉。
@@ -121,12 +115,6 @@ export function orderLead(index: number, variety: RoundVariety): string {
   if (index === 0 && variety.showTheme !== false && variety.theme.label) return `${variety.theme.label}。`;
   if (index === DOME_AFTER_PLATES) return DOME_SPEECH;
   return "";
-}
-
-/** 標題讀屏：「今天是黃色日。今天會來小紅、安安和阿樂。」 */
-export function todayAnnouncement(variety: RoundVariety): string {
-  const names = variety.visitors.map((id) => customerById(id).name);
-  return `${variety.theme.label}。今天會來${joinNames(names)}。`;
 }
 
 /**

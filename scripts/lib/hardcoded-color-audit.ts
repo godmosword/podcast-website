@@ -165,7 +165,7 @@ function listSources(dir: string, root: string, out: string[]): void {
 }
 
 /** 去掉區塊與行註解，避免註解裡的色碼誤報。`https://` 不會被當成註解。 */
-export function stripSourceNoise(source: string): string {
+function stripSourceNoise(source: string): string {
   const noBlock = source.replace(/\/\*[\s\S]*?\*\//g, "");
   return noBlock.replace(/(^|[^:\\])\/\/.*$/gm, "$1");
 }

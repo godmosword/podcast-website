@@ -154,41 +154,12 @@
   .bridgeSvg:hover .bridgePlank {
     stroke: #ecd0a5;
   }
-
-  .bridgeSvg:hover .dashedBridge {
-    opacity: 0.95;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bridgeGlow,
-  .bridgePlank,
-  .dashedBridge {
+  .bridgePlank {
     transition: none;
-  }
-}
-
-.dashedBridge {
-  animation: dashFlow 1.2s linear infinite;
-  transition: opacity 160ms ease;
-}
-
-.paused .dashedBridge {
-  animation-play-state: paused;
-}
-
-@keyframes dashFlow {
-  from {
-    stroke-dashoffset: 26;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dashedBridge {
-    animation: none;
   }
 }
 

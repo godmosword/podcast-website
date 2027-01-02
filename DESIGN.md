@@ -704,7 +704,7 @@ Token 階梯（`globals.css`）：`--space-2: 8px`、`--space-3: 12px`、`--spac
 - **Focus**：`:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px }`；日間為主文字色，夜間為黃色。壓在影像上的 chrome（Landing `.cta`／`.moreSkip` 等）在元件內覆寫為 `var(--on-dark)` outline，不要改全域 token。`StoryPlayer` 內為雙色環：3px `--on-dark` outline＋外圈 6px 深色 halo；睡前定時選單例外（環畫在鈕內、不加 halo）。
 - **動效 token**：`--motion-press`（按鈕）、`--motion-page`（翻頁淡入）；另見全域 `.press-squash`
 - **`prefers-reduced-motion: reduce`**：關閉吉祥物 bounce 等非必要動畫
-- **遊戲虛擬鍵 pointer capture（3–7 歲）**：`TouchControls`（`GridTouchButton`／`BarTouchButton`）與 BlockDrop 左右移鍵按下時 `setPointerCapture`；**手指滑出按鈕仍視為按住**，僅在 `pointerup`／`pointercancel`／`lostpointercapture` 放開（不再用 `pointerleave` 當放開）。契約測須 shim 並斷言 capture API。棋盤類（消消樂／方塊拖移層）同樣以 capture 避免粗指標跨格吞 tap。BlockDrop `HintChips` 長按路徑仍為既有 leave 放開（未納本輪）。
+- **遊戲按住鍵 pointer capture（3–7 歲）**：需要按住的遊戲鍵由各遊戲 View 自己做，按下時 `setPointerCapture`；**手指滑出按鈕仍視為按住**，僅在 `pointerup`／`pointercancel`／`lostpointercapture` 放開（不再用 `pointerleave` 當放開）。契約測須 shim 並斷言 capture API。棋盤類（消消樂）同樣以 capture 避免粗指標跨格吞 tap。
 
 ### 介面圖示（2026-10-10 線性圖示統一）
 
@@ -814,7 +814,7 @@ Storyline 式**全螢幕分段捲動**：每段一張滿版黏土 hero（桌面 
    - **著色本頁 active 態**：抽屜用完整 `internalHrefs` 做**最長匹配獨佔**。`/games/coloring-book` 歸「遊樂園」（不再獨立列）。不含搜尋列（故事搜尋仍在 `/stories`）。「親子景點」連 `/for-parents/play-map`，是家長組主列剩下的一項。小字分別連 `/for-parents/articles`、`/for-parents/overseas-travel`、`/for-parents/travel-taiwan`、`/for-parents/story-making`；這些路徑以最長匹配獨佔 active，不得同時點亮其他家長項。不列「主題分類」。`/for-parents/play-map` 僅「親子景點」高亮。
    - **KidsPlayDock 已刪（2026-09-05）**：內頁左下不再掛「去玩」三連；兒童三入口（全部故事／遊樂園／宇宙地圖）由頂欄與漢堡抽屜承接。不再有 `--kids-dock-h` 底距、`data-kids-dock`／`data-kids-dock-flush`／`data-lift="picker"`。
    - 關於我們在漢堡抽屜；聯絡走內頁 `SiteFooter`「聯絡我們」。頂欄「收聽」的社群不含 Email。**未改** Apple sync workflow、ThemeProvider API。
-2. 三段 **LandingSegment** 全螢幕面板（`LANDING_PAGE_SEGMENT_IDS`：故事、好習慣、繪本）；可見 CTA：`車車遊樂園的故事`／`好習慣故事`／`看繪本故事`。睡前主題頁、捏黏土 YouTube 清單，以及宇宙地圖車庫的睡前、捏黏土連結已移除。首段不放重回開場鈕。
+2. 三段 **LandingSegment** 全螢幕面板（`LANDING_SEGMENT_IDS`：故事、好習慣、繪本）；可見 CTA：`車車遊樂園的故事`／`好習慣故事`／`看繪本故事`。睡前主題頁、捏黏土 YouTube 清單，以及宇宙地圖車庫的睡前、捏黏土連結已移除。首段不放重回開場鈕。
 3. **段落切換**：首頁沒有獨立的分段導覽列。桌面右側垂直進度點與 ≤768px 貼底短標列（SegmentNav）已於 ADR-0004 移除——3D 開場接手了首頁的第一印象，底列在四段內容上方再疊一層水平導覽只是重複。換段靠各段底列黏土圓鈕 `moreSkip`（可點、≥44×44、與 CTA／嘟嘟同一底列；最後一段朝上捲回第一屏）以及捲動容器的 snap、觸控滑、方向鍵。點圓鈕、滑鼠滾輪或頂欄回家時先短淡出、`auto` 對齊、再 280ms 淡入＋微縮放（只動 `opacity`／`transform`）；手指滑與方向鍵仍只靠 snap，避免和 mandatory snap 打架。`prefers-reduced-motion` 立刻到位、指引改靜止。≤768 左下 CTA 不抬高，右欄 `--landing-dudu-slot` 仍留給 Dudu。`moreSkip` 聚焦時適用上方 Depth 條款：焦點環用 `var(--on-dark)`。document scroll-snap
 4. Segment 1 CTA「車車遊樂園的故事」→ **`/stories`**（完整 Podcast 主頁）
 5. **Landing 沒有頁尾 snap pane**：`#landing-foot` 已刪。收聽平台與社群由頂欄「收聽」下拉承擔；版權與條款留在內頁 `SiteFooter`。最後一段（繪本故事）是最後一屏。

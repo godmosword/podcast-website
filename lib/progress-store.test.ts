@@ -99,8 +99,8 @@ describe("progress-store migration", () => {
 
   it("returns default on server", async () => {
     vi.stubGlobal("window", undefined);
-    const { getProgress } = await import("./progress-store");
-    const p = await getProgress();
+    const { getProgressSync } = await import("./progress-store");
+    const p = getProgressSync();
     expect(p.favorites).toEqual(DEFAULT_PROGRESS.favorites);
   });
 

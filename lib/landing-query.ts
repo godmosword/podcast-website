@@ -5,7 +5,7 @@ import {
   storiesByNewest,
 } from "@/data/content";
 import {
-  LANDING_PAGE_SEGMENT_IDS,
+  LANDING_SEGMENT_IDS,
   type LandingSegmentDef,
   LANDING_SEGMENTS,
 } from "@/data/landing-segments";
@@ -97,7 +97,7 @@ function playForSegment(
 }
 
 export function resolveLandingSegments(): ResolvedLandingSegment[] {
-  return LANDING_PAGE_SEGMENT_IDS.map((id) => {
+  return LANDING_SEGMENT_IDS.map((id) => {
     const def = LANDING_SEGMENTS.find((s) => s.id === id)!;
     return { ...def, items: storiesForSegment(id), play: playForSegment(def) };
   });

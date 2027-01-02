@@ -1,16 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { getStories, getStory, storiesByNewest } from "@/data/content";
-import { getCharactersForStory } from "@/data/characters";
 import {
-  familyActivityFaq,
   familyActivityShowNote,
   firstSentence,
-  storyCharactersTeaser,
   storyDefinitionSummary,
-  storyFaqs,
   storyOutlineItems,
   storyOutlinePreviewItems,
-  storyParentExtension,
   storyZoneMapShowNote,
 } from "./story-geo";
 
@@ -87,64 +82,8 @@ describe("storyOutlinePreviewItems", () => {
   });
 });
 
-describe("storyCharactersTeaser", () => {
-  it("有角色時產生一行摘要", () => {
-    const story = storiesByNewest()[0];
-    const teaser = storyCharactersTeaser(getCharactersForStory(story.slug));
-
-    expect(teaser.length).toBeGreaterThan(0);
-    expect(teaser).toMatch(/本集出場：|故事情境為主/);
-  });
-});
-
-describe("storyParentExtension", () => {
-  it("提供家長延伸共聽指引", () => {
-    const story = storiesByNewest()[0];
-    const extension = storyParentExtension(story);
-
-    expect(extension.heading).toMatch(/家長/);
-    expect(extension.prompts.length).toBeGreaterThanOrEqual(2);
-  });
-});
-
-describe("storyFaqs", () => {
-  it("每集產生 3–4 題 FAQ，皆有非空 Q/A", () => {
-    for (const story of getStories()) {
-      const faqs = storyFaqs(story);
-
-      expect(faqs.length, story.slug).toBeGreaterThanOrEqual(3);
-      expect(faqs.length, story.slug).toBeLessThanOrEqual(4);
-      expect(
-        faqs.every((faq) => faq.question && faq.answer),
-        story.slug,
-      ).toBe(true);
-    }
-  });
-
-  it("有 episodeFaq 時放在最前面，其餘 3 題通用 FAQ 順序不變", () => {
-    const story = getStories().find((s) => s.episodeFaq);
-    expect(story).toBeDefined();
-
-    const faqs = storyFaqs(story!);
-
-    expect(faqs.length).toBe(4);
-    expect(faqs[0]).toEqual(story!.episodeFaq);
-    expect(faqs[1].question).toContain("適合");
-  });
-
-  it("無 episodeFaq 時維持 3 題通用 FAQ，第一題仍是年齡問題", () => {
-    const story = getStories().find((s) => !s.episodeFaq);
-    if (!story) return; // 目前集數已全數覆蓋 episodeFaq，保留降級路徑測試
-
-    const faqs = storyFaqs(story);
-
-    expect(faqs.length).toBe(3);
-    expect(faqs[0].question).toContain("適合");
-  });
-});
-
 describe("familyActivity 輸出 helpers", () => {
-  it("有 familyActivity 的集數產生 show note 與 FAQ", () => {
+  it("有 familyActivity 的集數產生 show note", () => {
     const story = getStory("ep-5");
     expect(story?.familyActivity).toBeDefined();
 
@@ -152,17 +91,12 @@ describe("familyActivity 輸出 helpers", () => {
     expect(note).toContain("🏡 聽完聊一聊：");
     expect(note).toContain(story!.familyActivity!.question);
     expect(note).toContain("延伸小活動：");
-
-    const faq = familyActivityFaq(story!);
-    expect(faq?.question).toContain("聊什麼");
-    expect(faq?.answer).toContain(story!.familyActivity!.question);
   });
 
   it("無 familyActivity 的集數回傳 null", () => {
     const story = getStories().find((s) => !s.familyActivity);
     expect(story).toBeDefined();
     expect(familyActivityShowNote(story!)).toBeNull();
-    expect(familyActivityFaq(story!)).toBeNull();
   });
 
   it("有 zoneId 的集數產生地圖 show note", () => {

@@ -209,13 +209,6 @@
   }
 }
 
-.skeletonImage {
-  width: 60%;
-  height: auto;
-  opacity: 0.3;
-  filter: blur(3px);
-}
-
 .spinner {
   position: absolute;
   top: 50%;

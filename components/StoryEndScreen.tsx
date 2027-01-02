@@ -12,12 +12,12 @@ import Icon from "./ui/Icon";
 import decor from "./decor/decor.module.css";
 import styles from "./StoryPlayer.module.css";
 
-export type StoryEndReflectionPrompt = {
+type StoryEndReflectionPrompt = {
   child: string;
   parentFollowUp: string;
 };
 
-export type StoryEndReflectionComponentProps = {
+type StoryEndReflectionComponentProps = {
   slug: string;
   child: string;
   parentFollowUp: string;

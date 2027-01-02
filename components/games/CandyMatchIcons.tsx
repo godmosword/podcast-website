@@ -57,22 +57,6 @@ export function IconMapFold({ size = 24, className }: IconProps) {
   );
 }
 
-/** 任務完成：打勾。 */
-export function IconCheck({ size = 22, className }: IconProps) {
-  return (
-    <svg {...svgProps(size, className)}>
-      <path
-        d="M5 12.5l4.5 4.5L19 7.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 /** 第一步示範的手指：白手、深色描邊，壓在棋子上也看得清楚。 */
 export function IconPointingHand({ size = 32, className }: IconProps) {
   return (

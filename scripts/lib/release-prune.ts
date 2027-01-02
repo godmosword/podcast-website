@@ -2,7 +2,7 @@ import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 /** 官網 build 要從工作目錄拿掉的固定路徑。實驗站 build 不呼叫。 */
-export const OFFICIAL_PRUNE_FILES = [
+const OFFICIAL_PRUNE_FILES = [
   "app/studio/page.tsx",
   "app/studio/page.module.css",
   "scripts/illustrate.ts",

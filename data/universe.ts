@@ -564,17 +564,6 @@ export const universe: Universe = raw;
 export const zoneById = (id: string): Zone | undefined =>
   universe.zones.find((z) => z.id === id);
 
-export const statusCounts = (
-  zones: readonly { status: ZoneStatus }[] = universe.zones,
-): Record<ZoneStatus, number> =>
-  zones.reduce<Record<ZoneStatus, number>>(
-    (acc, z) => {
-      acc[z.status] += 1;
-      return acc;
-    },
-    { open: 0, building: 0, coming: 0, planned: 0 },
-  );
-
 /**
  * 狀態顯示文字／圖示／色票（單一來源；元件勿各自 switch）。
  */

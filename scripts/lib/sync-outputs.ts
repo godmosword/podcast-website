@@ -23,9 +23,9 @@ export const SYNC_OUTPUT_PATHS: readonly string[] = parseSyncOutputPaths(
   readFileSync(SYNC_OUTPUT_PATHS_FILE, "utf8"),
 );
 
-export const SYNC_BRANCH = "sync/apple";
+const SYNC_BRANCH = "sync/apple";
 
-export function normalizeRepoPath(filePath: string): string {
+function normalizeRepoPath(filePath: string): string {
   return filePath.replaceAll("\\", "/").replace(/^\.\//, "");
 }
 

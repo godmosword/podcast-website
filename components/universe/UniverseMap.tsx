@@ -458,8 +458,6 @@ function UniverseMapContent({
     [camera],
   );
 
-  const sceneClass = [styles.scene, paused ? styles.paused : ""].filter(Boolean).join(" ");
-
   const sheetReady = useSheetReadyLatch({
     targetKey: cameraTarget.key,
     onIsland,
@@ -544,7 +542,7 @@ function UniverseMapContent({
           }}
         >
           <svg
-            className={sceneClass}
+            className={styles.scene}
             viewBox={viewBox}
             width={stage.width}
             height={stage.height}
@@ -639,7 +637,7 @@ function UniverseMapContent({
             <MapDecorBirds reduced={reduced} paused={paused} daylight={daylight} layout={layout} />
           </svg>
 
-          <MapBridgeLayer bridges={bridges} viewBox={viewBox} stage={stage} paused={paused} />
+          <MapBridgeLayer bridges={bridges} viewBox={viewBox} stage={stage} />
 
           <NightFireworks daylight={daylight} reduced={reduced} paused={paused} />
 

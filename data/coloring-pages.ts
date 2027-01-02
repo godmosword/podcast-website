@@ -220,5 +220,3 @@ export const COLORING_PAGES: readonly ColoringPage[] = [
     referencePaths: ["characters/東東挖土機.jpg"],
   },
 ] as const;
-
-export const COLORING_PAGE_IDS = COLORING_PAGES.map((page) => page.id);

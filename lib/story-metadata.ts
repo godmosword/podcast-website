@@ -4,7 +4,7 @@ import { storyDateModified } from "@/data/story-dates";
 import { storyDefinitionSummary } from "@/lib/story-geo";
 import { storyOgImagePath } from "@/lib/story-og-path";
 import { SITE_NAME } from "@/lib/site-url";
-import { hasVtt } from "@/lib/transcript";
+import { hasTranscriptVtt } from "@/lib/transcript";
 
 export function storyDescription(story: Story): string {
   return storyDefinitionSummary(story);
@@ -21,7 +21,7 @@ export function storyDetailMetadata(story: Story): Metadata {
   const imagePath = storyOgImageUrl(story);
   const modified = storyDateModified(story);
 
-  const transcriptPath = hasVtt(story)
+  const transcriptPath = hasTranscriptVtt(story)
     ? `/story/${story.slug}/transcript.vtt`
     : undefined;
 

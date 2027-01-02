@@ -51,7 +51,7 @@ export type Story = StoryBase & {
   familyActivity?: FamilyActivity;
   /** 家長共讀指引（sidecar，見 data/parent-guides.ts；呈現於各集故事頁 #co-listen） */
   parentGuide?: ParentGuide;
-  /** 本集專屬 FAQ（sidecar，見 data/episode-faqs.ts；併入 storyFaqs() 第一題） */
+  /** 本集專屬 FAQ（sidecar，見 data/episode-faqs.ts；供 llms-full 使用） */
   episodeFaq?: EpisodeFaq;
   /** 故事發生的樂園地圖 zone（sidecar，見 data/story-zones.ts） */
   zoneId?: ZoneId;

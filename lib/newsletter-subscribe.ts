@@ -20,7 +20,7 @@ export type NewsletterSubscribeResult =
   | { ok: true; duplicate?: boolean }
   | { ok: false; reason: "unavailable" | "invalid_email" | "failed" };
 
-export function newsletterSubscribeConfig(): { token: string; databaseId: string } | null {
+function newsletterSubscribeConfig(): { token: string; databaseId: string } | null {
   const token = process.env.NOTION_TOKEN?.trim() ?? "";
   const databaseId = process.env.NOTION_NEWSLETTER_DB_ID?.trim() ?? "";
   if (!token || !databaseId) return null;

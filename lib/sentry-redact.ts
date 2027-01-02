@@ -73,7 +73,7 @@ const URL_DATA_KEYS = new Set(["url", "from", "to"]);
  * breadcrumb `data` 只留這些鍵（fetch／xhr／http 的方法、狀態、大小，換頁的 from／to）。
  * 其他鍵（之後誰 `addBreadcrumb` 塞了暱稱或表單內容）一律不送。
  */
-export const ALLOWED_BREADCRUMB_DATA_KEYS = new Set([
+const ALLOWED_BREADCRUMB_DATA_KEYS = new Set([
   "from",
   "http.method",
   "method",

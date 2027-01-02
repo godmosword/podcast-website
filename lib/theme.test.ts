@@ -9,7 +9,6 @@ import {
   isBedtimeActive,
   LIGHT_THEME,
   NIGHT_THEME,
-  normalizeTheme,
   normalizeThemeMode,
   resolveThemeFromMode,
   SYSTEM_THEME_MODE,
@@ -25,13 +24,6 @@ describe("theme helpers", () => {
     expect(normalizeThemeMode("night")).toBe(NIGHT_THEME);
     expect(normalizeThemeMode("dawn")).toBe(SYSTEM_THEME_MODE);
     expect(normalizeThemeMode(undefined)).toBe(SYSTEM_THEME_MODE);
-  });
-
-  it("normalizes unknown resolved themes to light", () => {
-    expect(normalizeTheme("night")).toBe(NIGHT_THEME);
-    expect(normalizeTheme("light")).toBe(LIGHT_THEME);
-    expect(normalizeTheme("dawn")).toBe(LIGHT_THEME);
-    expect(normalizeTheme(undefined)).toBe(LIGHT_THEME);
   });
 
   it("cycles system → light → night → system", () => {

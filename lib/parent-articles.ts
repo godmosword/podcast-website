@@ -91,13 +91,13 @@ export function parentArticleReadingMinutes(article: ParentArticle): number {
   return Math.max(1, Math.round(chars / READING_CHARS_PER_MINUTE));
 }
 
-export type ParentArticleSeriesGroup = {
+type ParentArticleSeriesGroup = {
   readonly id: string;
   readonly title: string;
   readonly articles: readonly ParentArticle[];
 };
 
-export type ParentArticleMonth = {
+type ParentArticleMonth = {
   /** `YYYY-MM` */
   readonly key: string;
   readonly articles: readonly ParentArticle[];

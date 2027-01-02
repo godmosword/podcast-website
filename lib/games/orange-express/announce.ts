@@ -15,9 +15,9 @@ export type Announcement = {
 };
 
 /** id → 音檔網址。空的就全部走朗讀。 */
-export type AnnounceClips = Readonly<Partial<Record<string, string>>>;
+type AnnounceClips = Readonly<Partial<Record<string, string>>>;
 
-export const ANNOUNCE_CLIPS: AnnounceClips = {};
+const ANNOUNCE_CLIPS: AnnounceClips = {};
 
 export type AnnounceResult = "clip" | "tts" | "silent";
 

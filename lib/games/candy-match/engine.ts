@@ -605,8 +605,6 @@ export function spawnTally(kinds: CandySpawnPool): number {
 export const CANDY_SWAP_MS = 180;
 /** 重力掉落動畫時長（ms）。 */
 export const CANDY_FALL_MS = 220;
-/** 消除 pop 動畫時長（ms）。 */
-export const CANDY_POP_MS = 280;
 /** 特殊糖掃過動畫時長（ms）。減少動態時應跳過。 */
 export const CANDY_SWEEP_MS = 280;
 /** 特殊糖組合：先讓孩子看見效果，再進入消除。減少動態時應跳過。 */

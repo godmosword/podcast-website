@@ -1,6 +1,4 @@
-import type { Character } from "@/data/characters";
 import type { Story } from "@/data/content";
-import type { FaqItem } from "@/lib/json-ld";
 import { getSiteUrl } from "@/lib/site-url";
 
 const DEFAULT_AGE_RANGE = "約 3–7 歲";
@@ -123,41 +121,6 @@ export function storyOutlinePreviewItems(
   return storyOutlineItems(story).slice(0, maxItems);
 }
 
-/** 出場角色一行摘要，供收合區 summary 與預覽使用。 */
-export function storyCharactersTeaser(characters: Character[]): string {
-  if (characters.length === 0) {
-    return "這一集以故事情境為主，聽完可以回到角色圖鑑認識更多車車朋友。";
-  }
-
-  const names = characters.slice(0, 3).map((character) => character.name);
-  const nameText = names.join("、");
-  if (characters.length <= 3) {
-    return `本集出場：${nameText}`;
-  }
-
-  return `本集出場：${nameText} 等 ${characters.length} 位車車朋友`;
-}
-
-export function storyParentExtension(story: Story): {
-  heading: string;
-  prompts: string[];
-} {
-  const prompts = [
-    `聽完後，可以問孩子：「故事裡哪個地方讓你最有感覺？」`,
-    `如果孩子願意分享，再一起聊：「下次遇到${topicText(story)}時，我們可以怎麼做？」`,
-  ];
-
-  if (story.reflectionPrompt) {
-    prompts.unshift(story.reflectionPrompt.child);
-    prompts.push(story.reflectionPrompt.parentFollowUp);
-  }
-
-  return {
-    heading: "家長可以這樣延伸",
-    prompts,
-  };
-}
-
 /** RSS show notes 末段的「聽完聊一聊」文字；無 familyActivity 回傳 null。 */
 export function familyActivityShowNote(story: Story): string | null {
   const fa = story.familyActivity;
@@ -173,51 +136,4 @@ export function familyActivityShowNote(story: Story): string | null {
 export function storyZoneMapShowNote(story: Story): string | null {
   if (!story.zoneId) return null;
   return `📍 在樂園地圖上看：${getSiteUrl()}/adventures/${story.zoneId}`;
-}
-
-/**
- * 聽完可以聊什麼。以前會併進單集 FAQPage；單集頁已不再輸出看不到的 FAQPage。
- * 可見內容在「給爸媽：一起聊聊」。無 familyActivity 回傳 null。
- */
-export function familyActivityFaq(story: Story): FaqItem | null {
-  const fa = story.familyActivity;
-  if (!fa) return null;
-  const answerParts = [
-    `聽完《${coreTitle(story)}》後，可以和孩子聊聊：「${fa.question}」`,
-  ];
-  if (fa.activity) {
-    answerParts.push(`也可以一起做延伸小活動：${fa.activity}`);
-  }
-  return {
-    question: "聽完這一集可以和孩子聊什麼？",
-    answer: answerParts.join(""),
-  };
-}
-
-/** 3 題模板化通用 FAQ；episodeFaq（若有）由 storyFaqs() 併在最前面。 */
-function genericStoryFaqs(story: Story): FaqItem[] {
-  return [
-    {
-      question: `這一集適合幾歲的孩子？`,
-      answer: `《${coreTitle(story)}》適合${storyAgeRange(story)}親子共聽。若孩子年紀較小，建議由家長陪同看圖、停下來聊角色感受。`,
-    },
-    {
-      question: `這一集在講什麼？`,
-      answer: storyDefinitionSummary(story),
-    },
-    {
-      question: `家長可以怎麼陪孩子聽？`,
-      answer: `可以先一起看封面，再邊聽邊問孩子注意到哪台車、哪個表情或哪個選擇，最後用自己的生活經驗延伸${topicText(story)}。`,
-    },
-  ];
-}
-
-/**
- * 單集問答資料。單集頁不再把它輸出成 FAQPage（頁面上看不到這些題）。
- * 有 `episodeFaq`（sidecar，見 data/episode-faqs.ts）時放在最前面，
- * 其餘 3 題通用問答順序不變。`episodeFaq` 仍可進 llms-full。
- */
-export function storyFaqs(story: Story): FaqItem[] {
-  const generic = genericStoryFaqs(story);
-  return story.episodeFaq ? [story.episodeFaq, ...generic] : generic;
 }

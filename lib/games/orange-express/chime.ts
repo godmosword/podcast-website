@@ -19,7 +19,7 @@ export const DOOR_CHIME: readonly SynthVoice[] = [
 ];
 
 /** 桿子跳一格的「喀」。 */
-export const NOTCH_CLICK: readonly SynthVoice[] = [
+const NOTCH_CLICK: readonly SynthVoice[] = [
   { wave: "noise", dur: 0.03, vol: 0.09, attack: 0.002, filter: { type: "bandpass", freq: 2600, q: 3 } },
   { wave: "sine", freq: 1100, freqEnd: 700, dur: 0.04, vol: 0.05, attack: 0.002 },
 ];

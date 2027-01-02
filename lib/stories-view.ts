@@ -20,10 +20,6 @@ export const STORIES_CATALOG_COVER_SIZES =
  */
 export const STORIES_VIEW_INIT_SCRIPT = `try{var v=localStorage.getItem("${STORIES_VIEW_STORAGE_KEY}");if(v==="${STORIES_VIEW_LIST}")document.documentElement.setAttribute("${STORIES_VIEW_ATTRIBUTE}","${STORIES_VIEW_LIST}")}catch(e){}`;
 
-export function isStoriesView(value: string | null | undefined): value is StoriesView {
-  return value === "grid" || value === "list";
-}
-
 export function applyStoriesView(view: StoriesView): void {
   if (typeof document === "undefined") return;
 

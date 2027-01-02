@@ -2,7 +2,7 @@
  * 站方指定的封面。方格子同步重寫該篇時沿用這裡，不改去抓縮圖。
  * 鍵是方格子 contentId。
  */
-export type PinnedVocusCover = {
+type PinnedVocusCover = {
   readonly src: string;
   readonly alt: string;
   /** 單篇首圖用原圖比例。列表卡仍是 16:9 裁切框。 */
@@ -10,7 +10,7 @@ export type PinnedVocusCover = {
   readonly height: number;
 };
 
-export const PINNED_VOCUS_COVERS: Readonly<Record<string, PinnedVocusCover>> = {
+const PINNED_VOCUS_COVERS: Readonly<Record<string, PinnedVocusCover>> = {
   "6ae34027fd897800012f3e51": {
     src: "/parent-articles/vocus-6ae34027fd897800012f3e51-cover.webp",
     alt: "小松 PC4000 大型怪手前，大人與小孩的背影",
@@ -24,7 +24,7 @@ export function contentIdFromVocusSlug(slug: string): string | null {
   return match?.[1] ?? null;
 }
 
-export function pinnedVocusCover(slug: string): PinnedVocusCover | undefined {
+function pinnedVocusCover(slug: string): PinnedVocusCover | undefined {
   const contentId = contentIdFromVocusSlug(slug);
   if (!contentId) return undefined;
   return PINNED_VOCUS_COVERS[contentId];

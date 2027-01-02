@@ -9,7 +9,7 @@ import { join } from "node:path";
  * 名單沒變時輸出一模一樣，核准新集不會讓所有人重裝。
  */
 
-export const SW_SOURCE_PATH = "public/sw.js";
+const SW_SOURCE_PATH = "public/sw.js";
 
 const SLUG_PATTERN = /^ep-\d+$/;
 const LINE_PATTERN = /^const REVOKED_STORY_SLUGS = (.*?);(\r?)$/gm;

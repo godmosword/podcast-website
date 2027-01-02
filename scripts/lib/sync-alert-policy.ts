@@ -5,7 +5,7 @@
 
 export const ALERT_AFTER_CONSECUTIVE = 2;
 
-export const FAILURE_CATEGORIES = [
+const FAILURE_CATEGORIES = [
   "install",
   "rss",
   "validate",

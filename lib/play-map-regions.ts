@@ -9,7 +9,7 @@
  */
 import { CITY_DISPLAY_ORDER, listCities } from "@/data/playgrounds";
 
-export type PlayMapRegionKey = "north" | "central" | "south" | "east";
+type PlayMapRegionKey = "north" | "central" | "south" | "east";
 
 type RegionDefinition = {
   key: PlayMapRegionKey;
@@ -48,9 +48,9 @@ export const PLAY_MAP_REGIONS: readonly RegionDefinition[] = [
  * `covered`＝目前條件下有命中；`empty`＝已收錄但這組條件 0 筆（仍可點）。
  * 「整個縣市尚未收錄」不是按鈕狀態，見 `listUncataloguedCities`。
  */
-export type PlayMapRegionCityStatus = "covered" | "empty";
+type PlayMapRegionCityStatus = "covered" | "empty";
 
-export type PlayMapRegionCity = {
+type PlayMapRegionCity = {
   city: string;
   count: number;
   status: PlayMapRegionCityStatus;

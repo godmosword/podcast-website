@@ -112,6 +112,13 @@ export class InputManager {
     return new Set(this.held);
   }
 
+  /** 還有鍵按著，或接著手把（手把沒有按鍵事件）→ 下一幀還要再看一次。 */
+  needsPolling(): boolean {
+    if (this.held.size > 0) return true;
+    if (typeof navigator === "undefined" || !navigator.getGamepads) return false;
+    return Array.from(navigator.getGamepads()).some(Boolean);
+  }
+
   wasPressed(action: GameAction): boolean {
     return this.pressed.has(action);
   }

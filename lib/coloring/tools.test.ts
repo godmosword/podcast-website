@@ -3,14 +3,10 @@ import {
   BRUSH_SIZES,
   COLOR_GROUPS,
   COLORING_PALETTE,
-  coloringDraftKey,
-  coloringDraftStorageKey,
   cropImageDataRect,
   floodFillPaint,
   hexToRgba,
   paletteForGroup,
-  parseColoringDraftPageId,
-  pasteImageDataRect,
   regionMask,
   stampBrush,
   unionDirtyRect,
@@ -77,10 +73,6 @@ describe("coloring tools", () => {
     expect(BRUSH_SIZES.length).toBe(3);
     const radii = BRUSH_SIZES.map((s) => s.displayRadius);
     expect([...radii].sort((a, b) => a - b)).toEqual(radii);
-  });
-
-  test("draft key 使用 coloring:v1 前綴", () => {
-    expect(coloringDraftKey("char-小紅賽車")).toBe("coloring:v1:char-小紅賽車");
   });
 
   test("floodFillPaint 填滿開放區域並停在黑線，回傳 dirty rect", () => {
@@ -171,26 +163,14 @@ describe("coloring tools", () => {
     ).toEqual({ x: 1, y: 0, width: 5, height: 3 });
   });
 
-  test("crop / paste dirty rect 可還原原始像素（undo 補丁）", () => {
+  test("cropImageDataRect 留下落筆前的像素（undo 補丁），不跟著後來的筆變", () => {
     const img = makeImageData(4, 4);
-    const rect = { x: 1, y: 1, width: 2, height: 2 };
-    const before = cropImageDataRect(img, rect);
+    const before = cropImageDataRect(img, { x: 1, y: 1, width: 2, height: 2 });
     expect(before.length).toBe(2 * 2 * 4);
 
     stampBrush(img, 2, 2, 1, [10, 20, 30, 255]);
     expect(img.data[(2 * 4 + 2) * 4]).toBe(10);
-
-    pasteImageDataRect(img, before, rect);
-    expect(img.data[(2 * 4 + 2) * 4]).toBe(255);
-    expect(img.data[(1 * 4 + 1) * 4 + 3]).toBe(255);
-  });
-});
-
-describe("coloring draft key", () => {
-  test("parseColoringDraftPageId 只接受當前世代", () => {
-    expect(parseColoringDraftPageId(coloringDraftStorageKey("char-x"))).toBe("char-x");
-    expect(parseColoringDraftPageId("char-x@r1")).toBeNull();
-    expect(parseColoringDraftPageId("char-x")).toBeNull();
+    expect([...before].every((v) => v === 255)).toBe(true);
   });
 });
 

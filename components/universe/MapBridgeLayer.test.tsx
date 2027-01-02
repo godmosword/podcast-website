@@ -11,7 +11,7 @@ describe("MapBridgeLayer", () => {
   it("renders each bridge as its own depth-sortable svg layer", () => {
     const { bridges, viewBox } = resolveUniverseMap();
     const html = renderToStaticMarkup(
-      <MapBridgeLayer bridges={bridges} viewBox={viewBox} paused={false} />,
+      <MapBridgeLayer bridges={bridges} viewBox={viewBox} />,
     );
 
     for (const bridge of bridges) {
@@ -31,7 +31,6 @@ describe("MapBridgeLayer", () => {
       <MapBridgeLayer
         bridges={bridges}
         viewBox={resolveUniverseMap().viewBox}
-        paused={false}
       />,
     );
     expect(html.match(/<svg/g)).toHaveLength(bridges.length);

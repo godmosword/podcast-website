@@ -5,7 +5,7 @@
 
 export const Z_NEAR = 2;
 export const Z_FAR = 220;
-export const EYE = 1.6;
+const EYE = 1.6;
 
 export type View = { w: number; h: number; vx: number; hy: number; f: number };
 
