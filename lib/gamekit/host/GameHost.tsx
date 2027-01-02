@@ -45,6 +45,16 @@ export type GameHostProps = {
   children?: ReactNode;
 };
 
+/** 每幀轉交給遊戲「還按著嗎」的動作。 */
+const HELD_ACTIONS: readonly GameAction[] = [
+  "move-left",
+  "move-right",
+  "move-up",
+  "move-down",
+  "dash",
+  "action",
+];
+
 /**
  * Unified host for every GameAdapter.
  *
@@ -219,17 +229,13 @@ export default function GameHost({
           setAnnounce("遊戲已暫停");
           return;
         }
-        ([
-          "move-left",
-          "move-right",
-          "move-up",
-          "move-down",
-          "dash",
-          "action",
-        ] as GameAction[]).forEach((a) => {
-          g.setAction(a, input.isHeld(a));
-        });
-      } else if (s === "paused" && input.wasPressed("pause")) {
+        HELD_ACTIONS.forEach((a) => g.setAction(a, input.isHeld(a)));
+        return;
+      }
+
+      // 沒在玩的時候只轉交「放開」：切走分頁會先暫停，遊戲沒收到放開，回來第一下就沒反應。
+      HELD_ACTIONS.filter((a) => !input.isHeld(a)).forEach((a) => g.setAction(a, false));
+      if (s === "paused" && input.wasPressed("pause")) {
         g.resume();
         setStatus("playing");
         setAnnounce("繼續遊戲");
