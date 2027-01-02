@@ -18,4 +18,14 @@ describe("SiteFooter.module.css touch targets", () => {
     expect(css).toMatch(/\.metaStrip\s*\{[\s\S]*?gap:\s*8px/);
     expect(css).toMatch(/row-gap:\s*8px/);
   });
+
+  it("左下角塗鴉在窄螢幕收起來，不壓到置中的版權文字", () => {
+    expect(css).toMatch(
+      /@media \(max-width: 640px\)\s*\{\s*\.loopDoodle\s*\{\s*display:\s*none/,
+    );
+  });
+
+  it("法律連結前的分隔點左右等距：抵銷自己的 8px 內距，右邊補足 16px", () => {
+    expect(css).toMatch(/\.metaLegal::before\s*\{[^}]*margin:\s*0 16px 0 -8px/);
+  });
 });

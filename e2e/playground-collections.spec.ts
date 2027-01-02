@@ -315,6 +315,10 @@ test.describe("親子景點 curated collections", () => {
         await expect(
           page.getByRole("link", { name: /回各地親子景點整理/ }),
         ).toHaveCount(1);
+        for (const name of [/回各地親子景點整理/, /在地圖上看桃園景點/]) {
+          const box = await page.getByRole("link", { name }).boundingBox();
+          expect(box?.height ?? 0, String(name)).toBeGreaterThanOrEqual(44);
+        }
         const firstCardBox = await page
           .locator('[data-collection-card="true"]')
           .first()
@@ -326,6 +330,7 @@ test.describe("親子景點 curated collections", () => {
           page.getByRole("link", { name: /回各地親子景點整理/ }),
         ).toBeHidden();
       }
+      await expect(page.getByText(/^\d+ 個行政區 · \d+ 種類型$/)).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
